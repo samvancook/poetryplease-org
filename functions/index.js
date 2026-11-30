@@ -41,6 +41,7 @@ import { getFunctions } from "firebase-admin/functions";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { getStorage, getDownloadURL } from "firebase-admin/storage";
+import { createSharedLoad, createInFlightShare } from "./shared-load.js";
 
 /** ====== CONFIG / CONSTANTS ====== */
 const POETRY_PLEASE_API_KEY_SECRET = defineSecret("POETRY_PLEASE_API_KEY");
@@ -249,6 +250,8 @@ let scoreboardCache = {
   payload: null,
   inFlight: null,
 };
+const scoreboardSnapshotLoad = createSharedLoad();
+const rankedTextScoresLoad = createSharedLoad();
 
 async function getCanonicalPoemCount(bookTitle) {
   const poems = await getCanonicalPoems(bookTitle);
@@ -3952,7 +3955,7 @@ async function buildInternalContentScoresPayload(contentType = "FPI") {
   const [result, sourceItems] = await Promise.all([
     getScoreboardPayloadFromSnapshot(),
     normalizedType === "FP"
-      ? getAllFrom(COLLECTIONS.fullPoems)
+      ? getFullPoemsCached()
       : getAllFrom(COLLECTIONS.graphics),
   ]);
   const scoreById = new Map();
@@ -4023,9 +4026,15 @@ async function readScoreboardSnapshot() {
   const storagePath = normalizeText(meta.storagePath || SCOREBOARD_SNAPSHOT_PATH);
   if (!builtAtMs || !storagePath) return null;
   if (Number(meta.version || 1) !== SCOREBOARD_SNAPSHOT_VERSION) return null;
+  // An expired snapshot is rebuilt by the caller, so it is not worth downloading.
+  if ((Date.now() - builtAtMs) >= SCOREBOARD_SNAPSHOT_TTL_MS) return null;
 
-  const [buffer] = await storage.bucket().file(storagePath).download();
-  const payload = JSON.parse(buffer.toString("utf8"));
+  // One parsed copy per instance: callers share it until a new snapshot is
+  // written, instead of each downloading and unpacking the whole file.
+  const payload = await scoreboardSnapshotLoad.get(`${storagePath}|${builtAtMs}`, async () => {
+    const [buffer] = await storage.bucket().file(storagePath).download();
+    return JSON.parse(buffer.toString("utf8"));
+  });
   return { payload, meta, builtAtMs };
 }
 
@@ -4040,8 +4049,10 @@ async function getRankedTextScores(contentReads) {
       && meta.rankedTextScores?.id
       && meta.builtAt.isEqual(meta.rankedTextScores.builtAt)
     ) {
-      const [buffer] = await storage.bucket().file(RANKED_TEXT_SCORES_PATH).download();
-      const { id, aggregated } = JSON.parse(buffer.toString("utf8"));
+      const { id, aggregated } = await rankedTextScoresLoad.get(meta.rankedTextScores.id, async () => {
+        const [buffer] = await storage.bucket().file(RANKED_TEXT_SCORES_PATH).download();
+        return JSON.parse(buffer.toString("utf8"));
+      });
       if (id === meta.rankedTextScores.id && Array.isArray(aggregated)) {
         return { payload: { aggregated }, source: "snapshot", builtAtMs };
       }
@@ -4181,6 +4192,7 @@ async function invalidateScoreboardSnapshot(reason = "") {
     payload: null,
     inFlight: null,
   };
+  scoreboardSnapshotLoad.clear();
   const metaRef = db.collection(COLLECTIONS.systemState).doc(SCOREBOARD_SNAPSHOT_DOC_ID);
   await metaRef.set({
     invalidatedAt: FieldValue.serverTimestamp(),
@@ -4209,6 +4221,8 @@ async function getScoreboardPayloadFromSnapshot({ forceRefresh = false, contentR
   }
 
   const payload = await getCachedScoreboardPayload(contentReads);
+  // The rebuilt payload replaces the loaded snapshot; drop the old copy.
+  scoreboardSnapshotLoad.clear();
   try {
     await writeScoreboardSnapshot(payload);
   } catch (err) {
@@ -6662,20 +6676,51 @@ app.post(getBoth("/admin/explorer/refreshSocialTopPosts"), async (req, res) => {
   res.json(await refreshSocialTopPosts("admin_" + (ctx.decoded?.email || "unknown")));
 });
 
+// Every full poem, read once per content change instead of on every Explorer
+// load. Content edits bump the content generation (invalidateContentCache), the
+// same signal the scoreboard's content copy uses (#484); when that copy is
+// already loaded and current, its full poems are used and nothing is read.
+const explorerFullPoemsLoad = createSharedLoad({ maxAgeMs: SCOREBOARD_CONTENT_MAX_AGE_MS });
+
+async function getFullPoemsCached() {
+  const generation = Number((await readContentCacheMetadata()).generation || 0);
+  if (isScoreboardContentUsable(scoreboardContentCache, generation)) {
+    explorerFullPoemsLoad.clear();
+    return scoreboardContentCache.fullPoems;
+  }
+  return explorerFullPoemsLoad.get(String(generation), async () => {
+    // Same shape as the scoreboard content copy (plain JSON values).
+    const items = JSON.parse(JSON.stringify(await getAllFrom(COLLECTIONS.fullPoems)));
+    console.info("explorer_full_poems_read", { generation, documentCount: items.length });
+    return items;
+  });
+}
+
+// Explorer gives up after 45 seconds but the server keeps working; a reload
+// with the same filters joins that work instead of starting a second copy.
+const shareFullPoemsRequest = createInFlightShare();
+
 app.get(getBoth("/scoreboard/fullPoems"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
   if (!ctx) return;
-  const requestedBook = normalizeText(req.query?.book);
-  const requestedCatalog = normalizeText(req.query?.catalog);
-  const charMin = parseOptionalCount(req.query?.charMin);
-  const charMax = parseOptionalCount(req.query?.charMax);
-  const lineMin = parseOptionalCount(req.query?.lineMin);
-  const lineMax = parseOptionalCount(req.query?.lineMax);
-  const includeMetadata = parseBoolean(req.query?.includeLengthMetadata);
+  const query = req.query || {};
+  const shareKey = JSON.stringify(["book", "catalog", "charMin", "charMax", "lineMin", "lineMax", "includeLengthMetadata"]
+    .map((name) => normalizeText(query[name])));
+  res.json(await shareFullPoemsRequest(shareKey, () => buildScoreboardFullPoemsPayload(query)));
+});
+
+async function buildScoreboardFullPoemsPayload(query = {}) {
+  const requestedBook = normalizeText(query.book);
+  const requestedCatalog = normalizeText(query.catalog);
+  const charMin = parseOptionalCount(query.charMin);
+  const charMax = parseOptionalCount(query.charMax);
+  const lineMin = parseOptionalCount(query.lineMin);
+  const lineMax = parseOptionalCount(query.lineMax);
+  const includeMetadata = parseBoolean(query.includeLengthMetadata);
 
   const [result, fullPoemItems, allContent, flagSnap] = await Promise.all([
     getScoreboardPayloadFromSnapshot(),
-    getAllFrom(COLLECTIONS.fullPoems),
+    getFullPoemsCached(),
     getAllContentCached(),
     db.collection(COLLECTIONS.contentFlags).where("status", "==", "pending").limit(1000).get(),
   ]);
@@ -7099,7 +7144,7 @@ app.get(getBoth("/scoreboard/fullPoems"), async (req, res) => {
       || a.book.localeCompare(b.book)
     ));
 
-  res.json({
+  return {
     ok: true,
     book: requestedBook,
     catalog: requestedCatalog,
@@ -7116,8 +7161,8 @@ app.get(getBoth("/scoreboard/fullPoems"), async (req, res) => {
       builtAtMs: result.builtAtMs,
       ttlMs: SCOREBOARD_SNAPSHOT_TTL_MS,
     },
-  });
-});
+  };
+}
 
 app.get(getBoth("/scoreboard/progress"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
