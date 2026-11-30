@@ -865,7 +865,15 @@
         <div class="form-grid" style="margin-bottom:14px;">
           <label>
             Drive folder link
-            <input id="import-assistant-folder-link" type="url" placeholder="Optional folder context" />
+            <input id="import-assistant-folder-link" type="url" placeholder="INT photo folder, e.g. Florence - UN - INT" />
+          </label>
+          <label>
+            INT photo request sheet
+            <input id="import-assistant-request-sheet" type="url" placeholder="Season's INT Photo Request sheet link" />
+          </label>
+          <label>
+            Sheet tab
+            <input id="import-assistant-request-tab" type="text" placeholder="Book code from folder name (e.g. UN)" />
           </label>
           <label>
             Default author
@@ -895,7 +903,8 @@
             <option value="EXC">EXC</option>
             <option value="FP">FP</option>
           </select>
-          <button id="run-import-assistant" type="button">Resolve metadata</button>
+          <button id="load-import-assistant-int-folder" type="button">Load INT folder + sheet</button>
+          <button id="run-import-assistant" type="button" class="secondary">Resolve metadata</button>
           <button id="preview-import-assistant-graphics" type="button" class="secondary">Validate graphics</button>
           <button id="run-import-assistant-graphics" type="button" class="secondary">Import valid graphics</button>
           <button id="resume-import-assistant-batch" type="button" class="secondary" disabled>Resume latest batch</button>
@@ -907,7 +916,7 @@
           <button id="import-assistant-download" type="button" class="secondary">Download JSON</button>
           <button id="import-assistant-load-first" type="button" class="secondary">Load first into form</button>
         </div>
-        <div class="hint">Use one filename per line, or tab-separated columns in this order: file name, author, book, title, drive link. For graphics, validation checks that each drive link resolves to a real image before import.</div>
+        <div class="hint">INT sets: paste the book's photo folder link and the season's INT Photo Request sheet link, then click <strong>Load INT folder + sheet</strong>. Photo N is paired with row N of the book's tab (a file name already typed in the sheet wins), the catalog fills author, book and link, and every photo is checked, including its size and 4:5 shape. Review the table, then click <strong>Import valid graphics</strong>. Other imports: one filename per line, or tab-separated columns in this order: file name, author, book, title, drive link.</div>
         <div style="margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fffaf2;">
           <strong>QI Library year canary</strong>
           <div class="controls" style="margin-top:10px;">
@@ -1170,6 +1179,7 @@
       contestProgressRequestId: 0,
       submissionPage: 0,
       importAssistantResults: [],
+      importAssistantRowExtras: {},
       importAssistantPreviewRows: [],
       importAssistantBatchId: localStorage.getItem('pp_admin_last_import_batch_id') || '',
       contentItems: [],
@@ -3264,7 +3274,7 @@
                 </td>
                 <td>${escapeHtml(row.action || '—')}</td>
                 <td>${row.validation ? (row.validation.ok
-                  ? `${escapeHtml(row.validation.fileName || row.fileName || 'image')} · ${escapeHtml(row.validation.mimeType || 'image')} · ${escapeHtml(String(row.validation.width || '?'))}×${escapeHtml(String(row.validation.height || '?'))}`
+                  ? `${escapeHtml(row.validation.fileName || row.fileName || 'image')} · ${escapeHtml(row.validation.mimeType || 'image')} · ${escapeHtml(String(row.validation.width || '?'))}×${escapeHtml(String(row.validation.height || '?'))}${row.validation.fourByFive === true ? ' · 4:5 ✓' : row.validation.fourByFive === false ? ' · <strong style="color:#b42318;">not 4:5</strong>' : ''}`
                   : `<span class="meta" style="color:#9a3f2d;">${escapeHtml(row.validation.error || 'invalid')}</span>`) : '—'}</td>
                 <td><button type="button" class="secondary" data-import-assistant-use="${escapeHtml(row.index)}">Use in form</button></td>
               </tr>
@@ -3588,9 +3598,73 @@
       }
     }
 
+    async function loadImportAssistantIntFolder() {
+      const statusEl = document.getElementById('import-assistant-status');
+      const folderLink = document.getElementById('import-assistant-folder-link').value.trim();
+      const sheetLink = document.getElementById('import-assistant-request-sheet').value.trim();
+      const tab = document.getElementById('import-assistant-request-tab').value.trim();
+      if (!folderLink || !sheetLink) {
+        statusEl.textContent = 'Paste the INT photo folder link and the INT Photo Request sheet link first.';
+        statusEl.className = 'status error';
+        return;
+      }
+      try { localStorage.setItem('pp_admin_int_request_sheet', sheetLink); } catch (_err) {}
+      statusEl.textContent = 'Reading the photo folder and the sheet tab…';
+      statusEl.className = 'status';
+      try {
+        const payload = await api('admin/importAssistant/loadIntFolder', {
+          method: 'POST',
+          body: { folderLink, sheetLink, tab },
+        });
+        const defaults = payload.defaults || {};
+        document.getElementById('import-assistant-image-type').value = 'INT';
+        document.getElementById('import-assistant-request-tab').value = payload.tab || tab;
+        [
+          ['import-assistant-author', 'author'],
+          ['import-assistant-book', 'book'],
+          ['import-assistant-book-link', 'bookLink'],
+          ['import-assistant-release-catalog', 'releaseCatalog'],
+          ['import-assistant-book-shortener', 'bookShortener'],
+        ].forEach(([id, key]) => { document.getElementById(id).value = defaults[key] || ''; });
+        const rows = payload.rows || [];
+        state.importAssistantRowExtras = {};
+        rows.forEach((row) => {
+          state.importAssistantRowExtras[row.driveLink] = {
+            pageNumber: row.pageNumber || '',
+            pageScope: row.pageScope || '',
+            lineNote: row.lineNote || '',
+          };
+        });
+        const clean = (value) => {
+          const text = String(value || '').replace(/[\t\r\n]+/g, ' ').trim();
+          return text.includes('"') ? `"${text.replace(/"/g, '""')}"` : text;
+        };
+        document.getElementById('import-assistant-text').value = rows
+          .map((row) => [row.fileName, defaults.author, defaults.book, row.title, row.driveLink].map(clean).join('\t'))
+          .join('\n');
+        if (!rows.length) {
+          statusEl.textContent = ['No photos could be paired with sheet rows.', ...(payload.warnings || [])].join(' ');
+          statusEl.className = 'status error';
+          renderImportAssistantResults([]);
+          return;
+        }
+        const preview = await previewImportAssistantGraphics();
+        const warnings = payload.warnings || [];
+        const head = `Loaded ${rows.length} photo${rows.length === 1 ? '' : 's'} from “${payload.folderName}” and sheet tab ${payload.tab}.`;
+        statusEl.textContent = [head, statusEl.textContent, ...warnings.map((w) => `Check: ${w}`)].filter(Boolean).join(' ');
+        if (warnings.length || !preview) statusEl.className = 'status error';
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = err.message || 'Could not load the INT folder.';
+        statusEl.className = 'status error';
+      }
+    }
+
     async function previewImportAssistantGraphics() {
       const statusEl = document.getElementById('import-assistant-status');
-      const rows = parseImportAssistantRows(document.getElementById('import-assistant-text').value);
+      const extras = state.importAssistantRowExtras || {};
+      const rows = parseImportAssistantRows(document.getElementById('import-assistant-text').value)
+        .map((row) => ({ ...(extras[row.driveLink] || {}), ...row }));
       if (!rows.length) {
         statusEl.textContent = 'Paste at least one row.';
         statusEl.className = 'status error';
@@ -3610,7 +3684,10 @@
         state.importAssistantResults = payload.rows || [];
         state.importAssistantPreviewRows = payload.rows || [];
         renderImportAssistantResults(state.importAssistantResults);
-        statusEl.textContent = `Validated ${payload.rows.length} rows. ${payload.validCount} valid, ${payload.invalidCount} invalid. ${payload.createCount} create / ${payload.updateCount} update.${payload.suffixCount ? ` ${payload.suffixCount} distinct graphic${payload.suffixCount === 1 ? '' : 's'} assigned suffix IDs.` : ''} Drive links can now populate filenames during validation.`;
+        const notFourByFive = (payload.rows || []).filter((row) => row.validation?.ok && row.validation?.fourByFive === false).length;
+        statusEl.textContent = `Validated ${payload.rows.length} rows. ${payload.validCount} valid, ${payload.invalidCount} invalid. ${payload.createCount} create / ${payload.updateCount} update.${payload.suffixCount ? ` ${payload.suffixCount} distinct graphic${payload.suffixCount === 1 ? '' : 's'} assigned suffix IDs.` : ''}${notFourByFive ? ` ${notFourByFive} not 4:5.` : ''}`;
+        if (notFourByFive || payload.invalidCount) statusEl.className = 'status error';
+        return payload;
       } catch (err) {
         console.error(err);
         statusEl.textContent = err.message || 'Could not validate graphics.';
@@ -5965,6 +6042,11 @@
       document.getElementById("inspect-qi-library-batch").addEventListener("click", () => inspectQiLibraryBatch());
       document.getElementById("run-import-assistant").addEventListener("click", () => runImportAssistant());
       document.getElementById("preview-import-assistant-graphics").addEventListener("click", () => previewImportAssistantGraphics());
+      document.getElementById("load-import-assistant-int-folder").addEventListener("click", () => loadImportAssistantIntFolder());
+      try {
+        const savedSheet = localStorage.getItem('pp_admin_int_request_sheet');
+        if (savedSheet) document.getElementById('import-assistant-request-sheet').value = savedSheet;
+      } catch (_err) {}
       document.getElementById("run-import-assistant-graphics").addEventListener("click", () => runImportAssistantGraphics());
       document.getElementById("resume-import-assistant-batch").addEventListener("click", () => resumeImportAssistantBatch());
       document.getElementById("retry-import-assistant-failed").addEventListener("click", () => retryImportAssistantFailed());

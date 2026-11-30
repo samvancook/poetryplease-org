@@ -396,7 +396,7 @@ This section supersedes conflicting status and next-step claims in older entries
   - centralize book/catalog metadata lookup
   - first pass: resolve filenames/rows against catalog metadata inside admin before import
   - add Drive service account support so the tool can enumerate shared folder contents without depending on an interactive browser session
-  - add true folder import automation so a pasted Drive folder link can list candidate assets directly in admin
+  - add true folder import automation so a pasted Drive folder link can list candidate assets directly in admin (first pass for `INT`, 30 Nov 2026: **Load INT folder + sheet** pairs a book's photo folder with its INT Photo Request tab, fills catalog metadata and checks size/4:5; the sheet's File Name/Drive Link columns no longer need filling by hand)
   - add Canva folder/subfolder inventory support for Poetry Please imports once the Canva connector is reauthenticated, including image/design separation, original-export needs, metadata preview, and blocked-row review before import
   - infer metadata from Drive folder hierarchy, filenames, EPUB/catalog context, and handle sheets
   - produce a ready-import file plus a follow-up review file instead of relying on one-off manual reshaping
