@@ -1,0 +1,40 @@
+name: Intro report
+
+# Read-only Swipe intro report from the GA4 BigQuery export, run by hand from main
+# with the same keyless identity as the Firebase deploy. Prints aggregate counts
+# only: this repository's logs are public.
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: First day (YYYYMMDD)
+        default: '20261123'
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud with GitHub OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/609992589187/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: firebase-adminsdk-k1gj0@poetry-please.iam.gserviceaccount.com
+          create_credentials_file: true
+
+      - name: Report
+        env:
+          SINCE: ${{ inputs.since }}
+        run: |
+          gcloud auth login --cred-file="$GOOGLE_APPLICATION_CREDENTIALS" --quiet >/dev/null 2>&1
+          bash scripts/intro-report/report.sh
