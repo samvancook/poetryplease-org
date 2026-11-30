@@ -2619,6 +2619,7 @@ function mapWeaverGraphicRecord(record, options = {}) {
     imageType: defaultImageType,
     sourceCompletionId: firstNonEmpty(record.sourceCompletionId, parent.sourceCompletionId, record.pigCompletionId, parent.pigCompletionId),
     sourceRequestId: firstNonEmpty(record.sourceRequestId, parent.sourceRequestId, record.graphicsRequestId, parent.graphicsRequestId),
+    sourceCompletedAt: firstNonEmpty(record.completedAt, parent.completedAt),
     sourceTool: firstNonEmpty(record.sourceTool, parent.sourceTool),
     sourceRecordId: firstNonEmpty(record.sourceRecordId, parent.sourceRecordId, record.id, parent.id),
     sourceSystem: firstNonEmpty(record.sourceSystem, parent.sourceSystem, "weaver"),
@@ -5083,6 +5084,23 @@ async function hostGraphicAssetSet(cards, previous = [], id = "") {
   return hosted;
 }
 
+// A contest graphic remade in P.I.G. is saved over the same Drive file, so
+// the link Weaver sends does not change and the stored copy would be kept.
+// A contest return whose P.I.G. completion finished after the stored copy was
+// made is new artwork and replaces it; a repeat of an older handoff does not.
+// Only contest returns (sourceSubmissionId) are affected: other Weaver quote
+// images get a new graphic per completion.
+async function contestReturnIsNewerThanHostedCopy(body, docId) {
+  const completedAt = Date.parse(normalizeText(body?.sourceCompletedAt));
+  if (!normalizeText(body?.sourceSubmissionId) || !Number.isFinite(completedAt)) return false;
+  const snap = await db.collection(COLLECTIONS.contentAssets).where("contentDocId", "==", docId).get();
+  const copiedAt = Math.max(0, ...snap.docs
+    .map((doc) => doc.data() || {})
+    .filter((asset) => asset.assetType === "library_graphic")
+    .map((asset) => (asset.createdAt?.toMillis?.() ?? Date.parse(asset.createdAt)) || 0));
+  return copiedAt > 0 && completedAt > copiedAt;
+}
+
 async function upsertContentLibraryItem(type, body = {}, actor = {}) {
   const collection = collectionForContentType(type);
   if (!collection) {
@@ -5163,7 +5181,8 @@ async function upsertContentLibraryItem(type, body = {}, actor = {}) {
       && !isGoogleDriveFileUrl(body.imageUrl);
     const shouldIngestRemoteGraphic = !!sourceUrl
       && !preserveProvidedImageUrl
-      && (!currentImageUrl || isGoogleDriveFileUrl(currentImageUrl));
+      && (!currentImageUrl || isGoogleDriveFileUrl(currentImageUrl)
+        || await contestReturnIsNewerThanHostedCopy(body, pendingDocId));
     if (shouldIngestRemoteGraphic) {
       const remoteUpload = await fetchRemoteMediaResponse(sourceUrl, UPLOAD_RULES.libraryGraphic, body);
       const storagePath = `content-library/graphics/${normalizeKey(pendingDocId)}/${Date.now()}.${remoteUpload.extension}`;
