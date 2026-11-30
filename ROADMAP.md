@@ -30,6 +30,14 @@ Sam made the whole author suite a priority of the Claude takeover: author accoun
 
 **Later test project: author comments.** Let authors see what readers say about their poems and where their poems appear, and help them respond. Roadmap only; run it as a test after the first invite wave.
 
+## Weaver graphics handoff is open without sign-in — security gap (30 November 2026)
+
+Found while fixing the stuck November contest graphic *Us*. Sam asked for this to go on the roadmap; nothing is changed yet. Severity: moderate. Anyone with the Weaver address can read, and change, the graphics queue. No passwords or payment data are exposed.
+
+- **Open without a key or sign-in** (Weaver repo `samvancook/weaver`, `server.mjs`): `GET /graphics-handoff/status`, `GET /graphics-handoff/queue`, `GET /graphics-handoff/<id>`, `GET /api/review/graphics-books`, `GET /api/review/graphics-records`. These show poem text, author names and contest entries before they are announced.
+- **Writes open the same way:** `PATCH /graphics-handoff/<id>` (changes a request's handoff, P.I.G. and QC status), `POST /graphics-handoff/<id>/claim` and `POST /graphics-handoff/requests`. Poetry Please already sends its `x-api-key` on that last one, but Weaver does not check it. Only the paths in `ADMIN_MUTATION_PATHS` require a staff Google sign-in.
+- **Fix outline:** require the Poetry Please key (already shared with Weaver) or a staff sign-in on every `/graphics-handoff/*` and `/api/review/*` route. First list every caller (P.I.G., Poetry Please, the Weaver page itself) so none of them breaks, then roll it out.
+
 ## Poetry dispenser toy mode — idea (23 November 2026)
 
 Sam's idea after seeing the Swipe intros (PR #449, live 23 Nov): a version of the toy where each turn of the crank or drop of the claw hands out a real poem short enough to fit on the slip that unfolds from the capsule.
