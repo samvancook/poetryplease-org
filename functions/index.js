@@ -42,6 +42,7 @@ import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { getStorage, getDownloadURL } from "firebase-admin/storage";
 import { createSharedLoad, createInFlightShare } from "./shared-load.js";
+import { driveFolderIdFromLink, spreadsheetIdFromLink, shortenerFromIntFolderName, pairIntPhotosWithRequestRows, imageDimensionsFromBuffer, isFourByFive } from "./int-folder-import.js";
 
 /** ====== CONFIG / CONSTANTS ====== */
 const POETRY_PLEASE_API_KEY_SECRET = defineSecret("POETRY_PLEASE_API_KEY");
@@ -15517,6 +15518,97 @@ app.post(getBoth("/admin/importAssistant/resolve"), async (req, res) => {
   res.json({ resolved });
 });
 
+// Reads only the start of a fetched image until its size is known, then stops.
+async function readRemoteImageDimensions(response, maxBytes = 1024 * 1024) {
+  const reader = response?.body?.getReader?.();
+  if (!reader) return null;
+  const chunks = [];
+  let total = 0;
+  try {
+    while (total < maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(Buffer.from(value));
+      total += value.length;
+      const dims = imageDimensionsFromBuffer(Buffer.concat(chunks));
+      if (dims?.width && dims?.height) return dims;
+    }
+  } catch (_err) {
+    return null;
+  } finally {
+    try { await reader.cancel(); } catch (_err) {}
+  }
+  return null;
+}
+
+app.post(getBoth("/admin/importAssistant/loadIntFolder"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+
+  const folderId = driveFolderIdFromLink(req.body?.folderLink);
+  const spreadsheetId = spreadsheetIdFromLink(req.body?.sheetLink);
+  if (!folderId) return res.status(400).json({ error: "missing_folder_link" });
+  if (!spreadsheetId) return res.status(400).json({ error: "missing_request_sheet_link" });
+  try {
+    const token = await getDriveReadAccessToken();
+    const headers = { Authorization: `Bearer ${token}` };
+    const folderRes = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?supportsAllDrives=true&fields=id,name`,
+      { headers, signal: AbortSignal.timeout(20000) },
+    );
+    if (!folderRes.ok) return res.status(folderRes.status === 404 ? 404 : 502).json({ error: `drive_folder_${folderRes.status}` });
+    const folder = await folderRes.json();
+    const files = [];
+    let pageToken = "";
+    do {
+      const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+      const listRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=${q}&supportsAllDrives=true&includeItemsFromAllDrives=true&pageSize=200&fields=nextPageToken,files(id,name,mimeType)${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`,
+        { headers, signal: AbortSignal.timeout(20000) },
+      );
+      if (!listRes.ok) return res.status(502).json({ error: `drive_folder_list_${listRes.status}` });
+      const page = await listRes.json();
+      files.push(...(page.files || []));
+      pageToken = page.nextPageToken || "";
+    } while (pageToken && files.length < 1000);
+
+    const tab = normalizeText(req.body?.tab || "") || shortenerFromIntFolderName(folder.name);
+    if (!tab) return res.status(400).json({ error: "missing_sheet_tab", folderName: folder.name });
+    const range = encodeURIComponent(`'${tab.replace(/'/g, "''")}'!A1:H300`);
+    const sheetRes = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE`,
+      { headers, signal: AbortSignal.timeout(20000) },
+    );
+    if (!sheetRes.ok) return res.status(sheetRes.status === 400 ? 400 : 502).json({ error: `request_sheet_${sheetRes.status}`, tab });
+    const sheet = await sheetRes.json();
+
+    const paired = pairIntPhotosWithRequestRows({ files, values: sheet.values || [] });
+    const catalog = resolveCanonicalCatalogMetadata({ bookShortener: tab, fileName: paired.rows[0]?.fileName || "" });
+    const defaults = {
+      author: catalog.author || "",
+      book: catalog.book || "",
+      bookLink: catalog.bookLink || "",
+      releaseCatalog: catalog.releaseCatalog || "",
+      bookShortener: sanitizeDocIdSegment(catalog.bookShortener || tab),
+      driveFolderLink: `https://drive.google.com/drive/folders/${folderId}`,
+    };
+    const warnings = [...paired.warnings];
+    if (!catalog.match) warnings.push(`Book code ${tab} did not match the catalog. Fill author, book and book link before importing.`);
+    res.json({
+      ok: true,
+      folderName: normalizeText(folder.name),
+      tab,
+      defaults,
+      rows: paired.rows,
+      skippedFiles: paired.skippedFiles,
+      warnings,
+    });
+  } catch (err) {
+    console.error("loadIntFolder failed", err);
+    res.status(Number(err.status) || 500).json({ error: err.message || "load_int_folder_failed" });
+  }
+});
+
 app.post(getBoth("/admin/importAssistant/previewGraphics"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
@@ -15534,6 +15626,11 @@ app.post(getBoth("/admin/importAssistant/previewGraphics"), async (req, res) => 
     if (item.driveLink) {
       try {
         const remote = await fetchRemoteMediaResponse(item.driveLink, UPLOAD_RULES.libraryGraphic, item);
+        const dims = await readRemoteImageDimensions(remote.response);
+        if (dims) {
+          remote.width = dims.width;
+          remote.height = dims.height;
+        }
         resolvedRow = finalizeImportAssistantGraphicRow(resolvedRow, remote);
         item = resolvedRow.contentItem || item;
         const assigned = await assignImportAssistantGraphicDocId(resolvedRow, usedDocIds);
@@ -15548,6 +15645,7 @@ app.post(getBoth("/admin/importAssistant/previewGraphics"), async (req, res) => 
               fileName: remote.fileName,
               width: remote.width,
               height: remote.height,
+              fourByFive: isFourByFive(remote),
               fileSize: remote.fileSize,
             };
       } catch (err) {
