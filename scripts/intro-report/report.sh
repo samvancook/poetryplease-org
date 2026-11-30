@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Read-only Swipe intro report from the GA4 BigQuery export (poetry-please.analytics_460570535).
 # Prints aggregate counts only (this repository's logs are public): no ids, no emails.
-# Run by .github/workflows/intro-report.yml. Daily export, so data ends yesterday.
+# Needs BigQuery read on poetry-please (the deploy workflow identity is not available for this). Usage: SINCE=20261123 bash report.sh
 set -euo pipefail
 DS='`poetry-please.analytics_460570535.events_*`'
 SINCE="${SINCE:-20261123}"
