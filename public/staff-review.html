@@ -42,6 +42,8 @@
     <h3>Progress</h3>
     <p><button id="progress-refresh">Refresh progress</button></p>
     <div id="progress-out"></div>
+    <h3>Assignment emails</h3>
+    <div id="emails-out"></div>
     <details><summary>Hand someone's open reads to another reader</summary>
       <label for="move-from">From</label><input id="move-from" type="text">
       <label for="move-to">To</label><input id="move-to" type="text">
@@ -117,6 +119,30 @@
           data.readers.map(r => [r.email, r.assigned, r.done, r.open, r.covered, r.gone]))
         : node('p', 'No reads assigned yet.'));
     }
+    const emailWord = { sent: 'sent', queued: 'sent (queued)', not_sent: 'NOT sent', sending: 'sending…', unknown: 'unknown' };
+    async function loadEmails() {
+      const { ok, data } = await api('readAssignments/batches');
+      const out = $('emails-out');
+      if (!ok) { out.textContent = 'Could not load email results.'; return; }
+      out.replaceChildren();
+      if (!data.batches.length) { out.append(node('p', 'No assignments yet.')); return; }
+      for (const batch of data.batches) {
+        const when = batch.createdAt ? new Date(batch.createdAt).toLocaleString() : '';
+        out.append(node('p', [batch.label, when, batch.createdBy].filter(Boolean).join(' · ')),
+          table(['Reader', 'Reads', 'Email'], batch.readers.map(r => [r.email, r.count, emailWord[r.emailStatus] || r.emailStatus])));
+        const unsent = batch.readers.filter(r => !['sent', 'queued', 'sending'].includes(r.emailStatus)).length;
+        if (unsent) {
+          const button = node('button', 'Send the ' + unsent + ' missing email' + (unsent === 1 ? '' : 's'));
+          button.onclick = async () => {
+            button.disabled = true;
+            const result = await api('readAssignments/resend', { method: 'POST', body: JSON.stringify({ batchId: batch.id }) });
+            if (!result.ok) button.textContent = 'Sending failed. Try again later.';
+            loadEmails();
+          };
+          out.append(button);
+        }
+      }
+    }
     async function loadAssign() {
       const { ok, data } = await api('readAssignments/options');
       if (!ok) return;
@@ -129,6 +155,7 @@
       list.replaceChildren(...data.staff.map(email => Object.assign(document.createElement('option'), { value: email })));
       $('move-from').setAttribute('list', 'staff'); $('move-to').setAttribute('list', 'staff');
       loadProgress();
+      loadEmails();
     }
     async function loadMine() {
       const { ok, data } = await api('readAssignments/mine');
@@ -156,6 +183,7 @@
       $('commit').hidden = true;
       $('preview-out').replaceChildren(node('p', 'Assigned. Emails:'), table(['Reader', 'Reads', 'Email'], data.notices.map(n => [n.email, n.assigned, n.status === 'not_sent' ? 'not sent' : 'sent'])));
       loadProgress();
+      loadEmails();
       loadMine();
     };
     $('progress-refresh').onclick = loadProgress;
