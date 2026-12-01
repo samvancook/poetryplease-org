@@ -46,6 +46,13 @@ test("plan splits evenly, one read per reader per item, skipping voted and held 
   assert.equal(planDigest(plan), planDigest(planReadAssignments(bucket, readers)));
 });
 
+test("book bucket matches books loosely and honors a lower target", () => {
+  const list = [...items, { imageId: "G", releaseCatalog: "Fall 2019", imageType: "QI", book: "I’ll Fly Away", title: "g" },
+    { imageId: "H", releaseCatalog: "Fall 2019", imageType: "QI", book: "I'll Fly Away", title: "h" }];
+  const bucket = readBucketItems(list, { h: { total: 1 } }, { books: ["I'll Fly Away", "Roads"], target: 1, catalogMatches: matches });
+  assert.deepEqual(bucket.map(r => [r.id, r.catalog, r.needed]), [["G", "I'll Fly Away", 1], ["A", "Roads", 1], ["B", "Roads", 1], ["F", "Roads", 1]]);
+});
+
 test("cap limits each reader", () => {
   const bucket = readBucketItems(items, ratings, { catalogs: ["Fall 2026", "Spring 2027"], catalogMatches: matches });
   const plan = planReadAssignments(bucket, [{ email: "p@x.com", votedIds: new Set(), heldIds: new Set() }], { cap: 2 });
