@@ -108,21 +108,32 @@ export function summarizeReader(itemIds, context) {
   return { ...counts, openIds: open };
 }
 
+// Wording comes from existing Poetry Please text: the staff review page ("Help
+// each item reach five staff reviews"), the contest assignment email (sign-in
+// and reply lines), the app's vote button labels and author review guide, and
+// the app's "Flag issue with this content" prompt.
 export function buildReadAssignmentMessage({ label, addedCount, openCount, url = READ_ASSIGNMENT_URL }) {
   const plural = (n) => `${n} read${n === 1 ? "" : "s"}`;
   return {
-    subject: `Poetry Please: ${plural(addedCount)} assigned to you${label ? ` (${label})` : ""}`,
+    subject: `Poetry Please: ${plural(addedCount)} assigned to you`,
     text: [
       "Hi,",
       "",
-      `You have ${plural(addedCount)} newly assigned in Poetry Please${label ? ` from ${label}` : ""}.`,
+      `We've assigned you ${addedCount} piece${addedCount === 1 ? "" : "s"}${label ? ` from ${label.replace(/ \+ /g, " and ")}` : ""}. Please help each one reach five staff reviews.`,
       ...(openCount > addedCount ? ["", `With earlier assignments, ${plural(openCount)} are waiting for you.`] : []),
       "",
-      "Open your reads, look at each piece and vote the way you normally would. Anything you've already voted on is skipped, and items that reach five votes from other readers drop out on their own.",
+      `Open your reads: ${url}`,
+      "Sign in with the Button Poetry email address that received this message.",
       "",
-      url,
+      "For each piece, choose:",
+      "- Moved Me: a favorite, one you want in prominent positions and more places",
+      "- Like: use this item",
+      "- Meh: no strong preference",
+      "- Dislike: do not use this item",
       "",
-      "Sign in with this email address.",
+      "If something is wrong with a piece, press Flag a problem and add a short note for review. It comes off your list and out of the regular feed until it's reviewed.",
+      "",
+      "Questions? Reply to this email.",
       "",
       "Button Poetry",
     ].join("\n"),

@@ -32,7 +32,7 @@ import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-vide
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
-import { authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
@@ -6552,6 +6552,8 @@ app.get(getBoth("/staffReviewQueue"), async (req, res) => {
 // Each readAssignments doc is one reader's share from one assign action.
 const READ_ASSIGNMENTS = "readAssignments";
 const READ_ASSIGNMENT_BATCHES = "readAssignmentBatches";
+// Sam asked (Dec 1) for replies to assignment emails to come to Sam.
+const READ_ASSIGNMENT_REPLY_TO = AUTHOR_MAIL_IDENTITY.fromEmail;
 
 async function staffAccountsByEmail() {
   const users = await db.collection(COLLECTIONS.users).select("roles", "email", "status", "automaticTeamAccess").get();
@@ -6657,7 +6659,7 @@ async function sendReadAssignmentNotice(email, { label, addedCount, openCount })
   try {
     const delivery = await sendAuthorInviteWithMandrill({ apiKey, email,
       fromEmail: CONTEST_MAIL_IDENTITY.fromEmail, fromName: "Poetry Please",
-      replyTo: CONTEST_MAIL_IDENTITY.replyTo, tag: "poetry-please-read-assignment",
+      replyTo: READ_ASSIGNMENT_REPLY_TO, tag: "poetry-please-read-assignment",
       message: buildReadAssignmentMessage({ label, addedCount, openCount }) });
     return { status: delivery.status };
   } catch (error) {
