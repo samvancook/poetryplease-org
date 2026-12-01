@@ -36,7 +36,12 @@
       <button data-vote="like">Like</button>
       <button data-vote="moved me">Moved me</button>
     </div>
-    <p class="row"><button id="skip">Skip for now</button><a id="open" target="_blank" rel="noopener noreferrer">Open in Poetry Please</a></p>
+    <p class="row"><button id="skip">Skip for now</button><button id="flag-open">Flag a problem</button><a id="open" target="_blank" rel="noopener noreferrer">Open in Poetry Please</a></p>
+    <div id="flag-box" hidden>
+      <label for="flag-note">What is wrong with this content? Please add a short note for review.</label>
+      <textarea id="flag-note" rows="2" style="width:100%;box-sizing:border-box;font:inherit"></textarea>
+      <p class="row"><button id="flag-send">Flag for review</button><button id="flag-cancel">Cancel</button></p>
+    </div>
   </div>
   <script>
     firebase.initializeApp({apiKey:'AIzaSyDhDlg_3VjDTfamRvjcsguqMaiFS3DogT8',authDomain:'poetry-please.firebaseapp.com',
@@ -76,6 +81,8 @@
       $('meta').textContent = [item.title, item.author, item.book, item.type].filter(Boolean).join(' · ');
       $('open').href = '/app?item=' + encodeURIComponent(item.id) + '&view=desktop';
       document.querySelectorAll('.votes button').forEach(b => { b.disabled = false; });
+      $('flag-box').hidden = true;
+      $('flag-note').value = '';
       window.scrollTo(0, 0);
     }
     async function vote(value) {
@@ -97,6 +104,26 @@
       } finally { busy = false; }
     }
     document.querySelectorAll('.votes button').forEach(b => b.addEventListener('click', () => vote(b.dataset.vote)));
+    $('flag-open').onclick = () => { $('flag-box').hidden = false; $('flag-note').focus(); };
+    $('flag-cancel').onclick = () => { $('flag-box').hidden = true; };
+    $('flag-send').onclick = async () => {
+      const item = queue[0];
+      const note = $('flag-note').value.trim();
+      if (!item || !note || busy) { if (!note) $('flag-note').focus(); return; }
+      busy = true;
+      $('flag-send').disabled = true;
+      try {
+        const response = await fetch('/api/contentFlags', { method: 'POST', headers: { 'content-type': 'application/json',
+          Authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, body: JSON.stringify({ imageId: item.id, note }) });
+        if (!response.ok && response.status !== 409) throw new Error();
+        queue.shift();
+        total--;
+        show();
+        $('status').textContent = 'Flagged for review. It is off your list and out of the regular feed for now.';
+      } catch {
+        $('status').textContent = 'Could not flag this content right now. Please try again.';
+      } finally { busy = false; $('flag-send').disabled = false; }
+    };
     $('skip').onclick = () => { if (queue.length > 1) { queue.push(queue.shift()); show(); } };
     async function load(user) {
       $('signin').hidden = !!user;
