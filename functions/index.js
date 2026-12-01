@@ -6714,6 +6714,56 @@ app.post(getBoth("/readAssignments/commit"), async (req, res) => {
   res.json({ ok: true, label, notices, unplaced: preview.plan.unplaced });
 });
 
+// Recent assign actions with each reader's email result.
+app.get(getBoth("/readAssignments/batches"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const snap = await db.collection(READ_ASSIGNMENT_BATCHES).orderBy("createdAt", "desc").limit(10).get();
+  res.set("Cache-Control", "private, no-store");
+  res.json({ batches: snap.docs.map(doc => {
+    const data = doc.data();
+    const notices = new Map((data.notices || []).map(n => [n.email, n]));
+    return { id: doc.id, label: data.label || "", createdBy: data.createdBy || "",
+      createdAt: timestampToMs(data.createdAt) || null,
+      readers: (data.readers || []).map(r => ({ email: r.email, count: r.count,
+        emailStatus: notices.get(r.email)?.status || "unknown" })) };
+  }) });
+});
+
+// Send the notice again only to readers in one batch whose email did not go out.
+app.post(getBoth("/readAssignments/resend"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(normalizeText(req.body?.batchId) || "-");
+  const claimed = await db.runTransaction(async tx => {
+    const snap = await tx.get(batchRef);
+    if (!snap.exists) return null;
+    const data = snap.data();
+    const notices = new Map((data.notices || []).map(n => [n.email, n]));
+    const due = (data.readers || []).filter(r => !["sent", "queued", "sending"].includes(notices.get(r.email)?.status));
+    for (const r of due) notices.set(r.email, { ...(notices.get(r.email) || {}), email: r.email, assigned: r.count, status: "sending" });
+    if (due.length) tx.update(batchRef, { notices: [...notices.values()] });
+    return { data, due };
+  });
+  if (!claimed) return res.status(404).json({ error: "not_found" });
+  const accounts = await staffAccountsByEmail();
+  const results = [];
+  for (const reader of claimed.due) {
+    const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.count);
+    results.push({ email: reader.email, assigned: reader.count,
+      ...(await sendReadAssignmentNotice(reader.email, { label: claimed.data.label, addedCount: reader.count, openCount: Math.max(openCount, reader.count) })) });
+  }
+  if (results.length) {
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(batchRef);
+      const notices = new Map((snap.data().notices || []).map(n => [n.email, n]));
+      for (const r of results) notices.set(r.email, { ...notices.get(r.email), ...r, resentAt: Date.now() });
+      tx.update(batchRef, { notices: [...notices.values()] });
+    });
+  }
+  res.json({ ok: true, resent: results });
+});
+
 app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
