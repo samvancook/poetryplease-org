@@ -1,0 +1,40 @@
+{
+ "note": "Dec 1 2026 (Sam: 'Fix the broken links'). Quote images whose imageUrl is a Drive page, not an image; reattach-originals saves the Drive file as an upload and points imageUrl at it (old URL kept in imageUrlBeforeRestore). The Nov 15 plan (graphic-reattach-plan-2026-11-15.json) is done.",
+ "items": [
+  {
+   "id": "ACHK-QI-AGE-41-BOULDER-CO-2",
+   "driveFileId": "12GbRWrZwG3G4R0IBcH2vk4je1iIndKrd",
+   "expectImageUrl": "https://drive.google.com/file/d/12GbRWrZwG3G4R0IBcH2vk4je1iIndKrd/view?usp=drivesdk"
+  },
+  {
+   "id": "LABC-QI-KILLMONGER-MADE-ME-GROW-MY-HAIR-SO-I-MAKE-YOU-A-PROMISE",
+   "driveFileId": "1VkZsyasWXFOgNv8T2QWjOSYNROKVw7Hg",
+   "expectImageUrl": "https://drive.google.com/file/d/1VkZsyasWXFOgNv8T2QWjOSYNROKVw7Hg/view?usp=drivesdk"
+  },
+  {
+   "id": "LABC-QI-MY-EX-USED-TO-SAY-I-WAS-THEIR-FAVORITE-PIANO-V2",
+   "driveFileId": "1FCiUztVgsa3lznYizsMAZjXUOqCjfYME",
+   "expectImageUrl": "https://drive.google.com/file/d/1FCiUztVgsa3lznYizsMAZjXUOqCjfYME/view?usp=drivesdk"
+  },
+  {
+   "id": "LABC-QI-THE-PLANTAIN-SPEAKS-OF-THE-MOST-IMPORTANT-LESSONS-MY-TATA-CAROL-EVER-TAUGHT-ME",
+   "driveFileId": "1TNpxjcQ9D1n1W5EDoVMKcextBBGtmSVI",
+   "expectImageUrl": "https://drive.google.com/file/d/1TNpxjcQ9D1n1W5EDoVMKcextBBGtmSVI/view?usp=drivesdk"
+  },
+  {
+   "id": "LABC-QI-THEY-HE",
+   "driveFileId": "1Dp0QchifL9I6kE419N29bYNaxXMcjwQu",
+   "expectImageUrl": "https://drive.google.com/file/d/1Dp0QchifL9I6kE419N29bYNaxXMcjwQu/view?usp=drivesdk"
+  },
+  {
+   "id": "CLAM-QI-GHOST-STORY-V2",
+   "driveFileId": "1JFDWDl0-JJ-Na8P0Zf3WMtIJ8gqDI7D9",
+   "expectImageUrl": "https://drive.google.com/file/d/1JFDWDl0-JJ-Na8P0Zf3WMtIJ8gqDI7D9/view?usp=drivesdk"
+  },
+  {
+   "id": "ROADS-QI-NORTH-OF-OMAHA-2AM",
+   "driveFileId": "1NV7UcMatJRopteZcRG6NtK0I8oSSQPnt",
+   "expectImageUrl": "https://drive.google.com/file/d/1NV7UcMatJRopteZcRG6NtK0I8oSSQPnt/view?usp=drivesdk"
+  }
+ ]
+}

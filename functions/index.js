@@ -25,7 +25,7 @@ import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
 import { shouldRefreshFeedAfterPreview, ensureDisplayPreview, graphicImageUrl, needsDisplayPreview, summarizeDisplayPreviews, DISPLAY_PREVIEW_STATUS_FIELDS } from "./display-preview.js";
-import { restoreGraphicOriginal, reattachGraphicOriginal, RESTORE_MAX_ITEMS } from "./restore-graphic-original.js";
+import { restoreGraphicOriginal, reattachGraphicOriginal, relinkContentMedia, RESTORE_MAX_ITEMS } from "./restore-graphic-original.js";
 import { retitleGraphic, validRetitleItem, RETITLE_MAX_ITEMS } from "./graphic-retitle.js";
 import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graphic-title-fix.js";
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
@@ -11066,6 +11066,56 @@ app.post(getBoth("/internal/displayPreviews/reattachOriginals"), async (req, res
     }
   }
   console.log(JSON.stringify({ event: "reattach_graphic_originals", dryRun, results }));
+  res.json({ dryRun, results });
+});
+
+// Points records whose media link visitors can't load at the same file's
+// public bucket URL (see relinkContentMedia). The plan lives in docs/handoffs;
+// the old link is kept on each record in relinkedFrom.
+const RELINK_MAX_ITEMS = 25;
+const relinkDeps = {
+  findContent: async (id) => {
+    // A feed id can hold "/" (some INT file names do), which is not a valid
+    // document id; those records are found by their imageId field instead.
+    for (const collection of [COLLECTIONS.graphics, COLLECTIONS.videos]) {
+      if (id.includes("/")) continue;
+      const snap = await db.collection(collection).doc(id).get();
+      if (snap.exists) return { collection, docId: snap.id, data: snap.data() || {} };
+    }
+    for (const collection of [COLLECTIONS.graphics, COLLECTIONS.videos]) {
+      const match = await db.collection(collection).where("imageId", "==", id).limit(2).get();
+      if (match.size === 1) return { collection, docId: match.docs[0].id, data: match.docs[0].data() || {} };
+    }
+    return null;
+  },
+  headObject: async (bucketName, name) => {
+    const file = storage.bucket(bucketName).file(name);
+    const [exists] = await file.exists();
+    if (!exists) return null;
+    const [meta] = await file.getMetadata();
+    return { contentType: meta.contentType || "" };
+  },
+  updateContent: (collection, docId, patch) => db.collection(collection).doc(docId).update(patch),
+  now: () => Date.now(),
+};
+app.post(getBoth("/internal/displayPreviews/relinkMedia"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  const validUrl = (v) => typeof v === "string" && v.startsWith("https://") && v.length <= 2048;
+  if (!items.length || items.length > RELINK_MAX_ITEMS || items.some((item) => !item || typeof item.id !== "string"
+    || !item.id || item.id.length > 300 || !validUrl(item.expectUrl) || !validUrl(item.newUrl))) {
+    return res.status(400).json({ error: "invalid_items", maxItems: RELINK_MAX_ITEMS });
+  }
+  const dryRun = req.body?.dryRun === true;
+  const results = [];
+  for (const item of items) {
+    try {
+      results.push(await relinkContentMedia(item, relinkDeps, { dryRun }));
+    } catch (err) {
+      results.push({ id: item.id, status: "failed", error: String(err?.message || err).slice(0, 200) });
+    }
+  }
+  console.log(JSON.stringify({ event: "relink_content_media", dryRun, results }));
   res.json({ dryRun, results });
 });
 

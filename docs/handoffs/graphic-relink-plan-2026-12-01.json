@@ -1,0 +1,317 @@
+{
+ "note": "Dec 1 2026 (Sam: 'Fix the broken links'). Records whose media link visitors can't load, pointed at the same file's public bucket URL by relink-media. Found by a range-GET check of every live image/video link on Nov 30. The old link stays on each record in relinkedFrom.",
+ "items": [
+  {
+   "id": "Meg Ford - In Which The Poet Scream-Sings Rebel Girl & Cries During The Bikini Kill Reunion Show.mp4",
+   "title": "In Which The Poet Scream-Sings Rebel Girl & Cries During The Bikini Kill Reunion Show",
+   "book": "Wild/Hurt",
+   "expectUrl": "https://storage.googleapis.com/poetrypleasebucket/Meg%20Ford%20-%20In%20Which%20The%20Poet%20Scream-Sings%20Rebel%20Girl%20%26%20Cries%20During%20The%20Bikini%20Kill%20Reunion%20Show.mp4",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/Meg%20Ford%20-%20In%20Which%20The%20Poet%20Scream_Sings%20Rebel%20Girl%20%26%20Cries%20During%20The%20Bikini%20Kill%20Reunion%20Show.mp4",
+   "why": "bucket file is named Scream_Sings, not Scream-Sings"
+  },
+  {
+   "id": "TREF - INT - hi-03 - Getting A Phone Call From A Client After A Fight With My Girlfriend.jpg",
+   "title": "Getting A Phone Call From A Client After A Fight With My Girlfriend",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-03%20-%20Getting%20A%20Phone%20Call%20From%20A%20Client%20After%20A%20Fight%20With%20My%20Girlfriend.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-03%20-%20Getting%20A%20Phone%20Call%20From%20A%20Client%20After%20A%20Fight%20With%20My%20Girlfriend.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-04 - [Redaction of] An Abandonment Notice on a Foreclosed Home.jpg",
+   "title": "[Redaction of] An Abandonment Notice on a Foreclosed Home",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-04%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-04%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-05 - [Redaction of] An Abandonment Notice on a Foreclosed Home.jpg",
+   "title": "[Redaction of] An Abandonment Notice on a Foreclosed Home",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-05%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-05%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-06 - Contrapuntal of the christian nationalist (or the jurisprudence of justice amy coney barrett).jpg",
+   "title": "Contrapuntal of the christian nationalist (or the jurisprudence of justice amy coney barrett)",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-06%20-%20Contrapuntal%20of%20the%20christian%20nationalist%20(or%20the%20jurisprudence%20of%20justice%20amy%20coney%20barrett).jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-06%20-%20Contrapuntal%20of%20the%20christian%20nationalist%20(or%20the%20jurisprudence%20of%20justice%20amy%20coney%20barrett).jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-07 - Contrapuntal of the christian nationalist (or the jurisprudence of justice amy coney barrett).jpg",
+   "title": "Contrapuntal of the christian nationalist (or the jurisprudence of justice amy coney barrett)",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-07%20-%20Contrapuntal%20of%20the%20christian%20nationalist%20(or%20the%20jurisprudence%20of%20justice%20amy%20coney%20barrett).jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-07%20-%20Contrapuntal%20of%20the%20christian%20nationalist%20(or%20the%20jurisprudence%20of%20justice%20amy%20coney%20barrett).jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-08 - Redaction/ Erasure of the \"Epic of America\".jpg",
+   "title": "Redaction/ Erasure of the \"Epic of America\"",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-08%20-%20Redaction/%20Erasure%20of%20the%20\"Epic%20of%20America\".jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-08%20-%20Redaction%20%20Erasure%20of%20the%20%22Epic%20of%20America%22.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-09 - ...After A Loss In A Midwest Courthouse.jpg",
+   "title": "...After A Loss In A Midwest Courthouse",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-09%20-%20...After%20A%20Loss%20In%20A%20Midwest%20Courthouse.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-09%20-%20...After%20A%20Loss%20In%20A%20Midwest%20Courthouse.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-1 - ...After A Small Victory In A Midwest Courthouse.jpg",
+   "title": "...After A Small Victory In A Midwest Courthouse",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-1%20-%20...After%20A%20Small%20Victory%20In%20A%20Midwest%20Courthouse.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-1%20-%20...After%20A%20Small%20Victory%20In%20A%20Midwest%20Courthouse.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-10 - ...After A Loss In A Midwest Courthouse.jpg",
+   "title": "...After A Loss In A Midwest Courthouse",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-10%20-%20...After%20A%20Loss%20In%20A%20Midwest%20Courthouse.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-10%20-%20...After%20A%20Loss%20In%20A%20Midwest%20Courthouse.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-11 - Constructive Feedback for Supreme Court Justice Samuel Alito.jpg",
+   "title": "Constructive Feedback for Supreme Court Justice Samuel Alito",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-11%20-%20Constructive%20Feedback%20for%20Supreme%20Court%20Justice%20Samuel%20Alito.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-11%20-%20Constructive%20Feedback%20for%20Supreme%20Court%20Justice%20Samuel%20Alito.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-12 - Constructive Feedback for Supreme Court Justice Samuel Alito.jpg",
+   "title": "Constructive Feedback for Supreme Court Justice Samuel Alito",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-12%20-%20Constructive%20Feedback%20for%20Supreme%20Court%20Justice%20Samuel%20Alito.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-12%20-%20Constructive%20Feedback%20for%20Supreme%20Court%20Justice%20Samuel%20Alito.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-13 - On Helping A Neo-Nazi Save His Home.jpg",
+   "title": "On Helping A Neo-Nazi Save His Home",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-13%20-%20On%20Helping%20A%20Neo-Nazi%20Save%20His%20Home.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-13%20-%20On%20Helping%20A%20Neo-Nazi%20Save%20His%20Home.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-14 - On Helping A Neo-Nazi Save His Home.jpg",
+   "title": "On Helping A Neo-Nazi Save His Home",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-14%20-%20On%20Helping%20A%20Neo-Nazi%20Save%20His%20Home.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-14%20-%20On%20Helping%20A%20Neo-Nazi%20Save%20His%20Home.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-15 - Chief Justice Roberts Visits An Inner City School On A Motivational Speaking Tour.jpg",
+   "title": "Chief Justice Roberts Visits An Inner City School On A Motivational Speaking Tour",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-15%20-%20Chief%20Justice%20Roberts%20Visits%20An%20Inner%20City%20School%20On%20A%20Motivational%20Speaking%20Tour.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-15%20-%20Chief%20Justice%20Roberts%20Visits%20An%20Inner%20City%20School%20On%20A%20Motivational%20Speaking%20Tour.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-16 - Chief Justice Roberts Visits An Inner City School On A Motivational Speaking Tour.jpg",
+   "title": "Chief Justice Roberts Visits An Inner City School On A Motivational Speaking Tour",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-16%20-%20Chief%20Justice%20Roberts%20Visits%20An%20Inner%20City%20School%20On%20A%20Motivational%20Speaking%20Tour.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-16%20-%20Chief%20Justice%20Roberts%20Visits%20An%20Inner%20City%20School%20On%20A%20Motivational%20Speaking%20Tour.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-17 - Redaction/Erasure of President Ronald Reagan's 1985 State of The Union Address .jpg",
+   "title": "Redaction/Erasure of President Ronald Reagan's 1985 State of The Union Address",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-17%20-%20Redaction/Erasure%20of%20President%20Ronald%20Reagan's%201985%20State%20of%20The%20Union%20Address%20.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-17%20-%20Redaction%20Erasure%20of%20President%20Ronald%20Reagan%27s%201985%20State%20of%20The%20Union%20Address%20.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-18 - Redaction/Erasure of President Ronald Reagan's 1985 State of The Union Address .jpg",
+   "title": "Redaction/Erasure of President Ronald Reagan's 1985 State of The Union Address",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-18%20-%20Redaction/Erasure%20of%20President%20Ronald%20Reagan's%201985%20State%20of%20The%20Union%20Address%20.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-18%20-%20Redaction%20Erasure%20of%20President%20Ronald%20Reagan%27s%201985%20State%20of%20The%20Union%20Address%20.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-19 - [Written In Real-Time].jpg",
+   "title": "[Written In Real-Time]",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-19%20-%20[Written%20In%20Real-Time].jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-19%20-%20[Written%20In%20Real-Time].jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-2 - ...After A Small Victory In A Midwest Courthouse.jpg",
+   "title": "...After A Small Victory In A Midwest Courthouse",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-2%20-%20...After%20A%20Small%20Victory%20In%20A%20Midwest%20Courthouse.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-2%20-%20...After%20A%20Small%20Victory%20In%20A%20Midwest%20Courthouse.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-20 - [Written In Real-Time].jpg",
+   "title": "[Written In Real-Time]",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-20%20-%20[Written%20In%20Real-Time].jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-20%20-%20[Written%20In%20Real-Time].jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-21 - [Redaction of] An Abandonment Notice on a Foreclosed Home.jpg",
+   "title": "[Redaction of] An Abandonment Notice on a Foreclosed Home",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-21%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-21%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-22 - [Redaction of] An Abandonment Notice on a Foreclosed Home.jpg",
+   "title": "[Redaction of] An Abandonment Notice on a Foreclosed Home",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-22%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-22%20-%20[Redaction%20of]%20An%20Abandonment%20Notice%20on%20a%20Foreclosed%20Home.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-23 - [They] Don't Really Care If You Cry.jpg",
+   "title": "[They] Don't Really Care If You Cry",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-23%20-%20[They]%20Don't%20Really%20Care%20If%20You%20Cry.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-23%20-%20[They]%20Don't%20Really%20Care%20If%20You%20Cry.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-24 - [They] Don't Really Care If You Cry.jpg",
+   "title": "[They] Don't Really Care If You Cry",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-24%20-%20[They]%20Don't%20Really%20Care%20If%20You%20Cry.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-24%20-%20[They]%20Don't%20Really%20Care%20If%20You%20Cry.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-25 - Redaction/ Erasure of the \"Epic of America\".jpg",
+   "title": "Redaction/ Erasure of the \"Epic of America\"",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-25%20-%20Redaction/%20Erasure%20of%20the%20\"Epic%20of%20America\".jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-25%20-%20Redaction%20%20Erasure%20of%20the%20%22Epic%20of%20America%22.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-26 - Redaction/ Erasure of President Bill Clinton's Speech Promoting \"Welfare Reform\".jpg",
+   "title": "Redaction/ Erasure of President Bill Clinton's Speech Promoting \"Welfare Reform\"",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-26%20-%20Redaction/%20Erasure%20of%20President%20Bill%20Clinton's%20Speech%20Promoting%20\"Welfare%20Reform\".jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-26%20-%20Redaction%20%20Erasure%20of%20President%20Bill%20Clinton%27s%20Speech%20Promoting%20%22Welfare%20Reform%22.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-27 - Redaction/ Erasure of President Bill Clinton's Speech Promoting \"Welfare Reform\".jpg",
+   "title": "Redaction/ Erasure of President Bill Clinton's Speech Promoting \"Welfare Reform\"",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-27%20-%20Redaction/%20Erasure%20of%20President%20Bill%20Clinton's%20Speech%20Promoting%20\"Welfare%20Reform\".jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-27%20-%20Redaction%20%20Erasure%20of%20President%20Bill%20Clinton%27s%20Speech%20Promoting%20%22Welfare%20Reform%22.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-28 - Gentrified Contrapuntal.jpg",
+   "title": "Gentrified Contrapuntal",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-28%20-%20Gentrified%20Contrapuntal.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-28%20-%20Gentrified%20Contrapuntal.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-29 - Gentrified Contrapuntal.jpg",
+   "title": "Gentrified Contrapuntal",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-29%20-%20Gentrified%20Contrapuntal.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-29%20-%20Gentrified%20Contrapuntal.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-30 - Weird, Zany, And Hilarious Laws!.jpg",
+   "title": "Weird, Zany, And Hilarious Laws!",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-30%20-%20Weird%2C%20Zany%2C%20And%20Hilarious%20Laws!.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-30%20-%20Weird%2C%20Zany%2C%20And%20Hilarious%20Laws!.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-31 - Weird, Zany, And Hilarious Laws!.jpg",
+   "title": "Weird, Zany, And Hilarious Laws!",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-31%20-%20Weird%2C%20Zany%2C%20And%20Hilarious%20Laws!.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-31%20-%20Weird%2C%20Zany%2C%20And%20Hilarious%20Laws!.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-32 - Capitalism of The Art Of The Actuary or Real Pimps.jpg",
+   "title": "Capitalism of The Art Of The Actuary or Real Pimps",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-32%20-%20Capitalism%20of%20The%20Art%20Of%20The%20Actuary%20or%20Real%20Pimps.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-32%20-%20Capitalism%20of%20The%20Art%20Of%20The%20Actuary%20or%20Real%20Pimps.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-33 - Capitalism of The Art Of The Actuary or Real Pimps.jpg",
+   "title": "Capitalism of The Art Of The Actuary or Real Pimps",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-33%20-%20Capitalism%20of%20The%20Art%20Of%20The%20Actuary%20or%20Real%20Pimps.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-33%20-%20Capitalism%20of%20The%20Art%20Of%20The%20Actuary%20or%20Real%20Pimps.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-34 - Transcript of the Chick-fil-a Cow Mascot's Testimony Before A War Criminal.jpg",
+   "title": "Transcript of the Chick-fil-a Cow Mascot's Testimony Before A War Criminal",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-34%20-%20Transcript%20of%20the%20Chick-fil-a%20Cow%20Mascot's%20Testimony%20Before%20A%20War%20Criminal.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-34%20-%20Transcript%20of%20the%20Chick-fil-a%20Cow%20Mascot's%20Testimony%20Before%20A%20War%20Criminal.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-35 - Transcript of the Chick-fil-a Cow Mascot's Testimony Before A War Criminal.jpg",
+   "title": "Transcript of the Chick-fil-a Cow Mascot's Testimony Before A War Criminal",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-35%20-%20Transcript%20of%20the%20Chick-fil-a%20Cow%20Mascot's%20Testimony%20Before%20A%20War%20Criminal.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-35%20-%20Transcript%20of%20the%20Chick-fil-a%20Cow%20Mascot's%20Testimony%20Before%20A%20War%20Criminal.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-36 - Redaction/ Erasure of Brett Kavanaugh's Testimony To The Senate.jpg",
+   "title": "Redaction/ Erasure of Brett Kavanaugh's Testimony To The Senate",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-36%20-%20Redaction/%20Erasure%20of%20Brett%20Kavanaugh's%20Testimony%20To%20The%20Senate.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-36%20-%20Redaction%20%20Erasure%20of%20Brett%20Kavanaugh%27s%20Testimony%20To%20The%20Senate.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-37 - Getting A Phone Call From A Client After A Fight With My Girlfriend.jpg",
+   "title": "Getting A Phone Call From A Client After A Fight With My Girlfriend",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-37%20-%20Getting%20A%20Phone%20Call%20From%20A%20Client%20After%20A%20Fight%20With%20My%20Girlfriend.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-37%20-%20Getting%20A%20Phone%20Call%20From%20A%20Client%20After%20A%20Fight%20With%20My%20Girlfriend.jpg",
+   "why": "same file, public address (old link needs a Google sign-in)"
+  },
+  {
+   "id": "TREF - INT - hi-38 - Redaction/ Erasure of Brett Kavanaugh's Testimony To The Senate.jpg",
+   "title": "Redaction/ Erasure of Brett Kavanaugh's Testimony To The Senate",
+   "book": "The Rent EATS First",
+   "expectUrl": "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-38%20-%20Redaction/%20Erasure%20of%20Brett%20Kavanaugh's%20Testimony%20To%20The%20Senate.jpg",
+   "newUrl": "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-38%20-%20Redaction%20%20Erasure%20of%20Brett%20Kavanaugh%27s%20Testimony%20To%20The%20Senate.jpg",
+   "why": "bucket file name has no '/' (old link needs a Google sign-in)"
+  }
+ ]
+}
