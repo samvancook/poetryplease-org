@@ -26,13 +26,16 @@ export function nextCatalog(catalog) {
 }
 
 // "Top books": the anchor tier from the Calendar Command Center backlist tier
-// refresh (button-calendar-command-center docs/backlist-history-refresh-2026-10-02.md,
-// approved Oct 9-10 per the Dec 1 hand back). Command Center owns tiers; update
-// this list from there, never by judgement here.
+// refresh (button-calendar-command-center docs/backlist-history-refresh-2026-10-02.md):
+// the three unchanged anchors plus the twelve new anchors (handoff item 2.1, which
+// the Dec 1 hand back records as approved Oct 9-10). The Future is left out: the
+// Oct 11 limited-edition fold moved it to soft. The 19 tier moves from 2021-22
+// history (Oct 11) live only in Command Center project files and are not reflected.
+// Command Center owns tiers; update this list from there, never by judgement here.
 export const TOP_BOOKS = Object.freeze([
   "Wild/Hurt", "Shapeshifter", "Forgotten Necessities",
   "Helium", "I'll Fly Away", "Forgive Yourself These Tiny Acts of Self Destruction",
-  "You Better Be Lightning", "What I Learned from the Trees", "Afterwards", "The Future",
+  "You Better Be Lightning", "What I Learned from the Trees", "Afterwards",
   "Swallowtail", "BUTCHER", "Excuse Me As I Kiss The Sky", "Sweet, Young, & Worried",
   "If My Body Could Speak", "Nothing Is Okay",
 ]);
