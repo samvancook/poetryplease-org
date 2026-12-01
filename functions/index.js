@@ -33,6 +33,7 @@ import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
 // Firebase Admin v12 (modular)
@@ -6545,6 +6546,271 @@ app.get(getBoth("/staffReviewQueue"), async (req, res) => {
     }) });
 });
 
+
+/** ====== ASSIGNED READS (staff) ====== */
+// A bucket (catalogs) of items under five votes, split across staff readers.
+// Each readAssignments doc is one reader's share from one assign action.
+const READ_ASSIGNMENTS = "readAssignments";
+const READ_ASSIGNMENT_BATCHES = "readAssignmentBatches";
+
+async function staffAccountsByEmail() {
+  const users = await db.collection(COLLECTIONS.users).select("roles", "email", "status", "automaticTeamAccess").get();
+  const accounts = new Map();
+  for (const doc of users.docs) {
+    const user = doc.data();
+    const email = normalizeKey(user.email);
+    if (!email || user.status === "disabled") continue;
+    const roles = resolveRoles(user.roles, user.email, { automaticTeamAccess: user.automaticTeamAccess !== false });
+    if (!roles.some(role => role === "team" || role === "admin")) continue;
+    accounts.set(email, { uid: doc.id, email });
+  }
+  return accounts;
+}
+
+async function votedIdsForReader(account) {
+  const sets = await Promise.all(uniq([account.email, account.uid].filter(Boolean)).map(id => getUniqueVotedImageIdsByUser(id)));
+  return new Set(sets.flatMap(set => [...set].map(normalizeKey)));
+}
+
+function lowerRatings(ratings) {
+  return Object.fromEntries(Object.entries(ratings || {}).map(([id, value]) => [normalizeKey(id), value]));
+}
+
+async function readAssignmentLiveItems() {
+  const [items, flags] = await Promise.all([getAllContentCached(), getFlaggedContentIds()]);
+  // Staff readers can see full poems, so they stay in the bucket.
+  return excludeBrokenContent(excludeFlaggedContent(items, flags));
+}
+
+async function loadReadAssignments() {
+  const snap = await db.collection(READ_ASSIGNMENTS).get();
+  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+}
+
+// Open reads already waiting, per item and per reader.
+function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds) {
+  const pendingByItem = new Map();
+  const heldByEmail = new Map();
+  for (const doc of assignments) {
+    const voted = votedByEmail.get(doc.email);
+    for (const itemId of doc.itemIds || []) {
+      const id = normalizeKey(itemId);
+      if (!heldByEmail.has(doc.email)) heldByEmail.set(doc.email, new Set());
+      heldByEmail.get(doc.email).add(id);
+      if (voted && readStatus(id, { votedIds: voted, ratings, liveIds }) !== "open") continue;
+      if (!voted && (!liveIds.has(id) || Number(ratings[id]?.total || 0) >= READ_ASSIGNMENT_TARGET)) continue;
+      pendingByItem.set(id, (pendingByItem.get(id) || 0) + 1);
+    }
+  }
+  return { pendingByItem, heldByEmail };
+}
+
+async function buildReadAssignmentPreview(body) {
+  const catalogs = uniq((Array.isArray(body?.catalogs) ? body.catalogs : []).map(normalizeText).filter(Boolean));
+  const emails = normalizeEmailList(body?.emails).slice(0, READ_ASSIGNMENT_MAX_READERS);
+  const cap = Math.max(0, Math.min(Number(body?.cap) || 0, 5000));
+  if (!catalogs.length) return { error: "pick_a_catalog" };
+  const [items, ratingsRaw, accounts, assignments] = await Promise.all([
+    readAssignmentLiveItems(), getRatingsSummaryCached(), staffAccountsByEmail(), loadReadAssignments(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const readers = emails.filter(email => accounts.has(email));
+  const notStaff = emails.filter(email => !accounts.has(email));
+  const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
+  const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
+  const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds);
+  const bucket = readBucketItems(items, ratingsRaw, { catalogs, catalogMatches: matchesCatalogFilterValue, pendingByItem });
+  const plan = planReadAssignments(bucket, readers.map(email => ({ email,
+    votedIds: votedByEmail.get(email) || new Set(), heldIds: heldByEmail.get(email) || new Set() })), { cap });
+  const byCatalog = catalogs.map(catalog => {
+    const rows = bucket.filter(row => row.catalog === catalog);
+    return { catalog, items: rows.length, readsNeeded: rows.reduce((sum, row) => sum + row.needed, 0),
+      alreadyAssigned: rows.reduce((sum, row) => sum + row.pending, 0) };
+  });
+  return { catalogs, cap, notStaff, byCatalog, plan, digest: planDigest(plan),
+    readsNeeded: bucket.reduce((sum, row) => sum + row.needed, 0), bucketItems: bucket.length };
+}
+
+app.get(getBoth("/readAssignments/options"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const [items, accounts] = await Promise.all([readAssignmentLiveItems(), staffAccountsByEmail()]);
+  const current = staffReviewSeason().catalog;
+  res.set("Cache-Control", "private, no-store");
+  res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
+    staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
+});
+
+app.post(getBoth("/readAssignments/preview"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const preview = await buildReadAssignmentPreview(req.body);
+  if (preview.error) return res.status(400).json(preview);
+  res.set("Cache-Control", "private, no-store");
+  res.json(preview);
+});
+
+async function sendReadAssignmentNotice(email, { label, addedCount, openCount }) {
+  const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
+  if (!apiKey) return { status: "not_sent", error: "mail_not_configured" };
+  try {
+    const delivery = await sendAuthorInviteWithMandrill({ apiKey, email,
+      fromEmail: CONTEST_MAIL_IDENTITY.fromEmail, fromName: "Poetry Please",
+      replyTo: CONTEST_MAIL_IDENTITY.replyTo, tag: "poetry-please-read-assignment",
+      message: buildReadAssignmentMessage({ label, addedCount, openCount }) });
+    return { status: delivery.status };
+  } catch (error) {
+    console.warn("read_assignment_notice_failed", { email, error: error?.message || error });
+    return { status: "not_sent", error: "send_failed" };
+  }
+}
+
+async function openReadsFor(email, accounts) {
+  const account = accounts.get(email);
+  if (!account) return 0;
+  const [docs, voted, ratingsRaw, items] = await Promise.all([
+    db.collection(READ_ASSIGNMENTS).where("email", "==", email).get(),
+    votedIdsForReader(account), getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+  return summarizeReader(ids, { votedIds: voted, ratings, liveIds }).open;
+}
+
+app.post(getBoth("/readAssignments/commit"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const preview = await buildReadAssignmentPreview(req.body);
+  if (preview.error) return res.status(400).json(preview);
+  if (normalizeText(req.body?.digest) !== preview.digest) {
+    return res.status(409).json({ error: "plan_changed", preview });
+  }
+  const shares = preview.plan.readers.filter(reader => reader.itemIds.length);
+  if (!shares.length) return res.status(400).json({ error: "nothing_to_assign", preview });
+  const label = preview.catalogs.join(" + ");
+  const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(preview.digest);
+  const created = await db.runTransaction(async tx => {
+    if ((await tx.get(batchRef)).exists) return false;
+    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, createdBy: ctx.decoded.email,
+      createdAt: FieldValue.serverTimestamp(), readers: shares.map(r => ({ email: r.email, count: r.itemIds.length })) });
+    for (const reader of shares) {
+      tx.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: preview.digest, email: reader.email,
+        itemIds: reader.itemIds, catalogs: preview.catalogs, label, createdBy: ctx.decoded.email,
+        createdAt: FieldValue.serverTimestamp() });
+    }
+    return true;
+  });
+  if (!created) return res.status(409).json({ error: "already_assigned" });
+  const accounts = await staffAccountsByEmail();
+  const notices = [];
+  for (const reader of shares) {
+    const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.itemIds.length);
+    notices.push({ email: reader.email, assigned: reader.itemIds.length,
+      ...(await sendReadAssignmentNotice(reader.email, { label, addedCount: reader.itemIds.length, openCount: Math.max(openCount, reader.itemIds.length) })) });
+  }
+  await batchRef.update({ notices, noticesAt: FieldValue.serverTimestamp() }).catch(() => {});
+  res.json({ ok: true, label, notices, unplaced: preview.plan.unplaced });
+});
+
+app.get(getBoth("/readAssignments/progress"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const [assignments, accounts, ratingsRaw, items] = await Promise.all([
+    loadReadAssignments(), staffAccountsByEmail(), getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const byEmail = new Map();
+  for (const doc of assignments) {
+    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set() });
+    for (const id of doc.itemIds || []) byEmail.get(doc.email).ids.add(normalizeKey(id));
+    if (doc.label) byEmail.get(doc.email).labels.add(doc.label);
+  }
+  const readers = [];
+  for (const [email, entry] of byEmail) {
+    const account = accounts.get(email);
+    const votedIds = account ? await votedIdsForReader(account) : new Set();
+    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds });
+    readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts });
+  }
+  readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
+  res.set("Cache-Control", "private, no-store");
+  res.json({ target: READ_ASSIGNMENT_TARGET, readers });
+});
+
+// Hand a reader's open reads to someone else (skipping ones they voted on or hold).
+app.post(getBoth("/readAssignments/move"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const from = normalizeEmailList(req.body?.from)[0];
+  const to = normalizeEmailList(req.body?.to)[0];
+  if (!from || !to || from === to) return res.status(400).json({ error: "pick_two_readers" });
+  const accounts = await staffAccountsByEmail();
+  if (!accounts.has(to)) return res.status(400).json({ error: "not_staff", email: to });
+  const [fromDocs, toDocs, ratingsRaw, items] = await Promise.all([
+    db.collection(READ_ASSIGNMENTS).where("email", "==", from).get(),
+    db.collection(READ_ASSIGNMENTS).where("email", "==", to).get(),
+    getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const fromVoted = accounts.has(from) ? await votedIdsForReader(accounts.get(from)) : new Set();
+  const toVoted = await votedIdsForReader(accounts.get(to));
+  const toHeld = new Set(toDocs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+  const moved = [];
+  const kept = [];
+  for (const doc of fromDocs.docs) {
+    for (const itemId of doc.get("itemIds") || []) {
+      const id = normalizeKey(itemId);
+      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds }) !== "open") continue;
+      if (toVoted.has(id) || toHeld.has(id) || moved.some(m => m.id === id)) { kept.push(itemId); continue; }
+      moved.push({ id, itemId, doc: doc.ref });
+    }
+  }
+  if (!moved.length) return res.json({ ok: true, moved: 0, kept: kept.length });
+  const label = uniq(fromDocs.docs.map(doc => doc.get("label")).filter(Boolean)).join(", ");
+  const batch = db.batch();
+  for (const ref of uniq(moved.map(m => m.doc.path))) {
+    const itemIds = moved.filter(m => m.doc.path === ref).map(m => m.itemId);
+    batch.update(db.doc(ref), { itemIds: FieldValue.arrayRemove(...itemIds),
+      movedOut: FieldValue.arrayUnion(...itemIds), updatedAt: FieldValue.serverTimestamp() });
+  }
+  batch.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: "moved", email: to, itemIds: moved.map(m => m.itemId),
+    movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
+  await batch.commit();
+  const openCount = await openReadsFor(to, accounts).catch(() => moved.length);
+  const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length) });
+  res.json({ ok: true, moved: moved.length, kept: kept.length, notice });
+});
+
+// The signed-in reader's open assigned reads, with what the reader needs to show them.
+app.get(getBoth("/readAssignments/mine"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["team", "admin"]);
+  if (!ctx) return;
+  const email = normalizeKey(ctx.decoded.email);
+  const [docs, ratingsRaw, items] = await Promise.all([
+    db.collection(READ_ASSIGNMENTS).where("email", "==", email).get(),
+    getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const byId = new Map(items.map(item => [normalizeKey(item.imageId), item]));
+  const liveIds = new Set(byId.keys());
+  const votedIds = await votedIdsForReader({ email, uid: ctx.decoded.uid });
+  const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds });
+  res.set("Cache-Control", "private, no-store");
+  res.json({ email, target: READ_ASSIGNMENT_TARGET, ...counts,
+    labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)),
+    items: openIds.map(id => {
+      const [author, title, book, imageId, mediaUrl, bookLink, releaseCatalog, type, excerpt, youtubeId] = mapToArr(byId.get(id));
+      const item = byId.get(id);
+      return { id: imageId, author, title, book, mediaUrl, releaseCatalog, type, excerpt, youtubeId,
+        previewUrl: item.displayPreviewUrl || "", cards: (Array.isArray(item.assetSet) ? item.assetSet : []).map(card => card?.assetPreviewUrl || card?.assetUrl).filter(Boolean),
+        votes: Number(ratings[id]?.total || 0) };
+    }) });
+});
 app.get(getBoth("/scoreboard"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
   if (!ctx) return;

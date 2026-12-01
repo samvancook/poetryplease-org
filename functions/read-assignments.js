@@ -1,0 +1,130 @@
+// Assigned staff reads for a bucket of Poetry Please content (for example the
+// current and next catalogs). Modeled on the contest Finals assign form: list
+// emails, the reads an item still needs are split across them, nobody gets an
+// item they already voted on, and the admin sees a preview before anything is
+// saved or emailed. Assignments are advisory: any vote counts, and an item
+// that reaches the target from other votes drops out of everyone's queue.
+
+import { createHash } from "node:crypto";
+
+export const READ_ASSIGNMENT_TARGET = 5;
+export const READ_ASSIGNMENT_MAX_READERS = 20;
+export const READ_ASSIGNMENT_URL = "https://poetryplease.org/my-reads.html";
+
+const key = (value) => String(value ?? "").trim().toLowerCase();
+
+export function normalizeEmailList(value) {
+  const list = Array.isArray(value) ? value : String(value || "").split(/[\s,;]+/);
+  return [...new Set(list.map(key).filter((email) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)))];
+}
+
+// Next season after a "Fall 2026" / "Spring 2027" label.
+export function nextCatalog(catalog) {
+  const match = /^(Spring|Fall)\s+(\d{4})$/.exec(String(catalog || "").trim());
+  if (!match) return "";
+  return match[1] === "Fall" ? `Spring ${Number(match[2]) + 1}` : `Fall ${match[2]}`;
+}
+
+// Items in the chosen catalogs that have fewer than `target` votes.
+// `ratings` is the ratings summary ({ [imageId]: { total } }).
+// `pendingByItem` maps item id -> number of open assigned reads already waiting.
+export function readBucketItems(items, ratings, { catalogs, target = READ_ASSIGNMENT_TARGET, catalogMatches, pendingByItem = new Map() }) {
+  const lowerRatings = new Map(Object.entries(ratings || {}).map(([id, value]) => [key(id), value]));
+  const rows = [];
+  const seen = new Set();
+  for (const item of items) {
+    const id = key(item.imageId);
+    if (!id || seen.has(id)) continue;
+    const catalog = catalogs.find((value) => catalogMatches(item.releaseCatalog, value));
+    if (!catalog) continue;
+    const type = String(item.imageType || "").trim().toUpperCase();
+    if (type === "BC") continue; // book covers are not read for votes
+    seen.add(id);
+    const votes = Number(lowerRatings.get(id)?.total || 0);
+    if (votes >= target) continue;
+    const pending = pendingByItem.get(id) || 0;
+    rows.push({ id: item.imageId, key: id, type, title: item.title || "", author: item.author || "",
+      book: item.book || "", catalog, votes, pending, needed: Math.max(0, target - votes - pending) });
+  }
+  rows.sort((a, b) => a.votes - b.votes || catalogs.indexOf(a.catalog) - catalogs.indexOf(b.catalog)
+    || a.book.localeCompare(b.book) || a.title.localeCompare(b.title) || a.key.localeCompare(b.key));
+  return rows;
+}
+
+// Split the reads each item still needs across the readers. Each reader gets
+// at most one read of an item, never one they voted on or already hold, and
+// the work stays as even as possible. `cap` limits each reader's new reads.
+// readers: [{ email, votedIds: Set<lowercase id>, heldIds: Set<lowercase id> }]
+export function planReadAssignments(bucket, readers, { cap = 0 } = {}) {
+  const limit = Number(cap) > 0 ? Math.floor(Number(cap)) : Infinity;
+  const plan = readers.map((reader) => ({ email: reader.email, itemIds: [] }));
+  let unplaced = 0;
+  let unplacedItems = 0;
+  for (const row of bucket) {
+    let placed = 0;
+    for (let slot = 0; slot < row.needed; slot++) {
+      let best = -1;
+      for (let i = 0; i < readers.length; i++) {
+        const reader = readers[i];
+        if (plan[i].itemIds.length >= limit) continue;
+        if (reader.votedIds.has(row.key) || reader.heldIds.has(row.key)) continue;
+        if (plan[i].itemIds.includes(row.id)) continue;
+        if (best === -1 || plan[i].itemIds.length < plan[best].itemIds.length) best = i;
+      }
+      if (best === -1) break;
+      plan[best].itemIds.push(row.id);
+      placed++;
+    }
+    if (placed < row.needed) {
+      unplaced += row.needed - placed;
+      unplacedItems++;
+    }
+  }
+  return { readers: plan, unplaced, unplacedItems,
+    assigned: plan.reduce((sum, reader) => sum + reader.itemIds.length, 0) };
+}
+
+export function planDigest(plan) {
+  return createHash("sha256").update(JSON.stringify(plan.readers.map((r) => [r.email, r.itemIds]))).digest("hex").slice(0, 32);
+}
+
+// Where one assigned read stands now.
+export function readStatus(itemId, { votedIds, ratings, target = READ_ASSIGNMENT_TARGET, liveIds }) {
+  const id = key(itemId);
+  if (votedIds.has(id)) return "done";
+  if (liveIds && !liveIds.has(id)) return "gone"; // retired, flagged or broken since
+  const votes = Number(ratings?.[id]?.total || 0);
+  return votes >= target ? "covered" : "open";
+}
+
+export function summarizeReader(itemIds, context) {
+  const counts = { assigned: itemIds.length, done: 0, open: 0, covered: 0, gone: 0 };
+  const open = [];
+  for (const id of itemIds) {
+    const status = readStatus(id, context);
+    counts[status]++;
+    if (status === "open") open.push(id);
+  }
+  return { ...counts, openIds: open };
+}
+
+export function buildReadAssignmentMessage({ label, addedCount, openCount, url = READ_ASSIGNMENT_URL }) {
+  const plural = (n) => `${n} read${n === 1 ? "" : "s"}`;
+  return {
+    subject: `Poetry Please: ${plural(addedCount)} assigned to you${label ? ` (${label})` : ""}`,
+    text: [
+      "Hi,",
+      "",
+      `You have ${plural(addedCount)} newly assigned in Poetry Please${label ? ` from ${label}` : ""}.`,
+      ...(openCount > addedCount ? ["", `With earlier assignments, ${plural(openCount)} are waiting for you.`] : []),
+      "",
+      "Open your reads, look at each piece and vote the way you normally would. Anything you've already voted on is skipped, and items that reach five votes from other readers drop out on their own.",
+      "",
+      url,
+      "",
+      "Sign in with this email address.",
+      "",
+      "Button Poetry",
+    ].join("\n"),
+  };
+}

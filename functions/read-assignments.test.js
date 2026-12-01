@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+
+const matches = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+const items = [
+  { imageId: "A", releaseCatalog: "Fall 2026", imageType: "QI", book: "Roads", title: "a" },
+  { imageId: "B", releaseCatalog: "Fall 2026", imageType: "INT", book: "Roads", title: "b" },
+  { imageId: "C", releaseCatalog: "Spring 2027", imageType: "EXC", book: "Worm Girl", title: "c" },
+  { imageId: "D", releaseCatalog: "Fall 2025", imageType: "QI", book: "Old", title: "d" },
+  { imageId: "E", releaseCatalog: "Fall 2026", imageType: "BC", book: "Roads", title: "cover" },
+  { imageId: "F", releaseCatalog: "Fall 2026", imageType: "QI", book: "Roads", title: "full" },
+];
+const ratings = { a: { total: 4 }, B: { total: 0 }, c: { total: 2 }, f: { total: 5 } };
+
+test("emails and seasons", () => {
+  assert.deepEqual(normalizeEmailList("X@b.com, y@b.com;x@b.com bad"), ["x@b.com", "y@b.com"]);
+  assert.equal(nextCatalog("Fall 2026"), "Spring 2027");
+  assert.equal(nextCatalog("Spring 2027"), "Fall 2027");
+  assert.equal(nextCatalog("Contest"), "");
+});
+
+test("bucket keeps chosen catalogs under the target, fewest votes first", () => {
+  const bucket = readBucketItems(items, ratings, { catalogs: ["Fall 2026", "Spring 2027"], catalogMatches: matches,
+    pendingByItem: new Map([["c", 1]]) });
+  assert.deepEqual(bucket.map(r => [r.id, r.votes, r.needed]), [["B", 0, 5], ["C", 2, 2], ["A", 4, 1]]);
+});
+
+test("plan splits evenly, one read per reader per item, skipping voted and held items", () => {
+  const bucket = readBucketItems(items, ratings, { catalogs: ["Fall 2026", "Spring 2027"], catalogMatches: matches });
+  const readers = [
+    { email: "p@x.com", votedIds: new Set(["a"]), heldIds: new Set() },
+    { email: "q@x.com", votedIds: new Set(), heldIds: new Set(["c"]) },
+    { email: "r@x.com", votedIds: new Set(), heldIds: new Set() },
+  ];
+  const plan = planReadAssignments(bucket, readers);
+  const by = Object.fromEntries(plan.readers.map(r => [r.email, r.itemIds]));
+  for (const ids of Object.values(by)) assert.equal(new Set(ids).size, ids.length);
+  assert.ok(!by["p@x.com"].includes("A"));
+  assert.ok(!by["q@x.com"].includes("C"));
+  // B needs 5 but only 3 readers; C needs 3 but q holds it.
+  assert.equal(plan.assigned, 3 + 2 + 1);
+  assert.equal(plan.unplaced, 2 + 1);
+  const counts = plan.readers.map(r => r.itemIds.length).sort();
+  assert.ok(counts[2] - counts[0] <= 1);
+  assert.equal(planDigest(plan), planDigest(planReadAssignments(bucket, readers)));
+});
+
+test("cap limits each reader", () => {
+  const bucket = readBucketItems(items, ratings, { catalogs: ["Fall 2026", "Spring 2027"], catalogMatches: matches });
+  const plan = planReadAssignments(bucket, [{ email: "p@x.com", votedIds: new Set(), heldIds: new Set() }], { cap: 2 });
+  assert.deepEqual(plan.readers[0].itemIds, ["B", "C"]);
+});
+
+test("status: done, covered by others, gone, open", () => {
+  const context = { votedIds: new Set(["a"]), ratings: { b: { total: 5 }, c: { total: 1 } }, liveIds: new Set(["a", "b", "c"]) };
+  assert.equal(readStatus("A", context), "done");
+  assert.equal(readStatus("B", context), "covered");
+  assert.equal(readStatus("C", context), "open");
+  assert.equal(readStatus("Z", context), "gone");
+  const summary = summarizeReader(["A", "B", "C", "Z"], context);
+  assert.deepEqual([summary.done, summary.covered, summary.open, summary.gone, summary.openIds], [1, 1, 1, 1, ["C"]]);
+});
+
+test("notice email", () => {
+  const message = buildReadAssignmentMessage({ label: "Fall 2026 + Spring 2027", addedCount: 1, openCount: 4 });
+  assert.match(message.subject, /1 read assigned/);
+  assert.match(message.text, /4 reads are waiting/);
+  assert.match(message.text, /my-reads\.html/);
+});
