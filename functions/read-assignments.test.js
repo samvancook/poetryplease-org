@@ -67,4 +67,7 @@ test("notice email", () => {
   assert.match(message.subject, /1 read assigned/);
   assert.match(message.text, /4 reads are waiting/);
   assert.match(message.text, /my-reads\.html/);
+  assert.match(message.text, /from Fall 2026 and Spring 2027/);
+  assert.match(message.text, /Moved Me: a favorite/);
+  assert.match(message.text, /Flag a problem/);
 });
