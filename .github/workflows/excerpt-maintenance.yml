@@ -11,6 +11,8 @@ on:
         options:
           - resolve-filled-excerpt-flags
           - undo-resolve-filled-excerpt-flags
+          - hide-cut-coin-laundry-excerpts
+          - undo-hide-cut-coin-laundry-excerpts
       apply:
         description: Write changes (leave unticked for a dry run)
         type: boolean
@@ -60,5 +62,7 @@ jobs:
           case "$JOB" in
             resolve-filled-excerpt-flags) node resolve_filled_excerpt_flags.js "${args[@]}" ;;
             undo-resolve-filled-excerpt-flags) node resolve_filled_excerpt_flags.js --undo "${args[@]}" ;;
+            hide-cut-coin-laundry-excerpts) node hide_cut_coin_laundry_excerpts.js "${args[@]}" ;;
+            undo-hide-cut-coin-laundry-excerpts) node hide_cut_coin_laundry_excerpts.js --undo "${args[@]}" ;;
             *) echo "Unknown job: $JOB"; exit 2 ;;
           esac
