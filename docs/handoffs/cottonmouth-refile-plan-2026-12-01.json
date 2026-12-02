@@ -5,7 +5,7 @@
   "excerptSheet": "https://docs.google.com/spreadsheets/d/12S0Jqj4GngsNAs0emLOnKC4bf7VGt_g7UP2CtO_GCLw"
  },
  "book": "Cottonmouth",
- "fullPoemPlanHash": "",
+ "fullPoemPlanHash": "57594c9f9cbb756d68f008b35ed50c60a637b6d5598a95539b4fedc2df98da3b",
  "fullPoems": [
   {
    "poemKey": "BPP-01920",
@@ -683,5 +683,6 @@
     "46742"
    ]
   }
- ]
+ ],
+ "approved": "Sam, 2026-12-02 (decision card: Apply it), after dry run 46920934795"
 }
