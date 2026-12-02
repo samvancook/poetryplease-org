@@ -29,9 +29,14 @@
   <section id="my-reads" hidden><h2>Your assigned reads</h2><p id="my-reads-text"></p><a href="/my-reads.html">Start reading</a></section>
   <section id="assign" hidden>
     <h2>Assign reads</h2>
-    <p class="hint">Pick catalogs. Every item there with fewer than <span id="target">5</span> votes is in the bucket. The reads each item still needs are split across the people you list. Nobody gets an item they already voted on or already hold. You'll see a preview before anything is saved or emailed.</p>
-    <label>Catalogs</label><div class="catalogs" id="catalogs"></div>
-    <details><summary>More catalogs</summary><div class="catalogs" id="more-catalogs"></div></details>
+    <p class="hint">Pick catalogs or a book group, and how many votes each item should reach. Every item there with fewer votes is in the bucket. <span id="target" hidden>5</span> The reads each item still needs are split across the people you list. Nobody gets an item they already voted on or already hold. You'll see a preview before anything is saved or emailed.</p>
+    <label for="bucket">What to read</label>
+    <select id="bucket"><option value="">Catalogs</option></select>
+    <p class="hint" id="bucket-hint" hidden></p>
+    <div id="catalog-pick"><label>Catalogs</label><div class="catalogs" id="catalogs"></div>
+    <details><summary>More catalogs</summary><div class="catalogs" id="more-catalogs"></div></details></div>
+    <label for="target-pick">Until each item has this many votes</label>
+    <select id="target-pick"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select>
     <label for="emails">Readers (staff emails, separated by commas or new lines)</label>
     <textarea id="emails" rows="3"></textarea>
     <p class="hint" id="staff-hint"></p>
@@ -81,7 +86,8 @@
       return [...document.querySelectorAll('#assign .catalogs input:checked')].map(box => box.value);
     }
     function assignBody() {
-      return { catalogs: chosenCatalogs(), emails: $('emails').value, cap: Number($('cap').value) || 0 };
+      return { catalogs: chosenCatalogs(), bookGroup: $('bucket').value, target: Number($('target-pick').value) || 5,
+        emails: $('emails').value, cap: Number($('cap').value) || 0 };
     }
     function table(head, rows) {
       const t = document.createElement('table');
@@ -99,8 +105,8 @@
       lastPreview = p;
       const out = $('preview-out');
       out.replaceChildren();
-      out.append(node('p', p.bucketItems + ' items under ' + $('target').textContent + ' votes need ' + p.readsNeeded + ' more reads.'),
-        table(['Catalog', 'Items', 'Reads needed', 'Already assigned'], p.byCatalog.map(c => [c.catalog, c.items, c.readsNeeded, c.alreadyAssigned])));
+      out.append(node('p', p.bucketItems + ' items under ' + (p.target || 5) + ' vote' + (p.target === 1 ? '' : 's') + ' need ' + p.readsNeeded + ' more reads.'),
+        table([p.bookGroup ? 'Book' : 'Catalog', 'Items', 'Reads needed', 'Already assigned'], p.byCatalog.map(c => [c.catalog, c.items, c.readsNeeded, c.alreadyAssigned])));
       if (p.plan.readers.length) out.append(table(['Reader', 'New reads'], p.plan.readers.map(r => [r.email, r.itemIds.length])));
       if (p.plan.unplaced) out.append(node('p', p.plan.unplaced + ' reads could not be placed (not enough readers who haven\'t seen those items' + (p.cap ? ', or the per-person limit' : '') + '). Add readers to cover them.'));
       if (p.notStaff.length) out.append(node('p', 'Skipped, not a staff account: ' + p.notStaff.join(', ')));
@@ -150,6 +156,15 @@
       $('target').textContent = data.target;
       $('catalogs').replaceChildren(...data.defaultCatalogs.filter(c => data.catalogs.includes(c)).map(c => checkbox(c, true)));
       $('more-catalogs').replaceChildren(...data.catalogs.filter(c => !data.defaultCatalogs.includes(c)).map(c => checkbox(c, false)));
+      for (const g of data.bookGroups || []) $('bucket').append(Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + ' (' + g.books.length + ' books)' }));
+      $('bucket').onchange = () => {
+        const g = (data.bookGroups || []).find(x => x.id === $('bucket').value);
+        $('catalog-pick').hidden = !!g;
+        $('bucket-hint').hidden = !g;
+        $('bucket-hint').textContent = g ? g.description + ': ' + g.books.join(', ') : '';
+        $('target-pick').value = g ? '1' : '5';
+        $('commit').hidden = true;
+      };
       $('staff-hint').textContent = data.staff.length + ' staff accounts can be assigned.';
       const list = document.getElementById('staff') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'staff' }));
       list.replaceChildren(...data.staff.map(email => Object.assign(document.createElement('option'), { value: email })));
