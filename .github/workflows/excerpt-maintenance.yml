@@ -11,7 +11,6 @@ on:
         options:
           - resolve-filled-excerpt-flags
           - undo-resolve-filled-excerpt-flags
-          - count-fp-links
           - graphic-poem-keys
           - graphic-poem-keys-canary
           - undo-graphic-poem-keys
@@ -64,8 +63,6 @@ jobs:
           case "$JOB" in
             resolve-filled-excerpt-flags) node resolve_filled_excerpt_flags.js "${args[@]}" ;;
             undo-resolve-filled-excerpt-flags) node resolve_filled_excerpt_flags.js --undo "${args[@]}" ;;
-            # Read-only counts; ignores Apply.
-            count-fp-links) node ../scripts/count-fp-links.mjs ;;
             # Poem keys on graphics from docs/handoffs/graphic-poem-key-plan-2026-12-02.json.
             graphic-poem-keys) node backfill_graphic_poem_keys.js "${args[@]}" ;;
             graphic-poem-keys-canary) node backfill_graphic_poem_keys.js --limit 25 "${args[@]}" ;;
