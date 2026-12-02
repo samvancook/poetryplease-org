@@ -34,6 +34,22 @@ test("new author feedback, superseded repairs and unaccepted returns suppress no
   assert.throws(() => buildAuthorRepairNoticePlan(returned), /not_accepted/);
 });
 
+test("a restored hosted copy of the active replacement still counts as current", () => {
+  const restored = fixture();
+  restored.content.imageUrl = "https://firebasestorage.googleapis.com/restored.png";
+  restored.content.driveLink = "https://example.com/new.png";
+  assert.equal(buildAuthorRepairNoticePlan(restored).recipient.email, "matt@example.com");
+  const before = fixture();
+  before.content.imageUrl = "https://firebasestorage.googleapis.com/restored.png";
+  before.content.imageUrlBeforeRestore = "https://example.com/new.png";
+  assert.equal(buildAuthorRepairNoticePlan(before).recipient.email, "matt@example.com");
+  const replaced = fixture();
+  replaced.content.imageUrl = "https://firebasestorage.googleapis.com/restored.png";
+  replaced.content.driveLink = "https://example.com/new.png";
+  replaced.content.activeRepairRequestId = "later-repair";
+  assert.throws(() => buildAuthorRepairNoticePlan(replaced), /superseded/);
+});
+
 test("unverified, disabled, conflicting and ambiguous author accounts remain held", () => {
   for (const alter of [
     (input) => { input.profiles[0].displayName = "Someone else"; },

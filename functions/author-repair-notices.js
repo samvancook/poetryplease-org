@@ -15,7 +15,10 @@ export function buildAuthorRepairNoticePlan({ requestId, request, content, profi
     throw new Error("item_not_in_author_review");
   }
   const asset = clean(request.replacementAssetLink);
-  if (!asset || content.activeRepairRequestId !== requestId || clean(content.imageUrl || content.driveLink) !== asset) {
+  // A later graphic restore can copy the replacement into hosted storage and point imageUrl at the copy.
+  // The replacement is still current while this repair is active and its link survives in driveLink or imageUrlBeforeRestore.
+  const currentLinks = [content.imageUrl, content.driveLink, content.imageUrlBeforeRestore].map(clean);
+  if (!asset || content.activeRepairRequestId !== requestId || !currentLinks.includes(asset)) {
     throw new Error("repair_replacement_superseded");
   }
   const acceptedAt = timestamp(request.authorVotingReopenedAt || request.replacementActivatedAt || request.returnReviewedAt);
