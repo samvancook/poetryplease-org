@@ -106,7 +106,7 @@
       const out = $('preview-out');
       out.replaceChildren();
       out.append(node('p', p.bucketItems + ' items under ' + (p.target || 5) + ' vote' + (p.target === 1 ? '' : 's') + ' need ' + p.readsNeeded + ' more reads.'),
-        table([p.bookGroup ? 'Book' : 'Catalog', 'Items', 'Reads needed', 'Already assigned'], p.byCatalog.map(c => [c.catalog, c.items, c.readsNeeded, c.alreadyAssigned])));
+        table([p.bookGroup === 'top-books' ? 'Book' : p.bookGroup ? 'Group' : 'Catalog', 'Items', 'Reads needed', 'Already assigned'], p.byCatalog.map(c => [c.catalog, c.items, c.readsNeeded, c.alreadyAssigned])));
       if (p.plan.readers.length) out.append(table(['Reader', 'New reads'], p.plan.readers.map(r => [r.email, r.itemIds.length])));
       if (p.plan.unplaced) out.append(node('p', p.plan.unplaced + ' reads could not be placed (not enough readers who haven\'t seen those items' + (p.cap ? ', or the per-person limit' : '') + '). Add readers to cover them.'));
       if (p.notStaff.length) out.append(node('p', 'Skipped, not a staff account: ' + p.notStaff.join(', ')));
@@ -156,13 +156,13 @@
       $('target').textContent = data.target;
       $('catalogs').replaceChildren(...data.defaultCatalogs.filter(c => data.catalogs.includes(c)).map(c => checkbox(c, true)));
       $('more-catalogs').replaceChildren(...data.catalogs.filter(c => !data.defaultCatalogs.includes(c)).map(c => checkbox(c, false)));
-      for (const g of data.bookGroups || []) $('bucket').append(Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + ' (' + g.books.length + ' books)' }));
+      for (const g of data.bookGroups || []) $('bucket').append(Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + (g.itemCount ? ' (' + g.itemCount + ' poems)' : ' (' + g.books.length + ' books)') }));
       $('bucket').onchange = () => {
         const g = (data.bookGroups || []).find(x => x.id === $('bucket').value);
         $('catalog-pick').hidden = !!g;
         $('bucket-hint').hidden = !g;
-        $('bucket-hint').textContent = g ? g.description + ': ' + g.books.join(', ') : '';
-        $('target-pick').value = g ? '1' : '5';
+        $('bucket-hint').textContent = g ? (g.itemCount ? g.description + '.' : g.description + ': ' + g.books.join(', ')) : '';
+        $('target-pick').value = g ? String(g.target || 1) : '5';
         $('commit').hidden = true;
       };
       $('staff-hint').textContent = data.staff.length + ' staff accounts can be assigned.';
