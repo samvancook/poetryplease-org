@@ -35,3 +35,10 @@ test("corrections need the expected old key and can be undone", () => {
   assert.deepEqual(planBatchUndo(blank.fields).restore, { poemKey: null, poemKeySource: null, poemKeyConfidence: null });
   assert.equal(planBatchUndo({ poemKey: "BPP-00001" }).reason, "not_tagged");
 });
+
+test("excerpt guards accept non-hex PP excerptHash values", () => {
+  const weaver = { ...fill, excerptHash: "weaver:row-10238" };
+  assert.ok(validBatchItem(weaver));
+  assert.ok(!validBatchItem({ ...fill, excerptHash: "" }));
+  assert.equal(planBatchKey({ excerptHash: "weaver:row-10238" }, weaver).fields.poemKey, "BPP-00003");
+});
