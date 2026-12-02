@@ -25,17 +25,38 @@ export function nextCatalog(catalog) {
   return match[1] === "Fall" ? `Spring ${Number(match[2]) + 1}` : `Fall ${match[2]}`;
 }
 
-// Items in the chosen catalogs that have fewer than `target` votes.
+// "Top books": the anchor tier from the Calendar Command Center backlist tier
+// refresh (button-calendar-command-center docs/backlist-history-refresh-2026-10-02.md):
+// the three unchanged anchors plus the twelve new anchors (handoff item 2.1, which
+// the Dec 1 hand back records as approved Oct 9-10). The Future is left out: the
+// Oct 11 limited-edition fold moved it to soft. The 19 tier moves from 2021-22
+// history (Oct 11) live only in Command Center project files and are not reflected.
+// Command Center owns tiers; update this list from there, never by judgement here.
+export const TOP_BOOKS = Object.freeze([
+  "Wild/Hurt", "Shapeshifter", "Forgotten Necessities",
+  "Helium", "I'll Fly Away", "Forgive Yourself These Tiny Acts of Self Destruction",
+  "You Better Be Lightning", "What I Learned from the Trees", "Afterwards",
+  "Swallowtail", "BUTCHER", "Excuse Me As I Kiss The Sky", "Sweet, Young, & Worried",
+  "If My Body Could Speak", "Nothing Is Okay",
+]);
+export const BOOK_GROUPS = Object.freeze({
+  "top-books": { label: "Top books", description: "Command Center anchor tier", books: TOP_BOOKS },
+});
+const bookKey = (value) => String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// Items in the chosen catalogs (or, with `books`, the chosen books) that have fewer than `target` votes.
 // `ratings` is the ratings summary ({ [imageId]: { total } }).
 // `pendingByItem` maps item id -> number of open assigned reads already waiting.
-export function readBucketItems(items, ratings, { catalogs, target = READ_ASSIGNMENT_TARGET, catalogMatches, pendingByItem = new Map() }) {
+export function readBucketItems(items, ratings, { catalogs = [], books = null, target = READ_ASSIGNMENT_TARGET, catalogMatches, pendingByItem = new Map() }) {
+  const bookByKey = books ? new Map(books.map((book) => [bookKey(book), book])) : null;
+  const groups = books || catalogs;
   const lowerRatings = new Map(Object.entries(ratings || {}).map(([id, value]) => [key(id), value]));
   const rows = [];
   const seen = new Set();
   for (const item of items) {
     const id = key(item.imageId);
     if (!id || seen.has(id)) continue;
-    const catalog = catalogs.find((value) => catalogMatches(item.releaseCatalog, value));
+    const catalog = bookByKey ? bookByKey.get(bookKey(item.book)) : catalogs.find((value) => catalogMatches(item.releaseCatalog, value));
     if (!catalog) continue;
     const type = String(item.imageType || "").trim().toUpperCase();
     if (type === "BC") continue; // book covers are not read for votes
@@ -46,7 +67,7 @@ export function readBucketItems(items, ratings, { catalogs, target = READ_ASSIGN
     rows.push({ id: item.imageId, key: id, type, title: item.title || "", author: item.author || "",
       book: item.book || "", catalog, votes, pending, needed: Math.max(0, target - votes - pending) });
   }
-  rows.sort((a, b) => a.votes - b.votes || catalogs.indexOf(a.catalog) - catalogs.indexOf(b.catalog)
+  rows.sort((a, b) => a.votes - b.votes || groups.indexOf(a.catalog) - groups.indexOf(b.catalog)
     || a.book.localeCompare(b.book) || a.title.localeCompare(b.title) || a.key.localeCompare(b.key));
   return rows;
 }
