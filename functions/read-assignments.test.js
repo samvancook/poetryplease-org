@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, TOP_BOOKS_TARGETED_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 
 const matches = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
 const items = [
@@ -119,4 +119,11 @@ test("notice email states the real vote target", async () => {
   assert.equal(readTargetSentence([5, 3, 3]), "Please help each one reach three staff reviews (five staff reviews for pieces from 2026 and later).");
   assert.match(buildReadAssignmentMessage({ label: "Short full poems", addedCount: 2, openCount: 2, targets: [3] }).text, /reach three staff reviews\./);
   assert.match(buildReadAssignmentMessage({ label: "x", addedCount: 2, openCount: 2 }).text, /reach five staff reviews\./);
+});
+
+test("top books targeted group is a fixed, de-duplicated item list", () => {
+  const group = BOOK_GROUPS["top-books-targeted"];
+  assert.equal(group.itemIds, TOP_BOOKS_TARGETED_IDS);
+  assert.ok(TOP_BOOKS_TARGETED_IDS.length >= 1000);
+  assert.equal(new Set(TOP_BOOKS_TARGETED_IDS.map((id) => id.toLowerCase())).size, TOP_BOOKS_TARGETED_IDS.length);
 });

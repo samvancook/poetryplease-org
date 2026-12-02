@@ -51,8 +51,16 @@ export const TOP_BOOKS = Object.freeze([
 // full poems that fit one typical Swipe phone screen (Dec 2 2026 sizing work).
 export const SHORT_FULL_POEM_IDS = Object.freeze(
   JSON.parse(readFileSync(new URL("./short-full-poems-swipe-fit.json", import.meta.url), "utf8")).itemIds);
+// Top books, targeted: a fixed list inside the Top books where a read decides something
+// (proven-on-social poems with no PP votes, early hits to confirm, one unread item per
+// never-posted poem; early stinkers left out). Built Dec 2 2026 from the Command Center's
+// Performance Hub poem scores; see the note in the JSON file.
+export const TOP_BOOKS_TARGETED_IDS = Object.freeze(
+  JSON.parse(readFileSync(new URL("./top-books-targeted.json", import.meta.url), "utf8")).itemIds);
 export const BOOK_GROUPS = Object.freeze({
   "top-books": { label: "Top books", description: "Command Center anchor tier", books: TOP_BOOKS },
+  "top-books-targeted": { label: "Top books, targeted", description: "Top-book items where a read decides something",
+    itemIds: TOP_BOOKS_TARGETED_IDS },
   "short-full-poems": { label: "Short full poems", description: "Full poems that fit one phone screen in Swipe",
     itemIds: SHORT_FULL_POEM_IDS },
 });
