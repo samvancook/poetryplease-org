@@ -1,0 +1,687 @@
+{
+ "source": {
+  "handoff": "https://docs.google.com/document/d/1aAhs-gSBJKdeY-9WhTCwiDmt3eJf_iO2JG3CsRDWd68/edit",
+  "fullPoemSheet": "https://docs.google.com/spreadsheets/d/1me2-rzMHn1HXxRUXimXk1vQ0MvzTOyWQ1Oe1us3smes",
+  "excerptSheet": "https://docs.google.com/spreadsheets/d/12S0Jqj4GngsNAs0emLOnKC4bf7VGt_g7UP2CtO_GCLw"
+ },
+ "book": "Cottonmouth",
+ "fullPoemPlanHash": "",
+ "fullPoems": [
+  {
+   "poemKey": "BPP-01920",
+   "title": "The Meeks’ Inheritance",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01927",
+   "title": "Water Moccasin",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01922",
+   "title": "The Origin of Ebonics, Part 1",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01916",
+   "title": "Sincerely, the Rainforest",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-08096",
+   "title": "Like Nature",
+   "change": "new"
+  },
+  {
+   "poemKey": "BPP-01900",
+   "title": "Now Let Me Rise—a Slave Song",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01875",
+   "title": "18th Century Daydream",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01911",
+   "title": "Pastor Who Has Never Owned a Uterus Gives a Sermon on How to Bleed",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01885",
+   "title": "All Things Go",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-08097",
+   "title": "Like God",
+   "change": "new"
+  },
+  {
+   "poemKey": "BPP-01895",
+   "title": "It Is Called Soul Food",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01891",
+   "title": "Dysmorphia",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01892",
+   "title": "Emotional by Design",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01912",
+   "title": "Perhaps Alone … but Lonely?",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-08098",
+   "title": "Like the Big Bang",
+   "change": "new"
+  },
+  {
+   "poemKey": "BPP-01924",
+   "title": "Three-Fifths",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01921",
+   "title": "The Origin of African-American Vernacular English",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-01886",
+   "title": "Been a Lot More",
+   "change": "replaced"
+  },
+  {
+   "poemKey": "BPP-08099",
+   "title": "Are Creation",
+   "change": "new"
+  }
+ ],
+ "excerptSheetRows": 98,
+ "excerptKeyFixes": [
+  {
+   "excerptHash": "d9d17d3dc62e2931e13bbe96b4b8889ae5450e27b711e341fcf5c18d0b8de076",
+   "currentPoemKey": "BPP-01911",
+   "correctPoemKey": "BPP-01885",
+   "correctTitle": "All Things Go",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25360",
+    "25361"
+   ]
+  },
+  {
+   "excerptHash": "df49418e1b604cf697557d28fc886aaa3f3112d3b2384109ee8eaaf8c2fe3f74",
+   "currentPoemKey": "BPP-01911",
+   "correctPoemKey": "BPP-01885",
+   "correctTitle": "All Things Go",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25362",
+    "25363",
+    "25364"
+   ]
+  },
+  {
+   "excerptHash": "ab0a3bf85c065fe6e2ef41e4d09c840b36f2d2deda43c4e81d5ba074019bda00",
+   "currentPoemKey": "BPP-01886",
+   "correctPoemKey": "BPP-08099",
+   "correctTitle": "Are Creation",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25365",
+    "25367",
+    "25369"
+   ]
+  },
+  {
+   "excerptHash": "e8bea363993b66535ac8c9273ca55fd6cebb1e6acccda9447b6fd4ced6cc9128",
+   "currentPoemKey": "BPP-01886",
+   "correctPoemKey": "BPP-08099",
+   "correctTitle": "Are Creation",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25366",
+    "25368"
+   ]
+  },
+  {
+   "excerptHash": "df489c45871b354f777c5694eea242a67cf34957476caaee62b6c632c67b07b4",
+   "currentPoemKey": "BPP-01921",
+   "correctPoemKey": "BPP-01886",
+   "correctTitle": "Been a Lot More",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25370",
+    "25375",
+    "25377"
+   ]
+  },
+  {
+   "excerptHash": "1c45eb246dfaa50a2bad26529beb417fe5b46d261dff66b3e228f6e5f5a23383",
+   "currentPoemKey": "BPP-01921",
+   "correctPoemKey": "BPP-01886",
+   "correctTitle": "Been a Lot More",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25372"
+   ]
+  },
+  {
+   "excerptHash": "c0abb44eee36d4ac64cca05dd0340390f1555251a2cd5eab730132e2ed0fd26c",
+   "currentPoemKey": "BPP-01891",
+   "correctPoemKey": "BPP-01892",
+   "correctTitle": "Emotional by Design",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25401",
+    "25404",
+    "25493"
+   ]
+  },
+  {
+   "excerptHash": "1d030bfa0dfb8f49e47f1d06b86b084685bdbec326cb4921ba1af8c9899f54a8",
+   "currentPoemKey": "BPP-01891",
+   "correctPoemKey": "BPP-01892",
+   "correctTitle": "Emotional by Design",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25402",
+    "25403"
+   ]
+  },
+  {
+   "excerptHash": "3db20ef67b9deb5f380b8266c9776626a3e5f742f4fd667f6881e8b181a3debb",
+   "currentPoemKey": "BPP-01891",
+   "correctPoemKey": "BPP-01892",
+   "correctTitle": "Emotional by Design",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25405"
+   ]
+  },
+  {
+   "excerptHash": "3d8749dccb777d3538b8cdab0bc44f0dea426d4ab1814b7b7b3220c0e966a119",
+   "currentPoemKey": "BPP-01885",
+   "correctPoemKey": "BPP-08097",
+   "correctTitle": "Like God",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25414",
+    "25417",
+    "25419"
+   ]
+  },
+  {
+   "excerptHash": "a479d33a5453d01fee4e265b34519ca2e29eb76b7c1063096c707e1bb58b3701",
+   "currentPoemKey": "BPP-01886",
+   "correctPoemKey": "BPP-08099",
+   "correctTitle": "Are Creation",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25415",
+    "25416",
+    "25418"
+   ]
+  },
+  {
+   "excerptHash": "c87c2f52edddde9effcfc01411d6a7dba9aed1f8a501739ef0912ba4c85e9948",
+   "currentPoemKey": "BPP-01885",
+   "correctPoemKey": "BPP-08097",
+   "correctTitle": "Like God",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25443",
+    "25449"
+   ]
+  },
+  {
+   "excerptHash": "1b76d0f29147eedbbb4f6359acbdcdd46227f69edcf2cf46598647042005f13a",
+   "currentPoemKey": "BPP-01885",
+   "correctPoemKey": "BPP-08097",
+   "correctTitle": "Like God",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25444",
+    "25445",
+    "25446",
+    "25447"
+   ]
+  },
+  {
+   "excerptHash": "f06ca5017db2752458a546a166a0739bc69c41b5cbc0d23921042c9c2c01ab90",
+   "currentPoemKey": "BPP-01885",
+   "correctPoemKey": "BPP-08097",
+   "correctTitle": "Like God",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25450",
+    "25451"
+   ]
+  },
+  {
+   "excerptHash": "16ee0c7efca68a339955dcc8486c6028231dc282fce4eef978b3175baff8d335",
+   "currentPoemKey": "BPP-01916",
+   "correctPoemKey": "BPP-08096",
+   "correctTitle": "Like Nature",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25452",
+    "25453",
+    "25454",
+    "25455"
+   ]
+  },
+  {
+   "excerptHash": "3d5096f36342df95b4b8cbcf3eb5d71878fddf194ecfac89e549a09ed883bfea",
+   "currentPoemKey": "BPP-01916",
+   "correctPoemKey": "BPP-08096",
+   "correctTitle": "Like Nature",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25456",
+    "25457"
+   ]
+  },
+  {
+   "excerptHash": "ad5b533b924c982667860e0585045f3a7dd5b9519bf652eaf8be645e14d71fc2",
+   "currentPoemKey": "BPP-01912",
+   "correctPoemKey": "BPP-08098",
+   "correctTitle": "Like the Big Bang",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25458",
+    "25462",
+    "25463",
+    "25466",
+    "25467"
+   ]
+  },
+  {
+   "excerptHash": "926c2a46ae7f7fdbcfefeeec057a92f191a991c84a51e3060d97fff2eb41fdf7",
+   "currentPoemKey": "BPP-01912",
+   "correctPoemKey": "BPP-08098",
+   "correctTitle": "Like the Big Bang",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25460",
+    "25461"
+   ]
+  },
+  {
+   "excerptHash": "42e0e93fb07cfcabb866fbe547d80422fc9c7459dc87b7941e31aae7044bae04",
+   "currentPoemKey": "BPP-01912",
+   "correctPoemKey": "BPP-08098",
+   "correctTitle": "Like the Big Bang",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25465"
+   ]
+  },
+  {
+   "excerptHash": "fa553e5325c4c8e7b16ecf16e090a6fd646fc84c553421bf1d6363f2bdb4f9fe",
+   "currentPoemKey": "BPP-01875",
+   "correctPoemKey": "BPP-01911",
+   "correctTitle": "Pastor Who Has Never Owned a Uterus Gives a Sermon on How to Bleed",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25518"
+   ]
+  },
+  {
+   "excerptHash": "7a9e8e9ce247ea7655b4074c4d41abd336de34e3b7afdc491521319f245c2887",
+   "currentPoemKey": "BPP-01875",
+   "correctPoemKey": "BPP-01911",
+   "correctTitle": "Pastor Who Has Never Owned a Uterus Gives a Sermon on How to Bleed",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25519",
+    "25523"
+   ]
+  },
+  {
+   "excerptHash": "b8d36a4257c4884d13a62c9a9623f69f7ee85a08a919757a7bc0862276d704c8",
+   "currentPoemKey": "BPP-01892",
+   "correctPoemKey": "BPP-01912",
+   "correctTitle": "Perhaps Alone … but Lonely?",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25528",
+    "25529"
+   ]
+  },
+  {
+   "excerptHash": "3921a580a48ed8fcb6d4863608f6c47bc853335287a2ead20b5253f3f2b0a110",
+   "currentPoemKey": "BPP-01892",
+   "correctPoemKey": "BPP-01912",
+   "correctTitle": "Perhaps Alone … but Lonely?",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25531",
+    "25532",
+    "25533"
+   ]
+  },
+  {
+   "excerptHash": "7577da0a5c9e07a2e0136a023cdfeb69887b6b5dd4c2b82049d0f3736c636aa4",
+   "currentPoemKey": "BPP-01922",
+   "correctPoemKey": "BPP-01916",
+   "correctTitle": "Sincerely, the Rainforest",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25557",
+    "25558",
+    "25559"
+   ]
+  },
+  {
+   "excerptHash": "4976611477ffb64eb8dbc98769e9ae4340bfdbe8e7173906aa2d643c9e66820c",
+   "currentPoemKey": "BPP-01922",
+   "correctPoemKey": "BPP-01916",
+   "correctTitle": "Sincerely, the Rainforest",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25560",
+    "25561"
+   ]
+  },
+  {
+   "excerptHash": "53a0159bd2ab0e83a6643599f501bcba59912381d5366f5b8496dbdf7d9ef529",
+   "currentPoemKey": "BPP-01924",
+   "correctPoemKey": "BPP-01921",
+   "correctTitle": "The Origin of African-American Vernacular English",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25578",
+    "25583"
+   ]
+  },
+  {
+   "excerptHash": "e13e83fe9495496078fe16fe42a974fd0bdaf4e743b3fa123a5bb17f52257f1b",
+   "currentPoemKey": "BPP-01924",
+   "correctPoemKey": "BPP-01921",
+   "correctTitle": "The Origin of African-American Vernacular English",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25579",
+    "25581"
+   ]
+  },
+  {
+   "excerptHash": "1d7c5ecf5ae92e12e60117f628774fa14dfdd068fd3b3ec49a78b2c84e657b92",
+   "currentPoemKey": "BPP-01924",
+   "correctPoemKey": "BPP-01921",
+   "correctTitle": "The Origin of African-American Vernacular English",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25580",
+    "25582"
+   ]
+  },
+  {
+   "excerptHash": "f3b50571742b969f0e6958eb37700ffffa549ebf76121c65dc6488b95f02181e",
+   "currentPoemKey": "BPP-01927",
+   "correctPoemKey": "BPP-01922",
+   "correctTitle": "The Origin of Ebonics, Part 1",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25584",
+    "25586"
+   ]
+  },
+  {
+   "excerptHash": "6431d2372c04eb68a38f458e774139969d51e737f8f1023c7ad1907401b4850a",
+   "currentPoemKey": "BPP-01927",
+   "correctPoemKey": "BPP-01922",
+   "correctTitle": "The Origin of Ebonics, Part 1",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25585",
+    "25589"
+   ]
+  },
+  {
+   "excerptHash": "5ed5e2aeab43a64af910e8eabc82e53aa6effae1150754813e6cbc2fa0cbc81e",
+   "currentPoemKey": "BPP-01927",
+   "correctPoemKey": "BPP-01922",
+   "correctTitle": "The Origin of Ebonics, Part 1",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25600",
+    "25601"
+   ]
+  },
+  {
+   "excerptHash": "2ace4dc1eb4d8e3581f5c539d4d3a2061f14a174b380c1f2bc12573ad5fc994f",
+   "currentPoemKey": "BPP-01920",
+   "correctPoemKey": "BPP-01927",
+   "correctTitle": "Water Moccasin",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "25613",
+    "25616"
+   ]
+  },
+  {
+   "excerptHash": "fc2d1f9aac5921d4ced3cd2f3c50aedf57901859400d06bb9cfe6bb95f128c46",
+   "currentPoemKey": "BPP-03986",
+   "correctPoemKey": "BPP-01762",
+   "correctTitle": "Ode to The Gaslight Anthem, Ending in the End of Childhood",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "26776"
+   ]
+  },
+  {
+   "excerptHash": "9839d6b78c97452191fe02160edded295d2e20a02716e18b3f8e871de5ca91cc",
+   "currentPoemKey": "BPP-03966",
+   "correctPoemKey": "BPP-01737",
+   "correctTitle": "Blood in My Sock",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "26845"
+   ]
+  },
+  {
+   "excerptHash": "1cbd68914874ccc1189666504c49f52938d1ad614fb3d2e2a2f0c623a73371c2",
+   "currentPoemKey": "BPP-03966",
+   "correctPoemKey": "BPP-01737",
+   "correctTitle": "Blood in My Sock",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "26846"
+   ]
+  },
+  {
+   "excerptHash": "320061d9f0b470bdeca51db8889a102b6ad8d2a62b79b4d5b2314bddfe400288",
+   "currentPoemKey": "BPP-03970",
+   "correctPoemKey": "BPP-01741",
+   "correctTitle": "Get Up Early, Get to the Dock",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "27025"
+   ]
+  },
+  {
+   "excerptHash": "3ac2f2e7fdfdcbb9bd52e302bc947c2df4ef0d86067efa0c6c61e13dfe75cc6c",
+   "currentPoemKey": "BPP-03975",
+   "correctPoemKey": "BPP-01747",
+   "correctTitle": "I Don’t Need to Have a Better Day, I Need to Feel Better about This One",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "27115"
+   ]
+  },
+  {
+   "excerptHash": "a949258a9542f32e708b8ef2bc62a91995d6ad928aab94d74920780973914810",
+   "currentPoemKey": "BPP-03982",
+   "correctPoemKey": "BPP-01757",
+   "correctTitle": "Move-In Day",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "27346"
+   ]
+  },
+  {
+   "excerptHash": "ce0a6640762f4280f0b739f0a6c24a2cac93e3bef2bde751f9f74744c5632787",
+   "currentPoemKey": "BPP-03982",
+   "correctPoemKey": "BPP-01757",
+   "correctTitle": "Move-In Day",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "27347"
+   ]
+  },
+  {
+   "excerptHash": "61fe3f3f69b7ec9a4be7569c172b704a6a2b03fcafd09c37579e98bcee559b64",
+   "currentPoemKey": "BPP-03982",
+   "correctPoemKey": "BPP-01757",
+   "correctTitle": "Move-In Day",
+   "book": "The Future: Limited Edition",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "27350"
+   ]
+  },
+  {
+   "excerptHash": "7bd5fc6884b2cd61f99795706bfb380a45d0d16bac2ef390cf6b9ddb9c91e1f3",
+   "currentPoemKey": "BPP-01916",
+   "correctPoemKey": "BPP-08096",
+   "correctTitle": "Like Nature",
+   "book": "Cottonmouth",
+   "why": "Cottonmouth text refiled",
+   "masterEntryIds": [
+    "35526",
+    "35527"
+   ]
+  },
+  {
+   "excerptHash": "abc6fcc6a6589f0cdab9b72e823d4d7499789a0c05a47f4f76dfdb4be75f919b",
+   "currentPoemKey": "BPP-02430",
+   "correctPoemKey": "BPP-02394",
+   "correctTitle": "Haint Blue",
+   "book": "Urbanshee",
+   "why": "excerpt words are in this poem",
+   "masterEntryIds": [
+    "38933"
+   ]
+  },
+  {
+   "excerptHash": "bb52c73f79b4bdfeb48c37a299090c52bb33adcbb96adb1ad908f5b3f824939f",
+   "currentPoemKey": "BPP-02407",
+   "correctPoemKey": "BPP-02395",
+   "correctTitle": "Haint Glitter",
+   "book": "Urbanshee",
+   "why": "excerpt words are in this poem",
+   "masterEntryIds": [
+    "38935",
+    "38995"
+   ]
+  },
+  {
+   "excerptHash": "d582a6ef5962d7c82afa8fbc734c51a2f7c3becaefb1434000e1dfc07be9123b",
+   "currentPoemKey": "BPP-02404",
+   "correctPoemKey": "BPP-02462",
+   "correctTitle": "You Don’t Tell Other Niggas in the HoodYou Are Creole",
+   "book": "Urbanshee",
+   "why": "edition the excerpt names",
+   "masterEntryIds": [
+    "38987"
+   ]
+  },
+  {
+   "excerptHash": "62f123fbc18137d30890bff6726b21638d1a760c24b0754b7aac27932dda49cd",
+   "currentPoemKey": "BPP-02415",
+   "correctPoemKey": "BPP-02440",
+   "correctTitle": "Urban Girl Finally Responds to the Yo Mama Jokes",
+   "book": "Urbanshee",
+   "why": "excerpt words are in this poem",
+   "masterEntryIds": [
+    "39102"
+   ]
+  },
+  {
+   "excerptHash": "fb3abb69186ee614ff8106817db602dff4977a30f113ed2bdbe7cdb857c03cad",
+   "currentPoemKey": "BPP-02200",
+   "correctPoemKey": "",
+   "correctTitle": "",
+   "book": "",
+   "why": "production note, not an excerpt: clear the key",
+   "masterEntryIds": [
+    "39171",
+    "39179",
+    "39181",
+    "39182",
+    "39184"
+   ]
+  },
+  {
+   "excerptHash": "bbe14a72a85db64e6b324698ee71301ac180bc9140f1aa64d80546627293a6c3",
+   "currentPoemKey": "BPP-00999",
+   "correctPoemKey": "BPP-01039",
+   "correctTitle": "Somewhere over the border (Part III)",
+   "book": "Cipota",
+   "why": "excerpt words are in this poem",
+   "masterEntryIds": [
+    "43361"
+   ]
+  },
+  {
+   "excerptHash": "2b32e82b19c585b185320957501814d38d1bc83ccd2db5353bdc3c571718730e",
+   "currentPoemKey": "BPP-00159",
+   "correctPoemKey": "BPP-04791",
+   "correctTitle": "Fragments from Two Floods: 08/13/2016 0500 / IBERVILLE PARISH",
+   "book": "Tooth Gaps in the Archives",
+   "why": "excerpt words are in this poem",
+   "masterEntryIds": [
+    "46557",
+    "46742"
+   ]
+  }
+ ]
+}
