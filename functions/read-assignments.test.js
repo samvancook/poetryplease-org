@@ -98,3 +98,15 @@ test("the short full poems group lists distinct full-poem ids", () => {
   assert.equal(new Set(SHORT_FULL_POEM_IDS.map((id) => id.toLowerCase())).size, SHORT_FULL_POEM_IDS.length);
   assert.ok(SHORT_FULL_POEM_IDS.every((id) => /-FP-/.test(id)));
 });
+
+test("era target: 3 for backlist, 5 for 2026 and later", async () => {
+  const { eraTarget, ERA_TARGET } = await import("./read-assignments.js");
+  assert.equal(eraTarget("Fall 2026"), 5);
+  assert.equal(eraTarget("Spring 2027"), 5);
+  assert.equal(eraTarget("Fall 2025"), 3);
+  assert.equal(eraTarget(""), 3);
+  const bucket = readBucketItems(items, ratings, { catalogs: ["Fall 2026", "Fall 2025"], target: ERA_TARGET, catalogMatches: matches });
+  assert.deepEqual(bucket.map(r => [r.id, r.needed]), [["B", 5], ["D", 3], ["A", 1]]);
+  const targets = new Map([["d", 3]]);
+  assert.equal(readStatus("D", { votedIds: new Set(), ratings: { d: { total: 3 } }, targets }), "covered");
+});
