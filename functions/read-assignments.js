@@ -152,14 +152,27 @@ export function summarizeReader(itemIds, context) {
 // each item reach five staff reviews"), the contest assignment email (sign-in
 // and reply lines), the app's vote button labels and author review guide, and
 // the app's "Flag issue with this content" prompt.
-export function buildReadAssignmentMessage({ label, addedCount, openCount, url = READ_ASSIGNMENT_URL }) {
+// `targets`: the distinct vote targets of the assigned items (default [5]); a mix of 3 and 5
+// comes from the era rule (3 backlist, 5 for 2026 and later).
+export function readTargetSentence(targets = [READ_ASSIGNMENT_TARGET]) {
+  const words = ["zero", "one", "two", "three", "four", "five"];
+  const reviews = (n) => `${words[n] || n} staff review${n === 1 ? "" : "s"}`;
+  const list = [...new Set(targets.map(Number).filter((n) => n > 0))].sort((a, b) => a - b);
+  if (!list.length) return `Please help each one reach ${reviews(READ_ASSIGNMENT_TARGET)}.`;
+  if (list.length === 2 && list[0] === BACKLIST_READ_TARGET && list[1] === READ_ASSIGNMENT_TARGET) {
+    return `Please help each one reach ${reviews(BACKLIST_READ_TARGET)} (${reviews(READ_ASSIGNMENT_TARGET)} for pieces from 2026 and later).`;
+  }
+  return `Please help each one reach ${reviews(list[list.length - 1])}.`;
+}
+
+export function buildReadAssignmentMessage({ label, addedCount, openCount, targets, url = READ_ASSIGNMENT_URL }) {
   const plural = (n) => `${n} read${n === 1 ? "" : "s"}`;
   return {
     subject: `Poetry Please: ${plural(addedCount)} assigned to you`,
     text: [
       "Hi,",
       "",
-      `We've assigned you ${addedCount} piece${addedCount === 1 ? "" : "s"}${label ? ` from ${label.replace(/ \+ /g, " and ")}` : ""}. Please help each one reach five staff reviews.`,
+      `We've assigned you ${addedCount} piece${addedCount === 1 ? "" : "s"}${label ? ` from ${label.replace(/ \+ /g, " and ")}` : ""}. ${readTargetSentence(targets)}`,
       ...(openCount > addedCount ? ["", `With earlier assignments, ${plural(openCount)} are waiting for you.`] : []),
       "",
       `Open your reads: ${url}`,
