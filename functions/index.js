@@ -6666,14 +6666,20 @@ app.post(getBoth("/readAssignments/preview"), async (req, res) => {
   res.json(preview);
 });
 
-async function sendReadAssignmentNotice(email, { label, addedCount, openCount }) {
+// Distinct vote targets for these items: the fixed target picked, or each item's era target.
+function noticeTargets(itemIds, target, targets) {
+  if (Number(target) > 0) return [Number(target)];
+  return uniq(itemIds.map(id => targets.get(normalizeKey(id)) || READ_ASSIGNMENT_TARGET));
+}
+
+async function sendReadAssignmentNotice(email, { label, addedCount, openCount, targets }) {
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) return { status: "not_sent", error: "mail_not_configured" };
   try {
     const delivery = await sendAuthorInviteWithMandrill({ apiKey, email,
       fromEmail: CONTEST_MAIL_IDENTITY.fromEmail, fromName: "Poetry Please",
       replyTo: READ_ASSIGNMENT_REPLY_TO, tag: "poetry-please-read-assignment",
-      message: buildReadAssignmentMessage({ label, addedCount, openCount }) });
+      message: buildReadAssignmentMessage({ label, addedCount, openCount, targets }) });
     return { status: delivery.status };
   } catch (error) {
     console.warn("read_assignment_notice_failed", { email, error: error?.message || error });
@@ -6708,22 +6714,24 @@ app.post(getBoth("/readAssignments/commit"), async (req, res) => {
   const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(preview.digest);
   const created = await db.runTransaction(async tx => {
     if ((await tx.get(batchRef)).exists) return false;
-    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, createdBy: ctx.decoded.email,
+    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, target: preview.target, createdBy: ctx.decoded.email,
       createdAt: FieldValue.serverTimestamp(), readers: shares.map(r => ({ email: r.email, count: r.itemIds.length })) });
     for (const reader of shares) {
       tx.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: preview.digest, email: reader.email,
-        itemIds: reader.itemIds, catalogs: preview.catalogs, label, createdBy: ctx.decoded.email,
+        itemIds: reader.itemIds, catalogs: preview.catalogs, label, target: preview.target, createdBy: ctx.decoded.email,
         createdAt: FieldValue.serverTimestamp() });
     }
     return true;
   });
   if (!created) return res.status(409).json({ error: "already_assigned" });
-  const accounts = await staffAccountsByEmail();
+  const [accounts, liveItems] = await Promise.all([staffAccountsByEmail(), readAssignmentLiveItems()]);
+  const targets = readTargets(liveItems);
   const notices = [];
   for (const reader of shares) {
     const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.itemIds.length);
     notices.push({ email: reader.email, assigned: reader.itemIds.length,
-      ...(await sendReadAssignmentNotice(reader.email, { label, addedCount: reader.itemIds.length, openCount: Math.max(openCount, reader.itemIds.length) })) });
+      ...(await sendReadAssignmentNotice(reader.email, { label, addedCount: reader.itemIds.length, openCount: Math.max(openCount, reader.itemIds.length),
+        targets: noticeTargets(reader.itemIds, preview.target, targets) })) });
   }
   await batchRef.update({ notices, noticesAt: FieldValue.serverTimestamp() }).catch(() => {});
   res.json({ ok: true, label, notices, unplaced: preview.plan.unplaced });
@@ -6761,12 +6769,16 @@ app.post(getBoth("/readAssignments/resend"), async (req, res) => {
     return { data, due };
   });
   if (!claimed) return res.status(404).json({ error: "not_found" });
-  const accounts = await staffAccountsByEmail();
+  const [accounts, liveItems, shareDocs] = await Promise.all([staffAccountsByEmail(), readAssignmentLiveItems(),
+    claimed.due.length ? db.collection(READ_ASSIGNMENTS).where("batchId", "==", batchRef.id).get() : null]);
+  const targets = readTargets(liveItems);
+  const idsByEmail = new Map((shareDocs?.docs || []).map(doc => [doc.get("email"), doc.get("itemIds") || []]));
   const results = [];
   for (const reader of claimed.due) {
     const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.count);
     results.push({ email: reader.email, assigned: reader.count,
-      ...(await sendReadAssignmentNotice(reader.email, { label: claimed.data.label, addedCount: reader.count, openCount: Math.max(openCount, reader.count) })) });
+      ...(await sendReadAssignmentNotice(reader.email, { label: claimed.data.label, addedCount: reader.count, openCount: Math.max(openCount, reader.count),
+        targets: noticeTargets(idsByEmail.get(reader.email) || [], claimed.data.target, targets) })) });
   }
   if (results.length) {
     await db.runTransaction(async tx => {
@@ -6848,7 +6860,8 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
     movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
   await batch.commit();
   const openCount = await openReadsFor(to, accounts).catch(() => moved.length);
-  const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length) });
+  const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length),
+    targets: noticeTargets(moved.map(m => m.itemId), uniq(fromDocs.docs.map(doc => doc.get("target"))).length === 1 ? fromDocs.docs[0].get("target") : 0, targets) });
   res.json({ ok: true, moved: moved.length, kept: kept.length, notice });
 });
 

@@ -110,3 +110,13 @@ test("era target: 3 for backlist, 5 for 2026 and later", async () => {
   const targets = new Map([["d", 3]]);
   assert.equal(readStatus("D", { votedIds: new Set(), ratings: { d: { total: 3 } }, targets }), "covered");
 });
+
+test("notice email states the real vote target", async () => {
+  const { readTargetSentence } = await import("./read-assignments.js");
+  assert.equal(readTargetSentence([5]), "Please help each one reach five staff reviews.");
+  assert.equal(readTargetSentence([3]), "Please help each one reach three staff reviews.");
+  assert.equal(readTargetSentence([1]), "Please help each one reach one staff review.");
+  assert.equal(readTargetSentence([5, 3, 3]), "Please help each one reach three staff reviews (five staff reviews for pieces from 2026 and later).");
+  assert.match(buildReadAssignmentMessage({ label: "Short full poems", addedCount: 2, openCount: 2, targets: [3] }).text, /reach three staff reviews\./);
+  assert.match(buildReadAssignmentMessage({ label: "x", addedCount: 2, openCount: 2 }).text, /reach five staff reviews\./);
+});
