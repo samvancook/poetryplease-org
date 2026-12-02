@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 
 const matches = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
 const items = [
@@ -77,4 +77,24 @@ test("notice email", () => {
   assert.match(message.text, /from Fall 2026 and Spring 2027/);
   assert.match(message.text, /Moved Me: a favorite/);
   assert.match(message.text, /Flag a problem/);
+});
+
+test("an item-list group reads exactly its items, whatever their book or catalog", () => {
+  const list = [
+    { imageId: "SW-FP-ONE", releaseCatalog: "Fall 2018", imageType: "FP", book: "Stunt Water", title: "one" },
+    { imageId: "SW-FP-TWO", releaseCatalog: "Fall 2018", imageType: "FP", book: "Stunt Water", title: "two" },
+    { imageId: "X-FP-THREE", releaseCatalog: "Spring 2020", imageType: "FP", book: "Other", title: "three" },
+  ];
+  const bucket = readBucketItems(list, { "sw-fp-two": { total: 5 } },
+    { itemIds: ["sw-fp-one", "SW-FP-TWO", "X-FP-THREE"], label: "Short full poems", catalogMatches: matches });
+  assert.deepEqual(bucket.map((row) => [row.id, row.catalog, row.needed]).sort(),
+    [["SW-FP-ONE", "Short full poems", 5], ["X-FP-THREE", "Short full poems", 5]]);
+});
+
+test("the short full poems group lists distinct full-poem ids", () => {
+  const group = BOOK_GROUPS["short-full-poems"];
+  assert.equal(group.itemIds, SHORT_FULL_POEM_IDS);
+  assert.ok(SHORT_FULL_POEM_IDS.length >= 100);
+  assert.equal(new Set(SHORT_FULL_POEM_IDS.map((id) => id.toLowerCase())).size, SHORT_FULL_POEM_IDS.length);
+  assert.ok(SHORT_FULL_POEM_IDS.every((id) => /-FP-/.test(id)));
 });

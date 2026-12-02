@@ -6,6 +6,7 @@
 // that reaches the target from other votes drops out of everyone's queue.
 
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 export const READ_ASSIGNMENT_TARGET = 5;
 export const READ_ASSIGNMENT_MAX_READERS = 20;
@@ -39,24 +40,33 @@ export const TOP_BOOKS = Object.freeze([
   "Swallowtail", "BUTCHER", "Excuse Me As I Kiss The Sky", "Sweet, Young, & Worried",
   "If My Body Could Speak", "Nothing Is Okay",
 ]);
+// A fixed list of items picked by measurement rather than by book. Short full poems:
+// full poems that fit one typical Swipe phone screen (Dec 2 2026 sizing work).
+export const SHORT_FULL_POEM_IDS = Object.freeze(
+  JSON.parse(readFileSync(new URL("./short-full-poems-swipe-fit.json", import.meta.url), "utf8")).itemIds);
 export const BOOK_GROUPS = Object.freeze({
   "top-books": { label: "Top books", description: "Command Center anchor tier", books: TOP_BOOKS },
+  "short-full-poems": { label: "Short full poems", description: "Full poems that fit one phone screen in Swipe",
+    itemIds: SHORT_FULL_POEM_IDS, target: READ_ASSIGNMENT_TARGET },
 });
 const bookKey = (value) => String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
-// Items in the chosen catalogs (or, with `books`, the chosen books) that have fewer than `target` votes.
+// Items in the chosen catalogs (or, with `books`, the chosen books, or with `itemIds` + `label`,
+// exactly those items) that have fewer than `target` votes.
 // `ratings` is the ratings summary ({ [imageId]: { total } }).
 // `pendingByItem` maps item id -> number of open assigned reads already waiting.
-export function readBucketItems(items, ratings, { catalogs = [], books = null, target = READ_ASSIGNMENT_TARGET, catalogMatches, pendingByItem = new Map() }) {
+export function readBucketItems(items, ratings, { catalogs = [], books = null, itemIds = null, label = "", target = READ_ASSIGNMENT_TARGET, catalogMatches, pendingByItem = new Map() }) {
   const bookByKey = books ? new Map(books.map((book) => [bookKey(book), book])) : null;
-  const groups = books || catalogs;
+  const idSet = itemIds ? new Set(itemIds.map(key)) : null;
+  const groups = idSet ? [label] : books || catalogs;
   const lowerRatings = new Map(Object.entries(ratings || {}).map(([id, value]) => [key(id), value]));
   const rows = [];
   const seen = new Set();
   for (const item of items) {
     const id = key(item.imageId);
     if (!id || seen.has(id)) continue;
-    const catalog = bookByKey ? bookByKey.get(bookKey(item.book)) : catalogs.find((value) => catalogMatches(item.releaseCatalog, value));
+    const catalog = idSet ? (idSet.has(id) ? label : "")
+      : bookByKey ? bookByKey.get(bookKey(item.book)) : catalogs.find((value) => catalogMatches(item.releaseCatalog, value));
     if (!catalog) continue;
     const type = String(item.imageType || "").trim().toUpperCase();
     if (type === "BC") continue; // book covers are not read for votes

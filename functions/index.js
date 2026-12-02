@@ -6614,7 +6614,7 @@ async function buildReadAssignmentPreview(body) {
   const cap = Math.max(0, Math.min(Number(body?.cap) || 0, 5000));
   const target = Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
   if (!group && !catalogs.length) return { error: "pick_a_catalog" };
-  const groupNames = group ? [...group.books] : catalogs;
+  const groupNames = group ? (group.itemIds ? [group.label] : [...group.books]) : catalogs;
   const [items, ratingsRaw, accounts, assignments] = await Promise.all([
     readAssignmentLiveItems(), getRatingsSummaryCached(), staffAccountsByEmail(), loadReadAssignments(),
   ]);
@@ -6625,7 +6625,8 @@ async function buildReadAssignmentPreview(body) {
   const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
   const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
   const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds);
-  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group ? groupNames : null, target,
+  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !group.itemIds ? groupNames : null,
+    itemIds: group?.itemIds || null, label: group?.label || "", target,
     catalogMatches: matchesCatalogFilterValue, pendingByItem });
   const plan = planReadAssignments(bucket, readers.map(email => ({ email,
     votedIds: votedByEmail.get(email) || new Set(), heldIds: heldByEmail.get(email) || new Set() })), { cap });
@@ -6646,7 +6647,8 @@ app.get(getBoth("/readAssignments/options"), async (req, res) => {
   const current = staffReviewSeason().catalog;
   res.set("Cache-Control", "private, no-store");
   res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
-    bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description, books: g.books })),
+    bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description,
+      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0, target: g.target || 0 })),
     staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
 });
 
