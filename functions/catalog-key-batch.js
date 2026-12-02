@@ -11,7 +11,8 @@ export function validBatchItem(item) {
     if (item.imageType === "YT") return /^[A-Za-z0-9_-]{11}$/.test(String(item.youtubeId || "")) && !item.expectPoemKey;
     return item.imageType === "VV" && !item.expectPoemKey;
   }
-  if (item.collection === "excerpts") return /^[a-f0-9]{64}$/.test(String(item.excerptHash || ""));
+  // PP excerptHash is usually sha-256 hex, but Weaver and early imports hold other ids; the live doc must still match it.
+  if (item.collection === "excerpts") return typeof item.excerptHash === "string" && item.excerptHash.trim().length > 0;
   return false;
 }
 
