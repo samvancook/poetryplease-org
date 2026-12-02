@@ -16,20 +16,17 @@ const EXPECTED = 14;
 const apply = process.argv.includes("--apply");
 const undo = process.argv.includes("--undo");
 
-// The 28 poems in the published book (catalog, EPUB). Anything else under her name and this book was cut.
-const BOOK_TITLES = [
-  "JACK KEROUAC BEGS ME TO GET AN ABORTION", "BELLY", "GEOGRAPHY", "HAIKUS FROM THE DEPARTURE LOUNGE",
-  "A QUANTUM PHYSICIST TEACHES ME THE OBSERVER EFFECT", "RAW FOOD RETREAT", "I INVITE JACK KEROUAC TO OUR KAMBO CEREMONY",
-  "GHOST STORY", "GHAZAL FOR WOMEN DRIVERS", "I TAKE MY MIDWESTERN PENPAL TO A GAY BAR", "HITCHHIKING IN RURAL ALASKA",
-  "NIPPING OUT TO GET SNACKS", "STRANGE BABY", "COIN LAUNDRY AT MIDNIGHT",
-  "JACK KEROUAC TAKES THE WHEEL WHEN MY GIRLFRIEND TURNS TRICKS ON CRAIGSLIST", "LIVE FAST DIE YOUNG BAD GIRLS DO IT WELL",
-  "AT CASA DIABLO: PORTLAND'S WORLD INFAMOUS VEGAN STRIP CLUB", "HOTEL", "I RANK PLACES BY HOW MUCH THEY CHARGE FOR PRINGLES",
-  "WIG", "WELCOME TO YOUR FIRST THANKSGIVING", "JACK KEROUAC ASKS IF HE CAN WATCH", "FEELMORE, OAKLAND",
-  "WHAT WOMEN ON THE ROAD TAUGHT ME ABOUT FINANCES", "WE WERE THE KIND OF GIRLS", "ODE TO THE HIPPIES WHO SAVED ME",
-  "JACK KEROUAC AND NEAL CASSADY TRAVEL BACK TO THE FIRST NIGHT", "PORNO",
+// The 14 excerpts from the 13 poems cut from the book (checked against the 28 poems in the
+// published EPUB/catalog; the 2026-12-02 dry run showed excerpt docs carry no usable title field).
+const CUT_IDS = [
+  "CLAM-EXC-AFTERMATH-AS-PYGMALIONS-STATUE-1", "CLAM-EXC-AFTERMATH-AS-PYGMALIONS-STATUE-2",
+  "CLAM-EXC-AT-THE-PALACE-IN-SINTRA-MY-DAUGHTER-PLAYS-THE-COLOUR-ASSOCIATION-GAME-1",
+  "CLAM-EXC-BLUESBERRY-CAFE-1", "CLAM-EXC-CAMINO-DE-SANTIAGO-DISNEYLAND-1", "CLAM-EXC-CHERRY-1",
+  "CLAM-EXC-CULT-1", "CLAM-EXC-FIREBATH-1", "CLAM-EXC-IN-THE-FEMININE-HYGIENE-AISLE-AT-WALMART-1",
+  "CLAM-EXC-IN-THE-HOSPITAL-BED-1", "CLAM-EXC-JACK-KEROUAC-TELLS-ME-I-HAVE-DADDY-ISSUES-1",
+  "CLAM-EXC-KING-OF-MARMARIS-1", "CLAM-EXC-THE-KITCHEN-ROTA-1",
+  "CLAM-EXC-WHILE-WISHING-SHE-WAS-DANCING-TO-KATE-BUSH-1",
 ];
-const norm = (value) => String(value || "").normalize("NFKD").replace(/[‘’]/g, "'").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-const inBook = new Set(BOOK_TITLES.map(norm));
 
 async function main() {
   initializeApp();
@@ -38,17 +35,16 @@ async function main() {
   if (undo) {
     targets = (await db.collection("excerpts").where("maintenanceHiddenBy", "==", TAG).get()).docs;
   } else {
-    const all = (await db.collection("excerpts").where("author", "==", "Carson Wolfe").get()).docs;
-    const cut = all.filter((doc) => !inBook.has(norm(doc.data().title)));
-    const byType = {};
-    for (const doc of cut) { const t = String(doc.data().imageType || "").toUpperCase() || "?"; byType[t] = (byType[t] || 0) + 1; }
-    console.log(JSON.stringify({ carsonWolfeItems: all.length, notInBook: cut.length, notInBookByType: byType }));
-    targets = cut.filter((doc) => String(doc.data().imageType || "").toUpperCase() === "EXC" && doc.data().reviewOnly !== true);
+    const snaps = await Promise.all(CUT_IDS.map((id) => db.collection("excerpts").doc(id).get()));
+    const missing = snaps.filter((d) => !d.exists).map((d) => d.id);
+    const wrong = snaps.filter((d) => d.exists && (d.data().author !== "Carson Wolfe" || String(d.data().imageType || "").toUpperCase() !== "EXC")).map((d) => d.id);
+    const already = snaps.filter((d) => d.exists && d.data().reviewOnly === true).map((d) => d.id);
+    console.log(JSON.stringify({ listed: CUT_IDS.length, missing, notCarsonExcerpt: wrong, alreadyHidden: already }));
+    targets = snaps.filter((d) => d.exists && !wrong.includes(d.id) && !already.includes(d.id));
   }
   const report = {
     mode: apply ? "apply" : "dry-run", operation: undo ? "undo" : "hide",
-    excerpts: targets.length, distinctTitles: new Set(targets.map((d) => norm(d.data().title))).size,
-    ids: targets.map((d) => d.id).sort(),
+    excerpts: targets.length,     ids: targets.map((d) => d.id).sort(),
   };
   if (!undo && targets.length !== EXPECTED) {
     report.stopped = `expected ${EXPECTED} excerpts, found ${targets.length}; nothing written`;
