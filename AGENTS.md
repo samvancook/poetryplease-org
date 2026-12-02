@@ -12,6 +12,21 @@
 
 Who runs each part of Poetry Please (modules, scheduled functions, workflows, adjacent systems and manual work), and the order for taking over the rest, is in [docs/OWNERSHIP.md](docs/OWNERSHIP.md). Read it before starting work. When a part changes hands, update its row in the same PR.
 
+## Reading Poetry Please data (read-only, any thread)
+
+Use this before writing any one-off database job or asking Sam to look something up. It needs no PR, no merge and no access to Sam's computer.
+
+- Key: `/mnt/project-files/pp-read/reader-key.json` in the Claude project's shared folder (every thread sees it). Account `pp-data-reader@poetry-please.iam.gserviceaccount.com`, created by Sam on December 2, 2026 with only Cloud Datastore Viewer and Storage Object Viewer. It cannot change anything. Do not use it for writes or swap in a stronger key.
+- Tool: `python3 scripts/pp_read.py <command>` (same file at `/mnt/project-files/pp-read/pp_read.py`). Python standard library plus `openssl`; run with no arguments for help. Database `poetrypleasedatabase`, bucket `poetry-please.firebasestorage.app`.
+- Cheapest first. The app keeps full copies in Cloud Storage, which cost no Firestore reads:
+  - `snapshot content`: every content item (about 30,000, every type, including retired and staff-only). Full poem text is in the `excerpt` field.
+  - `snapshot ratings`: vote counts per item id (`likes`, `movedMe`, `meh`, `dislikes`).
+  - `full-poems --out file.jsonl`: every full poem (FP) with text, flags and votes.
+  - `storage-ls system/` and `storage-cat <path>`: other stored files (votes ledger, scoreboard).
+- Firestore, billed per document read: `collections`, `count <collection> --where field==value` (nearly free), `get <collection>/<doc>`, and `query <collection> --where ... --limit N --select a,b`. Keep queries narrow. Never scan a whole large collection (for example `votes`) per question; billing was repaired at great effort (see ROADMAP.md).
+- Check (December 2, 2026): 4,502 full poems in `fullPoems`, 4,476 not retired, 1,260 of those with votes, 368 with 3+.
+- Writes and repairs still go through a `preview_backfill` option in `.github/workflows/firebase.yml` with Sam's OK.
+
 ## Capability Verification
 
 - Treat listed skills as available capabilities, even if their underlying tools are not visible in an initial tool inventory.

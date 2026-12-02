@@ -72,7 +72,8 @@ async function main() {
     }
     report.written = written;
     await db.collection("systemState").doc("content-feed").set({
-      invalidatedAt: FieldValue.serverTimestamp(), builtAt: null,
+      // The generation bump is what tells warm servers their copy is stale.
+      generation: FieldValue.increment(1), invalidatedAt: FieldValue.serverTimestamp(), builtAt: null,
       invalidationReason: `script:${VIDEO_POEM_KEY_TAG}`, invalidatedBy: "script", invalidationCaller: "",
     }, { merge: true });
     report.contentFeedInvalidated = true;
