@@ -52,6 +52,9 @@ on:
         #   fp-spacing-fix   writes those blank-line-only fixes, only if the planHash matches
         #                    docs/handoffs/fp-spacing-plan-2026-12-02.json; undo-fp-spacing-fix puts the old text back
         #   count-fp-links   read-only: counts excerpts and graphics linked to a full poem (scripts/count-fp-links.mjs)
+        #   graphic-poem-keys-dry-run  read-only: rechecks docs/handoffs/graphic-poem-key-plan-2026-12-02.json
+        #                    against the live graphics; graphic-poem-keys-canary writes the first 25,
+        #                    graphic-poem-keys writes the rest; undo-graphic-poem-keys removes what they wrote
         #   read-log-summary read-only: counts the last 24 hours of the app's Firestore
         #                    read log lines (full_votes_scan, author_votes_scoped_read, ...)
         #                    and its busiest request paths, from Cloud Logging
@@ -65,7 +68,7 @@ on:
         description: Display preview backfill (none = normal deploy)
         type: choice
         default: none
-        options: [none, status, request, retry-stalled, refresh-feed, list-stalled, catalog-export, catalog-poems-export, diagnose-stalled, restore-dry-run, restore-originals, reattach-dry-run, reattach-originals, relink-dry-run, relink-media, retitle-dry-run, retitle-graphics, dbat-title-fix-dry-run, dbat-title-fix, excerpt-import-dry-run, excerpt-import, hide-cut-coin-laundry-dry-run, hide-cut-coin-laundry, undo-hide-cut-coin-laundry, count-fp-links, cottonmouth-refile-dry-run, cottonmouth-refile, undo-cottonmouth-excerpt-keys, fp-spacing-dry-run, fp-spacing-fix, undo-fp-spacing-fix, contest-graphics-reimport-dry-run, contest-graphics-reimport, read-log-summary, signed-in-probe, signed-in-probe-author]
+        options: [none, status, request, retry-stalled, refresh-feed, list-stalled, catalog-export, catalog-poems-export, diagnose-stalled, restore-dry-run, restore-originals, reattach-dry-run, reattach-originals, relink-dry-run, relink-media, retitle-dry-run, retitle-graphics, dbat-title-fix-dry-run, dbat-title-fix, excerpt-import-dry-run, excerpt-import, hide-cut-coin-laundry-dry-run, hide-cut-coin-laundry, undo-hide-cut-coin-laundry, count-fp-links, cottonmouth-refile-dry-run, cottonmouth-refile, undo-cottonmouth-excerpt-keys, fp-spacing-dry-run, fp-spacing-fix, undo-fp-spacing-fix, contest-graphics-reimport-dry-run, contest-graphics-reimport, graphic-poem-keys-dry-run, graphic-poem-keys-canary, graphic-poem-keys, undo-graphic-poem-keys, read-log-summary, signed-in-probe, signed-in-probe-author]
       preview_limit:
         description: How many graphics to request (1-5000); used by request and retry-stalled
         required: false
@@ -303,17 +306,17 @@ jobs:
       # Checkout must come before sign-in: it cleans the folder that holds
       # the credentials file.
       - name: Checkout (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys"]'), inputs.preview_backfill) }}
         uses: actions/checkout@v4
 
       - name: Set up Node (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys"]'), inputs.preview_backfill) }}
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
       - name: Install function dependencies (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys"]'), inputs.preview_backfill) }}
         working-directory: functions
         run: npm install --no-audit --no-fund
 
@@ -437,6 +440,15 @@ jobs:
             count-fp-links)
               # Read-only; reads the content and ratings snapshots and prints counts only.
               (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node ../scripts/count-fp-links.mjs) ;;
+            graphic-poem-keys-dry-run|graphic-poem-keys-canary|graphic-poem-keys|undo-graphic-poem-keys)
+              # Direct Firestore job; prints ids and counts only. Never overwrites an existing key.
+              args=()
+              case "$ACTION" in
+                graphic-poem-keys-canary) args+=(--limit 25 --apply) ;;
+                graphic-poem-keys) args+=(--apply) ;;
+                undo-graphic-poem-keys) args+=(--undo --apply) ;;
+              esac
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node backfill_graphic_poem_keys.js "${args[@]}") ;;
             relink-dry-run|relink-media)
               # 25 records per call; each is checked against its current link first.
               dry="$([ "$ACTION" = relink-dry-run ] && echo true || echo false)"

@@ -4,6 +4,7 @@
 
 - Canonical repository: https://github.com/samvancook/poetryplease-org. Land production changes on `main` through a pull request with passing checks. This is a solo-developer repository; an additional person's PR review is not required.
 - The existing `.github/workflows/firebase.yml` workflow deploys production from `main` after a merge. Use that established GitHub Actions path; do not invent or switch deployment methods.
+- Manual jobs that read or write Firestore or Cloud Storage go in `firebase.yml` as `preview_backfill` options (like `hide-cut-coin-laundry`, `count-fp-links`, `graphic-poem-keys-*`). The Google Cloud identity pool only accepts sign-ins from that workflow; any other workflow file (for example `excerpt-maintenance.yml`) fails with `unauthorized_client ... rejected by the attribute condition` (#511, #515, #518).
 - The production Firebase project must be `poetry-please` and the HTTPS function must remain public.
 - After every deployment, confirm `/api/healthz` and anonymous `/api/bootstrap` succeed.
 
