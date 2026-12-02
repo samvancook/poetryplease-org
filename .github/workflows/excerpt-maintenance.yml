@@ -1,6 +1,6 @@
 name: Excerpt maintenance
 
-# Manual-only Firestore maintenance for excerpts and graphics, run from main with the same keyless
+# Manual-only Firestore maintenance for excerpts, run from main with the same keyless
 # identity as the Firebase deploy. Jobs print ids and counts only: this repository's logs are public.
 on:
   workflow_dispatch:
@@ -11,9 +11,6 @@ on:
         options:
           - resolve-filled-excerpt-flags
           - undo-resolve-filled-excerpt-flags
-          - graphic-poem-keys
-          - graphic-poem-keys-canary
-          - undo-graphic-poem-keys
       apply:
         description: Write changes (leave unticked for a dry run)
         type: boolean
@@ -63,9 +60,5 @@ jobs:
           case "$JOB" in
             resolve-filled-excerpt-flags) node resolve_filled_excerpt_flags.js "${args[@]}" ;;
             undo-resolve-filled-excerpt-flags) node resolve_filled_excerpt_flags.js --undo "${args[@]}" ;;
-            # Poem keys on graphics from docs/handoffs/graphic-poem-key-plan-2026-12-02.json.
-            graphic-poem-keys) node backfill_graphic_poem_keys.js "${args[@]}" ;;
-            graphic-poem-keys-canary) node backfill_graphic_poem_keys.js --limit 25 "${args[@]}" ;;
-            undo-graphic-poem-keys) node backfill_graphic_poem_keys.js --undo "${args[@]}" ;;
             *) echo "Unknown job: $JOB"; exit 2 ;;
           esac
