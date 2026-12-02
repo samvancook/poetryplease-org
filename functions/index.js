@@ -33,7 +33,7 @@ import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
-import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
 // Firebase Admin v12 (modular)
@@ -6608,10 +6608,13 @@ function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds) {
 }
 
 async function buildReadAssignmentPreview(body) {
-  const catalogs = uniq((Array.isArray(body?.catalogs) ? body.catalogs : []).map(normalizeText).filter(Boolean));
+  const group = BOOK_GROUPS[normalizeText(body?.bookGroup)] || null;
+  const catalogs = group ? [] : uniq((Array.isArray(body?.catalogs) ? body.catalogs : []).map(normalizeText).filter(Boolean));
   const emails = normalizeEmailList(body?.emails).slice(0, READ_ASSIGNMENT_MAX_READERS);
   const cap = Math.max(0, Math.min(Number(body?.cap) || 0, 5000));
-  if (!catalogs.length) return { error: "pick_a_catalog" };
+  const target = Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
+  if (!group && !catalogs.length) return { error: "pick_a_catalog" };
+  const groupNames = group ? [...group.books] : catalogs;
   const [items, ratingsRaw, accounts, assignments] = await Promise.all([
     readAssignmentLiveItems(), getRatingsSummaryCached(), staffAccountsByEmail(), loadReadAssignments(),
   ]);
@@ -6622,15 +6625,17 @@ async function buildReadAssignmentPreview(body) {
   const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
   const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
   const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds);
-  const bucket = readBucketItems(items, ratingsRaw, { catalogs, catalogMatches: matchesCatalogFilterValue, pendingByItem });
+  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group ? groupNames : null, target,
+    catalogMatches: matchesCatalogFilterValue, pendingByItem });
   const plan = planReadAssignments(bucket, readers.map(email => ({ email,
     votedIds: votedByEmail.get(email) || new Set(), heldIds: heldByEmail.get(email) || new Set() })), { cap });
-  const byCatalog = catalogs.map(catalog => {
+  const byCatalog = groupNames.map(catalog => {
     const rows = bucket.filter(row => row.catalog === catalog);
     return { catalog, items: rows.length, readsNeeded: rows.reduce((sum, row) => sum + row.needed, 0),
       alreadyAssigned: rows.reduce((sum, row) => sum + row.pending, 0) };
   });
-  return { catalogs, cap, notStaff, byCatalog, plan, digest: planDigest(plan),
+  return { catalogs: groupNames, label: group ? group.label : catalogs.join(" + "), bookGroup: group ? normalizeText(body?.bookGroup) : "",
+    target, cap, notStaff, byCatalog, plan, digest: planDigest(plan),
     readsNeeded: bucket.reduce((sum, row) => sum + row.needed, 0), bucketItems: bucket.length };
 }
 
@@ -6641,6 +6646,7 @@ app.get(getBoth("/readAssignments/options"), async (req, res) => {
   const current = staffReviewSeason().catalog;
   res.set("Cache-Control", "private, no-store");
   res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
+    bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description, books: g.books })),
     staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
 });
 
@@ -6691,7 +6697,7 @@ app.post(getBoth("/readAssignments/commit"), async (req, res) => {
   }
   const shares = preview.plan.readers.filter(reader => reader.itemIds.length);
   if (!shares.length) return res.status(400).json({ error: "nothing_to_assign", preview });
-  const label = preview.catalogs.join(" + ");
+  const label = preview.label;
   const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(preview.digest);
   const created = await db.runTransaction(async tx => {
     if ((await tx.get(batchRef)).exists) return false;
