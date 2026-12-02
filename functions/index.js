@@ -33,7 +33,7 @@ import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
-import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
 // Firebase Admin v12 (modular)
@@ -6574,6 +6574,11 @@ async function votedIdsForReader(account) {
   return new Set(sets.flatMap(set => [...set].map(normalizeKey)));
 }
 
+// Votes each live item needs to count as covered: 3 backlist, 5 for 2026+.
+function readTargets(items) {
+  return new Map(items.map(item => [normalizeKey(item.imageId), eraTarget(item.releaseCatalog)]));
+}
+
 function lowerRatings(ratings) {
   return Object.fromEntries(Object.entries(ratings || {}).map(([id, value]) => [normalizeKey(id), value]));
 }
@@ -6590,7 +6595,7 @@ async function loadReadAssignments() {
 }
 
 // Open reads already waiting, per item and per reader.
-function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds) {
+function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, targets) {
   const pendingByItem = new Map();
   const heldByEmail = new Map();
   for (const doc of assignments) {
@@ -6599,8 +6604,7 @@ function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds) {
       const id = normalizeKey(itemId);
       if (!heldByEmail.has(doc.email)) heldByEmail.set(doc.email, new Set());
       heldByEmail.get(doc.email).add(id);
-      if (voted && readStatus(id, { votedIds: voted, ratings, liveIds }) !== "open") continue;
-      if (!voted && (!liveIds.has(id) || Number(ratings[id]?.total || 0) >= READ_ASSIGNMENT_TARGET)) continue;
+      if (readStatus(id, { votedIds: voted || new Set(), ratings, liveIds, targets }) !== "open") continue;
       pendingByItem.set(id, (pendingByItem.get(id) || 0) + 1);
     }
   }
@@ -6612,7 +6616,8 @@ async function buildReadAssignmentPreview(body) {
   const catalogs = group ? [] : uniq((Array.isArray(body?.catalogs) ? body.catalogs : []).map(normalizeText).filter(Boolean));
   const emails = normalizeEmailList(body?.emails).slice(0, READ_ASSIGNMENT_MAX_READERS);
   const cap = Math.max(0, Math.min(Number(body?.cap) || 0, 5000));
-  const target = Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
+  const target = normalizeText(body?.target) === ERA_TARGET || !body?.target ? ERA_TARGET
+    : Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
   if (!group && !catalogs.length) return { error: "pick_a_catalog" };
   const groupNames = group ? (group.itemIds ? [group.label] : [...group.books]) : catalogs;
   const [items, ratingsRaw, accounts, assignments] = await Promise.all([
@@ -6624,7 +6629,7 @@ async function buildReadAssignmentPreview(body) {
   const notStaff = emails.filter(email => !accounts.has(email));
   const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
   const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
-  const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds);
+  const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, readTargets(items));
   const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !group.itemIds ? groupNames : null,
     itemIds: group?.itemIds || null, label: group?.label || "", target,
     catalogMatches: matchesCatalogFilterValue, pendingByItem });
@@ -6648,7 +6653,7 @@ app.get(getBoth("/readAssignments/options"), async (req, res) => {
   res.set("Cache-Control", "private, no-store");
   res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
     bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description,
-      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0, target: g.target || 0 })),
+      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0 })),
     staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
 });
 
@@ -6686,7 +6691,7 @@ async function openReadsFor(email, accounts) {
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  return summarizeReader(ids, { votedIds: voted, ratings, liveIds }).open;
+  return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: readTargets(items) }).open;
 }
 
 app.post(getBoth("/readAssignments/commit"), async (req, res) => {
@@ -6782,6 +6787,7 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   ]);
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const targets = readTargets(items);
   const byEmail = new Map();
   for (const doc of assignments) {
     if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set() });
@@ -6792,7 +6798,7 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   for (const [email, entry] of byEmail) {
     const account = accounts.get(email);
     const votedIds = account ? await votedIdsForReader(account) : new Set();
-    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds });
+    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets });
     readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts });
   }
   readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
@@ -6816,6 +6822,7 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
   ]);
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const targets = readTargets(items);
   const fromVoted = accounts.has(from) ? await votedIdsForReader(accounts.get(from)) : new Set();
   const toVoted = await votedIdsForReader(accounts.get(to));
   const toHeld = new Set(toDocs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
@@ -6824,7 +6831,7 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
   for (const doc of fromDocs.docs) {
     for (const itemId of doc.get("itemIds") || []) {
       const id = normalizeKey(itemId);
-      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds }) !== "open") continue;
+      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds, targets }) !== "open") continue;
       if (toVoted.has(id) || toHeld.has(id) || moved.some(m => m.id === id)) { kept.push(itemId); continue; }
       moved.push({ id, itemId, doc: doc.ref });
     }
@@ -6859,7 +6866,7 @@ app.get(getBoth("/readAssignments/mine"), async (req, res) => {
   const liveIds = new Set(byId.keys());
   const votedIds = await votedIdsForReader({ email, uid: ctx.decoded.uid });
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds });
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds, targets: readTargets(items) });
   res.set("Cache-Control", "private, no-store");
   res.json({ email, target: READ_ASSIGNMENT_TARGET, ...counts,
     labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)),

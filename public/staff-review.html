@@ -36,7 +36,7 @@
     <div id="catalog-pick"><label>Catalogs</label><div class="catalogs" id="catalogs"></div>
     <details><summary>More catalogs</summary><div class="catalogs" id="more-catalogs"></div></details></div>
     <label for="target-pick">Until each item has this many votes</label>
-    <select id="target-pick"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select>
+    <select id="target-pick"><option value="era" selected>3 for backlist, 5 for 2026 and later</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
     <label for="emails">Readers (staff emails, separated by commas or new lines)</label>
     <textarea id="emails" rows="3"></textarea>
     <p class="hint" id="staff-hint"></p>
@@ -86,7 +86,7 @@
       return [...document.querySelectorAll('#assign .catalogs input:checked')].map(box => box.value);
     }
     function assignBody() {
-      return { catalogs: chosenCatalogs(), bookGroup: $('bucket').value, target: Number($('target-pick').value) || 5,
+      return { catalogs: chosenCatalogs(), bookGroup: $('bucket').value, target: $('target-pick').value === 'era' ? 'era' : Number($('target-pick').value) || 'era',
         emails: $('emails').value, cap: Number($('cap').value) || 0 };
     }
     function table(head, rows) {
@@ -105,7 +105,7 @@
       lastPreview = p;
       const out = $('preview-out');
       out.replaceChildren();
-      out.append(node('p', p.bucketItems + ' items under ' + (p.target || 5) + ' vote' + (p.target === 1 ? '' : 's') + ' need ' + p.readsNeeded + ' more reads.'),
+      out.append(node('p', p.bucketItems + ' items under ' + (p.target === 'era' ? 'their target (3 backlist, 5 for 2026 and later)' : p.target + ' vote' + (p.target === 1 ? '' : 's')) + ' need ' + p.readsNeeded + ' more reads.'),
         table([p.bookGroup === 'top-books' ? 'Book' : p.bookGroup ? 'Group' : 'Catalog', 'Items', 'Reads needed', 'Already assigned'], p.byCatalog.map(c => [c.catalog, c.items, c.readsNeeded, c.alreadyAssigned])));
       if (p.plan.readers.length) out.append(table(['Reader', 'New reads'], p.plan.readers.map(r => [r.email, r.itemIds.length])));
       if (p.plan.unplaced) out.append(node('p', p.plan.unplaced + ' reads could not be placed (not enough readers who haven\'t seen those items' + (p.cap ? ', or the per-person limit' : '') + '). Add readers to cover them.'));
@@ -156,13 +156,16 @@
       $('target').textContent = data.target;
       $('catalogs').replaceChildren(...data.defaultCatalogs.filter(c => data.catalogs.includes(c)).map(c => checkbox(c, true)));
       $('more-catalogs').replaceChildren(...data.catalogs.filter(c => !data.defaultCatalogs.includes(c)).map(c => checkbox(c, false)));
-      for (const g of data.bookGroups || []) $('bucket').append(Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + (g.itemCount ? ' (' + g.itemCount + ' poems)' : ' (' + g.books.length + ' books)') }));
+      // The page can load more than once per visit (sign-in state fires again), so rebuild the list instead of adding to it.
+      const picked = $('bucket').value;
+      $('bucket').replaceChildren(Object.assign(document.createElement('option'), { value: '', textContent: 'Catalogs' }),
+        ...(data.bookGroups || []).map(g => Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + (g.itemCount ? ' (' + g.itemCount + ' poems)' : ' (' + g.books.length + ' books)') })));
+      if ([...$('bucket').options].some(o => o.value === picked)) $('bucket').value = picked;
       $('bucket').onchange = () => {
         const g = (data.bookGroups || []).find(x => x.id === $('bucket').value);
         $('catalog-pick').hidden = !!g;
         $('bucket-hint').hidden = !g;
         $('bucket-hint').textContent = g ? (g.itemCount ? g.description + '.' : g.description + ': ' + g.books.join(', ')) : '';
-        $('target-pick').value = g ? String(g.target || 1) : '5';
         $('commit').hidden = true;
       };
       $('staff-hint').textContent = data.staff.length + ' staff accounts can be assigned.';
