@@ -55,6 +55,10 @@ on:
         #   graphic-poem-keys-dry-run  read-only: rechecks docs/handoffs/graphic-poem-key-plan-2026-12-02.json
         #                    against the live graphics; graphic-poem-keys-canary writes the first 25,
         #                    graphic-poem-keys writes the rest; undo-graphic-poem-keys removes what they wrote
+        #   workshop-clips-dry-run  read-only: checks imports/workshop-clips.json (teaching notes for the
+        #                    clips already in Poetry Please, and each instructor's next class)
+        #   workshop-clips-backfill  writes those teaching notes and the class schedule (workshop fields only)
+        #   workshop-clips-import  copies the new clips in imports/workshop-clips.json from Drive, one per call
         #   read-log-summary read-only: counts the last 24 hours of the app's Firestore
         #                    read log lines (full_votes_scan, author_votes_scoped_read, ...)
         #                    and its busiest request paths, from Cloud Logging
@@ -68,7 +72,7 @@ on:
         description: Display preview backfill (none = normal deploy)
         type: choice
         default: none
-        options: [none, status, request, retry-stalled, refresh-feed, list-stalled, catalog-export, catalog-poems-export, diagnose-stalled, restore-dry-run, restore-originals, reattach-dry-run, reattach-originals, relink-dry-run, relink-media, retitle-dry-run, retitle-graphics, dbat-title-fix-dry-run, dbat-title-fix, excerpt-import-dry-run, excerpt-import, hide-cut-coin-laundry-dry-run, hide-cut-coin-laundry, undo-hide-cut-coin-laundry, count-fp-links, cottonmouth-refile-dry-run, cottonmouth-refile, undo-cottonmouth-excerpt-keys, fp-spacing-dry-run, fp-spacing-fix, undo-fp-spacing-fix, contest-graphics-reimport-dry-run, contest-graphics-reimport, graphic-poem-keys-dry-run, graphic-poem-keys-canary, graphic-poem-keys, undo-graphic-poem-keys, read-log-summary, signed-in-probe, signed-in-probe-author]
+        options: [none, status, request, retry-stalled, refresh-feed, list-stalled, catalog-export, catalog-poems-export, diagnose-stalled, restore-dry-run, restore-originals, reattach-dry-run, reattach-originals, relink-dry-run, relink-media, retitle-dry-run, retitle-graphics, dbat-title-fix-dry-run, dbat-title-fix, excerpt-import-dry-run, excerpt-import, hide-cut-coin-laundry-dry-run, hide-cut-coin-laundry, undo-hide-cut-coin-laundry, count-fp-links, cottonmouth-refile-dry-run, cottonmouth-refile, undo-cottonmouth-excerpt-keys, fp-spacing-dry-run, fp-spacing-fix, undo-fp-spacing-fix, contest-graphics-reimport-dry-run, contest-graphics-reimport, graphic-poem-keys-dry-run, graphic-poem-keys-canary, graphic-poem-keys, undo-graphic-poem-keys, workshop-clips-dry-run, workshop-clips-backfill, workshop-clips-import, read-log-summary, signed-in-probe, signed-in-probe-author]
       preview_limit:
         description: How many graphics to request (1-5000); used by request and retry-stalled
         required: false
@@ -108,7 +112,7 @@ jobs:
 
       - name: Run function tests
         working-directory: functions
-        run: node --test video-performance-context.test.js video-renditions.test.js uploader-helpers.test.js manuscript-reconciliation-phase2.test.js weaver-video-intake.test.js author-vote-reads.test.js voted-ids-cache.test.js own-author-name.test.js scroll-feed.test.js display-preview.test.js diagnose-display-previews.test.js restore-graphic-original.test.js graphic-retitle.test.js graphic-title-fix.test.js excerpt-batch-import.test.js content-cache-policy.test.js admin-content-library.test.js flagged-content-snapshot.test.js votes-ledger.test.js scoreboard-content.test.js explorer-youtube.test.js social-top-posts.test.js swipe-feed.test.js shared-load.test.js int-folder-import.test.js read-assignments.test.js graphic-poem-keys.test.js cottonmouth-refile.test.js fp-spacing-fix.test.js
+        run: node --test video-performance-context.test.js video-renditions.test.js uploader-helpers.test.js manuscript-reconciliation-phase2.test.js weaver-video-intake.test.js author-vote-reads.test.js voted-ids-cache.test.js own-author-name.test.js scroll-feed.test.js display-preview.test.js diagnose-display-previews.test.js restore-graphic-original.test.js graphic-retitle.test.js graphic-title-fix.test.js excerpt-batch-import.test.js content-cache-policy.test.js admin-content-library.test.js flagged-content-snapshot.test.js votes-ledger.test.js scoreboard-content.test.js explorer-youtube.test.js social-top-posts.test.js swipe-feed.test.js shared-load.test.js int-folder-import.test.js read-assignments.test.js graphic-poem-keys.test.js cottonmouth-refile.test.js fp-spacing-fix.test.js workshop-clips.test.js
 
       - name: Run Explorer tests
         run: node --test tests/explorer.test.js
@@ -306,17 +310,17 @@ jobs:
       # Checkout must come before sign-in: it cleans the folder that holds
       # the credentials file.
       - name: Checkout (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys","workshop-clips-dry-run","workshop-clips-backfill","workshop-clips-import"]'), inputs.preview_backfill) }}
         uses: actions/checkout@v4
 
       - name: Set up Node (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys","workshop-clips-dry-run","workshop-clips-backfill","workshop-clips-import"]'), inputs.preview_backfill) }}
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
       - name: Install function dependencies (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys","workshop-clips-dry-run","workshop-clips-backfill","workshop-clips-import"]'), inputs.preview_backfill) }}
         working-directory: functions
         run: npm install --no-audit --no-fund
 
@@ -580,6 +584,37 @@ jobs:
                   -H "x-api-key: $poetry_key" -H "Content-Type: application/json" --data-binary @- \
                   "https://poetryplease.org/api/internal/weaverImport" \
                 | jq '{importLedgerId, createdCount, updatedCount, errorCount, results: [.results[]? | {id, ok, created, error}]}' ;;
+            workshop-clips-dry-run|workshop-clips-backfill|workshop-clips-import)
+              wbase="https://poetryplease.org/api/internal/workshopClips"
+              wpost() {
+                curl --fail-with-body --silent --show-error --max-time 58 -X POST \
+                  -H "x-api-key: $poetry_key" -H "Content-Type: application/json" --data-binary @- "$wbase/$1"
+              }
+              file=imports/workshop-clips.json
+              if [ "$ACTION" = workshop-clips-import ]; then
+                jq -c '{batchId: .import.batchId, items: .import.items}' "$file" | wpost importJob | jq -c .
+                batch="$(jq -r '.import.batchId' "$file")"
+                total="$(jq '.import.items | length' "$file")"
+                # One clip per call; stops after 3 failed calls in a row or 3x the clip count.
+                fails=0
+                for i in $(seq 1 $((total * 3))); do
+                  if out="$(echo '{}' | wpost "importJob/$batch/process")"; then
+                    fails=0
+                    echo "$out" | jq -c '{processed, counts: (.counts | {pending, processing, completedCount, failedCount, state})}'
+                    pending="$(jq '(.counts.pending // 0) + (.counts.processing // 0)' <<<"$out")"
+                    [ "$pending" -eq 0 ] && break
+                  else
+                    fails=$((fails + 1)); echo "call $i failed ($fails in a row)"; [ "$fails" -ge 3 ] && exit 1; sleep 30
+                  fi
+                done
+                exit 0
+              fi
+              dry="$([ "$ACTION" = workshop-clips-dry-run ] && echo true || echo false)"
+              jq -c --argjson dry "$dry" '{dryRun: $dry, updates: .backfill}' "$file" | wpost backfill \
+                | jq -c '{ok, dryRun, written, problems: [.results[] | select(.ok | not)], hadNotes: ([.results[] | select(.hadNotes)] | length)}'
+              jq -c --argjson dry "$dry" '{dryRun: $dry, schedule: .schedule, source: "2026 and 2027 Workshop Planning sheets, as of 2026-12-02"}' "$file" | wpost schedule \
+                | jq -c '{ok, dryRun, instructorCount}'
+              echo "New clips to import: $(jq '.import.items | length' "$file") (run workshop-clips-import)" ;;
             diagnose-stalled)
               get "status?list=stalled-details" | jq -c '.stalledDetails[]' > "$RUNNER_TEMP/stalled.jsonl"
               (cd functions && node diagnose-display-previews.mjs "$RUNNER_TEMP/stalled.jsonl") ;;

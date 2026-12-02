@@ -2848,7 +2848,8 @@ function isPortraitVideoItem(item) {
     /\bformat=vertical\b/i.test(misc) ||
     /\bvertical\b/i.test(fileName) ||
     /\bvertical\b/i.test(title) ||
-    /vertical workshop excerpts/i.test(catalog)
+    /vertical workshop excerpts/i.test(catalog) ||
+    /^workshop clips$/i.test(String(item?.sourceEvent || ''))
   );
 }
 function isWorkshopItem(item) {
@@ -2857,6 +2858,7 @@ function isWorkshopItem(item) {
   const title = String(item?.title || '');
   return (
     /vertical workshop excerpts/i.test(catalog) ||
+    /^workshop clips$/i.test(String(item?.sourceEvent || '')) ||
     /workshop/i.test(misc) ||
     /button up: poetry 101/i.test(title)
   );
