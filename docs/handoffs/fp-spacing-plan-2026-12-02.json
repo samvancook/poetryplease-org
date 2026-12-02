@@ -1,5 +1,5 @@
 {
   "what": "Blank-line-only spacing fix for double-spaced full poems (functions/fp_spacing_fix_2026_12_02.js).",
-  "approvedBy": "",
-  "planHash": ""
+  "approvedBy": "Sam, decision card 2026-12-02 19:16 UTC (dry run: 1,554 full poems in 62 books, run 46949110799)",
+  "planHash": "395264c58747430a752e58aa42f177372e991877a0d14524b8485e3e004dc87c"
 }
