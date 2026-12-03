@@ -477,6 +477,12 @@ This section supersedes conflicting status and next-step claims in older entries
   - keep these out of automated cleanup until the intended book can be confirmed
 
 ## Parked For Return
+### Duplicate content: plan to get rid of it (3 December 2026)
+Sam asked for a plan, worked out together with Sam before anything is built, changed or removed. Nothing fixed yet. Found Dec 3 while staff read the "Top books, targeted" assignment: 52 sets of true duplicates (105 items) inside that set alone. 49 are the same quote-image file stored under two ids (often one filed under the wrong poem or book, e.g. `EMAI-QI-AND-THE-ARTICLE-SAYS` = `IFA-QI-AND-THE-MORNING-SHOWS-UP-V2`, `SWAL-QI-MONDEGREEN-V2` = `SWAL-QI-SWALLOWTAIL-V16`); 3 are excerpts with identical text. The whole catalog has not been scanned. Existing pieces to build on: admin "Duplicate Review" (review ledger only; it does not delete or move votes) and the flag list's "Duplicate excerpt" lane. Open questions for the plan: how to find them across all content, which copy to keep, what happens to votes on the other copy, and keeping duplicates out of assignments meanwhile.
+
+### Revisit "My assigned reads" with Sam (3 December 2026)
+Sam flagged that assigned reads got their own page, `public/my-reads.html` (PR #506, Dec 1), separate from the existing review flow, without Sam being asked about that first. The approved plan said reads would be added to the Staff review priorities page; the separate page was first described in the PR #506 note, before Sam OK'd the merge. Revisit with Sam: whether assigned reads should live inside the existing review flow (staff review page, desktop or Swipe) instead. No change until Sam decides.
+
 ### Assign reads: "go past the target" checkbox (3 December 2026)
 Sam's idea, parked: a checkbox in the Assign reads panel (staff-review.html) to assign reads beyond the usual maximum of 5 votes per piece. For now the "Until each item has this many votes" pulldown covers it (pick 4 or 5 instead of the 3/5 default). If built: allow fixed targets above 5 in `/readAssignments/preview` and the email wording (`readTargetSentence`), since shares already keep their own target.
 
