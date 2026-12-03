@@ -6587,6 +6587,27 @@ function readTargets(items) {
   return new Map(items.map(item => [normalizeKey(item.imageId), eraTarget(item.releaseCatalog)]));
 }
 
+// A share's own fixed target (1-5) wins over the era target for its items, so reads
+// assigned with a fixed target above the era target (e.g. 5 on backlist) stay open until that many votes are in.
+function docTarget(doc) {
+  const target = Number(typeof doc.get === "function" ? doc.get("target") : doc.target);
+  return target > 0 ? target : 0;
+}
+
+function shareTargets(base, docs) {
+  const own = new Map();
+  for (const doc of docs) {
+    const target = docTarget(doc);
+    if (!target) continue;
+    const ids = (typeof doc.get === "function" ? doc.get("itemIds") : doc.itemIds) || [];
+    for (const itemId of ids) {
+      const id = normalizeKey(itemId);
+      own.set(id, Math.max(own.get(id) || 0, target));
+    }
+  }
+  return own.size ? { get: id => own.get(id) ?? base.get(id) } : base;
+}
+
 function lowerRatings(ratings) {
   return Object.fromEntries(Object.entries(ratings || {}).map(([id, value]) => [normalizeKey(id), value]));
 }
@@ -6612,7 +6633,8 @@ function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, target
       const id = normalizeKey(itemId);
       if (!heldByEmail.has(doc.email)) heldByEmail.set(doc.email, new Set());
       heldByEmail.get(doc.email).add(id);
-      if (readStatus(id, { votedIds: voted || new Set(), ratings, liveIds, targets }) !== "open") continue;
+      const target = docTarget(doc);
+      if (readStatus(id, { votedIds: voted || new Set(), ratings, liveIds, targets: target ? { get: () => target } : targets }) !== "open") continue;
       pendingByItem.set(id, (pendingByItem.get(id) || 0) + 1);
     }
   }
@@ -6705,7 +6727,7 @@ async function openReadsFor(email, accounts) {
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: readTargets(items) }).open;
+  return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) }).open;
 }
 
 app.post(getBoth("/readAssignments/commit"), async (req, res) => {
@@ -6810,7 +6832,8 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   const targets = readTargets(items);
   const byEmail = new Map();
   for (const doc of assignments) {
-    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set() });
+    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set(), docs: [] });
+    byEmail.get(doc.email).docs.push(doc);
     for (const id of doc.itemIds || []) byEmail.get(doc.email).ids.add(normalizeKey(id));
     if (doc.label) byEmail.get(doc.email).labels.add(doc.label);
   }
@@ -6818,7 +6841,7 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   for (const [email, entry] of byEmail) {
     const account = accounts.get(email);
     const votedIds = account ? await votedIdsForReader(account) : new Set();
-    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets });
+    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets: shareTargets(targets, entry.docs) });
     readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts });
   }
   readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
@@ -6851,7 +6874,7 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
   for (const doc of fromDocs.docs) {
     for (const itemId of doc.get("itemIds") || []) {
       const id = normalizeKey(itemId);
-      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds, targets }) !== "open") continue;
+      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds, targets: shareTargets(targets, [doc]) }) !== "open") continue;
       if (toVoted.has(id) || toHeld.has(id) || moved.some(m => m.id === id)) { kept.push(itemId); continue; }
       moved.push({ id, itemId, doc: doc.ref });
     }
@@ -6864,8 +6887,9 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
     batch.update(db.doc(ref), { itemIds: FieldValue.arrayRemove(...itemIds),
       movedOut: FieldValue.arrayUnion(...itemIds), updatedAt: FieldValue.serverTimestamp() });
   }
+  const movedTargets = uniq(moved.map(m => docTarget(fromDocs.docs.find(doc => doc.ref.path === m.doc.path))));
   batch.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: "moved", email: to, itemIds: moved.map(m => m.itemId),
-    movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
+    ...(movedTargets.length === 1 && movedTargets[0] ? { target: movedTargets[0] } : {}), movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
   await batch.commit();
   const openCount = await openReadsFor(to, accounts).catch(() => moved.length);
   const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length),
@@ -6887,7 +6911,7 @@ app.get(getBoth("/readAssignments/mine"), async (req, res) => {
   const liveIds = new Set(byId.keys());
   const votedIds = await votedIdsForReader({ email, uid: ctx.decoded.uid });
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds, targets: readTargets(items) });
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) });
   res.set("Cache-Control", "private, no-store");
   res.json({ email, target: READ_ASSIGNMENT_TARGET, ...counts,
     labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)),
