@@ -35,6 +35,8 @@ import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, 
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
+import { AUTHOR_UPDATE_SENDS_ENABLED, authorUpdateDeliveryId, authorUpdateSendBlocker, authorUpdateTestMessage,
+  buildAuthorUpdateQueue, canApproveAuthorUpdates, repairAlreadyAnnounced } from "./author-updates.js";
 
 // Firebase Admin v12 (modular)
 import { initializeApp } from "firebase-admin/app";
@@ -11996,7 +11998,8 @@ app.post(getBoth("/admin/contentRepairRequests/:requestId/authorNotice/send"), a
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
   const testOnly = req.body?.testOnly === true;
-  if (!testOnly && !BROADER_EMAIL_SENDS_ENABLED) return res.status(409).json({ error: "broader_email_sends_awaiting_approval" });
+  // Real fixed-it emails now go out bundled per author, with approval, from Admin > Author updates.
+  if (!testOnly) return res.status(409).json({ error: "repair_notices_moved_to_author_updates" });
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) return res.status(503).json({ error: "author_invite_mail_not_configured" });
   const ref = db.collection(COLLECTIONS.contentRepairRequests).doc(normalizeText(req.params.requestId));
@@ -12035,6 +12038,213 @@ app.post(getBoth("/admin/contentRepairRequests/:requestId/authorNotice/send"), a
     ...(!testOnly ? { authorNoticeStatus: "sent" } : {}),
   });
   return res.json({ ok: true, testOnly, email, delivery });
+});
+
+// ---- Author updates: accepted fixes bundled into one approved email per author (author suite) ----
+const AUTHOR_UPDATE_DRAFTS = "authorUpdateDrafts"; // one doc per author account: held items, approval, last test
+const AUTHOR_UPDATE_EMAILS = "authorUpdateEmails"; // delivery log, one doc per email attempt
+const AUTHOR_UPDATE_SETTINGS = db.collection("authorUpdateSettings").doc("global"); // { paused }
+
+async function loadAuthorUpdateQueue() {
+  const [requests, profiles, users, states, settings] = await Promise.all([
+    db.collection(COLLECTIONS.contentRepairRequests).where("returnReviewStatus", "==", "accepted").get(),
+    db.collection(COLLECTIONS.authorProfiles).get(),
+    db.collection(COLLECTIONS.users).where("roles", "array-contains", "author").get(),
+    db.collection(AUTHOR_UPDATE_DRAFTS).get(),
+    AUTHOR_UPDATE_SETTINGS.get(),
+  ]);
+  const rows = (snapshot) => snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+  const profileRows = rows(profiles);
+  const userRows = rows(users);
+  const waiting = requests.docs.filter((doc) => {
+    const request = doc.data();
+    return request.status === "resolved" && request.replacementActivated && !repairAlreadyAnnounced(request);
+  });
+  const candidates = await Promise.all(waiting.map(async (doc) => {
+    const request = doc.data();
+    const collection = request.replacementActivatedCollection;
+    const docId = request.replacementActivatedDocId;
+    try {
+      if (![COLLECTIONS.graphics, COLLECTIONS.excerpts].includes(collection) || !docId || docId.includes("/")) {
+        throw new Error("repair_original_content_not_found");
+      }
+      const [content, votes] = await Promise.all([
+        db.collection(collection).doc(docId).get(),
+        db.collection(COLLECTIONS.votes).where("imageId", "==", normalizeText(request.imageId)).get(),
+      ]);
+      if (!content.exists) throw new Error("repair_original_content_not_found");
+      const plan = buildAuthorRepairNoticePlan({ requestId: doc.id, request, content: content.data(),
+        profiles: profileRows, users: userRows, votes: rows(votes) });
+      return { requestId: doc.id, request, plan };
+    } catch (error) {
+      return { requestId: doc.id, request, error: error.message };
+    }
+  }));
+  const stateMap = Object.fromEntries(states.docs.map((doc) => [doc.id, doc.data()]));
+  return { ...buildAuthorUpdateQueue({ candidates, states: stateMap }), states: stateMap,
+    paused: Boolean(settings.exists && settings.data().paused) };
+}
+
+const authorUpdateSwitches = () => ({ authorUpdates: AUTHOR_UPDATE_SENDS_ENABLED, broader: BROADER_EMAIL_SENDS_ENABLED });
+const authorUpdateJson = (draft) => ({ ...draft, approval: draft.approval ? {
+  approvedBy: draft.approval.approvedBy, approvedAt: draft.approval.approvedAt?.toDate?.()?.toISOString?.() || null,
+} : null, lastTest: draft.lastTest ? { status: draft.lastTest.status, attemptMs: draft.lastTest.attemptMs || 0 } : null });
+
+app.get(getBoth("/admin/authorUpdates"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  try {
+    const [queue, log] = await Promise.all([
+      loadAuthorUpdateQueue(),
+      db.collection(AUTHOR_UPDATE_EMAILS).orderBy("createdAt", "desc").limit(30).get(),
+    ]);
+    const switches = authorUpdateSwitches();
+    return res.json({ ok: true, drafts: queue.drafts.map(authorUpdateJson), skipped: queue.skipped, paused: queue.paused,
+      switches, canSend: switches.authorUpdates && switches.broader && !queue.paused,
+      canApprove: canApproveAuthorUpdates(ctx.decoded.email),
+      log: log.docs.map((doc) => {
+        const row = doc.data();
+        return { id: doc.id, testOnly: Boolean(row.testOnly), email: row.email, authorName: row.authorName,
+          itemCount: (row.requestIds || []).length, status: row.status, approvedBy: row.approvedBy || "",
+          messageId: row.messageId || "", createdAt: row.createdAt?.toDate?.()?.toISOString?.() || null };
+      }) });
+  } catch (error) {
+    console.error("author updates load failed", error);
+    return res.status(500).json({ error: "author_updates_load_failed" });
+  }
+});
+
+app.post(getBoth("/admin/authorUpdates/pause"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const paused = req.body?.paused !== false;
+  // Any admin can pause; only an approver can resume.
+  if (!paused && !canApproveAuthorUpdates(ctx.decoded.email)) return res.status(403).json({ error: "author_update_approver_only" });
+  await AUTHOR_UPDATE_SETTINGS.set({ paused, updatedBy: ctx.decoded.email || ctx.decoded.uid,
+    updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  return res.json({ ok: true, paused });
+});
+
+async function findAuthorUpdateDraft(userId) {
+  const queue = await loadAuthorUpdateQueue();
+  const draft = queue.drafts.find((row) => row.recipient.userId === userId);
+  return { queue, draft };
+}
+
+app.post(getBoth("/admin/authorUpdates/:userId/hold"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const userId = normalizeText(req.params.userId);
+  const requestId = normalizeText(req.body?.requestId);
+  if (!userId || userId.includes("/") || !requestId) return res.status(400).json({ error: "invalid_author_update_item" });
+  const held = req.body?.held !== false;
+  await db.collection(AUTHOR_UPDATE_DRAFTS).doc(userId).set({
+    heldRequestIds: held ? FieldValue.arrayUnion(requestId) : FieldValue.arrayRemove(requestId),
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  return res.json({ ok: true, held });
+});
+
+app.post(getBoth("/admin/authorUpdates/:userId/approve"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  if (!canApproveAuthorUpdates(ctx.decoded.email)) return res.status(403).json({ error: "author_update_approver_only" });
+  const userId = normalizeText(req.params.userId);
+  const approve = req.body?.approve !== false;
+  const { draft } = await findAuthorUpdateDraft(userId);
+  if (approve) {
+    if (!draft?.message) return res.status(409).json({ error: "author_update_has_no_items" });
+    if (req.body?.draftHash !== draft.draftHash) return res.status(409).json({ error: "draft_changed_preview_again" });
+  }
+  await db.collection(AUTHOR_UPDATE_DRAFTS).doc(userId).set({
+    approval: approve ? { draftHash: draft.draftHash, approvedBy: ctx.decoded.email, approvedUid: ctx.decoded.uid,
+      itemCount: draft.items.length, approvedAt: FieldValue.serverTimestamp() } : FieldValue.delete(),
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  return res.json({ ok: true, approved: approve });
+});
+
+app.post(getBoth("/admin/authorUpdates/:userId/send"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const testOnly = req.body?.testOnly === true;
+  const userId = normalizeText(req.params.userId);
+  const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
+  if (!apiKey) return res.status(503).json({ error: "author_invite_mail_not_configured" });
+  const { queue, draft } = await findAuthorUpdateDraft(userId);
+  if (!draft?.message) return res.status(409).json({ error: "author_update_has_no_items" });
+  if (req.body?.draftHash !== draft.draftHash) return res.status(409).json({ error: "draft_changed_preview_again" });
+  const stateRef = db.collection(AUTHOR_UPDATE_DRAFTS).doc(userId);
+
+  if (testOnly) {
+    let reserved = false;
+    await db.runTransaction(async (transaction) => {
+      const prior = (await transaction.get(stateRef)).data()?.lastTest || {};
+      if (!authorInviteTestCanResend(prior.status, prior.attemptMs, Date.now())) return;
+      reserved = true;
+      transaction.set(stateRef, { lastTest: { status: "sending", attemptMs: Date.now(), draftHash: draft.draftHash,
+        by: ctx.decoded.email || ctx.decoded.uid } }, { merge: true });
+    });
+    if (!reserved) return res.status(429).json({ error: "author_update_test_recently_sent" });
+    try {
+      const delivery = await sendAuthorInviteWithMandrill({ apiKey, email: AUTHOR_INVITE_TEST_EMAIL,
+        message: authorUpdateTestMessage(draft, AUTHOR_INVITE_TEST_EMAIL), tag: "poetry-please-author-update-test" });
+      await stateRef.set({ lastTest: { status: "sent", messageId: delivery.messageId } }, { merge: true });
+      return res.json({ ok: true, testOnly, email: AUTHOR_INVITE_TEST_EMAIL, delivery });
+    } catch (error) {
+      await stateRef.set({ lastTest: { status: "uncertain" } }, { merge: true });
+      return res.status(502).json({ error: "author_update_send_unconfirmed" });
+    }
+  }
+
+  const state = queue.states[userId] || {};
+  const blocker = authorUpdateSendBlocker({ draft, requestedHash: req.body?.draftHash, switches: authorUpdateSwitches(),
+    paused: queue.paused, inFlight: Boolean(state.sendingDeliveryId) });
+  if (blocker) return res.status(409).json({ error: blocker });
+  const deliveryId = authorUpdateDeliveryId(draft, false);
+  const logRef = db.collection(AUTHOR_UPDATE_EMAILS).doc(deliveryId);
+  const requestRefs = draft.items.map((item) => db.collection(COLLECTIONS.contentRepairRequests).doc(item.requestId));
+  try {
+    await db.runTransaction(async (transaction) => {
+      const [stateSnap, logSnap, settingsSnap, ...requestSnaps] = await Promise.all([
+        transaction.get(stateRef), transaction.get(logRef), transaction.get(AUTHOR_UPDATE_SETTINGS),
+        ...requestRefs.map((ref) => transaction.get(ref)),
+      ]);
+      const current = stateSnap.data() || {};
+      if (settingsSnap.data()?.paused) throw new Error("author_updates_paused");
+      if (current.approval?.draftHash !== draft.draftHash) throw new Error("author_update_not_approved");
+      if (current.sendingDeliveryId || logSnap.exists) throw new Error("author_update_already_attempted");
+      if (requestSnaps.some((snap) => !snap.exists || repairAlreadyAnnounced(snap.data()))) throw new Error("draft_changed_preview_again");
+      transaction.set(logRef, { testOnly: false, userId, email: draft.recipient.email, authorName: draft.recipient.name,
+        requestIds: draft.items.map((item) => item.requestId), subject: draft.message.subject, text: draft.message.text,
+        draftHash: draft.draftHash, approvedBy: current.approval.approvedBy || "", sentBy: ctx.decoded.email || ctx.decoded.uid,
+        status: "sending", createdAt: FieldValue.serverTimestamp() });
+      requestRefs.forEach((ref) => transaction.update(ref, { authorUpdateEmailId: deliveryId, authorNoticeStatus: "sending" }));
+      transaction.set(stateRef, { sendingDeliveryId: deliveryId }, { merge: true });
+    });
+  } catch (error) {
+    return res.status(409).json({ error: error.message });
+  }
+  let delivery;
+  try {
+    delivery = await sendAuthorInviteWithMandrill({ apiKey, email: draft.recipient.email, message: draft.message,
+      tag: "poetry-please-author-update" });
+  } catch (error) {
+    // Never retried automatically: the items stay attached to this email and the log shows it as uncertain.
+    const batch = db.batch();
+    batch.update(logRef, { status: "uncertain", finishedAt: FieldValue.serverTimestamp() });
+    requestRefs.forEach((ref) => batch.update(ref, { authorNoticeStatus: "uncertain" }));
+    batch.set(stateRef, { sendingDeliveryId: FieldValue.delete(), approval: FieldValue.delete() }, { merge: true });
+    await batch.commit();
+    return res.status(502).json({ error: "author_update_send_unconfirmed" });
+  }
+  const batch = db.batch();
+  batch.update(logRef, { status: "sent", providerStatus: delivery.status, messageId: delivery.messageId,
+    finishedAt: FieldValue.serverTimestamp() });
+  requestRefs.forEach((ref) => batch.update(ref, { authorNoticeStatus: "sent" }));
+  batch.set(stateRef, { sendingDeliveryId: FieldValue.delete(), approval: FieldValue.delete(), heldRequestIds: draft.heldItems.map((item) => item.requestId) }, { merge: true });
+  await batch.commit();
+  return res.json({ ok: true, testOnly: false, email: draft.recipient.email, delivery });
 });
 
 app.get(getBoth("/internal/userCoverage"), async (req, res) => {
