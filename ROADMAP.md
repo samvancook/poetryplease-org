@@ -477,6 +477,9 @@ This section supersedes conflicting status and next-step claims in older entries
   - keep these out of automated cleanup until the intended book can be confirmed
 
 ## Parked For Return
+### Assign reads: "go past the target" checkbox (3 December 2026)
+Sam's idea, parked: a checkbox in the Assign reads panel (staff-review.html) to assign reads beyond the usual maximum of 5 votes per piece. For now the "Until each item has this many votes" pulldown covers it (pick 4 or 5 instead of the 3/5 default). If built: allow fixed targets above 5 in `/readAssignments/preview` and the email wording (`readTargetSentence`), since shares already keep their own target.
+
 ### Long Full Poems (`FP`)
 Status: Paused intentionally for now.
 
