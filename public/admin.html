@@ -1061,6 +1061,14 @@
             <div id="repair-request-list" class="empty">No recreation requests yet.</div>
           </div>
         </details>
+        <details id="author-updates-panel" class="flag-subpanel">
+          <summary>Author updates (fixed-it emails)</summary>
+          <div class="flag-subpanel-body">
+            <p class="meta">Accepted fixes wait here, one email per author listing all of their fixes. Nothing reaches an author until Sam approves that exact email and sends it. Tests go only to Sam.</p>
+            <div id="author-updates-status" class="status">Open this panel to load author updates.</div>
+            <div id="author-updates-list"></div>
+          </div>
+        </details>
         <details id="flags-panel" class="flag-subpanel">
           <summary>Flags</summary>
           <div class="flag-subpanel-body">
@@ -5363,9 +5371,8 @@
           <div style="white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(preview.message.text)}</div>
           <div class="actions" style="margin-top:8px;">
             <button type="button" data-repair-notice-test ${attempted(preview.testDelivery) ? 'disabled' : ''}>Send test to Sam</button>
-            <button type="button" data-repair-notice-send ${!preview.canSend || attempted(preview.authorDelivery) ? 'disabled' : ''}>Send to author</button>
           </div>
-          <div class="meta" data-repair-notice-summary>${preview.canSend ? '' : 'Author sending awaits approval. '}Test delivery: ${escapeHtml(preview.testDelivery?.status || 'not sent')}. Author delivery: ${escapeHtml(preview.authorDelivery?.status || 'not sent')}.</div>
+          <div class="meta" data-repair-notice-summary>Queued in Author updates, where it goes out with the author's other fixes once Sam approves. Test delivery: ${escapeHtml(preview.testDelivery?.status || 'not sent')}. Author delivery: ${escapeHtml(preview.authorDelivery?.status || 'not sent')}.</div>
           <div data-repair-notice-status role="status"></div>`;
         const send = async (testOnly) => {
           const status = container.querySelector('[data-repair-notice-status]');
@@ -5376,17 +5383,131 @@
               method: 'POST', body: { testOnly, previewHash: preview.previewHash },
             });
             preview[testOnly ? 'testDelivery' : 'authorDelivery'] = { status: 'sent' };
-            container.querySelector('[data-repair-notice-summary]').textContent = `${preview.canSend ? '' : 'Author sending awaits approval. '}Test delivery: ${preview.testDelivery?.status || 'not sent'}. Author delivery: ${preview.authorDelivery?.status || 'not sent'}.`;
+            container.querySelector('[data-repair-notice-summary]').textContent = `Queued in Author updates, where it goes out with the author's other fixes once Sam approves. Test delivery: ${preview.testDelivery?.status || 'not sent'}. Author delivery: ${preview.authorDelivery?.status || 'not sent'}.`;
             status.textContent = `Mandrill ${result.delivery.status}: ${result.email}. Receipt: ${result.delivery.messageId}`;
           } catch (error) {
             status.textContent = `${error.message || 'Delivery could not be confirmed.'} Refresh the preview to check its saved status before retrying.`;
           }
         };
         container.querySelector('[data-repair-notice-test]').addEventListener('click', () => send(true));
-        container.querySelector('[data-repair-notice-send]').addEventListener('click', () => send(false));
       } catch (error) {
         container.textContent = labels[error.message] || error.message || 'Could not prepare the author email.';
       }
+    }
+
+    const AUTHOR_UPDATE_MESSAGES = {
+      author_recipient_not_verified: 'No verified author account matches this item.',
+      author_recipient_ambiguous: 'More than one author account matches.',
+      author_has_active_vote: 'The author already voted on the fixed version.',
+      repair_replacement_superseded: 'A later version replaced this fix.',
+      item_not_in_author_review: 'Outside the author review lanes.',
+      repair_original_content_not_found: 'The item could not be found.',
+      author_update_sends_switched_off: 'Author update sends are switched off in code. Approve now; sending needs Sam to switch them on.',
+      author_updates_paused: 'Author updates are paused.',
+      author_update_not_approved: 'Sam has not approved this exact email.',
+      draft_changed_preview_again: 'This email changed since it was shown. Reload and review it again.',
+      author_update_test_recently_sent: 'A test went out less than a minute ago.',
+      author_update_approver_only: 'Only Sam can approve or resume author updates.',
+      author_update_already_attempted: 'This email was already attempted. Check the delivery log.',
+    };
+    function authorUpdateError(error) {
+      const code = (String(error?.message || '').match(/"error":"([a-z_]+)"/) || [])[1];
+      return AUTHOR_UPDATE_MESSAGES[code] || error?.message || 'Something went wrong.';
+    }
+
+    async function loadAuthorUpdates() {
+      const statusEl = document.getElementById('author-updates-status');
+      const list = document.getElementById('author-updates-list');
+      statusEl.textContent = 'Loading author updates…';
+      statusEl.className = 'status';
+      try {
+        const data = await api('admin/authorUpdates', { method: 'GET' });
+        renderAuthorUpdates(data);
+      } catch (error) {
+        statusEl.textContent = authorUpdateError(error);
+        statusEl.className = 'status error';
+        list.innerHTML = '';
+      }
+    }
+
+    function renderAuthorUpdates(data) {
+      const statusEl = document.getElementById('author-updates-status');
+      const list = document.getElementById('author-updates-list');
+      const fixCount = data.drafts.reduce((sum, draft) => sum + draft.items.length, 0);
+      const switchNote = data.switches.authorUpdates && data.switches.broader
+        ? (data.paused ? 'Sending is paused.' : 'Sending is on.')
+        : 'Sending is switched off in code, so only tests to Sam can go out.';
+      statusEl.textContent = `${data.drafts.length} author email${data.drafts.length === 1 ? '' : 's'} waiting · ${fixCount} fix${fixCount === 1 ? '' : 'es'}. ${switchNote}`;
+      statusEl.className = 'status';
+      const item = (row, held) => `<li>${escapeHtml(row.title || row.imageId)}${row.book ? ` <span class="meta">· ${escapeHtml(row.book)}</span>` : ''}
+        <a href="${escapeHtml(row.reviewUrl)}" target="_blank" rel="noopener noreferrer">open</a>
+        <button type="button" class="secondary" data-au-hold="${escapeHtml(row.requestId)}" data-au-held="${held ? 'false' : 'true'}">${held ? 'Include' : 'Hold for later'}</button></li>`;
+      list.innerHTML = `
+        <div class="actions" style="margin:8px 0;">
+          <button type="button" class="secondary" data-au-refresh>Reload</button>
+          <button type="button" class="secondary" data-au-pause="${data.paused ? 'false' : 'true'}" ${data.paused && !data.canApprove ? 'disabled' : ''}>${data.paused ? 'Resume author updates' : 'Pause author updates'}</button>
+        </div>
+        ${data.drafts.length ? '' : '<div class="empty">No fixes are waiting for an author email.</div>'}
+        ${data.drafts.map((draft) => `
+          <div class="flag-subpanel" data-au-draft="${escapeHtml(draft.recipient.userId)}" style="padding:12px;margin:12px 0;">
+            <strong>${escapeHtml(draft.recipient.name)}</strong> <span class="meta">${escapeHtml(draft.recipient.email)} · ${draft.items.length} fix${draft.items.length === 1 ? '' : 'es'}${draft.heldItems.length ? ` · ${draft.heldItems.length} held` : ''}</span>
+            <div class="meta">${draft.approval ? `Approved by ${escapeHtml(draft.approval.approvedBy)}` : (draft.staleApproval ? 'Changed since approval; needs approval again.' : 'Not approved.')} · Last test: ${escapeHtml(draft.lastTest?.status || 'none')}</div>
+            <ul>${draft.items.map((row) => item(row, false)).join('')}${draft.heldItems.map((row) => item(row, true)).join('')}</ul>
+            ${draft.message ? `<details><summary>Email preview</summary>
+              <p><strong>To:</strong> ${escapeHtml(draft.recipient.email)}</p>
+              <p><strong>${escapeHtml(draft.message.subject)}</strong></p>
+              <div style="white-space:pre-wrap;overflow-wrap:anywhere;">${escapeHtml(draft.message.text)}</div></details>` : ''}
+            <div class="actions" style="margin-top:8px;">
+              <button type="button" class="secondary" data-au-test ${draft.message ? '' : 'disabled'}>Send test to Sam</button>
+              ${data.canApprove ? (draft.approval
+                ? '<button type="button" class="secondary" data-au-approve="false">Withdraw approval</button>'
+                : `<button type="button" data-au-approve="true" ${draft.message ? '' : 'disabled'}>Approve this email</button>`) : ''}
+              <button type="button" data-au-send ${data.canSend && draft.approval ? '' : 'disabled'}>Send to author</button>
+            </div>
+            <div class="status" data-au-status role="status"></div>
+          </div>`).join('')}
+        ${data.skipped.length ? `<details><summary>${data.skipped.length} accepted fix${data.skipped.length === 1 ? '' : 'es'} not emailed</summary><ul>${data.skipped.map((row) =>
+          `<li>${escapeHtml(row.title)} <span class="meta">· ${escapeHtml(row.author)} · ${escapeHtml(AUTHOR_UPDATE_MESSAGES[row.reason] || row.reason)}</span></li>`).join('')}</ul></details>` : ''}
+        <details><summary>Delivery log (${data.log.length})</summary>${data.log.length ? `<table><thead><tr><th>When</th><th>To</th><th>Fixes</th><th>Status</th><th>Approved by</th></tr></thead><tbody>${data.log.map((row) =>
+          `<tr><td>${escapeHtml(row.createdAt || '')}</td><td>${escapeHtml(row.authorName || '')} ${escapeHtml(row.email || '')}</td><td>${row.itemCount}</td><td>${escapeHtml(row.status || '')}</td><td>${escapeHtml(row.approvedBy)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No author update emails yet.</div>'}</details>`;
+      list.querySelector('[data-au-refresh]').addEventListener('click', loadAuthorUpdates);
+      list.querySelector('[data-au-pause]').addEventListener('click', async (event) => {
+        event.target.disabled = true;
+        try {
+          await api('admin/authorUpdates/pause', { method: 'POST', body: { paused: event.target.dataset.auPause === 'true' } });
+          await loadAuthorUpdates();
+        } catch (error) { statusEl.textContent = authorUpdateError(error); statusEl.className = 'status error'; event.target.disabled = false; }
+      });
+      data.drafts.forEach((draft) => {
+        const box = list.querySelector(`[data-au-draft="${CSS.escape(draft.recipient.userId)}"]`);
+        const status = box.querySelector('[data-au-status]');
+        const base = `admin/authorUpdates/${encodeURIComponent(draft.recipient.userId)}`;
+        const act = async (path, body, done, reload = true) => {
+          box.querySelectorAll('button').forEach((button) => { button.disabled = true; });
+          status.textContent = 'Working…';
+          status.className = 'status';
+          try {
+            const result = await api(`${base}/${path}`, { method: 'POST', body });
+            if (reload) await loadAuthorUpdates();
+            const after = list.querySelector(`[data-au-draft="${CSS.escape(draft.recipient.userId)}"] [data-au-status]`);
+            if (after) after.textContent = done(result);
+          } catch (error) {
+            status.textContent = authorUpdateError(error);
+            status.className = 'status error';
+            box.querySelectorAll('button').forEach((button) => { button.disabled = false; });
+          }
+        };
+        box.querySelectorAll('[data-au-hold]').forEach((button) => button.addEventListener('click', () =>
+          act('hold', { requestId: button.dataset.auHold, held: button.dataset.auHeld === 'true' }, () => 'Updated. Any earlier approval no longer applies.')));
+        box.querySelector('[data-au-test]').addEventListener('click', () =>
+          act('send', { testOnly: true, draftHash: draft.draftHash }, (result) => `Test sent to ${result.email} (Mandrill ${result.delivery.status}).`));
+        box.querySelector('[data-au-approve]')?.addEventListener('click', (event) =>
+          act('approve', { approve: event.target.dataset.auApprove === 'true', draftHash: draft.draftHash }, (result) => result.approved ? 'Approved.' : 'Approval withdrawn.'));
+        box.querySelector('[data-au-send]').addEventListener('click', () => {
+          if (!window.confirm(`Send this email to ${draft.recipient.email}? This cannot be undone.`)) return;
+          act('send', { testOnly: false, draftHash: draft.draftHash }, (result) => `Sent to ${result.email} (Mandrill ${result.delivery.status}).`);
+        });
+      });
     }
 
     function collectRepairReviewDetails(requestId, decision, titleCorrection) {
@@ -6156,6 +6277,9 @@
       document.getElementById('refresh-flagged-content').addEventListener('click', () => {
         loadedAdminSections.delete('flags');
         loadSectionOnce('flags', loadFlags);
+      });
+      document.getElementById('author-updates-panel').addEventListener('toggle', (event) => {
+        if (event.target.open) loadAuthorUpdates();
       });
       ['repair-requests-panel', 'flags-panel'].forEach((id) => {
         document.getElementById(id).addEventListener('toggle', (event) => {

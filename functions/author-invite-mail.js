@@ -76,6 +76,44 @@ export function buildAuthorRepairMessage({ name, title, book, reviewUrl, hadEarl
   };
 }
 
+// One email per author listing every accepted fix waiting for them. A single fix keeps the original wording.
+export function buildAuthorUpdateMessage({ name, items }) {
+  if (!Array.isArray(items) || !items.length) throw new Error("author_update_has_no_items");
+  for (const item of items) {
+    if (!item.reviewUrl?.startsWith("https://poetryplease.org/app?item=")) throw new Error("invalid_repair_review_url");
+  }
+  if (items.length === 1) {
+    const [item] = items;
+    return buildAuthorRepairMessage({ name, title: item.title, book: item.book, reviewUrl: item.reviewUrl, hadEarlierVote: item.hadEarlierVote });
+  }
+  const books = [...new Set(items.map((item) => item.book).filter(Boolean))];
+  const oneBook = books.length === 1 && items.every((item) => item.book === books[0]);
+  const groups = oneBook ? [[books[0], items]] : [...items.reduce((map, item) => {
+    const book = item.book || "";
+    map.set(book, [...(map.get(book) || []), item]);
+    return map;
+  }, new Map())];
+  const lines = groups.flatMap(([book, group], index) => [
+    ...(!oneBook ? [...(index ? [""] : []), book ? `From ${book}:` : "Other pieces:"] : []),
+    ...group.flatMap((item) => [`- ${item.title ? `“${item.title}”` : "An updated graphic"}`, `  ${item.reviewUrl}`]),
+  ]);
+  const anyEarlierVote = items.some((item) => item.hadEarlierVote);
+  return {
+    subject: `Poetry Please: ${items.length} updated pieces${oneBook ? ` from ${books[0]}` : ""} for your review`,
+    text: [
+      name ? `Hi ${name},` : "Hello,", "",
+      `We've updated ${items.length} pieces${oneBook ? ` from ${books[0]}` : ""}. If you'd like, take another look and tell us what you think of the new versions.`, "",
+      ...lines, "",
+      anyEarlierVote
+        ? "Where you voted before, your earlier vote stays in the history. Each updated version is open for a fresh vote."
+        : "Each updated version is open for your vote in Poetry Please.", "",
+      "Sign in with the email address that received this message.", "",
+      "If you'd like another adjustment, reply with the item and your notes. Sam will personally respond.", "",
+      "Button Poetry Team",
+    ].join("\n"),
+  };
+}
+
 export function buildContestAssignmentMessage({ programName, view, reviewUrl, assignmentCount, addedCount, remainingCount, preliminaryCount, additionalCount }) {
   const label = {
     assigned: "review assignment",
