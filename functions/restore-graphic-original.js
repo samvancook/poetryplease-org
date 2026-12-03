@@ -166,3 +166,39 @@ export async function reattachGraphicOriginal(item, deps, { dryRun = false } = {
   });
   return { ...plan, status: "reattached", imageUrl: publicUrl };
 }
+
+const MEDIA_URL_FIELDS = ["imageUrl", "videoUrl", "url"];
+
+// For a record whose media link points somewhere visitors can't load it (a
+// sign-in-only storage.cloud.google.com link, or a bucket name that is off by
+// a character) while the same file sits in the bucket under a public URL:
+// points the link at that public URL. Nothing is copied or deleted, and the
+// old link is kept in relinkedFrom so the change can be undone.
+// item: { id, expectUrl, newUrl } (expectUrl must be the record's current link)
+// deps: { findContent(id) -> { collection, docId, data } | null,
+//   headObject(bucket, name) -> { contentType } | null (null when missing),
+//   updateContent(collection, docId, patch), now }
+// Returns { id, status, ... }. status: relinked | would_relink | already_ok | skipped
+export async function relinkContentMedia(item, deps, { dryRun = false } = {}) {
+  const id = String(item?.id || "");
+  const found = await deps.findContent(id);
+  if (!found) return { id, status: "skipped", reason: "record_missing" };
+  const { collection, docId, data } = found;
+  if (MEDIA_URL_FIELDS.some((f) => data[f] && data[f] === item.newUrl)) return { id, status: "already_ok" };
+  const field = MEDIA_URL_FIELDS.find((f) => data[f] && data[f] === item.expectUrl);
+  if (!field) return { id, status: "skipped", reason: "url_changed" };
+  const target = parseBucketObjectUrl(item.newUrl);
+  if (!target || target.bucket !== RESTORE_BUCKET) return { id, status: "skipped", reason: "new_url_not_in_bucket" };
+  const head = await deps.headObject(target.bucket, target.name);
+  if (!head) return { id, status: "skipped", reason: "new_object_missing", object: target.name };
+  const contentType = String(head.contentType || "");
+  const isImage = contentType.startsWith("image/");
+  if (!isImage && !contentType.startsWith("video/")) return { id, status: "skipped", reason: "new_object_not_media", contentType };
+  const plan = { id, collection, field, object: target.name, contentType };
+  if (dryRun) return { ...plan, status: "would_relink" };
+  const at = new Date(deps.now()).toISOString();
+  const patch = { [field]: item.newUrl, relinkedFrom: { field, url: item.expectUrl, at } };
+  if (isImage && collection === "graphics") patch.displayPreviewRequestedAt = at;
+  await deps.updateContent(collection, docId, patch);
+  return { ...plan, status: "relinked" };
+}

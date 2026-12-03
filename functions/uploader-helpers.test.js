@@ -1241,3 +1241,30 @@ test("admin FP JSON import retains explicit IDs, keys, provenance and private-ca
   }
   assert.notEqual(parsed[0].docId, parsed[1].docId);
 });
+
+test("a contest graphic remade over the same Drive file replaces the stored copy only when the completion is newer", async () => {
+  const source = readFileSync(new URL("./index.js", import.meta.url), "utf8");
+  const start = source.indexOf("async function contestReturnIsNewerThanHostedCopy(");
+  const end = source.indexOf("\n}\n", start) + 2;
+  const assets = [
+    { assetType: "library_graphic", createdAt: { toMillis: () => Date.parse("2026-11-30T15:20:40Z") } },
+    { assetType: "library_video", createdAt: "2026-11-30T23:00:00Z" },
+  ];
+  const queried = [];
+  const isNewer = runInNewContext(source.slice(start, end) + "; contestReturnIsNewerThanHostedCopy", {
+    Date, Math, normalizeText: (value) => String(value || "").trim(),
+    COLLECTIONS: { contentAssets: "contentAssets" },
+    db: { collection: () => ({ where: (field, op, id) => { queried.push(id); return {
+      get: async () => ({ docs: (id === "PP-CONTEST-QI-none" ? [] : assets).map((data) => ({ data: () => data })) }),
+    }; } }) },
+  });
+  const remake = { sourceSubmissionId: "sub", sourceCompletedAt: "2026-11-30T19:57:57.240Z" };
+  assert.equal(await isNewer(remake, "PP-CONTEST-QI-sub"), true);
+  assert.equal(queried[0], "PP-CONTEST-QI-sub");
+  assert.equal(await isNewer({ ...remake, sourceCompletedAt: "2026-11-30T15:10:00Z" }, "PP-CONTEST-QI-sub"), false);
+  assert.equal(await isNewer({ ...remake, sourceSubmissionId: "" }, "QI-pig-1"), false);
+  assert.equal(await isNewer({ ...remake, sourceCompletedAt: "" }, "PP-CONTEST-QI-sub"), false);
+  assert.equal(await isNewer(remake, "PP-CONTEST-QI-none"), false);
+  const upsert = source.slice(source.indexOf("async function upsertContentLibraryItem("));
+  assert.match(upsert.slice(0, upsert.indexOf("const existingImageUrl")), /\|\| await contestReturnIsNewerThanHostedCopy\(body, pendingDocId\)/);
+});

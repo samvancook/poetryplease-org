@@ -10,6 +10,11 @@
     a { color:#245c61 } button { font:inherit; padding:.45em .75em; cursor:pointer }
     section { margin:24px 0; background:white; border:1px solid #ddd5c7; border-radius:8px; padding:16px }
     h2 { margin:0 } li { margin:12px 0 } li span { display:block; color:#504b44 }
+    #assign label { display:block; margin:10px 0 4px; font-weight:600 }
+    #assign textarea, #assign input[type=text], #assign input[type=number] { font:inherit; width:100%; box-sizing:border-box; padding:.4em }
+    #assign .catalogs label { display:inline-block; font-weight:400; margin:4px 12px 4px 0 }
+    #assign table { border-collapse:collapse; width:100%; margin-top:8px } #assign td, #assign th { text-align:left; padding:4px 6px; border-bottom:1px solid #eee }
+    .hint { color:#504b44; font-size:.92em }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
@@ -21,6 +26,35 @@
   <button id="signin" hidden>Sign in with Google</button>
   <button id="refresh" hidden>Refresh priorities</button>
   <p id="status" role="status">Checking access…</p>
+  <section id="my-reads" hidden><h2>Your assigned reads</h2><p id="my-reads-text"></p><a href="/my-reads.html">Start reading</a></section>
+  <section id="assign" hidden>
+    <h2>Assign reads</h2>
+    <p class="hint">Pick catalogs or a book group, and how many votes each item should reach. Every item there with fewer votes is in the bucket. <span id="target" hidden>5</span> The reads each item still needs are split across the people you list. Nobody gets an item they already voted on or already hold. You'll see a preview before anything is saved or emailed.</p>
+    <label for="bucket">What to read</label>
+    <select id="bucket"><option value="">Catalogs</option></select>
+    <p class="hint" id="bucket-hint" hidden></p>
+    <div id="catalog-pick"><label>Catalogs</label><div class="catalogs" id="catalogs"></div>
+    <details><summary>More catalogs</summary><div class="catalogs" id="more-catalogs"></div></details></div>
+    <label for="target-pick">Until each item has this many votes</label>
+    <select id="target-pick"><option value="era" selected>3 for backlist, 5 for 2026 and later</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+    <label for="emails">Readers (staff emails, separated by commas or new lines)</label>
+    <textarea id="emails" rows="3"></textarea>
+    <p class="hint" id="staff-hint"></p>
+    <label for="cap">Most new reads per person (optional)</label>
+    <input id="cap" type="number" min="0" placeholder="No limit">
+    <p><button id="preview">Preview</button> <button id="commit" hidden></button></p>
+    <div id="preview-out" role="status"></div>
+    <h3>Progress</h3>
+    <p><button id="progress-refresh">Refresh progress</button></p>
+    <div id="progress-out"></div>
+    <h3>Assignment emails</h3>
+    <div id="emails-out"></div>
+    <details><summary>Hand someone's open reads to another reader</summary>
+      <label for="move-from">From</label><input id="move-from" type="text">
+      <label for="move-to">To</label><input id="move-to" type="text">
+      <p><button id="move">Move open reads</button></p><p id="move-out" role="status"></p>
+    </details>
+  </section>
   <main id="queues"></main>
   <script>
     firebase.initializeApp({apiKey:'AIzaSyDhDlg_3VjDTfamRvjcsguqMaiFS3DogT8',authDomain:'poetry-please.firebaseapp.com',
@@ -33,9 +67,157 @@
       return element;
     }
     let generation = 0;
+    let lastPreview = null;
+    async function api(path, options = {}) {
+      const user = auth.currentUser;
+      const response = await fetch('/api/' + path, { cache: 'no-store', ...options, headers: { 'content-type': 'application/json',
+        Authorization: 'Bearer ' + await user.getIdToken() } });
+      const data = await response.json().catch(() => ({}));
+      return { ok: response.ok, status: response.status, data };
+    }
+    function checkbox(name, checked) {
+      const label = node('label', '');
+      const box = document.createElement('input');
+      box.type = 'checkbox'; box.value = name; box.checked = checked;
+      label.append(box, ' ' + name);
+      return label;
+    }
+    function chosenCatalogs() {
+      return [...document.querySelectorAll('#assign .catalogs input:checked')].map(box => box.value);
+    }
+    function assignBody() {
+      return { catalogs: chosenCatalogs(), bookGroup: $('bucket').value, target: $('target-pick').value === 'era' ? 'era' : Number($('target-pick').value) || 'era',
+        emails: $('emails').value, cap: Number($('cap').value) || 0 };
+    }
+    function table(head, rows) {
+      const t = document.createElement('table');
+      const tr = document.createElement('tr');
+      head.forEach(h => tr.append(node('th', h)));
+      t.append(tr);
+      for (const row of rows) {
+        const r = document.createElement('tr');
+        row.forEach(cell => r.append(node('td', String(cell))));
+        t.append(r);
+      }
+      return t;
+    }
+    function showPreview(p) {
+      lastPreview = p;
+      const out = $('preview-out');
+      out.replaceChildren();
+      const noun = p.bookGroup === 'short-full-poems' ? 'poems' : 'pieces';
+      out.append(node('p', p.bucketItems + ' ' + noun + ' are under ' + (p.target === 'era' ? 'their target (3 backlist, 5 for 2026 and later)' : p.target + ' vote' + (p.target === 1 ? '' : 's')) + ' and need ' + p.readsNeeded + ' more reads. ' + (noun === 'poems' ? 'Poems' : 'Pieces') + ' already at their target are left out.'),
+        table([p.bookGroup === 'top-books' ? 'Book' : p.bookGroup ? 'Group' : 'Catalog', noun === 'poems' ? 'Poems under target' : 'Pieces under target', 'Reads needed', 'Reads already assigned'], p.byCatalog.map(c => [c.catalog, c.items, c.readsNeeded, c.alreadyAssigned])));
+      if (p.plan.readers.length) out.append(table(['Reader', 'New reads'], p.plan.readers.map(r => [r.email, r.itemIds.length])));
+      if (p.plan.unplaced) out.append(node('p', p.plan.unplaced + ' reads could not be placed (not enough readers who haven\'t seen those items' + (p.cap ? ', or the per-person limit' : '') + '). Add readers to cover them.'));
+      if (p.notStaff.length) out.append(node('p', 'Skipped, not a staff account: ' + p.notStaff.join(', ')));
+      const commit = $('commit');
+      const people = p.plan.readers.filter(r => r.itemIds.length).length;
+      commit.hidden = !p.plan.assigned;
+      commit.disabled = false;
+      commit.textContent = 'Assign ' + p.plan.assigned + ' reads and email ' + people + (people === 1 ? ' person' : ' people');
+    }
+    async function loadProgress() {
+      const { ok, data } = await api('readAssignments/progress');
+      const out = $('progress-out');
+      if (!ok) { out.textContent = 'Could not load progress.'; return; }
+      out.replaceChildren(data.readers.length
+        ? table(['Reader', 'Reads assigned', 'Done', 'Still open', 'Covered by others', 'Removed (flagged, retired or broken)'],
+          data.readers.map(r => [r.email, r.assigned, r.done, r.open, r.covered, r.gone]))
+        : node('p', 'No reads assigned yet.'));
+    }
+    const emailWord = { sent: 'sent', queued: 'sent (queued)', not_sent: 'NOT sent', sending: 'sending…', unknown: 'unknown' };
+    async function loadEmails() {
+      const { ok, data } = await api('readAssignments/batches');
+      const out = $('emails-out');
+      if (!ok) { out.textContent = 'Could not load email results.'; return; }
+      out.replaceChildren();
+      if (!data.batches.length) { out.append(node('p', 'No assignments yet.')); return; }
+      for (const batch of data.batches) {
+        const when = batch.createdAt ? new Date(batch.createdAt).toLocaleString() : '';
+        out.append(node('p', [batch.label, when, batch.createdBy].filter(Boolean).join(' · ')),
+          table(['Reader', 'Reads', 'Email'], batch.readers.map(r => [r.email, r.count, emailWord[r.emailStatus] || r.emailStatus])));
+        const unsent = batch.readers.filter(r => !['sent', 'queued', 'sending'].includes(r.emailStatus)).length;
+        if (unsent) {
+          const button = node('button', 'Send the ' + unsent + ' missing email' + (unsent === 1 ? '' : 's'));
+          button.onclick = async () => {
+            button.disabled = true;
+            const result = await api('readAssignments/resend', { method: 'POST', body: JSON.stringify({ batchId: batch.id }) });
+            if (!result.ok) button.textContent = 'Sending failed. Try again later.';
+            loadEmails();
+          };
+          out.append(button);
+        }
+      }
+    }
+    async function loadAssign() {
+      const { ok, data } = await api('readAssignments/options');
+      if (!ok) return;
+      $('assign').hidden = false;
+      $('target').textContent = data.target;
+      $('catalogs').replaceChildren(...data.defaultCatalogs.filter(c => data.catalogs.includes(c)).map(c => checkbox(c, true)));
+      $('more-catalogs').replaceChildren(...data.catalogs.filter(c => !data.defaultCatalogs.includes(c)).map(c => checkbox(c, false)));
+      // The page can load more than once per visit (sign-in state fires again), so rebuild the list instead of adding to it.
+      const picked = $('bucket').value;
+      $('bucket').replaceChildren(Object.assign(document.createElement('option'), { value: '', textContent: 'Catalogs' }),
+        ...(data.bookGroups || []).map(g => Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + (g.itemCount ? ' (' + g.itemCount + ' poems)' : ' (' + g.books.length + ' books)') })));
+      if ([...$('bucket').options].some(o => o.value === picked)) $('bucket').value = picked;
+      $('bucket').onchange = () => {
+        const g = (data.bookGroups || []).find(x => x.id === $('bucket').value);
+        $('catalog-pick').hidden = !!g;
+        $('bucket-hint').hidden = !g;
+        $('bucket-hint').textContent = g ? (g.itemCount ? g.description + '.' : g.description + ': ' + g.books.join(', ')) : '';
+        $('commit').hidden = true;
+      };
+      $('staff-hint').textContent = data.staff.length + ' staff accounts can be assigned.';
+      const list = document.getElementById('staff') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'staff' }));
+      list.replaceChildren(...data.staff.map(email => Object.assign(document.createElement('option'), { value: email })));
+      $('move-from').setAttribute('list', 'staff'); $('move-to').setAttribute('list', 'staff');
+      loadProgress();
+      loadEmails();
+    }
+    async function loadMine() {
+      const { ok, data } = await api('readAssignments/mine');
+      if (!ok || !(data.open || data.done)) return;
+      $('my-reads').hidden = false;
+      $('my-reads-text').textContent = data.open
+        ? data.open + ' waiting for you · ' + data.done + ' done'
+        : 'All ' + data.done + ' done. Thank you!';
+    }
+    $('preview').onclick = async () => {
+      $('commit').hidden = true;
+      $('preview-out').textContent = 'Working out the split…';
+      const { ok, data } = await api('readAssignments/preview', { method: 'POST', body: JSON.stringify(assignBody()) });
+      if (!ok) { $('preview-out').textContent = data.error === 'pick_a_catalog' ? 'Pick at least one catalog.' : 'Preview failed. Please try again.'; return; }
+      showPreview(data);
+    };
+    $('commit').onclick = async () => {
+      if (!lastPreview) return;
+      $('commit').disabled = true;
+      $('preview-out').textContent = 'Assigning and emailing…';
+      const { ok, status, data } = await api('readAssignments/commit', { method: 'POST',
+        body: JSON.stringify({ ...assignBody(), digest: lastPreview.digest }) });
+      if (status === 409 && data.preview) { showPreview(data.preview); $('preview-out').prepend(node('p', 'Votes or assignments changed since the preview. Here is the updated split; check it and assign again.')); return; }
+      if (!ok) { $('preview-out').textContent = data.error === 'already_assigned' ? 'These reads were already assigned.' : 'Assigning failed. Nothing was emailed.'; $('commit').hidden = true; return; }
+      $('commit').hidden = true;
+      $('preview-out').replaceChildren(node('p', 'Assigned. Emails:'), table(['Reader', 'Reads', 'Email'], data.notices.map(n => [n.email, n.assigned, n.status === 'not_sent' ? 'not sent' : 'sent'])));
+      loadProgress();
+      loadEmails();
+      loadMine();
+    };
+    $('progress-refresh').onclick = loadProgress;
+    $('move').onclick = async () => {
+      $('move-out').textContent = 'Moving…';
+      const { ok, data } = await api('readAssignments/move', { method: 'POST', body: JSON.stringify({ from: $('move-from').value, to: $('move-to').value }) });
+      $('move-out').textContent = !ok ? (data.error === 'not_staff' ? 'That reader is not a staff account.' : 'Pick two different readers.')
+        : data.moved + ' reads moved' + (data.kept ? ', ' + data.kept + ' stayed (the new reader already saw or holds them)' : '') + '.';
+      loadProgress();
+    };
     async function load(user) {
       const request = ++generation;
       $('queues').replaceChildren();
+      $('assign').hidden = true;
+      $('my-reads').hidden = true;
       $('signin').hidden = !!user;
       $('refresh').hidden = true;
       if (!user) {
@@ -50,6 +232,8 @@
         if (!response.ok) throw new Error('Could not load priorities. Please refresh to try again.');
         const data = await response.json();
         if (request !== generation) return;
+        loadMine();
+        loadAssign();
         $('status').textContent = 'Current catalog: ' + data.catalog;
         for (const lane of data.lanes) {
           const section = node('section', '');
