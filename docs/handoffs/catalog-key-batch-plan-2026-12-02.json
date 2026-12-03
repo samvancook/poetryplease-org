@@ -1,7 +1,7 @@
 {
 "tag": "catalog-key-batch-2026-12-02",
-"note": "Catalog-checked poem keys: 361 videos (CATALOG ANSWER 2026-12-02), 1,493 blank excerpt keys from excerpt master 2026-11-24-a (title-checked), 14 catalog use_file corrections. Pending Sam's OK.",
-"count": 1868,
+"note": "Catalog-checked poem keys: 361 videos (CATALOG ANSWER 2026-12-02), 1,493 blank excerpt keys from excerpt master 2026-11-24-a (title-checked), 14 catalog use_file corrections. Pending Sam's OK. 2026-12-03: +7 switches the catalog checked against the book text (needs_person -> use_file).",
+"count": 1875,
 "items": [
 {
 "collection": "videos",
@@ -15210,6 +15210,62 @@
 "poemKey": "BPP-04709",
 "expectPoemKey": "BPP-00065",
 "excerptHash": "weaver:row-10550",
+"source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "GLIT-EXC-IM-AT-A-BOYGENIUS-CONCERT--MY-BRAIN-IS-SCREAMING-I-DESERVE-TO-DIE-1",
+"poemKey": "BPP-00536",
+"expectPoemKey": "BPP-00523",
+"excerptHash": "cda513dcf21ee3672969ae8b6abb808ab859fb21799e9eb95a6936e939eaa5ac",
+"source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "TGIT-EXC-LAZARUS-SONGS-2",
+"poemKey": "BPP-00153",
+"expectPoemKey": "BPP-00148",
+"excerptHash": "20260422124924-8712",
+"source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "LABC-EXC-ANIMATED-CHILD",
+"poemKey": "BPP-07488",
+"expectPoemKey": "BPP-00096",
+"excerptHash": "weaver:row-10028",
+"source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "LABC-EXC-ON-LEARNING-AMERICA-S-ENGLISH",
+"poemKey": "BPP-06859",
+"expectPoemKey": "BPP-00119",
+"excerptHash": "weaver:row-10054",
+"source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "LABC-EXC-ON-LEARNING-AMERICA-S-ENGLISH-4",
+"poemKey": "BPP-06859",
+"expectPoemKey": "BPP-00119",
+"excerptHash": "weaver:row-10164",
+"source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "AFTE-EXC-MY-FATHER-SAYS-1",
+"poemKey": "BPP-03013",
+"expectPoemKey": "BPP-03003",
+"excerptHash": "588fbf86afdbf87ae9dfda31dbc071888265a8240df08b457f056c33b8a4bd5b",
+"source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "AFTE-EXC-MY-FATHER-SAYS-3",
+"poemKey": "BPP-03013",
+"expectPoemKey": "BPP-03003",
+"excerptHash": "fcc87dbf84435c4f67ab08b7399d5df033553f17d1431fc6e076515ca0958535",
 "source": "excerpt_master_2026-11-24-a_catalog_verdict"
 }
 ]
