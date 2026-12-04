@@ -3,7 +3,8 @@
  "decision": "Sam, 2026-12-04: votes move; always keep the copy with a connected poem id, book, etc. Sam said 'Do it' to running this set through the same rule with its own dry run first.",
  "rule": "Same type, same Drive file id (driveLink) and same title, not covered by the file-name scan. Keep: poem key, then a real book, then author, then release season, then most votes, then an id that is not a file name or -V/-N copy, then shortest id. Each voter keeps one vote on the kept copy: their latest moves there; older ones get supersededAt, not deleted.",
  "notIncluded": "Same image filed as both interior page (INT) and quote image (QI), same Drive file with different titles, copies with different poem keys or books, and anything already in duplicate-merge-plan-2026-12-04.json.",
- "approvedHash": null,
+ "approvedHash": "b00b526447393da32a416c1ab45388d5",
+ "approvedBy": "Sam, decision card in thread Make assigning reads easy, 2026-12-04, after live dry run run 47365931015",
  "sets": [
   {
    "match": "drive",
