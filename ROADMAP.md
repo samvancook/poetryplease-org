@@ -540,6 +540,22 @@ Status: Parked by Sam on 23 Nov to revisit with clearer work. No code was change
 - Next time it appears: get the exact page address and a screenshot from Sam before changing anything.
 - Side finding: `/m?intro=dispenser` (or `claw`/`none`) is sent to classic mobile because `classicMobileTarget` doesn't know the `intro` parameter; `/posts-swipe?intro=…` works.
 
+### Workshop clips to look at again (2 December 2026)
+Status: Sam (2 Dec): "I dont need us to remove anything (except maybe a duplicate), I'm fine to table things and roadmap their revisit." The clips below go in with the rest; nothing is hidden. Teaching notes: [review sheet](https://docs.google.com/spreadsheets/d/1MzFbR7v01dVlnVTNqBi_XUY2K6cOzroZNiqC-izi5lQ); data: `imports/workshop-clips.json`. Student consent is settled: students give full permission with a checkbox.
+
+- Left out as a likely duplicate: Spring clip `1rRJQim9zQRdIzA8vO67M-hbbKW3w9zgT` (Edythe Rodriguez, Dec 4 2025, 1-5 min) shows the same moment as live clip `1DXi0zgKqivsA4vBpVbFVvE1p84kQ-uwx`. Confirm and drop it, or add it if it is a different cut.
+- Language not bleeped: Phil SaintDenisSanchez, June 4 2026, excerpt 1 (`1lzOxrXFo_-VWLH30g1xA2bQyzOi_Y9N6`).
+- Another poet's whole poem played or read (possible rights question):
+  - Mickie Kennedy: Andrea Gibson, "The Nutritionist" (`1MMTp1T4E_hcpVkGhIK2MzAuKIQcw92A0`); Jericho Brown, "Duplex" (`16KkiTDcCQCMq3p8Lg8SUm5-msUZCSjjD`)
+  - Neil Hilborn: a 2015 slam poem, poet unverified (`110lTIdywobwfhtA2HKncnh7Kx1iIhlI_`)
+  - FreeQuency: Martín Espada, "Imagine the Angels of Bread" (`12dizmwEF3Gyw5D5skV9SPgaw5_wRyFYl`)
+  - Adrienne Novy: Hanif Abdurraqib essay read at length (`1lhPCXaBtrPm76cHdZsOytJ59CrSsHLOJ`)
+  - Edythe Rodriguez: Kai Davis, "My Father Becomes Their Wedding Bouquet" (`1LwEDiIyqvFfATNGsvmkdPuql4dq9Inu3`)
+  - Josh Tvrdy: Sasha Debevec-McKenney, "NoFap Found Poem" (`1n2ujN6LbYqxjcJw0-ZfeC6YxoiMIpemD`)
+  - Najya Williams: Afaa Michael Weaver, "Rambling" (`1tut0-rX5v_HB6KMltkC4ZcQmzSb9yT8H`)
+- Poet names marked "unverified" in the notes came from transcripts and need a listen.
+- Class schedule: each instructor's next class is stored once (`systemState/workshopSchedule`) from the 2026 and 2027 Workshop Planning sheets as of 2 Dec 2026, with no per-class links (the sheets have none), so the button opens the workshops page. It needs refreshing as classes are added; automating that from the sheets is still to do.
+
 ## Next Good Threads
 - Protect Poetry Please production deployment ownership:
   - [ ] make the full smoke test an enforced post-deploy requirement rather than a manual follow-up

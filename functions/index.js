@@ -25,6 +25,7 @@ import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
+import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
 import { shouldRefreshFeedAfterPreview, ensureDisplayPreview, graphicImageUrl, needsDisplayPreview, summarizeDisplayPreviews, DISPLAY_PREVIEW_STATUS_FIELDS } from "./display-preview.js";
@@ -587,6 +588,9 @@ export function parseDoc(snap) {
     socialDislikes: Number(d.socialDislikes || 0) || 0,
     socialSyncSource: d.socialSyncSource || "",
     socialLastSyncedAt: d.socialLastSyncedAt || null,
+    // Workshop clips (workshop-clips.js): teaching notes shown in Info.
+    ...(d.contentType ? { contentType: String(d.contentType) } : {}),
+    ...(d.workshop && typeof d.workshop === "object" ? { workshop: d.workshop } : {}),
   };
 }
 
@@ -5339,6 +5343,14 @@ async function upsertContentLibraryItem(type, body = {}, actor = {}) {
     mediaUrl: uploadMediaUrl,
     updatedBy: actor.uid || "",
   });
+  // Workshop clips (workshop-clips.js): optional, so an ordinary edit keeps
+  // stored teaching notes.
+  if (normalizeKey(type) === "videos") {
+    if (normalizeText(body.contentType) === WORKSHOP_CONTENT_TYPE) built.payload.contentType = WORKSHOP_CONTENT_TYPE;
+    const workshop = Object.prototype.hasOwnProperty.call(body, "workshop") ? normalizeWorkshopMeta(body.workshop) : null;
+    if (workshop) built.payload.workshop = workshop;
+    if (["related", "none"].includes(normalizeKey(body.bookRelation))) built.payload.bookRelation = normalizeKey(body.bookRelation);
+  }
   // A repeat of the same Weaver handoff must not replace a verified durable
   // copy with the review-only Drive URL. A changed final Drive URL is a new
   // asset and intentionally starts the durable-copy lifecycle again.
@@ -6317,6 +6329,23 @@ app.get(getBoth("/embedBookLead"), async (req, res) => {
 
 // Reading a related poem is separate from rating full poems in the review feed.
 // This read-only route retains flag/quarantine exclusions and never writes votes.
+// One small doc holds every instructor's next class; read it at most every 10 minutes.
+const workshopScheduleCache = { value: null, loadedAt: 0 };
+async function getWorkshopScheduleCached() {
+  if (workshopScheduleCache.value && Date.now() - workshopScheduleCache.loadedAt < 10 * 60 * 1000) {
+    return workshopScheduleCache.value;
+  }
+  try {
+    const snap = await db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID).get();
+    workshopScheduleCache.value = normalizeWorkshopSchedule(snap.data()?.instructors || {});
+  } catch (error) {
+    console.error("Workshop schedule read failed", error);
+    workshopScheduleCache.value ||= {};
+  }
+  workshopScheduleCache.loadedAt = Date.now();
+  return workshopScheduleCache.value;
+}
+
 app.get(getBoth("/poemContent"), async (req, res) => {
   const targetId = normalizeText(req.query?.id);
   if (!targetId || targetId.length > 300) return res.status(400).json({ error: "invalid_id" });
@@ -6344,8 +6373,12 @@ app.get(getBoth("/poemContent"), async (req, res) => {
       snap.forEach(doc => occurrences.push(doc.data()));
     }
     const related = resolvePoemRelations(item, all, occurrences);
+    const workshop = isWorkshopClip(item)
+      ? publicWorkshopInfo(item, { schedule: await getWorkshopScheduleCached(), today: centralDate() })
+      : null;
     res.json({ item: mapToArr(item), fullPoem: related.fullPoem ? mapToArr(related.fullPoem) : null,
-      videos: related.videos.map(mapToArr) });
+      videos: related.videos.map(mapToArr),
+      ...(workshop ? { workshop, performances: instructorPerformances(item, all).map(mapToArr) } : {}) });
   } catch (error) {
     console.error("Related poem reading failed", error);
     res.status(503).json({ error: "related_content_unavailable" });
@@ -10619,6 +10652,88 @@ app.post(getBoth("/admin/contentLibrary/weaverImport"), async (req, res) => {
     res.json(result);
   } catch (err) {
     res.status(err.status || 400).json({ error: err.message || "weaver_import_failed" });
+  }
+});
+
+// Workshop clips (workshop-clips.js). Run from firebase.yml
+// (workshop-clips-*) with imports/workshop-clips.json.
+// backfill: adds teaching notes to clips already in Poetry Please. Only the
+// workshop fields change; a clip whose Drive file does not match is skipped.
+app.post(getBoth("/internal/workshopClips/backfill"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const dryRun = req.body?.dryRun !== false;
+  const updates = Array.isArray(req.body?.updates) ? req.body.updates.slice(0, 200) : [];
+  const results = [];
+  for (const update of updates) {
+    const docId = normalizeText(update?.docId);
+    const driveId = normalizeText(update?.sourceDriveFileId);
+    try {
+      if (!docId || !driveId) throw new Error("missing_doc_or_drive_id");
+      const ref = db.collection(COLLECTIONS.videos).doc(docId);
+      const snap = await ref.get();
+      if (!snap.exists) throw new Error("not_found");
+      const data = snap.data() || {};
+      if (extractGoogleDriveFileId(data.driveLink || "") !== driveId && normalizeText(data.sourceDriveFileId) !== driveId) {
+        throw new Error("drive_file_mismatch");
+      }
+      const fields = workshopBackfillFields(update);
+      if (!dryRun) await ref.set({ ...fields, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      results.push({ docId, ok: true, written: !dryRun, hadNotes: !!data.workshop });
+    } catch (error) {
+      results.push({ docId, ok: false, error: error.message || "backfill_failed" });
+    }
+  }
+  const written = results.filter((row) => row.written).length;
+  if (written) {
+    await invalidateContentCache(`workshop_clips_backfill:${written}`);
+    await invalidateScoreboardSnapshot(`workshop_clips_backfill:${written}`);
+  }
+  res.json({ ok: results.every((row) => row.ok), dryRun, written, results });
+});
+
+// schedule: replaces each instructor's next class (systemState/workshopSchedule).
+app.post(getBoth("/internal/workshopClips/schedule"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const instructors = normalizeWorkshopSchedule(req.body?.schedule || []);
+  const dryRun = req.body?.dryRun !== false;
+  if (!dryRun) {
+    await db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID).set({
+      instructors,
+      source: normalizeText(req.body?.source).slice(0, 300),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    workshopScheduleCache.loadedAt = 0;
+  }
+  res.json({ ok: true, dryRun, instructorCount: Object.keys(instructors).length, instructors });
+});
+
+// importJob: new clips go through the ordinary content import job, which
+// copies each video from Drive into storage. process handles one clip per call
+// so each request stays inside the hosting timeout; the workflow repeats it.
+app.post(getBoth("/internal/workshopClips/importJob"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (!items.length || items.length > 200) return res.status(400).json({ error: "invalid_items" });
+  if (items.some((item) => normalizeText(item?.contentType) !== WORKSHOP_CONTENT_TYPE || !normalizeWorkshopMeta(item?.workshop))) {
+    return res.status(400).json({ error: "workshop_clips_only" });
+  }
+  try {
+    const job = await importJobController.createJob({
+      type: "videos", items, batchId: req.body?.batchId, actor: { uid: "workshop-clips-import" },
+    });
+    res.json({ ok: true, batchId: job.id, existing: job.existing });
+  } catch (error) {
+    res.status(error.status || 400).json({ error: error.message || "import_job_create_failed" });
+  }
+});
+
+app.post(getBoth("/internal/workshopClips/importJob/:batchId/process"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    const result = await importJobController.processJob(req.params.batchId, { uid: "workshop-clips-import" }, 1);
+    res.json({ ok: true, processed: result.processed, counts: result.counts, publishError: result.publishError });
+  } catch (error) {
+    res.status(error.status || 400).json({ error: error.message || "import_job_process_failed" });
   }
 });
 
