@@ -21,6 +21,7 @@ import { preferTypewriter, typewriterIdSet } from "./typewriter-feed.js";
 import { classicsFromJson, mixClassics } from "./classics-feed.js";
 import { relatedExcerptIds, resolvePoemRelations } from "./poem-relations.js";
 import { registerImportJobRoutes } from "./import-jobs.js";
+import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
@@ -5146,6 +5147,27 @@ async function contestReturnIsNewerThanHostedCopy(body, docId) {
   return copiedAt > 0 && completedAt > copiedAt;
 }
 
+// A new record must not repeat one Poetry Please already has (same Drive image, or same text); see
+// duplicate-guard.js. The refused item is logged to the Duplicate Review ledger and the import reports it.
+async function refuseDuplicateCopy(collection, body, docId, actor) {
+  if (![COLLECTIONS.graphics, COLLECTIONS.excerpts, COLLECTIONS.fullPoems].includes(collection)) return;
+  if (!duplicateMatchKey(collection, body, extractGoogleDriveFileId)) return;
+  const items = await getAllContentCached();
+  const match = findExistingCopy({ collection, item: body, docId, items, extractDriveFileId: extractGoogleDriveFileId });
+  if (!match) return;
+  await createContentDuplicateForItem({ ...body, imageId: docId }, { imageId: match.id, title: match.title,
+    author: match.author, book: match.book, driveLink: match.driveLink }, actor, {
+    source: "import_guard", duplicateMatchType: match.matchType,
+    note: "Not created: this import repeats a record Poetry Please already has.",
+  }).catch((err) => console.warn("Duplicate ledger write failed", err));
+  console.info(JSON.stringify({ event: "import_duplicate_refused", collection, docId, duplicateOf: match.id,
+    matchType: match.matchType }));
+  const err = new Error("duplicate_of_existing");
+  err.status = 409;
+  err.duplicateOf = match.id;
+  throw err;
+}
+
 async function upsertContentLibraryItem(type, body = {}, actor = {}) {
   const collection = collectionForContentType(type);
   if (!collection) {
@@ -5179,6 +5201,8 @@ async function upsertContentLibraryItem(type, body = {}, actor = {}) {
     err.status = 409;
     throw err;
   }
+
+  if (!sourceSnap.exists) await refuseDuplicateCopy(collection, body, pendingDocId, actor);
 
   const incomingAssetSet = normalizeKey(type) === "graphics" ? normalizeGraphicAssetSet(body.assetSet) : null;
   if (!incomingAssetSet && existing.assetSet?.length > 1 && body.sourceSystem === "weaver") {
@@ -9241,7 +9265,8 @@ app.post(getBoth("/admin/contentLibrary/upsert"), async (req, res) => {
     await invalidateScoreboardSnapshot(`content_upsert:${normalizeKey(result?.item?.id || "")}`);
     res.json(result);
   } catch (err) {
-    return res.status(err.status || 400).json({ error: err.message || "invalid_content_payload" });
+    return res.status(err.status || 400).json({ error: err.message || "invalid_content_payload",
+      ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}) });
   }
 });
 
@@ -9348,6 +9373,7 @@ app.post(getBoth("/admin/contentLibrary/bulkUpsert"), async (req, res) => {
         ok: false,
         id: deriveContentDocId(type, item) || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -9685,6 +9711,8 @@ async function importWeaverGraphicsPayload(rawPayload, defaultImageType, actor =
         ...item,
         imageUrl: item.primaryImageUrl || item.imageUrl,
         remoteIngestMode: item.primaryImageUrl ? "preserve_image_url" : "",
+        // Deliberately replaces the matched copy, so the import duplicate guard must let it through.
+        allowDuplicate: true,
       });
       return;
     }
@@ -9716,6 +9744,7 @@ async function importWeaverGraphicsPayload(rawPayload, defaultImageType, actor =
         ok: false,
         id: deriveContentDocId("graphics", item) || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10104,6 +10133,7 @@ async function importWeaverExcerptsPayload(rawPayload, actor = {}) {
         ok: false,
         id: deriveContentDocId("excerpts", item) || item.docId || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10148,6 +10178,7 @@ async function importWeaverFullPoemsPayload(rawPayload, actor = {}) {
         ok: false,
         id: deriveContentDocId("fullpoems", item) || item.docId || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10491,11 +10522,15 @@ app.post(getBoth("/internal/catalogFullPoemSync"), async (req, res) => {
         }
       }
       for (const item of addMissing ? missing : []) {
-        const result = await upsertContentLibraryItem("fullpoems", item, {
-          uid: "catalog-sync",
-          email: "catalog-sync@poetryplease.org",
-        });
-        results.push({ id: item.docId, created: !!result.created });
+        try {
+          const result = await upsertContentLibraryItem("fullpoems", item, {
+            uid: "catalog-sync",
+            email: "catalog-sync@poetryplease.org",
+          });
+          results.push({ id: item.docId, created: !!result.created });
+        } catch (err) {
+          results.push({ id: item.docId, ok: false, error: err.message || "catalog_add_failed", duplicateOf: err.duplicateOf || "" });
+        }
       }
       if (results.length) {
         await invalidateContentCache("catalog_full_poem_sync");
