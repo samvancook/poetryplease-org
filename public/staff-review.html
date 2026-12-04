@@ -13,7 +13,10 @@
     #assign label { display:block; margin:10px 0 4px; font-weight:600 }
     #assign textarea, #assign input[type=text], #assign input[type=number] { font:inherit; width:100%; box-sizing:border-box; padding:.4em }
     #assign .catalogs label { display:inline-block; font-weight:400; margin:4px 12px 4px 0 }
-    #assign table { border-collapse:collapse; width:100%; margin-top:8px } #assign td, #assign th { text-align:left; padding:4px 6px; border-bottom:1px solid #eee }
+    #assign table, #coverage table, #queues table { border-collapse:collapse; width:100%; margin-top:8px }
+    #assign td, #assign th, #coverage td, #coverage th, #queues td, #queues th { text-align:left; padding:4px 6px; border-bottom:1px solid #eee }
+    #coverage td:not(:first-child), #coverage th:not(:first-child), #queues td:not(:first-child), #queues th:not(:first-child) { text-align:right }
+    .table-scroll { overflow-x:auto }
     .hint { color:#504b44; font-size:.92em }
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
@@ -22,10 +25,15 @@
 <body>
   <a href="/app">Poetry Please</a>
   <h1>Staff review priorities</h1>
-  <p>Help each item reach five staff reviews. Open a title to read or view it and vote.</p>
+  <p>Help each piece reach its vote target: 3 for backlist, 5 for 2026 and later. Any vote counts. Open a title to read or view it and vote.</p>
   <button id="signin" hidden>Sign in with Google</button>
   <button id="refresh" hidden>Refresh priorities</button>
   <p id="status" role="status">Checking access…</p>
+  <section id="coverage" hidden>
+    <h2>Coverage</h2>
+    <p class="hint">Pieces still under their vote target in each lane, and the votes they still need. "Already assigned" are votes waiting in someone's assigned reads; "Not assigned yet" is what's left to hand out.</p>
+    <div id="coverage-out"></div>
+  </section>
   <section id="my-reads" hidden><h2>Your assigned reads</h2><p id="my-reads-text"></p><a href="/my-reads.html">Start reading</a></section>
   <section id="assign" hidden>
     <h2>Assign reads</h2>
@@ -101,6 +109,21 @@
       }
       return t;
     }
+    function scrollable(element) {
+      const wrap = node('div', '');
+      wrap.className = 'table-scroll';
+      wrap.append(element);
+      return wrap;
+    }
+    // Assign reads groups that hold a whole Staff review lane.
+    const laneGroups = { videoExcerpts: 'lane-video-excerpts', fullPoems: 'lane-new-full-poems', frontlist: 'lane-frontlist' };
+    function pickGroup(id) {
+      if (![...$('bucket').options].some(o => o.value === id)) return;
+      $('bucket').value = id;
+      $('bucket').onchange?.();
+      $('assign').scrollIntoView();
+      $('emails').focus();
+    }
     function showPreview(p) {
       lastPreview = p;
       const out = $('preview-out');
@@ -160,13 +183,13 @@
       // The page can load more than once per visit (sign-in state fires again), so rebuild the list instead of adding to it.
       const picked = $('bucket').value;
       $('bucket').replaceChildren(Object.assign(document.createElement('option'), { value: '', textContent: 'Catalogs' }),
-        ...(data.bookGroups || []).map(g => Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + (g.itemCount ? ' (' + g.itemCount + ' poems)' : ' (' + g.books.length + ' books)') })));
+        ...(data.bookGroups || []).map(g => Object.assign(document.createElement('option'), { value: g.id, textContent: g.label + (g.books.length ? ' (' + g.books.length + ' books)' : ' (' + g.itemCount + ' ' + (g.unit || 'pieces') + ')') })));
       if ([...$('bucket').options].some(o => o.value === picked)) $('bucket').value = picked;
       $('bucket').onchange = () => {
         const g = (data.bookGroups || []).find(x => x.id === $('bucket').value);
         $('catalog-pick').hidden = !!g;
         $('bucket-hint').hidden = !g;
-        $('bucket-hint').textContent = g ? (g.itemCount ? g.description + '.' : g.description + ': ' + g.books.join(', ')) : '';
+        $('bucket-hint').textContent = g ? (g.books.length ? g.description + ': ' + g.books.join(', ') : g.description + '.') : '';
         $('commit').hidden = true;
       };
       $('staff-hint').textContent = data.staff.length + ' staff accounts can be assigned.';
@@ -216,6 +239,7 @@
     async function load(user) {
       const request = ++generation;
       $('queues').replaceChildren();
+      $('coverage').hidden = true;
       $('assign').hidden = true;
       $('my-reads').hidden = true;
       $('signin').hidden = !!user;
@@ -233,12 +257,31 @@
         const data = await response.json();
         if (request !== generation) return;
         loadMine();
-        loadAssign();
+        await loadAssign().catch(() => {});
+        if (request !== generation) return;
         $('status').textContent = 'Current catalog: ' + data.catalog;
+        const coverageHead = ['Lane', 'Pieces under target', 'No votes yet', '1–2 votes', '3+ votes', 'Votes needed', 'Already assigned', 'Not assigned yet'];
+        const coverageCells = (name, c) => [name, c.open, c.noVotes, c.oneOrTwo, c.threeOrMore, c.votesNeeded, c.assigned, c.notAssigned];
+        $('coverage-out').replaceChildren(scrollable(table(coverageHead, data.lanes.map(lane => coverageCells(lane.title, lane.coverage)))));
+        $('coverage').hidden = false;
         for (const lane of data.lanes) {
           const section = node('section', '');
           section.id = lane.id;
-          section.append(node('h2', lane.title), node('p', lane.available + ' for you to review · ' + lane.total + ' team priorities'));
+          section.append(node('h2', lane.title), node('p', lane.available + ' for you to review · ' + lane.total + ' team priorities · '
+            + lane.coverage.votesNeeded + ' votes needed, ' + lane.coverage.notAssigned + ' not assigned yet'));
+          if (lane.coverage.books.length) {
+            const byBook = node('details', '');
+            byBook.append(node('summary', 'By book (' + lane.coverage.books.length + ')'),
+              scrollable(table(['Book', 'Pieces under target', 'No votes yet', 'Votes needed', 'Already assigned', 'Not assigned yet'],
+                lane.coverage.books.map(b => [b.book, b.open, b.noVotes, b.votesNeeded, b.assigned, b.notAssigned]))));
+            section.append(byBook);
+          }
+          const group = laneGroups[lane.id];
+          if (group && !$('assign').hidden && lane.coverage.notAssigned) {
+            const assignLane = node('button', 'Assign reads for this lane');
+            assignLane.onclick = () => pickGroup(group);
+            section.append(assignLane);
+          }
           const list = node('ol', '');
           const more = node('button', 'Show 25 more');
           let offset = 0;
@@ -250,7 +293,7 @@
               link.target = '_blank';
               link.rel = 'noopener noreferrer';
               li.append(link, node('span', [item.author, item.book, item.type,
-                item.reviews + ' of ' + data.target + ' staff reviews'].filter(Boolean).join(' · ')));
+                item.votes + ' of ' + item.target + ' votes'].filter(Boolean).join(' · ')));
               list.append(li);
             }
             offset += 25;

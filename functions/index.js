@@ -38,6 +38,7 @@ import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { summarizeLaneCoverage } from "./staff-review-coverage.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
 // Firebase Admin v12 (modular)
@@ -6539,7 +6540,6 @@ app.get(getBoth("/scoreboard/textPreview"), async (req, res) => {
 });
 
 // scoreboard
-const STAFF_REVIEW_TARGET = 5;
 // Building the queue scans the catalog metadata and staff vote history.
 const STAFF_REVIEW_CACHE_TTL_MS = 10 * 60 * 1000;
 const STAFF_REVIEW_URL = "https://poetryplease.org/staff-review.html";
@@ -6602,16 +6602,21 @@ function crossesStaffNegativityThreshold(responses) {
 }
 
 let staffReviewCache;
+// Sam (4 Dec 2026): any vote counts toward a piece's target, 3 for backlist and 5 for 2026 and later, the same
+// rule as Assign reads. Two staff dislikes (or three dislikes and mehs) still take a piece out of the lanes.
 async function buildStaffReviewQueue(season) {
-  const [users, items, flags, excerpts, occurrences, poems] = await Promise.all([
+  const [users, items, flags, excerpts, occurrences, poems, ratingsRaw, assignmentsSnap] = await Promise.all([
     db.collection(COLLECTIONS.users).select("roles", "email", "status", "automaticTeamAccess").get(),
     getAllContentCached(), getFlaggedContentIds(),
     db.collection(COLLECTIONS.excerpts).select("imageId", "imageID", "sourceContentId", "sourceVideoFileId").get(),
     db.collection(COLLECTIONS.excerptVideoOccurrences).select("canonicalExcerptId").get(),
     db.collection(COLLECTIONS.fullPoems).select("imageId", "imageID", "createdAt").get(),
+    getRatingsSummaryCached(), db.collection(READ_ASSIGNMENTS).select("email", "itemIds", "target").get(),
   ]);
   const { staff, voteIds } = staffReviewIdentities(users);
-  const latest = latestStaffReviews(await getVoteDocsForUserIds(voteIds), staff);
+  const staffVotes = await getVoteDocsForUserIds(voteIds);
+  const latest = latestStaffReviews(staffVotes, staff);
+  const ratings = lowerRatings(ratingsRaw);
   const videoExcerpts = new Set(occurrences.docs.map(doc => normalizeKey(doc.get("canonicalExcerptId"))));
   for (const doc of excerpts.docs) {
     if (!doc.get("sourceContentId") || !doc.get("sourceVideoFileId")) continue;
@@ -6622,46 +6627,74 @@ async function buildStaffReviewQueue(season) {
     if (timestampToMs(doc.get("createdAt") || doc.createTime) < season.start) continue;
     for (const id of [doc.id, doc.get("imageId"), doc.get("imageID")]) recentPoems.add(normalizeKey(id));
   }
-  const queues = Object.fromEntries(Object.keys(staffReviewLanes).map(lane => [lane, []]));
-  for (const item of excludeBrokenContent(excludeFlaggedContent(items, flags))) {
+  const liveItems = excludeBrokenContent(excludeFlaggedContent(items, flags));
+  const laneOf = new Map();
+  for (const item of liveItems) {
     const id = normalizeKey(item.imageId);
     const contentId = normalizeKey(item.contentId);
-    if (!id) continue;
+    if (!id || laneOf.has(id)) continue;
     const type = normalizeText(item.imageType).toUpperCase();
     const frontlist = matchesCatalogFilterValue(item.releaseCatalog, season.catalog);
     const lane = type === "EXC" && (videoExcerpts.has(id) || videoExcerpts.has(contentId)) ? "videoExcerpts"
       : type === "FP" && (frontlist || recentPoems.has(id) || recentPoems.has(contentId)) ? "fullPoems"
       : frontlist && ["QI", "INT", "FPI", "GP", "EXC", "VV", "YT"].includes(type) ? "frontlist" : "";
-    if (!lane) continue;
+    if (lane) laneOf.set(id, { lane, item });
+  }
+  // Open assigned reads already waiting on each piece (the reader has not voted on it yet).
+  const emailOf = new Map(users.docs.map(doc => [doc.id, normalizeKey(doc.get("email"))]));
+  const votedByEmail = new Map();
+  for (const vote of staffVotes) {
+    if (vote.supersededAt) continue;
+    const uid = staff.get(normalizeKey(vote.userId));
+    const email = uid && emailOf.get(uid);
+    if (!email) continue;
+    if (!votedByEmail.has(email)) votedByEmail.set(email, new Set());
+    votedByEmail.get(email).add(normalizeKey(vote.imageId));
+  }
+  const targets = readTargets(liveItems);
+  const { pendingByItem } = openAssignmentIndex(assignmentsSnap.docs.map(doc => ({ email: normalizeKey(doc.get("email")),
+    itemIds: doc.get("itemIds") || [], target: doc.get("target") })), ratings, votedByEmail,
+    new Set(liveItems.map(item => normalizeKey(item.imageId))), targets);
+  const queues = Object.fromEntries(Object.keys(staffReviewLanes).map(lane => [lane, []]));
+  const laneIds = Object.fromEntries(Object.keys(staffReviewLanes).map(lane => [lane, []]));
+  for (const [id, { lane, item }] of laneOf) {
+    laneIds[lane].push(item.imageId);
     const responses = [...(latest.get(id) || [])].filter(([, vote]) =>
       ["like", "meh", "dislike", "moved me"].includes(vote.value));
-    if (responses.length >= STAFF_REVIEW_TARGET ||
-        crossesStaffNegativityThreshold(responses.map(([, vote]) => vote))) continue;
-    queues[lane].push({ id: item.imageId, type, title: item.title, author: item.author,
-      book: item.book, reviews: responses.length, needed: STAFF_REVIEW_TARGET - responses.length,
+    if (crossesStaffNegativityThreshold(responses.map(([, vote]) => vote))) continue;
+    const votes = Number(ratings[id]?.total || 0);
+    const target = eraTarget(item.releaseCatalog);
+    if (votes >= target) continue;
+    queues[lane].push({ id: item.imageId, type: normalizeText(item.imageType).toUpperCase(), title: item.title,
+      author: item.author, book: item.book, votes, target, needed: target - votes, pending: pendingByItem.get(id) || 0,
       reviewers: responses.map(([person]) => person) });
   }
   for (const rows of Object.values(queues)) rows.sort((a, b) =>
-    a.reviews - b.reviews || String(a.book).localeCompare(String(b.book)) || String(a.title).localeCompare(String(b.title)) || a.id.localeCompare(b.id));
-  return queues;
+    a.votes - b.votes || String(a.book).localeCompare(String(b.book)) || String(a.title).localeCompare(String(b.title)) || a.id.localeCompare(b.id));
+  return { queues, laneIds };
 }
 
-app.get(getBoth("/staffReviewQueue"), async (req, res) => {
-  const ctx = await requireRole(req, res, ["team", "admin"]);
-  if (!ctx) return;
+function getStaffReviewQueue() {
   const season = staffReviewSeason();
   if (staffReviewCache?.day !== season.day || staffReviewCache.expires < Date.now()) {
     const pending = buildStaffReviewQueue(season);
     staffReviewCache = { day: season.day, expires: Date.now() + STAFF_REVIEW_CACHE_TTL_MS, pending };
     pending.catch(() => { if (staffReviewCache?.pending === pending) staffReviewCache = null; });
   }
-  const queues = await staffReviewCache.pending;
+  return staffReviewCache.pending.then(result => ({ season, ...result }));
+}
+
+app.get(getBoth("/staffReviewQueue"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["team", "admin"]);
+  if (!ctx) return;
+  const { season, queues } = await getStaffReviewQueue();
   res.set("Cache-Control", "private, no-store");
-  res.json({ catalog: season.catalog, target: STAFF_REVIEW_TARGET, lanes:
+  res.json({ catalog: season.catalog, lanes:
     Object.entries(queues).map(([id, rows]) => {
       const available = rows.filter(row => !row.reviewers.includes(ctx.decoded.uid));
       return { id, title: staffReviewLanes[id], total: rows.length, available: available.length,
-        items: available.map(({ reviewers, ...row }) => row) };
+        coverage: summarizeLaneCoverage(rows),
+        items: available.map(({ reviewers, pending, ...row }) => row) };
     }) });
 });
 
@@ -6760,7 +6793,8 @@ async function buildReadAssignmentPreview(body) {
   const target = normalizeText(body?.target) === ERA_TARGET || !body?.target ? ERA_TARGET
     : Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
   if (!group && !catalogs.length) return { error: "pick_a_catalog" };
-  const groupNames = group ? (group.itemIds ? [group.label] : [...group.books]) : catalogs;
+  const groupIds = group?.lane ? (await getStaffReviewQueue()).laneIds[group.lane] || [] : group?.itemIds || null;
+  const groupNames = group ? (groupIds ? [group.label] : [...group.books]) : catalogs;
   const [items, ratingsRaw, accounts, assignments] = await Promise.all([
     readAssignmentLiveItems(), getRatingsSummaryCached(), staffAccountsByEmail(), loadReadAssignments(),
   ]);
@@ -6771,8 +6805,8 @@ async function buildReadAssignmentPreview(body) {
   const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
   const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
   const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, readTargets(items));
-  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !group.itemIds ? groupNames : null,
-    itemIds: group?.itemIds || null, label: group?.label || "", target,
+  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !groupIds ? groupNames : null,
+    itemIds: groupIds, label: group?.label || "", target,
     catalogMatches: matchesCatalogFilterValue, pendingByItem });
   const plan = planReadAssignments(bucket, readers.map(email => ({ email,
     votedIds: votedByEmail.get(email) || new Set(), heldIds: heldByEmail.get(email) || new Set() })), { cap });
@@ -6789,12 +6823,13 @@ async function buildReadAssignmentPreview(body) {
 app.get(getBoth("/readAssignments/options"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
-  const [items, accounts] = await Promise.all([readAssignmentLiveItems(), staffAccountsByEmail()]);
+  const [items, accounts, { laneIds }] = await Promise.all([readAssignmentLiveItems(), staffAccountsByEmail(), getStaffReviewQueue()]);
   const current = staffReviewSeason().catalog;
   res.set("Cache-Control", "private, no-store");
   res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
     bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description,
-      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0 })),
+      books: g.books || [], itemCount: g.lane ? (laneIds[g.lane] || []).length : g.itemIds ? g.itemIds.length : 0,
+      unit: id === "short-full-poems" ? "poems" : "pieces" })),
     staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
 });
 
@@ -16676,13 +16711,13 @@ export const staffreviewdailydigest = onSchedule({
   if ((await notice.get()).exists) return;
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) throw new Error("mandrill_mail_not_configured");
-  const queues = await buildStaffReviewQueue(season);
+  const { queues } = await buildStaffReviewQueue(season);
   const sections = Object.entries(queues).map(([id, rows]) => {
-    const reviewsNeeded = rows.reduce((sum, row) => sum + row.needed, 0);
+    const votesNeeded = rows.reduce((sum, row) => sum + row.needed, 0);
     const examples = rows.slice(0, 5).map(row =>
       `• ${row.title || row.id} — ${row.author || row.book || row.type} (needs ${row.needed})
   https://poetryplease.org/app?item=${encodeURIComponent(row.id)}`);
-    return [`${staffReviewLanes[id]}: ${rows.length} items, ${reviewsNeeded} reviews needed`,
+    return [`${staffReviewLanes[id]}: ${rows.length} items, ${votesNeeded} votes needed`,
       ...examples, `${STAFF_REVIEW_URL}#${id}`].join("\n");
   });
   const claimed = await db.runTransaction(async tx => {
