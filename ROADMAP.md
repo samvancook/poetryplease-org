@@ -498,8 +498,16 @@ This section supersedes conflicting status and next-step claims in older entries
   - keep these out of automated cleanup until the intended book can be confirmed
 
 ## Parked For Return
-### Duplicate content: plan to get rid of it (3 December 2026)
-Sam asked for a plan, worked out together with Sam before anything is built, changed or removed. Nothing fixed yet. Found Dec 3 while staff read the "Top books, targeted" assignment: 52 sets of true duplicates (105 items) inside that set alone. 49 are the same quote-image file stored under two ids (often one filed under the wrong poem or book, e.g. `EMAI-QI-AND-THE-ARTICLE-SAYS` = `IFA-QI-AND-THE-MORNING-SHOWS-UP-V2`, `SWAL-QI-MONDEGREEN-V2` = `SWAL-QI-SWALLOWTAIL-V16`); 3 are excerpts with identical text. The whole catalog has not been scanned. Existing pieces to build on: admin "Duplicate Review" (review ledger only; it does not delete or move votes) and the flag list's "Duplicate excerpt" lane. Open questions for the plan: how to find them across all content, which copy to keep, what happens to votes on the other copy, and keeping duplicates out of assignments meanwhile.
+### Duplicate content: leftovers after the 4 December cleanup
+Done 4 Dec 2026 with Sam's OK at each step: 1,769 duplicate copies hidden (reviewOnly, nothing deleted), votes moved to the kept copy (each voter keeps their latest vote; older repeats set aside with `supersededAt`), assigned reads pointed at the kept copies. Rule (Sam): keep the copy with a poem key, book, etc.; votes move. Jobs and undo: `hide-duplicates`, `merge-duplicates`, `merge-duplicates-same-image`, `swap-assigned-dupes` in firebase.yml (plans in `docs/handoffs/duplicate-*-2026-12-04.json`).
+Parked by Sam (4 Dec), each needs a decision or a look, not a rule:
+- 62 sets: the same poem in the DON'T BE AFRAID TO BE BAD anthology (or BPL Charm City) and in the poet's own book, each with its own poem key. Policy call for Sam: keep both as separate items or not.
+- 6 sets: one image file linked to two different poem keys (TCAW, unreliable narrator); 8 sets with no poem key whose titles disagree. List: project files `/mnt/project-files/duplicates/remaining-duplicates-merge-dry-run-2026-12-04.csv` (status "held").
+- ~190 graphics sharing a Drive file but with different titles: likely mislinked records (like the Nov 17 quote-image audit), not just duplicates.
+- 127 images filed as both an interior page (INT) and a quote image (QI).
+- ~370 excerpt/full-poem pairs with 97%+ identical text (typos, small edits).
+- 759 graphics with no file name or Drive link, so same-file matching can't check them.
+Next (Sam chose 4 Dec): prevention in the shared save step (`upsertContentLibraryItem`): refuse to create a new record when a copy with the same Drive file (graphics) or same text (excerpts, full poems) exists; log it to the Duplicate Review ledger; admin "allow duplicate" override.
 
 ### Revisit "My assigned reads" with Sam (3 December 2026)
 Sam flagged that assigned reads got their own page, `public/my-reads.html` (PR #506, Dec 1), separate from the existing review flow, without Sam being asked about that first. The approved plan said reads would be added to the Staff review priorities page; the separate page was first described in the PR #506 note, before Sam OK'd the merge. Revisit with Sam: whether assigned reads should live inside the existing review flow (staff review page, desktop or Swipe) instead. No change until Sam decides.
