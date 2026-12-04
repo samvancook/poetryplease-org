@@ -643,7 +643,7 @@
           const derived = isUserView ? {} : computeExportMetrics(row);
           return headers.map((key) => {
             const rawValue = key === 'fileLink'
-              ? (row.driveLink || row.fileLink || row.cloudLink)
+              ? (row.cloudLink || row.fileLink || row.driveLink)
               : key === 'bookTitle'
                 ? canonicalBookTitle(row.bookTitle, row.releaseCatalog)
               : (key in derived ? derived[key] : row[key]);
