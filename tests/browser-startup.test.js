@@ -105,11 +105,13 @@ test("startup check rejects missing local dependencies before browser navigation
 // Re-baselined posts-swipe.html Nov 23 2026: Sam chose "Build it, I'll review first" for the
 // Swipe intro test (10% dispenser, 10% claw, signed-out plain visits); adds the async
 // swipe-intro.js module and bumps the pp-analytics.js cache key.
+// Re-baselined mobile-entry.js Dec 4 2026: Sam chose "Both: live + Swipe link" (workshop clips
+// lane): /m?event=Workshop%20Clips stays in Swipe and shows only workshop clips.
 // Update a baseline only after Sam explicitly approves that startup change.
 const startupBoundary = [
   { file: "startup-loader.js", scriptsOnly: false, sha256: "f46b2281ae18af0358dbeec65bf43cae86ab5ac98110af843f5897d9dfb650a7" },
   { file: "feed-startup.js", scriptsOnly: false, sha256: "df5cfcbd0c75e31ead6f0e2b5281f5626fbf728bd95f19bb6c6ef53d8134c120" },
-  { file: "mobile-entry.js", scriptsOnly: false, sha256: "6b4d828f1dd386429d90f816cffdd75e51e3c02d0c1e5165fd2a3f5880fc94dc" },
+  { file: "mobile-entry.js", scriptsOnly: false, sha256: "2f75cfeead47bd58f2c545ec883c57f314e3d4adaa77e86079a572fcaee19548" },
   { file: "index.html", scriptsOnly: true, sha256: "feaf35c58da45846c257ac5fe8182aefc4aa83000bdd1b5bb62af4b2ea944b6b" },
   { file: "mobile.html", scriptsOnly: true, sha256: "1afbfd01782183be0fcdc40a90d8ae521ff232aba4a224a50f47c9c78935a3b8" },
   { file: "posts-swipe.html", scriptsOnly: true, sha256: "cf5c06bd7b0dda943405f77e58f2ea2c1ee65efad739a1a67393fb8ed3c1afbb" },

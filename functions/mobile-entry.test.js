@@ -49,3 +49,14 @@ test('variant and desktop routes never bounce through the mobile entry router', 
     assert.equal(classicMobileTarget(path, '?book=Roads&type=EXC'), '');
   }
 });
+
+test('the workshop clips lane stays in Swipe and asks only for workshop clips', async () => {
+  const { workshopLaneFilters } = await import('../public/mobile-entry.js');
+  assert.equal(classicMobileTarget('/m', '?event=Workshop%20Clips'), '');
+  assert.equal(classicMobileTarget('/m', '?event=Workshop%20Clips&utm_source=ig'), '');
+  assert.equal(classicMobileTarget('/m', '?event=Workshop%20Clips&author=X'), '/m-classic?event=Workshop%20Clips&author=X');
+  assert.equal(classicMobileTarget('/m', '?event=Other'), '/m-classic?event=Other');
+  assert.deepEqual(workshopLaneFilters('?event=Workshop%20Clips'), { type: 'VV', event: 'Workshop Clips', author: '' });
+  assert.equal(workshopLaneFilters('?event=Workshop%20Clips&catalog=Contest'), null);
+  assert.equal(workshopLaneFilters('?event=Other'), null);
+});
