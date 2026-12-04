@@ -141,3 +141,35 @@ test("playdate export: poems.json is current and fits the screen", () => {
     assert.ok(p.lines.every((l) => /^[\x20-\x7e]*$/.test(l)), `${p.id} has characters the Playdate font may lack`);
   }
 });
+
+test("classics test link flag: off by default, remembered for the tab", async () => {
+  const mix = await import("../public/scroll-feed-core.js");
+  const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
+  const s = store();
+  assert.equal(mix.classicsTestOn("", s), false);
+  assert.equal(mix.classicsTestOn("?classics=1", s), true);
+  assert.equal(mix.classicsTestOn("", s), true, "remembered for the tab");
+  assert.equal(mix.classicsTestOn("?classics=0", s), false);
+  const row = ["Clare", "Autumn", "died 1864 · public domain", "PD-john-clare-autumn", "", "", "", "FP", "text"];
+  row[20] = "classic";
+  assert.equal(mix.normalizeScrollItem(row).classic, true);
+  row[20] = "";
+  assert.equal(mix.normalizeScrollItem(row).classic, false);
+});
+
+test("live classics: 50 checked poems, at most 3 per poet, file is current", () => {
+  const cm = require("../scripts/dispenser-pool/build-classics-mix.js");
+  const fresh = JSON.parse(JSON.stringify(cm.buildClassics(...cm.readInputs())));
+  assert.deepEqual(JSON.parse(fs.readFileSync(cm.OUT, "utf8")), fresh, "run: node scripts/dispenser-pool/build-classics-mix.js");
+  assert.equal(fresh.poems.length, 50);
+  const ids = new Set(pool.poems.map((p) => p.id));
+  const perPoet = new Map();
+  for (const p of fresh.poems) {
+    assert.ok(ids.has(p.id), `${p.id} is not in the cleared pool`);
+    assert.match(p.checkedUrl, /^https:\/\//, `${p.id} has no source for its date`);
+    assert.match(p.source, /public domain$/);
+    assert.ok(p.text && p.title && p.author, p.id);
+    perPoet.set(p.author, (perPoet.get(p.author) || 0) + 1);
+  }
+  for (const [author, n] of perPoet) assert.ok(n <= cm.MAX_PER_POET, `${author} has ${n}`);
+});

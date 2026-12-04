@@ -1,4 +1,4 @@
-import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl } from './scroll-feed-core.js';
+import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn } from './scroll-feed-core.js';
 import { renderPostCard, closePostDetails } from './post-cards.js';
 import { renderSwipeCard, resetSwipeReview, observeSwipeCards } from './posts-swipe.js';
 import { linkedItemPage, chapbookLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
@@ -23,6 +23,8 @@ let account = null;
 let ownAuthor = '';
 let automaticPages = true;
 let sessionVotes = 0;
+// Test link only (?classics=1): ask the server to mix public-domain classics in.
+const classicsTest = swipeVariant && classicsTestOn();
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
 // The scroll view has one mixed feed. URL lane/book filters are intentionally ignored.
 let filters = { type: 'PROMO', author: '' };
@@ -133,7 +135,7 @@ const pager = new ScrollFeedPager({
     }
     if (feedContext.cursor === AFTER_LINKED_ITEM) feedContext.cursor = null;
     return api('fetchFiltered', { ...feedContext, anonId: anonymousId, scroll: !contestReading, limit: swipeVariant && !contestReading ? 3 : 12,
-    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook() } : {}),
+    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}) } : {}),
     }, signal);
   },
   // On Swipe the footer fills the screen. A reader who reaches it before the next

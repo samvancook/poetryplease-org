@@ -18,6 +18,7 @@ import { GoogleAuth, Impersonated } from "google-auth-library";
 import { paginateScrollFeed } from "./scroll-feed.js";
 import { paginateMobileFeed } from "./swipe-feed.js";
 import { preferTypewriter, typewriterIdSet } from "./typewriter-feed.js";
+import { classicsFromJson, mixClassics } from "./classics-feed.js";
 import { relatedExcerptIds, resolvePoemRelations } from "./poem-relations.js";
 import { registerImportJobRoutes } from "./import-jobs.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
@@ -333,6 +334,44 @@ const BOOK_CATALOG_LOOKUP_ROWS = JSON.parse(
 const TYPEWRITER_QI_IDS = typewriterIdSet(JSON.parse(
   readFileSync(path.join(__dirname, "typewriter-qi-ids.json"), "utf8")
 ));
+// Public-domain classics mixed into Swipe (functions/classics-feed.js). Until
+// Sam approves them for everyone, only requests sending `classics: true` (the
+// test link, /posts-swipe?classics=1) get them.
+const CLASSICS = classicsFromJson(JSON.parse(
+  readFileSync(path.join(__dirname, "classics.json"), "utf8")
+));
+const CLASSICS_FOR_EVERYONE = false;
+const CLASSICS_REST_DOC_ID = "classicsRest";
+const CLASSICS_REST_TTL_MS = 10 * 60 * 1000;
+const classicsRestCache = { atMs: 0, state: null, inFlight: null };
+
+// One small systemState document holds each classic's rest record. It is read
+// at most once per 10 minutes per instance and written only when a classic
+// starts a rest, so it adds almost nothing to Firestore use.
+async function getClassicsRestState() {
+  if (classicsRestCache.state && Date.now() - classicsRestCache.atMs < CLASSICS_REST_TTL_MS) return classicsRestCache.state;
+  if (!classicsRestCache.inFlight) {
+    classicsRestCache.inFlight = db.collection(COLLECTIONS.systemState).doc(CLASSICS_REST_DOC_ID).get()
+      .then((snap) => {
+        classicsRestCache.state = (snap.exists ? snap.data()?.poems : null) || {};
+        classicsRestCache.atMs = Date.now();
+        return classicsRestCache.state;
+      })
+      .finally(() => { classicsRestCache.inFlight = null; });
+  }
+  return classicsRestCache.inFlight;
+}
+
+function saveClassicsRestUpdates(updates) {
+  const ids = Object.keys(updates || {});
+  if (!ids.length) return;
+  classicsRestCache.state = { ...(classicsRestCache.state || {}), ...updates };
+  console.info("classics_rest", { ids, retired: ids.filter((id) => updates[id].retired) });
+  db.collection(COLLECTIONS.systemState).doc(CLASSICS_REST_DOC_ID)
+    .set({ poems: updates, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+    .catch((err) => console.warn("Classics rest write failed", err));
+}
+
 const BROKEN_QI_MANIFEST = JSON.parse(
   readFileSync(path.join(__dirname, "broken-qi-ids.json"), "utf8")
 );
@@ -6113,9 +6152,24 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
     seed: normalizeText(req.body?.scrollSeed), after: normalizeText(req.body?.cursor), limit: req.body?.limit || 12,
   }) : null;
   // Typewriter mode (after the typewriter intro) leads each page with typewriter quote images.
-  const scrollPage = mobileFeed && req.body?.look === "typewriter" && defaultDiscovery
+  let scrollPage = mobileFeed && req.body?.look === "typewriter" && defaultDiscovery
     ? preferTypewriter(regularPage, filteredNew, { typewriterIds: TYPEWRITER_QI_IDS, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId })
     : regularPage;
+  const withClassics = mobileFeed && defaultDiscovery && scrollPage && req.body?.look !== "typewriter"
+    && (CLASSICS_FOR_EVERYONE || req.body?.classics === true);
+  if (withClassics) {
+    try {
+      const mixed = mixClassics(scrollPage, {
+        classics: CLASSICS, ratingsSummary: ratingsSummary || {}, restState: await getClassicsRestState(),
+        votedIds, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId,
+      });
+      scrollPage = mixed.page;
+      saveClassicsRestUpdates(mixed.updates);
+    } catch (err) {
+      // Classics are optional; the regular page still goes out.
+      console.warn("Classics mix failed", err);
+    }
+  }
   timings.page = Date.now() - pageStartedAt;
   const fetchFilteredPayload = {
     allGraphics: scrollPage ? [] : filteredAll.map(mapToCounterArr),
