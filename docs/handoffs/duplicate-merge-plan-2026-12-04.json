@@ -1,0 +1,3236 @@
+{
+ "created": "2026-12-04",
+ "decision": "Sam, 2026-12-04: votes move; always keep the copy with a connected poem id, book, etc.",
+ "rule": "Same type and same image file (graphics) or identical text (excerpts, full poems). Keep: poem key, then a real book, then author, then release season, then most votes, then no -V/-N suffix, then shortest id. Each voter keeps one vote on the kept copy: their latest one moves there; older ones are set aside (supersededAt), not deleted.",
+ "notIncluded": "Held for Sam: same poem in two books (anthology + collection), one file linked to two different poems, and unkeyed copies whose titles disagree.",
+ "approvedHash": null,
+ "sets": [
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-A-SCOLDING-FOR-THE-BROTHER-DYLANN",
+   "hide": [
+    "APP-QI-A-SCOLDING-FOR-THE-BROTHER-DYLANN-FROM-THE-CHILDREN-OF-MOTHER-EMANUEL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-IMAGINED-ETYMOLOGY-12",
+   "hide": [
+    "APP-QI-IMAGINED-ETYMOLOGY-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-MOMMA-SAYS-GO-WHEREVER-YOU-WANT-FOR-COLLEGE-JUST-STAY-OUT-OF-THE-SOUTH",
+   "hide": [
+    "APP-QI-MOMMA-SAYS-WE-SHOULD-PRAY-BEFORE-WE-LEAVE-FOR-THE-PROTEST-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-THE-HUSTLE-SPEAKS-MONOLOGUE-V2",
+   "hide": [
+    "APP-QI-THE-HUSTLE-SPEAKS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SW-QI-SADNESS-WORKSHOP-V9",
+   "hide": [
+    "APP-QI-WISHES-FOR-THE-RICH-AFTER-LUCILLE-CLIFTON-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-GRIEF",
+   "hide": [
+    "BUTC-QI-GRACE-AND-GRIEF"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-I-LEARNED-OF-GRIEF-TOO-LATE-V9",
+   "hide": [
+    "BUTC-QI-HOW-TO-COME-OUT-AND-STAY-OUT-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKO-S-ODE",
+   "hide": [
+    "DAIH-QI-ZUKOS-ODE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-ODE-V2",
+   "hide": [
+    "DAIH-QI-ZUKO-S-ODE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-ODE-V3",
+   "hide": [
+    "DAIH-QI-ZUKO-S-ODE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-ODE-V4",
+   "hide": [
+    "DAIH-QI-ZUKO-S-ODE-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-ODE-V5",
+   "hide": [
+    "DAIH-QI-ZUKO-S-ODE-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-ODE-V6",
+   "hide": [
+    "DAIH-QI-ZUKO-S-ODE-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-PALINODE",
+   "hide": [
+    "DAIH-QI-ZUKO-S-PALINODE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-PALINODE-V2",
+   "hide": [
+    "DAIH-QI-ZUKO-S-PALINODE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DAIH-QI-ZUKOS-PALINODE-V3",
+   "hide": [
+    "DAIH-QI-ZUKO-S-PALINODE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-V3",
+   "hide": [
+    "DBAT-QI-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-IT-S-GOING-TO-BE-OKAY-V3",
+   "hide": [
+    "DBAT-QI-IT-S-GOING-TO-BE-OKAY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-SOMETIMES-I-WANT-TO-HURT-PEOPLE-WHO-HAVE-HURT-ME",
+   "hide": [
+    "DDJ-QI-THAT-S-WHAT-YOU-SWALLOW-WHEN-YOU-LET-YOUR-GRAVES-OVERFLOW"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-THAT-S-WHAT-YOU-SWALLOW-WHEN-YOU-LET-YOUR-GRAVES-OVERFLOW-V3",
+   "hide": [
+    "DBAT-QI-THAT-S-WHAT-YOU-SWALLOW-WHEN-YOU-LET-YOUR-GRAVES-OVERFLOW"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-THE-SCAB-TO-PEEL-BACK",
+   "hide": [
+    "DBAT-QI-THE-SCAB-TO-PEEL-BACK"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-A-POEM-IN-WHICH-THE-WORD-NAP-IS-REPLACED-BY-THE-WORD-GRIEF",
+   "hide": [
+    "DDJ-QI-A-POEM-IN-WHICH-THE-WORD-NAP-IS-REPLACED-BY-THE-WORD-GRIEF-AFTER-NICO-WILKINSON"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-HE-YELLS-FOR-ME-AND-I-GO-TO-HIM-V4",
+   "hide": [
+    "WIDT-QI-GUILT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-ITS-GOING-TO-BE-OKAY",
+   "hide": [
+    "DDJ-QI-IT-S-GOING-TO-BE-OKAY-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-MY-THERAPIST-TELLS-ME-THAT-MY-DAD-WAS-LUCKY-TO-HAVE-ME-AS-A-DAUGHTER",
+   "hide": [
+    "WIDT-QI-MY-HEART-LIVES-IN-THE-CRAWL-SPACE-JUST-BIG-ENOUGH-FOR-A-BODY-ON-THE-UPPER-DECK-OF-A-JAYCO-JAY-HITCH-CAMPER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-THE-LIFE-OF-THE-PARTY-V6",
+   "hide": [
+    "DDJ-QI-THE-GIRLS-AT-MY-HIGH-SCHOOL-USED-TO-CALL-SWEATPANTS-GIVE-UP-ON-LIFE-PANTS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-DROWNING-FISH-V12",
+   "hide": [
+    "EMAI-QI-DROWNING-FISH-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-DROWNING-FISH-V10",
+   "hide": [
+    "EMAI-QI-DROWNING-FISH-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-DROWNING-FISH-V11",
+   "hide": [
+    "EMAI-QI-DROWNING-FISH-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-MOST-OF-WHAT-I-KNOW",
+   "hide": [
+    "EMAI-QI-MOST-OF-WHAT-I-KNOW"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-MY-PARENTS-V3",
+   "hide": [
+    "EMAI-QI-MY-HOOP-DREAMS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-ODE-TO-THE-BLOCK-BUTTON",
+   "hide": [
+    "EMAI-QI-ODE-TO-THE-BLOCK-BUTTON"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-ODE-TO-THE-BLOCK-BUTTON-V4",
+   "hide": [
+    "EMAI-QI-ODE-TO-THE-BLOCK-BUTTON-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-SEVENTEEN-V7",
+   "hide": [
+    "EMAI-QI-SEVENTEEN-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-TO-THE-BLACK-DONALD-TRUMP-SUPPORTERS",
+   "hide": [
+    "EMAI-QI-TO-THE-BLACK-DONALD-TRUMP-SUPPORTERS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-WHAT-I-KNOW-IS-THIS-V2",
+   "hide": [
+    "EMAI-QI-WHAT-I-KNOW-IS-THIS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-WHAT-I-KNOW-IS-THIS-V3",
+   "hide": [
+    "EMAI-QI-WHAT-I-KNOW-IS-THIS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-WHAT-I-KNOW-IS-THIS-V4",
+   "hide": [
+    "EMAI-QI-WHAT-I-KNOW-IS-THIS-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-A-GREEN-BOOK-FOR-MY-NIECE-V2",
+   "hide": [
+    "FGFS-QI-A-GREEN-BOOK-FOR-MY-NIECE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-A-GREEN-BOOK-FOR-MY-NIECE-V3",
+   "hide": [
+    "FGFS-QI-A-GREEN-BOOK-FOR-MY-NIECE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-BELLY-KISSES-V5",
+   "hide": [
+    "FGFS-QI-BELLY-KISSES-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-DAYLIGHT-V3",
+   "hide": [
+    "FGFS-QI-DAYLIGHT-FOR-THE-16-YEAR-OLD-GIRL-WHO-EMAILED-ME-BECAUSE-SHE-NO-LONGER-WANTS-TO-LEAVE-HER-HOUSE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-GLORY-IN-TWO-PARTS-V3",
+   "hide": [
+    "FGFS-QI-GLORY-IN-TWO-PARTS-NPS-2015"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-LOVE-LETTER-TO-MY-BODY-3-MY-EXCUSE-V4",
+   "hide": [
+    "FGFS-QI-LOVE-LETTER-TO-MY-BODY-10-A-LOVE-NOTE-FROM-1-BODY-TO-ANOTHER-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-ODE-TO-TRACY-TURNBLAD",
+   "hide": [
+    "RB-QI-ON-SIGHT-FOR-DEZ-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-PROZAC-30MG",
+   "hide": [
+    "FGFS-QI-PROZAC-30MG"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V3",
+   "hide": [
+    "FGFS-QI-WHEN-THE-FAT-GIRL-STAYS-FAT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-WHEN-THE-FAT-GIRL-STAYS-FAT",
+   "hide": [
+    "FGFS-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V2",
+   "hide": [
+    "FGFS-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-WHEN-WE-WERE-KINGS-ONE-DAY-V2",
+   "hide": [
+    "FGFS-QI-WHEN-WE-WERE-KINGS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-DRIVE-V4",
+   "hide": [
+    "IFA-QI-DROWNING-FISH-V15"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-HAIRTAGE",
+   "hide": [
+    "HGH-QI-HAIRITAGE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-HAIRTAGE-V2",
+   "hide": [
+    "HGH-QI-HAIRITAGE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-HOW-TO-PROPERLY-FLIRT-WITH-SOMEONE-YOU-RE-ATTRACTED-TO",
+   "hide": [
+    "HGH-QI-HOW-TO-PROPERLY-FLIRT-WITH-SOMEONE-YOURE-ATTRACTED-TO-AND-WANT-TO-BE-YOUR-BOO-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-I-M-SO-TIRED",
+   "hide": [
+    "HGH-QI-IM-SO-TIRED-THE-ANTHEM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-PSST-AYO-B-TCH-LEMME-HOLLA-AT-CHU",
+   "hide": [
+    "HGH-QI-PSST-HEY-YO-B-TCH-LET-ME-HOLLA-AT-CHU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HTME-QI-HEARTBEAT-HYPOTHESIS",
+   "hide": [
+    "HTME-QI-THE-HEARTBEAT-HYPOTHESIS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HTME-QI-ON-SILENT",
+   "hide": [
+    "HTME-QI-ON-ACCOUNT-OF-GETTING-HIS-LEG-BROKE-BY-NEW-YORK-CITY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-COAMPLIFY",
+   "hide": [
+    "IFA-QI-VALUE-V8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-ODIT",
+   "hide": [
+    "IFA-QI-VALUE-V21"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-PERDIT",
+   "hide": [
+    "IFA-QI-VALUE-V23"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-PRIMORIS",
+   "hide": [
+    "IFA-QI-VALUE-V24"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-RELIN",
+   "hide": [
+    "IFA-QI-VALUE-V25"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-SELK",
+   "hide": [
+    "IFA-QI-VALUE-V27"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-SEPHEEGRUM",
+   "hide": [
+    "IFA-QI-VALUE-V28"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-SKELT",
+   "hide": [
+    "IFA-QI-VALUE-V29"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-SOLOSUM",
+   "hide": [
+    "IFA-QI-VALUE-V30"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-VAMRI",
+   "hide": [
+    "IFA-QI-VALUE-V31"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-LOSING-V4",
+   "hide": [
+    "KTTY-QI-LOSING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS",
+   "hide": [
+    "NABF-QI-LIKE-US-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS-V3",
+   "hide": [
+    "NABF-QI-LONG-ISLAND"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS-V5",
+   "hide": [
+    "NABF-QI-MANIC-PIXIE-DREAM-GIRL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS-V2",
+   "hide": [
+    "NABF-QI-MANIC-PIXIE-DREAM-GIRL-WOWPS-2015"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS-V4",
+   "hide": [
+    "NABF-QI-MANIC-PIXIE-DREAM-GIRL-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS-V6",
+   "hide": [
+    "NABF-QI-MANIC-PIXIE-DREAM-GIRL-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS-V7",
+   "hide": [
+    "NABF-QI-MANIC-PIXIE-DREAM-GIRL-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-PORT-OF-SPAIN-2002",
+   "hide": [
+    "NABF-QI-ODE-TO-THE-WOMEN-ON-LONG-ISLAND"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-SUMMER-OF-2008-AT-ALTURA-PARK",
+   "hide": [
+    "NABF-QI-SUMMER-OF-2008-AT-ALTURA-PARK"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-SUMMER-OF-2008-AT-ALTURA-PARK-V2",
+   "hide": [
+    "NABF-QI-SUMMER-OF-2008-AT-ALTURA-PARK-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NALO-QI-BLESSING-ALL-THE-THREADS-BETWEEN-US-V6",
+   "hide": [
+    "NALO-QI-AFTERWORD-LINER-NOTES-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NALO-QI-POEM-FOR-THE-FIRST-DAY-OF-THE-POETRY-UNIT-IN-LANGUAGE-ARTS-CLASS-V5",
+   "hide": [
+    "NALO-QI-AFTERWORD-LINER-NOTES-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NALO-QI-BLESSING-I-AM-FROM-V2",
+   "hide": [
+    "NALO-QI-AFTERWORD-LINER-NOTES-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-LEFT-THE-CHURCH-IN-SEARCH-OF-GOD",
+   "hide": [
+    "NCM-QI-I-LEFT-THE-CHURCH-IN-SEARCH-OF-GOD"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-LEFT-THE-CHURCH-IN-SEARCH-OF-GOD-V2",
+   "hide": [
+    "NCM-QI-I-LEFT-THE-CHURCH-IN-SEARCH-OF-GOD-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-LEFT-THE-CHURCH-IN-SEARCH-OF-GOD-V3",
+   "hide": [
+    "NCM-QI-I-LEFT-THE-CHURCH-IN-SEARCH-OF-GOD-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-LAST-CALL",
+   "hide": [
+    "NCM-QI-ON-A-DAY-I-PASS-ANOTHER-100-YEAR-OLD-WHITE-MAN-A-BLACK-MAN-IS-PRONOUNCED-DEAD-AT-54-FOR-MICHAEL-K-WILLIAMS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-LAST-CALL-V2",
+   "hide": [
+    "NCM-QI-ON-A-DAY-I-PASS-ANOTHER-100-YEAR-OLD-WHITE-MAN-A-BLACK-MAN-IS-PRONOUNCED-DEAD-AT-54-FOR-MICHAEL-K-WILLIAMS-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-HOROSCOPE-FOR-THE-PREMATURE-SCORPIO-MARCH-2013-V2",
+   "hide": [
+    "NIO-QI-HOROSCOPE-FOR-THE-PREMATURE-SCORPIO-JULY-2014-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-INTERSECTIONAL-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM",
+   "hide": [
+    "NIO-QI-INCANTATION-FOR-AUTONOMY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-SOLIDARITY-WITH-MISS-COLOMBIA-2015",
+   "hide": [
+    "NIO-QI-SLEEPING-GIANTS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-LITTLE-POEMS",
+   "hide": [
+    "TFLE-QI-A-SERIES-OF-SHORT-POEMS-IN-BOOK-TITLE-IS-LITTLE-POEMS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-MEMORIAL-DAY",
+   "hide": [
+    "TFLE-QI-MEMORIAL-DAY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-69TH-STREET-MOVIE-THEATRE",
+   "hide": [
+    "PATR-QI-PATRICIDE-V26"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-AFTER-PICCOLO",
+   "hide": [
+    "PATR-QI-PATRICIDE-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V7",
+   "hide": [
+    "PATR-QI-AFTER-PICCOLO-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V22",
+   "hide": [
+    "PATR-QI-AFTER-PICCOLO-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V40",
+   "hide": [
+    "PATR-QI-AFTER-PICCOLO-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-AFTER-ZUKO-V4",
+   "hide": [
+    "PATR-QI-PATRICIDE-V27"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-AFTER-ZUKO-V5",
+   "hide": [
+    "PATR-QI-PATRICIDE-V29"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-BARS-POETICA-A-DISS-TRACK",
+   "hide": [
+    "PATR-QI-PATRICIDE-V13"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-BISCUITS",
+   "hide": [
+    "PATR-QI-PATRICIDE-V23"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-I-HAVENT-KILLED-MY-FATHER-YET",
+   "hide": [
+    "PATR-QI-PATRICIDE-V21"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V36",
+   "hide": [
+    "PATR-QI-I-HAVENT-KILLED-MY-FATHER-YET-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-I-NEVER-THANKED-THE-BEES",
+   "hide": [
+    "PATR-QI-PATRICIDE-V24"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V32",
+   "hide": [
+    "PATR-QI-I-NEVER-THANKED-THE-BEES-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V41",
+   "hide": [
+    "PATR-QI-I-NEVER-THANKED-THE-BEES-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-IN-CATHOLIC-SCHOOL-GOD-WAS-WHITE-AS-HIS-ROBES",
+   "hide": [
+    "PATR-QI-PATRICIDE-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V28",
+   "hide": [
+    "PATR-QI-IN-CATHOLIC-SCHOOL-GOD-WAS-WHITE-AS-HIS-ROBES-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V38",
+   "hide": [
+    "PATR-QI-IPHONE-NOTES-FOR-A-POWERFUL-POEM-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-MY-MOTHER-SINGS-LUTHER-VANDROSS-WHEN-THE-FRIDGE-IS-EMPTY",
+   "hide": [
+    "PATR-QI-PATRICIDE-V19"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V20",
+   "hide": [
+    "PATR-QI-MY-MOTHER-SINGS-LUTHER-VANDROSS-WHEN-THE-FRIDGE-IS-EMPTY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V35",
+   "hide": [
+    "PATR-QI-MY-MOTHER-SINGS-LUTHER-VANDROSS-WHEN-THE-FRIDGE-IS-EMPTY-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-MY-MOTHER-TELLS-ME-MY-FATHER-WAS-A-GORILLA",
+   "hide": [
+    "PATR-QI-PATRICIDE-V14"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-MY-MOTHER-TELLS-ME-MY-FATHER-WAS-A-GORILLA-V2",
+   "hide": [
+    "PATR-QI-PATRICIDE-V44"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-MY-TRAIN-V3",
+   "hide": [
+    "PATR-QI-PATRICIDE-V46"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-ON-LEAVING",
+   "hide": [
+    "PATR-QI-PATRICIDE-V37"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-TO-THE-EXTENT-X-BODY-INCLUDING-ITS-FISTS-CONSTITUTE-WEAPONS",
+   "hide": [
+    "PATR-QI-PATRICIDE-V10"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V11",
+   "hide": [
+    "PATR-QI-TO-THE-EXTENT-X-BODY-INCLUDING-ITS-FISTS-CONSTITUTE-WEAPONS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V12",
+   "hide": [
+    "PATR-QI-PREPARING-A-MEAL-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PREPARING-A-MEAL-V3",
+   "hide": [
+    "PATR-QI-PATRICIDE-V15"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-UNIVERSAL-EXPERIENCES",
+   "hide": [
+    "PATR-QI-PATRICIDE-V16"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V17",
+   "hide": [
+    "PATR-QI-SELF-PORTRAIT-AS-FUCKBOY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-THE-BARBER-SHOP-AFTER-PRINCE-DIED",
+   "hide": [
+    "PATR-QI-PATRICIDE-V18"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-TURBULENCE",
+   "hide": [
+    "PATR-QI-PATRICIDE-V25"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V30",
+   "hide": [
+    "PATR-QI-PREPARING-A-MEAL-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-THE-BARBERSHOP-AFTER-PRINCE-DIED",
+   "hide": [
+    "PATR-QI-PATRICIDE-V31"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V33",
+   "hide": [
+    "PATR-QI-THE-BARBER-SHOP-AFTER-PRINCE-DIED-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V34",
+   "hide": [
+    "PATR-QI-THE-BARBER-SHOP-AFTER-PRINCE-DIED-V3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-WHEN-I-SAY-IM-AFRAID-OF-GOING-BALD-WHAT-I-MEAN-IS",
+   "hide": [
+    "PATR-QI-PATRICIDE-V39"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V42",
+   "hide": [
+    "PATR-QI-UNIVERSAL-EXPERIENCES-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V43",
+   "hide": [
+    "PATR-QI-TURBULENCE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-THE-BARBERSHOP-AFTER-PRINCE-DIED-V2",
+   "hide": [
+    "PATR-QI-PATRICIDE-V45"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PATRICIDE-V47",
+   "hide": [
+    "PATR-QI-PREPARING-A-MEAL-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-SELF-PORTRAIT-AS-FUCKBOY",
+   "hide": [
+    "PATR-QI-PATRICIDE-V8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PATR-QI-PREPARING-A-MEAL",
+   "hide": [
+    "PATR-QI-PATRICIDE-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-CENTRAL-PARK-MOTHER-S-DAY",
+   "hide": [
+    "PE-QI-CENTRAL-PARK-MOTHERS-DAY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-ARS-POETICA-IV-STILL-LIFE-AS-LOVER-UNARMED-V3",
+   "hide": [
+    "POMB-QI-ARS-POETICA-IV-STILL-LIFE-AS-LOVER-UNARMED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-ARS-POETICA-V-I-WANT-TO-KNOW-WHAT-THE-WORLD-KNOWS-V2",
+   "hide": [
+    "POMB-QI-ARS-POETICA-IV-STILL-LIFE-AS-LOVER-UNARMED-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-IN-A-DREAM-YOU-SAW-A-WAY-TO-SURVIVE",
+   "hide": [
+    "POMB-QI-IF-THE-BODY-IS-AN-ARTEFACT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-RELAPSE-V3",
+   "hide": [
+    "POMB-QI-RELAPSE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-DEAR-MONSOON-V8",
+   "hide": [
+    "POMB-QI-SO-STRANGER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-WAR-STORY-WITH-MY-FATHER-V2",
+   "hide": [
+    "POMB-QI-WAR-STORY-WITH-MY-FATHER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-ALL-THE-PILLS-I-TRIED-BEFORE-V2",
+   "hide": [
+    "RB-QI-ALL-AT-ONCE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-INTERSECTIONAL-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM-V2",
+   "hide": [
+    "RB-QI-INTERSECTIONAL-FEMINISM-AKA-ACTUAL-FUCKING-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-INTERSECTIONAL-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM-V3",
+   "hide": [
+    "RB-QI-INTERSECTIONAL-FEMINISM-AKA-ACTUAL-FUCKING-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-INTERSECTIONAL-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM-V4",
+   "hide": [
+    "RB-QI-INTERSECTIONAL-FEMINISM-AKA-ACTUAL-FUCKING-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINK-QI-A-MAN-SAYS-TO-A-WOMAN-I-LOVE-IF-I-CAUGHT-YOU-IN-BED-WITH-SOMEONE-ELSE-ID-SHOOT-YOU-BOTH",
+   "hide": [
+    "SINK-QI-A-MAN-SAYS-TO-A-WOMAN-I-LOVE-IF-I-CAUGHT-YOU-IN-BED-WITH-SOMEONE-ELSE-I-D-SHOOT-YOU-BOTH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-ARS-POETICA-V-I-WANT-TO-KNOW-WHAT-THE-WORLD-KNOWS",
+   "hide": [
+    "SS-QI-ARS-POETICA-IV-STILL-LIFE-AS-LOVER-UNARMED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-LITTLE-RED-RIDING-HOOD-ADDRESSES-THE-NEXT-WOLF",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V30"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-LITTLE-RED-RIDING-HOOD-ADDRESSES-THE-NEXT-WOLF-V2",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V35"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-LITTLE-RED-RIDING-HOOD-ADDRESSES-THE-NEXT-WOLF-V3",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V49"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-LITTLE-RED-RIDING-HOOD-ADDRESSES-THE-NEXT-WOLF-V4",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V64"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-TO-THE-GUY-IN-THE-BACK-OF-THE-ROOM-COMPLAINING-ABOUT-READING-ANOTHER-RAPE-POEM",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V21"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-TO-THE-GUY-IN-THE-BACK-OF-THE-ROOM-COMPLAINING-ABOUT-READING-ANOTHER-RAPE-POEM-V3",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V59"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-AT-MY-FIRST-PUNK-SHOW-EVER-1998",
+   "hide": [
+    "TCAW-QI-AT-MY-FIRST-PUNK-SHOW-EVER-1998-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-IN-DEFENSE-OF-THAT-WINTER-WHERE-I-LISTENED-TO-THE-FIRST-TAKING-BACK-SUNDAY-ALBUM-EVERY-DAY-UNTIL-THE-SNOW-PEELED-ITSELF-BACK-FROM-THE-GRASS-AND-I-FOUND-MY-COLLEGE-SWEATSHIRT-AGAIN",
+   "hide": [
+    "TCAW-QI-IN-DEFENSE-OF-THAT-WINTER-WHERE-I-LISTENED-TO-THE-FIRST-TAKING-BACK-SUNDAY-ALBUM-EVERY-DAY-UNTIL-THE-SNOW-PEELED-ITSELF-BACK-FROM-THE-GRASS-AND-I-FOUND-MY-COLLEGE-SWEATSHIRT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-MY-WIFE-SAYS-THAT-EVERYONE-OUR-AGE-RIGHT-NOW-IS-LISTENING-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ODE-TO-ELLIOTT-SMITH-ENDING-IN-THE-FIRST-SNOWFALL-OF-2003",
+   "hide": [
+    "TCAW-QI-ODE-TO-ELLIOTT-SMITH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-SHERIDAN-AVENUE-2002",
+   "hide": [
+    "TCAW-QI-SHERIDAN-AVENUE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V6",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-FOR-HENRY-WHO-HAS-JUST-GONE-V2",
+   "hide": [
+    "TF-QI-THE-FUTURE-V40"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-FOR-HENRY-WHO-HAS-JUST-GONE-V4",
+   "hide": [
+    "TF-QI-THE-FUTURE-V38"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-GOING-TO-WALES",
+   "hide": [
+    "TF-QI-GOING-TO-TEXAS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-HOW-DO-YOU-SLEEP-WITH-AN-IV-IN",
+   "hide": [
+    "TF-QI-THE-FUTURE-V17"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-LAKE",
+   "hide": [
+    "TF-QI-THE-FUTURE-V26"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-LAKE-V2",
+   "hide": [
+    "TF-QI-THE-FUTURE-V27"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ODE-TO-THE-GASLIGHT-ANTHEM-ENDING-IN-THE-END-OF-CHILDHOOD-V4",
+   "hide": [
+    "TFLE-QI-ODE-TO-THE-GASLIGHT-ANTHEM-ENDING-IN-HOSPITAL-BILLS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-REVENGE-SEXY-V3",
+   "hide": [
+    "TFLE-QI-REVENGE-SEX"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-DOOR-V2",
+   "hide": [
+    "TF-QI-THE-DOOR-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-SO-LONG",
+   "hide": [
+    "TF-QI-THE-FUTURE-V28"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V32",
+   "hide": [
+    "TFLE-QI-ODE-TO-THE-GASLIGHT-ANTHEM-ENDING-IN-HOSPITAL-BILLS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-FOR-HENRY-WHO-HAS-JUST-GONE",
+   "hide": [
+    "TF-QI-THE-FUTURE-V35"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-FOR-HENRY-WHO-HAS-JUST-GONE-V2",
+   "hide": [
+    "TF-QI-THE-FUTURE-V36"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-ON-THE-DAY-I-LEARNED-MY-FATHER-WAS-MURDERED-I-LEARNED-V4",
+   "hide": [
+    "URBA-QI-ATLANTIS-DISCOVERED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-ATLANTIS-DISCOVERED-V3",
+   "hide": [
+    "URBA-QI-WASTE-FULL-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-WE-SAID-I-LOVE-YOU-BUT-I-THINK-WE-WERE-BOTH-TRYING-TO-GET-THE-LAST-WORD-V2",
+   "hide": [
+    "URBA-QI-FOR-CLEVELAND-OHIO-MY-HOME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-ONCE-YOU-KNOW-WHAT-YOUR-FATHER-S-BRAIN-LOOKS-LIKE",
+   "hide": [
+    "URBA-QI-FOR-CLEVELAND-OHIO-MY-HOME-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-IN-ATTEMPTS-TO-BRING-YOU-BACK-V3",
+   "hide": [
+    "URBA-QI-HAINT-GLITTER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-HAND-ME-DOWNS-FROM-THE-DEAD-OR-REPLACE-I-WITH-JOY-V4",
+   "hide": [
+    "URBA-QI-HAINT-GREEN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-HAINT-GREEN-V2",
+   "hide": [
+    "URBA-QI-URBAN-GIRL-FINALLY-RESPONDS-TO-THE-YO-MAMA-JOKES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-STARTED-FROM-THE-BOTTOM-NOW-I-M-SULA-V3",
+   "hide": [
+    "URBA-QI-HOW-CLEOPATRA-MIGHTVE-FELT-IN-CLEVELAND-OHIO-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-THE-ONE-NIGHT-V3",
+   "hide": [
+    "URBA-QI-HOW-THE-ROMANS-MUST-HAVE-TREATED-CLEOPATRA-IN-EGYPT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-URBAN-GIRL",
+   "hide": [
+    "URBA-QI-I-WONDER-WHAT-HAPPENS-TO-THE-LITTLE-BLACK-GIRL-FROM-KILL-BILL-VOL-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-WASTE-FULL-V4",
+   "hide": [
+    "URBA-QI-THE-DRUG-DEALER-S-DAUGHTER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-WE-KNOW-IT-S-RUDE-TO-ASK",
+   "hide": [
+    "URBA-QI-URBAN-BOY-LIVES-FOR-MARSHAWN-MCCARREL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-URBAN-GIRL-IN-FOUR-NON-OSCAR-NOMINATED-PARTS-FRANKIE",
+   "hide": [
+    "URBA-QI-URBAN-GIRL-IN-FOUR-NON-OSCAR-NOMINATED-PARTS-PART-1-THERE-IS-ALWAYS-ONE-YOU-GUESS-WONT-SURVIVE-T-T"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-URBAN-GIRL-WRITES-HER-CITY-S-NAME-ON-TOMORROW",
+   "hide": [
+    "URBA-QI-URBAN-GIRL-WRITES-HER-CITYS-NAME-ON-TOMORROW-FOR-CLEVELAND-OHIO"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-DON-T-ASK-ME-TO-POUR-OUT-MY-HEART",
+   "hide": [
+    "WILF-QI-DONT-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-DON-T-ASK-ME-TO-POUR-OUT-MY-HEART-V2",
+   "hide": [
+    "WILF-QI-DONT-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-DON-T-ASK-ME-TO-POUR-OUT-MY-HEART-V3",
+   "hide": [
+    "WILF-QI-DONT-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-DON-T-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS",
+   "hide": [
+    "WILF-QI-DONT-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS-V3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-DONT-WORRY-IF-YOU-FEEL-YOU-ARENT-BLOSSOMING-SOME-OF-US-WERE-BORN-EVERGREEN",
+   "hide": [
+    "WILF-QI-DON-T-WORRY-IF-YOU-FEEL-YOU-AREN-T-BLOSSOMING-SOME-OF-US-WERE-BORN-EVERGREEN"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-ENDINGS-DON-T-ALWAYS-MATTER",
+   "hide": [
+    "WILF-QI-ENDINGS-DONT-ALWAYS-MATTER-BEGINNINGS-ALWAYS-DO"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-ISN-T-PRETTY-BUT-IT-IS-BEAUTIFUL",
+   "hide": [
+    "WILF-QI-IT-ISNT-PRETTY-BUT-IT-IS-BEAUTIFUL-IT-ISNT-FEARLESS-BUT-IT-IS-BRAVE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-S-ENOUGH-THAT-IT-HAPPENED",
+   "hide": [
+    "WILF-QI-ITS-ENOUGH-THAT-IT-HAPPENED-ITS-ENOUGH-THAT-YOU-ENDURED-ITS-ENOUGH-THAT-YOULL-CARRY-IT-FOREVER-ITS-ENOUGH-ITS-ENOUGH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-S-ENOUGH-THAT-IT-HAPPENED-V2",
+   "hide": [
+    "WILF-QI-ITS-ENOUGH-THAT-IT-HAPPENED-ITS-ENOUGH-THAT-YOU-ENDURED-ITS-ENOUGH-THAT-YOULL-CARRY-IT-FOREVER-ITS-ENOUGH-ITS-ENOUGH-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-S-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US",
+   "hide": [
+    "WILF-QI-ITS-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US-ITS-THE-LITTLE-PEBBLES-PILING-PILING-AND-PILING-UNTIL-JUST-ONE-MORE-BRINGS-THE-ENTIRE-MOUNTAIN-DOWN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-S-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US-V2",
+   "hide": [
+    "WILF-QI-ITS-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US-ITS-THE-LITTLE-PEBBLES-PILING-PILING-AND-PILING-UNTIL-JUST-ONE-MORE-BRINGS-THE-ENTIRE-MOUNTAIN-DOWN-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-S-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US-V3",
+   "hide": [
+    "WILF-QI-ITS-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US-ITS-THE-LITTLE-PEBBLES-PILING-PILING-AND-PILING-UNTIL-JUST-ONE-MORE-BRINGS-THE-ENTIRE-MOUNTAIN-DOWN-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-S-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US-V4",
+   "hide": [
+    "WILF-QI-ITS-NEVER-THE-EARTHQUAKES-THAT-DEFEAT-US-ITS-THE-LITTLE-PEBBLES-PILING-PILING-AND-PILING-UNTIL-JUST-ONE-MORE-BRINGS-THE-ENTIRE-MOUNTAIN-DOWN-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-WASN-T-THAT-THE-FLOWERS-SMELLED-BETTER",
+   "hide": [
+    "WILF-QI-IT-WASNT-THAT-THE-FLOWERS-SMELLED-BETTER-OR-LOOKED-MORE-BEAUTIFUL-IT-WAS-THAT-FOR-THE-FIRST-TIME-I-UNDERSTOOD-WHAT-IT-MEANT-TO-BLOOM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-THIS-ISN-T-A-BECOMING-THIS-IS-AN-UNBECOMING",
+   "hide": [
+    "WILF-QI-THIS-ISNT-A-BECOMING-THIS-IS-AN-UNBECOMING-AN-UNDOING-AN-UNLEARNING-OF-ALL-THE-FALSEHOODS-I-WAS-TAUGHT-ALONG-THE-WAY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTF-QI-AUDITION-PROCESS-PART-II-ARI-ASTER-CALLS-ME-BACK-FOR-A-LARGER-ROLE",
+   "hide": [
+    "WTF-QI-AUDITION-PROCESS-PART-II-ARI-ASTER-CALLS-ME-BACK-FOR-A-LARGER-ROLE-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTF-QI-COMO-SE-DICE-SWIFTIE-V2",
+   "hide": [
+    "WTF-QI-COMO-SE-DICE-SWIFTIE-V3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-NIGGAS-IN-MIDDLE-EARTH-V2",
+   "hide": [
+    "WWAS-QI-MEANWHILE-IN-MIDDLE-EARTH-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "YBBL-QI-THE-CALL-OPTION-2",
+   "hide": [
+    "YBBL-QI-THE-CALL-OPTION-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ACHK-EXC-BEFORE-FEALTY",
+   "hide": [
+    "ACHK-EXC-BEFORE-FEALTY-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ACHK-EXC-OVERWHELMETH",
+   "hide": [
+    "ACHK-EXC-OVERWHELMETH-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ACHK-EXC-THE-REQUEST",
+   "hide": [
+    "ACHK-EXC-THE-REQUEST-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AFTE-EXC-MY-GREAT-GRANDMOTHER-DOES-NOT-REALLY-KNOW-MY-AGE-4",
+   "hide": [
+    "AFTE-EXC-MY-GREAT-GRANDMOTHER-DOES-NOT-REALLY-KNOW-MY-AGE-5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AUTO-EXC-DON-T-TELL-YOUR-UBER-DRIVER-YOU-RE-GOING-TO-AN-ORGY-5",
+   "hide": [
+    "AUTO-EXC-DON-T-TELL-YOUR-UBER-DRIVER-YOU-RE-GOING-TO-AN-ORGY-PG-3-VIDEO-GRIEF-PUPPET-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-OUTDOORING-CEREMONY-1",
+   "hide": [
+    "BIAS-EXC-OUTDOORING-CEREMONY-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-SETSWANA-LESSON-2",
+   "hide": [
+    "BIAS-EXC-SETSWANA-LESSON-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-THE-INCREDIBLE-2",
+   "hide": [
+    "BIAS-EXC-THE-INCREDIBLE-5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BT-EXC-IN-YOUR-SMALLEST-MONTHS-I-WANT-TO-THROW-YOU-FROM-EVERY-WINDOW-1",
+   "hide": [
+    "BT-EXC-IN-YOUR-SMALLEST-MONTHS-I-WANT-TO-THROW-YOU-FROM-EVERY-WINDOW-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-FIONA-CHOSE-TO-BE-AN-OGRE-3",
+   "hide": [
+    "DAIH-EXC-FIONA-CHOSE-TO-BE-AN-OGRE-5",
+    "DAIH-EXC-FIONA-CHOSE-TO-BE-AN-OGRE-9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-YZMA-DRESSES-FOR-THE-LLAMA-FUNERAL-1",
+   "hide": [
+    "DAIH-EXC-YZMA-DRESSES-FOR-THE-LLAMA-FUNERAL-3",
+    "DAIH-EXC-YZMA-DRESSES-FOR-THE-LLAMA-FUNERAL-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-AFTER-MEG-FORD",
+   "hide": [
+    "DBAT-EXC-AFTER-MEG-FORD-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-AFTER-NATE-MARSHALL",
+   "hide": [
+    "DBAT-EXC-AFTER-NATE-MARSHALL-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-AFTER-SEAN-PATRICK-MULROY",
+   "hide": [
+    "DBAT-EXC-AFTER-SEAN-PATRICK-MULROY-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-EDITOR-S-NOTE-3",
+   "hide": [
+    "DBAT-EXC-EDITOR-S-NOTE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-EDITOR-S-NOTE-1",
+   "hide": [
+    "DBAT-EXC-EDITOR-S-NOTE-5"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-EDITOR-S-NOTE-2",
+   "hide": [
+    "DBAT-EXC-EDITOR-S-NOTE-4"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-PROMPT-AFTER-AARON-COLEMAN-S",
+   "hide": [
+    "DBAT-EXC-PROMPT-AFTER-AARON-COLEMAN-S-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-PROMPT-AFTER-BLYTHE-BAIRD-S",
+   "hide": [
+    "DBAT-EXC-PROMPT-AFTER-BLYTHE-BAIRD-S-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-PROMPT-AFTER-L-E-BOWMAN-S",
+   "hide": [
+    "DBAT-EXC-PROMPT-AFTER-L-E-BOWMAN-S-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-A-HAND-BECOMES-10",
+   "hide": [
+    "DDJ-EXC-A-HAND-BECOMES-15"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-A-HAND-BECOMES-8",
+   "hide": [
+    "DDJ-EXC-A-HAND-BECOMES-11"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-A-POEM-IN-WHICH-THE-WORD-NAP-IS-REPLACED-BY-THE-WORD-GRIEF-1",
+   "hide": [
+    "DDJ-EXC-A-POEM-IN-WHICH-THE-WORD-NAP-IS-REPLACED-BY-THE-WORD-GRIEF-AFTER-NICO-WILKINSON-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-A-POEM-IN-WHICH-THE-WORD-NAP-IS-REPLACED-BY-THE-WORD-GRIEF-AFTER-NICO-WILKINSON-2",
+   "hide": [
+    "DDJ-EXC-A-POEM-IN-WHICH-THE-WORD-NAP-IS-REPLACED-BY-THE-WORD-GRIEF-AFTER-NICO-WILKINSON-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-AN-INCOMPLETE-RECEIPT-OF-THE-SHIT-DYING-HAS-MADE-ME-BUY-1",
+   "hide": [
+    "DDJ-EXC-AN-INCOMPLETE-RECEIPT-OF-THE-SHIT-DYING-HAS-MADE-ME-BUY-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-GAY-LOVE-IS-THE-ONLY-THING-SAVING-ME-1",
+   "hide": [
+    "DDJ-EXC-GAY-LOVE-IS-THE-ONLY-THING-SAVING-ME-8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-GAY-LOVE-IS-THE-ONLY-THING-SAVING-ME-9",
+   "hide": [
+    "DDJ-EXC-GAY-LOVE-IS-THE-ONLY-THING-SAVING-ME-14"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-HE-YELLS-FOR-ME-AND-I-GO-TO-HIM-3",
+   "hide": [
+    "DDJ-EXC-HE-YELLS-FOR-ME-AND-I-GO-TO-HIM-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-I-AM-LYING-AWAKE-THINKING-ABOUT-THE-SPIT-IN-HIS-MOUTH-AGAIN-1",
+   "hide": [
+    "DDJ-EXC-I-AM-LYING-AWAKE-THINKING-ABOUT-THE-SPIT-IN-HIS-MOUTH-AGAIN-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-2",
+   "hide": [
+    "DDJ-EXC-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-3",
+    "DDJ-EXC-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-I-WATCHED-HIM-DIE-1",
+   "hide": [
+    "DDJ-EXC-I-WATCHED-HIM-DIE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-I-WRITE-MY-DEAD-NAME-IN-MY-FATHER-S-OBITUARY-1",
+   "hide": [
+    "DDJ-EXC-I-WRITE-MY-DEAD-NAME-IN-MY-FATHER-S-OBITUARY-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-IF-THE-CELLS-THAT-MAKE-UP-HAIR-ARE-ALREADY-DEAD-2",
+   "hide": [
+    "DDJ-EXC-IF-THE-CELLS-THAT-MAKE-UP-HAIR-ARE-ALREADY-DEAD-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-MY-DAD-DIED-A-WEEK-AGO-3",
+   "hide": [
+    "DDJ-EXC-MY-DAD-DIED-A-WEEK-AGO-11"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-MY-DAD-IS-DEAD-4",
+   "hide": [
+    "DDJ-EXC-MY-DAD-DIED-A-WEEK-AGO-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-THE-BANDAID-IN-THE-POOL-FILTER-1",
+   "hide": [
+    "DDJ-EXC-THE-BAND-AID-IN-THE-POOL-FILTER-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-THE-FIRST-BIRTHDAY-HE-IS-NOT-ALIVE-3",
+   "hide": [
+    "DDJ-EXC-THE-FIRST-BIRTHDAY-HE-IS-NOT-ALIVE-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-THE-LIFE-OF-THE-PARTY-1",
+   "hide": [
+    "DDJ-EXC-THE-LIFE-OF-THE-PARTY-12"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-THE-LIFE-OF-THE-PARTY-8",
+   "hide": [
+    "DDJ-EXC-THE-LIFE-OF-THE-PARTY-14"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-THE-QUARRY-SANDSTONE-MN-1",
+   "hide": [
+    "DDJ-EXC-THE-QUARRY-SANDSTONE-MN-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-THE-SCAB-TO-PEEL-BACK-1",
+   "hide": [
+    "DDJ-EXC-THE-SCAB-TO-PEEL-BACK-5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-WE-ARE-ON-A-ROAD-TRIP-3",
+   "hide": [
+    "DDJ-EXC-WE-ARE-ON-A-ROAD-TRIP-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-WE-ARE-ON-A-ROADTRIP-2",
+   "hide": [
+    "DDJ-EXC-WE-ARE-ON-A-ROAD-TRIP-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DDJ-EXC-WHEN-I-HEAR-VOMIT-1",
+   "hide": [
+    "DDJ-EXC-WHEN-I-HEAR-VOMIT-5",
+    "DDJ-EXC-WHEN-I-HEAR-VOMIT-6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DOMT-EXC-HURDLES-DREAMS-FORMAT-CHANGED-FOR-VIDEO-3",
+   "hide": [
+    "DOMT-EXC-HURDLES-DREAMS-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DOMT-EXC-I-1",
+   "hide": [
+    "DOMT-EXC-THE-TRUTH-HAS-THREE-SIDES-8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DOMT-EXC-I-6",
+   "hide": [
+    "DOMT-EXC-THE-TRUTH-HAS-THREE-SIDES-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-THE-BIG-TREE-3",
+   "hide": [
+    "DT-EXC-BEFORE-THE-INTERNET-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-BEGINNING-MIDDLE-END-2",
+   "hide": [
+    "DT-EXC-DANCE-AS-RESISTANCE-DO-NOT-INCLUDE-THESE-ON-SOCIAL-POSTS-KHALID-ABU-DAWAS-UGOCHI-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-FROM-THE-BROKEN-FINGERNAIL-3",
+   "hide": [
+    "ETSA-EXC-SESTINA-FROM-THE-BROKEN-FINGERNAIL-5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-FROM-THE-BROKEN-FINGERNAIL-6",
+   "hide": [
+    "ETSA-EXC-SESTINA-FROM-THE-BROKEN-FINGERNAIL-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-I-THANK-THE-CHURCH-FOR-BLESSING-MY-MOTHER-S-WOMB-2",
+   "hide": [
+    "ETSA-EXC-THE-CHURCH-BLESSES-MY-MOTHER-S-WOMB-AFTER-THE-DOCTOR-SUGGESTS-ABORTION-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-PRAYING-IN-TERROR-1",
+   "hide": [
+    "ETSA-EXC-THE-FIRST-PUBLIC-PANIC-ATTACK-IS-AT-CHURCH-CAMP-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-PRAYING-IN-TERROR-2",
+   "hide": [
+    "ETSA-EXC-THE-FIRST-PUBLIC-PANIC-ATTACK-IS-AT-CHURCH-CAMP-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-A-LETTER-TO-SARAH-CONTEMPLATING-SUPERPOWERS-3",
+   "hide": [
+    "WEAVER-EXC-8dc9b2276d9d1d427aeca811b148c04f1a8fbcb3d4301a317e9877f7a77c4351"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-AN-AUTOBIOGRAPHY-2",
+   "hide": [
+    "WEAVER-EXC-eed8f2e633e2d5f670bc524d9039a3ca310fa42a84329c4db7a5074bcd68559c"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-BEING-JEWISH-MEANS-ALWAYS-BEING-TOO-MUCH-OR-NOT-ENOUGH-1-1",
+   "hide": [
+    "WEAVER-EXC-0ec81889d3598204e9bfa4519583c6156cc0b14fe2060154957fbb09ecb8e6c1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-BEING-JEWISH-MEANS-ALWAYS-BEING-TOO-MUCH-OR-NOT-ENOUGH-1-2",
+   "hide": [
+    "WEAVER-EXC-bfae37da3a3d1579138bf67cf309e72f3228be81b6c9053889d5062ac3dcec6b"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-GROWING-OLD-1",
+   "hide": [
+    "WEAVER-EXC-dc081e903247da22e217c5017c7122fbdd86d604e21b46288100b2ff32b5d612"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-GROWING-OLD-2",
+   "hide": [
+    "WEAVER-EXC-686d072fcc16e15c6244d6aa82ebc4d71e663df0faa0806d7774edb430aa96e3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-JEWDAISM-1",
+   "hide": [
+    "WEAVER-EXC-233dd8be4a8dfebc45e3dfcb61960a8503d2b2cd5579bb8d7ae0fb3f2d003fa4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-JEWDAISM-2",
+   "hide": [
+    "WEAVER-EXC-6028344b0f8e05276201c8ddab8e4b937466e27bae33ee9cc79a566e53d10b88"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-LIVING-TRUST-OR-THE-PROPER-USE-OF-MY-BODY-3",
+   "hide": [
+    "WEAVER-EXC-c5bb96cdaf6b89ae73d64a0d80a244c898eb8e193073d8f9e0e952d49cd4a9b5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-LIVING-TRUST-OR-THE-PROPER-USE-OF-MY-BODY-5",
+   "hide": [
+    "WEAVER-EXC-ac295e406e6d7dea910c4975da8ba4dabfeda43264e450c16b09ff7e3ec1044d"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "FYTT-EXC-LOVE-1A-2",
+   "hide": [
+    "WEAVER-EXC-f9cdc8d0da6bce498ab3d4cc2ef45b06568d6d3f126cec66130c58eb87eaa926"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "GLAN-EXC-DISTANT-RECURRENCE-1",
+   "hide": [
+    "GLAN-EXC-DISTANT-RECURRENCE-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "GLAN-EXC-PROSTATE-HIEROPHANY-3",
+   "hide": [
+    "GLAN-EXC-PROSTATE-HIEROPHANY-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "GLIT-EXC-ROBINS-EGG-BLUE-3",
+   "hide": [
+    "GLIT-EXC-ROBINS-EGG-BLUE-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ISST-EXC-FINDING-A-BLACK-QUEER-WOMAN-LOVE-2",
+   "hide": [
+    "ISST-EXC-FINDING-A-BLACK-QUEER-WOMAN-LOVE-WITH-WHOM-YOU-ARE-COMPATIBLE-IS-LIKE-FINDING-A--3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ISST-EXC-TWERK-VILLANELLE-1",
+   "hide": [
+    "ISST-EXC-TWERK-VILLANELLE-FOR-VALENTINE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "LABC-EXC-ELEPHANTS",
+   "hide": [
+    "LABC-EXC-ELEHPHANTS",
+    "LABC-EXC-ELEPHANTS-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "MDCL-EXC-NULL-1",
+   "hide": [
+    "MDCL-EXC-FORGIVENESS-CRAWLS-ON-MY-LAP-AND-ASKS-TO-STAY-1",
+    "MDCL-EXC-FORGIVENESS-CRAWLS-ON-MY-LAP-AND-ASKS-TO-STAY-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "MDCL-EXC-I-CANT-FIND-MAGIC-IN-REMEMBERING-3",
+   "hide": [
+    "MDCL-EXC-I-CANT-FIND-MAGIC-IN-REMEMBERING-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "MDCL-EXC-I-LOVE-YOU-MY-DEAR-CULT-LEADER-1",
+   "hide": [
+    "MDCL-EXC-I-LOVE-YOU-MY-DEAR-CULT-LEADER-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "MDCL-EXC-I-LOVE-YOU-MY-DEAR-CULT-LEADER-2",
+   "hide": [
+    "MDCL-EXC-I-LOVE-YOU-MY-DEAR-CULT-LEADER-8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "MDCL-EXC-IN-FAVOR-OF-MY-DESIRES-AFTER-KIM-ADDONIZIO-3",
+   "hide": [
+    "MDCL-EXC-IN-FAVOR-OF-MY-DESIRES-AFTER-KIM-ADDONIZIO-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "MDCL-EXC-LA-LLORONA-1",
+   "hide": [
+    "MDCL-EXC-LA-LLORONA-SPEAKS-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "MDCL-EXC-YOUR-FINEST-HOUR-AFTER-SIERRA-DEMULDER--SHARON-OLDS-1",
+   "hide": [
+    "MDCL-EXC-YOUR-FINEST-HOUR-AFTER-SIERRA-DEMULDER--SHARON-OLDS-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "NABF-EXC-FOURTH-WEEK-OF-TWO-A-DAYS-IN-JULY-1",
+   "hide": [
+    "NABF-EXC-FOURTH-WEEK-OF-TWO-A-DAYS-IN-JULY-FROM-AUTHOR-QUOTE-DOC-PICK-AN-FB-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "NABF-EXC-ODE-TO-MY-PERIOD-UNDERWEAR-1",
+   "hide": [
+    "NABF-EXC-ODE-TO-MY-PERIOD-UNDERWEAR-PICK-FB-5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "OUB-EXC-WHY-SOME-PEOPLE-BE-MAD-AT-ME-SOMETIMES-1",
+   "hide": [
+    "OUB-EXC-WHY-SOME-PEOPLE-BE-MAD-AT-ME-US-SOMETIMES-ALL-THE-TIME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PBC-EXC-I-AM-A-SILENT-SONGBIRD-1",
+   "hide": [
+    "PBC-EXC-I-AM-A-SILENT-SONGBIRD-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PBC-EXC-TRYING-TO-LOVE-MYSELF-FT-ANDREA-GIBSON",
+   "hide": [
+    "PBC-EXC-TRYING-TO-LOVE-MYSELF-FEATURING-ANDREA-GIBSON-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PE-EXC-OPRHAN-1",
+   "hide": [
+    "PE-EXC-ORPHAN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PE-EXC-POEM-AT-TWELVE-DAYS-LATE-3",
+   "hide": [
+    "PE-EXC-POEM-AT-TWELVE-DAYS-LATE-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SS-EXC-ARS-POETICA-2-4",
+   "hide": [
+    "SS-EXC-ARS-POETICA-II-SEASON-FINALE-OF-THE-AMERICAN-DREAM-6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SS-EXC-SEVENTEEN-5",
+   "hide": [
+    "SS-EXC-SEVENTEEN-FOR-GAI-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ST-EXC-ON-ACQUIESCENCE-1",
+   "hide": [
+    "ST-EXC-ON-ACQUIESCENCE-DIRECTLY-FROM-BOOK-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SW-EXC-DEAR-ANGRY-OLDER-PEOPLE",
+   "hide": [
+    "SW-EXC-DEAR-ANGRY-OLDER-PEOPLE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SW-EXC-FLARE-GUNS-AND-EARTHQUAKES",
+   "hide": [
+    "SW-EXC-FLARE-GUNS-AND-EARTHQUAKES-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SW-EXC-HUMAN-THE-DEATH-DANCE-1",
+   "hide": [
+    "SW-EXC-HUMAN-THE-DEATH-DANCE-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SW-EXC-MY-TOWN-INTRO",
+   "hide": [
+    "SW-EXC-MY-TOWN-INTRO-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-CONVERSATIONS-ABOUT-TOP-CHEF-1",
+   "hide": [
+    "SWAL-EXC-CONVERSATIONS-ABOUT-TOP-CHEF-AFTER-DESIRE-DALLAGIACOMO-5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-WHEN-THE-CRAZY-CAME-BACK-3",
+   "hide": [
+    "SWAL-EXC-I-AM-NOT-CLINICALLY-CRAZY-ANYMORE-WHEN-THE-CRAZY-CAME-BACK-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TCAW-EXC-AT-MY-FIRST-PUNK-SHOW-EVER-1998-1",
+   "hide": [
+    "TCAW-EXC-AT-MY-FIRST-PUNK-ROCK-SHOW-EVER-1998-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TGIT-EXC-08-13-2016-0500-IBERVILLE-PARISH",
+   "hide": [
+    "TGIT-EXC-08-13-2016-0500-IBERVILLE-PARISH-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TGIT-EXC-THE-FIRST-JOY",
+   "hide": [
+    "TGIT-EXC-THE-FIRST-JOY-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "URBA-EXC-URBAN-GIRL-RESPONDS-TO-THE-YO-MAMA-JOKES-8",
+   "hide": [
+    "URBA-EXC-ON-THE-DAY-I-LEARNED-MY-FATHER-WAS-MURDERED-I-LEARNED-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WH-EXC-IN-WHICH-THE-POET-SCREAMSINGS-REBEL-GIRL--CRIES-DURING-THE-BIKINI-KILL-REUNION-SHOW-3",
+   "hide": [
+    "WH-EXC-IN-WHICH-THE-POET-SCREAMSINGS-REBEL-GIRL--CRIES-DURING-THE-BIKINI-KILL-REUNION-SHOW-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WH-EXC-POST-SURGICAL-POEM-IN-WHICH-I-REPLACE-ALL-MEDICAL-TERMS-WITH-LOVE-1",
+   "hide": [
+    "WH-EXC-POST-SURGICAL-POEM-IN-WHICH-I-REPLACE-ALL-MEDICAL-TERMS-WITH-LOVE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-MAYBE-WE-EXPECT-TOO-MUCH-TO-FEEL-HAPPY-ALL-THE-TIME-IS-AN-ORDER-NO-LIFE-CAN-FILL-2",
+   "hide": [
+    "WILF-EXC-MAYBE-WE-EXPECT-TOO-MUCH-TO-FEEL-HAPPY-ALL-THE-TIME-IS-AN-ORDER-NO-LIFE-CAN-FILL-5",
+    "WILF-EXC-MAYBE-WE-EXPECT-TOO-MUCH-TO-FEEL-HAPPY-ALL-THE-TIME-IS-AN-ORDER-NO-LIFE-CAN-FILL-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WTF-EXC-A-POEM-FOR-NATHAN-SAY-1",
+   "hide": [
+    "WTF-EXC-A-POEM-FOR-NATHAN-SAY-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WTF-EXC-ALTERNATIVE-BROOKLYN-ITE-2",
+   "hide": [
+    "WTF-EXC-ALTERNATIVE-BROOKLYN-ITE-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WTF-EXC-AMERICA-FERRERA-IS-THE-FIRST-HONDURAN-ACTRESS-IN-HISTORY-NOMINATED-FOR-AN-OSCAR-",
+   "hide": [
+    "WTF-EXC-AMERICA-FERRERA-IS-THE-FIRST-HONDURAN-ACTRESS-IN-HISTORY-NOMINATED-FOR-AN-OSCAR"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WTF-EXC-AUDITION-PROCESS-PART-II-ARI-ASTER-CALLS-ME-BACK-FOR-A-LARGER-ROLE-2",
+   "hide": [
+    "WTF-EXC-AUDITION-PROCESS-II-ARI-ASTER-CALLS-ME-BACK-FOR-A-LARGER-ROLE-1"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WTF-EXC-C-MO-SE-DICE-SWIFTIE-2",
+   "hide": [
+    "WTF-EXC-C-MO-SE-DICE-SWIFTIE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WTF-EXC-HOE-M",
+   "hide": [
+    "WTF-EXC-HOE-M-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WTF-EXC-I-CELEBRATE-HISPANIC-HERITAGE-MONTH-BY-WATCHING-PROBLEMISTA-ON-A-PLANE-2",
+   "hide": [
+    "WTF-EXC-I-CELEBRATE-HISPANIC-HERITAGE-MONTH-BY-WATCHING-PROBLEMISTA-ON-A-PLANE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WWAS-EXC-NIGGAS-IN-MIDDLE-EARTH-2",
+   "hide": [
+    "WWAS-EXC-MEANWHILE-IN-MIDDLE-EARTH-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WWAS-EXC-NIGGAS-IN-MIDDLE-EARTH-1",
+   "hide": [
+    "WWAS-EXC-MEANWHILE-IN-MIDDLE-EARTH-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "GLIT-FP-ACCORDING-TO-JEWISH-LAW-IF-I-DIE-BY-SUICIDE-I-CAN-T-BE-BURIED-WITH-MY-FAMILY",
+   "hide": [
+    "GLIT-FP-ACCORDING-TO-JEWISH-LAW-IF-I-DIE-BY-SUICIDE-I-CAN-T-BE-BURIED-WITH-MY-FAMILY-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "GLIT-FP-DON-T-IT-ALWAYS-SEEM-TO-GO",
+   "hide": [
+    "GLIT-FP-DON-T-IT-ALWAYS-SEEM-TO-GO-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "GLIT-FP-ROBIN-S-EGG-BLUE",
+   "hide": [
+    "GLIT-FP-ROBIN-S-EGG-BLUE-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "MDCL-FP-THE-CULT-LEADER-S-FIRST-LOVE",
+   "hide": [
+    "MDCL-FP-THE-CULT-LEADER-S-FIRST-LOVE-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-HOW-IT-S-DONE",
+   "hide": [
+    "PE-FP-HOW-IT-S-DONE-2"
+   ],
+   "keepHasKey": false
+  }
+ ]
+}
