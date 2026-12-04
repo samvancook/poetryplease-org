@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>My assigned reads | Poetry Please</title>
+  <style>
+    body { margin:0 auto; max-width:720px; padding:16px; background:#faf7f0; color:#201c18; font:16px/1.5 system-ui,sans-serif }
+    a { color:#245c61 } button { font:inherit; padding:.5em .8em; cursor:pointer; border-radius:6px; border:1px solid #bdb3a3; background:white }
+    button:disabled { opacity:.5; cursor:default }
+    #card { margin:16px 0; background:white; border:1px solid #ddd5c7; border-radius:8px; padding:16px }
+    #card img, #card video, #card iframe { display:block; width:100%; max-height:75vh; object-fit:contain; margin:0 auto 12px; border:0 }
+    #card iframe { aspect-ratio:16/9; height:auto }
+    .text { white-space:pre-wrap; font-family:Georgia,serif; font-size:1.1em; margin:8px 0 12px }
+    .meta { color:#504b44; margin:4px 0 }
+    .votes { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px }
+    .votes button { padding:.8em .3em }
+    .row { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <div class="row"><a href="/staff-review.html">Staff review</a><span id="progress"></span></div>
+  <h1>My assigned reads</h1>
+  <button id="signin" hidden>Sign in with Google</button>
+  <p id="status" role="status">Checking access…</p>
+  <div id="card" hidden>
+    <div id="media"></div>
+    <div id="text" class="text"></div>
+    <p class="meta" id="meta"></p>
+    <div class="votes">
+      <button data-vote="dislike">Dislike</button>
+      <button data-vote="meh">Meh</button>
+      <button data-vote="like">Like</button>
+      <button data-vote="moved me">Moved me</button>
+    </div>
+    <p class="row"><button id="skip">Skip for now</button><button id="flag-open">Flag a problem</button><a id="open" target="_blank" rel="noopener noreferrer">Open in Poetry Please</a></p>
+    <div id="flag-box" hidden>
+      <label for="flag-note">What is wrong with this content? Please add a short note for review.</label>
+      <textarea id="flag-note" rows="2" style="width:100%;box-sizing:border-box;font:inherit"></textarea>
+      <p class="row"><button id="flag-send">Flag for review</button><button id="flag-cancel">Cancel</button></p>
+    </div>
+  </div>
+  <script>
+    firebase.initializeApp({apiKey:'AIzaSyDhDlg_3VjDTfamRvjcsguqMaiFS3DogT8',authDomain:'poetry-please.firebaseapp.com',
+      projectId:'poetry-please',appId:'1:609992589187:web:ea8aed51a08c3716b880b6'});
+    const auth = firebase.auth();
+    const $ = id => document.getElementById(id);
+    let queue = [], done = 0, total = 0, busy = false;
+
+    function el(tag, attrs) { const e = document.createElement(tag); Object.assign(e, attrs || {}); return e; }
+    function youtubeId(item) {
+      if (item.youtubeId) return item.youtubeId;
+      try { const u = new URL(item.mediaUrl); return u.searchParams.get('v') || (u.hostname.includes('youtu.be') ? u.pathname.slice(1) : ''); } catch { return ''; }
+    }
+    function media(item) {
+      const box = $('media');
+      box.replaceChildren();
+      const yt = item.type === 'YT' ? youtubeId(item) : '';
+      if (yt) return box.append(el('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(yt), allowFullscreen: true, title: item.title || 'Video' }));
+      if (/\.(mp4|mov|webm)(\?|$)/i.test(item.mediaUrl) || item.type === 'VV') {
+        if (item.mediaUrl) return box.append(el('video', { src: item.mediaUrl, controls: true, preload: 'metadata', playsInline: true }));
+      }
+      const images = item.cards.length > 1 ? item.cards : [item.previewUrl || item.mediaUrl].filter(Boolean);
+      for (const src of images) box.append(el('img', { src, alt: item.title || 'Graphic', loading: 'lazy' }));
+    }
+    function show() {
+      $('progress').textContent = total ? done + ' of ' + total + ' done' : '';
+      const item = queue[0];
+      if (!item) {
+        $('card').hidden = true;
+        $('status').textContent = total ? 'All done. Thank you!' : 'You have no assigned reads right now.';
+        return;
+      }
+      $('status').textContent = '';
+      $('card').hidden = false;
+      media(item);
+      $('text').textContent = ['QI', 'INT', 'FPI', 'VV', 'YT'].includes(item.type) ? '' : item.excerpt;
+      $('meta').textContent = [item.title, item.author, item.book, item.type].filter(Boolean).join(' · ');
+      $('open').href = '/app?item=' + encodeURIComponent(item.id) + '&view=desktop';
+      document.querySelectorAll('.votes button').forEach(b => { b.disabled = false; });
+      $('flag-box').hidden = true;
+      $('flag-note').value = '';
+      window.scrollTo(0, 0);
+    }
+    async function vote(value) {
+      const item = queue[0];
+      const user = auth.currentUser;
+      if (!item || !user || busy) return;
+      busy = true;
+      document.querySelectorAll('.votes button').forEach(b => { b.disabled = true; });
+      try {
+        const response = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json',
+          Authorization: 'Bearer ' + await user.getIdToken() }, body: JSON.stringify({ imageId: item.id, voteType: value, userId: user.email }) });
+        if (!response.ok) throw new Error();
+        queue.shift();
+        done++;
+        show();
+      } catch {
+        $('status').textContent = 'That vote did not save. Please try again.';
+        document.querySelectorAll('.votes button').forEach(b => { b.disabled = false; });
+      } finally { busy = false; }
+    }
+    document.querySelectorAll('.votes button').forEach(b => b.addEventListener('click', () => vote(b.dataset.vote)));
+    $('flag-open').onclick = () => { $('flag-box').hidden = false; $('flag-note').focus(); };
+    $('flag-cancel').onclick = () => { $('flag-box').hidden = true; };
+    $('flag-send').onclick = async () => {
+      const item = queue[0];
+      const note = $('flag-note').value.trim();
+      if (!item || !note || busy) { if (!note) $('flag-note').focus(); return; }
+      busy = true;
+      $('flag-send').disabled = true;
+      try {
+        const response = await fetch('/api/contentFlags', { method: 'POST', headers: { 'content-type': 'application/json',
+          Authorization: 'Bearer ' + await auth.currentUser.getIdToken() }, body: JSON.stringify({ imageId: item.id, note }) });
+        if (!response.ok && response.status !== 409) throw new Error();
+        queue.shift();
+        total--;
+        show();
+        $('status').textContent = 'Flagged for review. It is off your list and out of the regular feed for now.';
+      } catch {
+        $('status').textContent = 'Could not flag this content right now. Please try again.';
+      } finally { busy = false; $('flag-send').disabled = false; }
+    };
+    $('skip').onclick = () => { if (queue.length > 1) { queue.push(queue.shift()); show(); } };
+    async function load(user) {
+      $('signin').hidden = !!user;
+      $('card').hidden = true;
+      if (!user) { $('status').textContent = 'Sign in with the Poetry Please staff account your assignment was sent to.'; return; }
+      $('status').textContent = 'Loading your reads…';
+      try {
+        const response = await fetch('/api/readAssignments/mine', { cache: 'no-store', headers: { Authorization: 'Bearer ' + await user.getIdToken() } });
+        if (response.status === 403) throw new Error('A team or admin account is required.');
+        if (!response.ok) throw new Error('Could not load your reads. Please refresh to try again.');
+        const data = await response.json();
+        queue = data.items;
+        done = data.done;
+        total = data.done + data.open;
+        show();
+      } catch (error) { $('status').textContent = error.message; }
+    }
+    $('signin').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(() => {
+      $('status').textContent = 'Sign-in did not complete. Please try again.';
+    });
+    auth.onAuthStateChanged(load);
+  </script>
+</body>
+</html>

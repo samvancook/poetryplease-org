@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { restoreGraphicOriginal, reattachGraphicOriginal, parseBucketObjectUrl, isErrorStub, RESTORE_BACKUP_PREFIX } from "./restore-graphic-original.js";
+import { restoreGraphicOriginal, reattachGraphicOriginal, relinkContentMedia, parseBucketObjectUrl, isErrorStub, RESTORE_BACKUP_PREFIX } from "./restore-graphic-original.js";
 
 const STUB = Buffer.from(JSON.stringify({ error: { code: 404, message: "File not found: abc." } }, null, 2));
 const png = () => sharp({ create: { width: 40, height: 30, channels: 3, background: "#c33" } }).png().toBuffer();
@@ -160,4 +160,59 @@ test("reattach refuses Drive bytes that are not an image", async () => {
   const { deps, log } = reattachDeps({ graphic: { imageUrl: old }, urls: { [old]: Buffer.from("<html>") }, drive: { D1: Buffer.from("<html>") } });
   await assert.rejects(reattachGraphicOriginal({ id: "g", driveFileId: "D1", expectImageUrl: old }, deps));
   assert.equal(log.saves.length + log.updates.length, 0);
+});
+
+function relinkDeps({ found, objects = {} }) {
+  const log = { updates: [] };
+  return {
+    log,
+    deps: {
+      findContent: async () => found,
+      headObject: async (_bucket, name) => objects[name] ?? null,
+      updateContent: async (collection, docId, patch) => log.updates.push({ collection, docId, patch }),
+      now: () => Date.parse("2026-12-01T12:00:00Z"),
+    },
+  };
+}
+
+test("relink points a sign-in-only image link at the same file's public URL", async () => {
+  const old = "https://storage.cloud.google.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-03.jpg";
+  const fresh = "https://storage.googleapis.com/poetrypleasebucket/TREF%20-%20INT%20-%20hi-03.jpg";
+  const { deps, log } = relinkDeps({
+    found: { collection: "graphics", docId: "g", data: { imageUrl: old } },
+    objects: { "TREF - INT - hi-03.jpg": { contentType: "image/jpeg" } },
+  });
+  const item = { id: "g", expectUrl: old, newUrl: fresh };
+  assert.equal((await relinkContentMedia(item, deps, { dryRun: true })).status, "would_relink");
+  assert.equal(log.updates.length, 0);
+  assert.equal((await relinkContentMedia(item, deps)).status, "relinked");
+  assert.deepEqual(log.updates, [{ collection: "graphics", docId: "g", patch: {
+    imageUrl: fresh,
+    relinkedFrom: { field: "imageUrl", url: old, at: "2026-12-01T12:00:00.000Z" },
+    displayPreviewRequestedAt: "2026-12-01T12:00:00.000Z",
+  } }]);
+});
+
+test("relink updates a video's link without asking for an image preview", async () => {
+  const old = "https://storage.googleapis.com/poetrypleasebucket/Meg%20Ford%20-%20Scream-Sings.mp4";
+  const fresh = "https://storage.googleapis.com/poetrypleasebucket/Meg%20Ford%20-%20Scream_Sings.mp4";
+  const { deps, log } = relinkDeps({
+    found: { collection: "videos", docId: "v", data: { videoUrl: old } },
+    objects: { "Meg Ford - Scream_Sings.mp4": { contentType: "video/mp4" } },
+  });
+  assert.equal((await relinkContentMedia({ id: "v", expectUrl: old, newUrl: fresh }, deps)).status, "relinked");
+  assert.deepEqual(log.updates[0].patch, { videoUrl: fresh, relinkedFrom: { field: "videoUrl", url: old, at: "2026-12-01T12:00:00.000Z" } });
+});
+
+test("relink skips changed links, missing files, other buckets and non-media files", async () => {
+  const old = "https://storage.cloud.google.com/poetrypleasebucket/a.jpg";
+  const fresh = "https://storage.googleapis.com/poetrypleasebucket/a.jpg";
+  const run = (data, objects, newUrl = fresh) => relinkContentMedia({ id: "g", expectUrl: old, newUrl },
+    relinkDeps({ found: { collection: "graphics", docId: "g", data }, objects }).deps);
+  assert.equal((await run({ imageUrl: "https://x/other.jpg" }, {})).reason, "url_changed");
+  assert.equal((await run({ imageUrl: fresh }, {})).status, "already_ok");
+  assert.equal((await run({ imageUrl: old }, {})).reason, "new_object_missing");
+  assert.equal((await run({ imageUrl: old }, { "a.jpg": { contentType: "text/html" } })).reason, "new_object_not_media");
+  assert.equal((await run({ imageUrl: old }, {}, "https://storage.googleapis.com/otherbucket/a.jpg")).reason, "new_url_not_in_bucket");
+  assert.equal((await relinkContentMedia({ id: "g", expectUrl: old, newUrl: fresh }, relinkDeps({ found: null }).deps)).reason, "record_missing");
 });

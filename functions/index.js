@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { GoogleAuth, Impersonated } from "google-auth-library";
 import { paginateScrollFeed } from "./scroll-feed.js";
 import { paginateMobileFeed } from "./swipe-feed.js";
+import { preferTypewriter, typewriterIdSet } from "./typewriter-feed.js";
 import { relatedExcerptIds, resolvePoemRelations } from "./poem-relations.js";
 import { registerImportJobRoutes } from "./import-jobs.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
@@ -25,14 +26,15 @@ import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
 import { shouldRefreshFeedAfterPreview, ensureDisplayPreview, graphicImageUrl, needsDisplayPreview, summarizeDisplayPreviews, DISPLAY_PREVIEW_STATUS_FIELDS } from "./display-preview.js";
-import { restoreGraphicOriginal, reattachGraphicOriginal, RESTORE_MAX_ITEMS } from "./restore-graphic-original.js";
+import { restoreGraphicOriginal, reattachGraphicOriginal, relinkContentMedia, RESTORE_MAX_ITEMS } from "./restore-graphic-original.js";
 import { retitleGraphic, validRetitleItem, RETITLE_MAX_ITEMS } from "./graphic-retitle.js";
 import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graphic-title-fix.js";
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
-import { authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
 // Firebase Admin v12 (modular)
@@ -41,6 +43,8 @@ import { getFunctions } from "firebase-admin/functions";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { getStorage, getDownloadURL } from "firebase-admin/storage";
+import { createSharedLoad, createInFlightShare } from "./shared-load.js";
+import { driveFolderIdFromLink, spreadsheetIdFromLink, shortenerFromIntFolderName, pairIntPhotosWithRequestRows, imageDimensionsFromBuffer, isFourByFive } from "./int-folder-import.js";
 
 /** ====== CONFIG / CONSTANTS ====== */
 const POETRY_PLEASE_API_KEY_SECRET = defineSecret("POETRY_PLEASE_API_KEY");
@@ -249,6 +253,8 @@ let scoreboardCache = {
   payload: null,
   inFlight: null,
 };
+const scoreboardSnapshotLoad = createSharedLoad();
+const rankedTextScoresLoad = createSharedLoad();
 
 async function getCanonicalPoemCount(bookTitle) {
   const poems = await getCanonicalPoems(bookTitle);
@@ -324,6 +330,9 @@ const __dirname = path.dirname(__filename);
 const BOOK_CATALOG_LOOKUP_ROWS = JSON.parse(
   readFileSync(path.join(__dirname, "book-catalog-lookup.json"), "utf8")
 );
+const TYPEWRITER_QI_IDS = typewriterIdSet(JSON.parse(
+  readFileSync(path.join(__dirname, "typewriter-qi-ids.json"), "utf8")
+));
 const BROKEN_QI_MANIFEST = JSON.parse(
   readFileSync(path.join(__dirname, "broken-qi-ids.json"), "utf8")
 );
@@ -2616,6 +2625,7 @@ function mapWeaverGraphicRecord(record, options = {}) {
     imageType: defaultImageType,
     sourceCompletionId: firstNonEmpty(record.sourceCompletionId, parent.sourceCompletionId, record.pigCompletionId, parent.pigCompletionId),
     sourceRequestId: firstNonEmpty(record.sourceRequestId, parent.sourceRequestId, record.graphicsRequestId, parent.graphicsRequestId),
+    sourceCompletedAt: firstNonEmpty(record.completedAt, parent.completedAt),
     sourceTool: firstNonEmpty(record.sourceTool, parent.sourceTool),
     sourceRecordId: firstNonEmpty(record.sourceRecordId, parent.sourceRecordId, record.id, parent.id),
     sourceSystem: firstNonEmpty(record.sourceSystem, parent.sourceSystem, "weaver"),
@@ -3952,7 +3962,7 @@ async function buildInternalContentScoresPayload(contentType = "FPI") {
   const [result, sourceItems] = await Promise.all([
     getScoreboardPayloadFromSnapshot(),
     normalizedType === "FP"
-      ? getAllFrom(COLLECTIONS.fullPoems)
+      ? getFullPoemsCached()
       : getAllFrom(COLLECTIONS.graphics),
   ]);
   const scoreById = new Map();
@@ -4023,9 +4033,15 @@ async function readScoreboardSnapshot() {
   const storagePath = normalizeText(meta.storagePath || SCOREBOARD_SNAPSHOT_PATH);
   if (!builtAtMs || !storagePath) return null;
   if (Number(meta.version || 1) !== SCOREBOARD_SNAPSHOT_VERSION) return null;
+  // An expired snapshot is rebuilt by the caller, so it is not worth downloading.
+  if ((Date.now() - builtAtMs) >= SCOREBOARD_SNAPSHOT_TTL_MS) return null;
 
-  const [buffer] = await storage.bucket().file(storagePath).download();
-  const payload = JSON.parse(buffer.toString("utf8"));
+  // One parsed copy per instance: callers share it until a new snapshot is
+  // written, instead of each downloading and unpacking the whole file.
+  const payload = await scoreboardSnapshotLoad.get(`${storagePath}|${builtAtMs}`, async () => {
+    const [buffer] = await storage.bucket().file(storagePath).download();
+    return JSON.parse(buffer.toString("utf8"));
+  });
   return { payload, meta, builtAtMs };
 }
 
@@ -4040,8 +4056,10 @@ async function getRankedTextScores(contentReads) {
       && meta.rankedTextScores?.id
       && meta.builtAt.isEqual(meta.rankedTextScores.builtAt)
     ) {
-      const [buffer] = await storage.bucket().file(RANKED_TEXT_SCORES_PATH).download();
-      const { id, aggregated } = JSON.parse(buffer.toString("utf8"));
+      const { id, aggregated } = await rankedTextScoresLoad.get(meta.rankedTextScores.id, async () => {
+        const [buffer] = await storage.bucket().file(RANKED_TEXT_SCORES_PATH).download();
+        return JSON.parse(buffer.toString("utf8"));
+      });
       if (id === meta.rankedTextScores.id && Array.isArray(aggregated)) {
         return { payload: { aggregated }, source: "snapshot", builtAtMs };
       }
@@ -4181,6 +4199,7 @@ async function invalidateScoreboardSnapshot(reason = "") {
     payload: null,
     inFlight: null,
   };
+  scoreboardSnapshotLoad.clear();
   const metaRef = db.collection(COLLECTIONS.systemState).doc(SCOREBOARD_SNAPSHOT_DOC_ID);
   await metaRef.set({
     invalidatedAt: FieldValue.serverTimestamp(),
@@ -4209,6 +4228,8 @@ async function getScoreboardPayloadFromSnapshot({ forceRefresh = false, contentR
   }
 
   const payload = await getCachedScoreboardPayload(contentReads);
+  // The rebuilt payload replaces the loaded snapshot; drop the old copy.
+  scoreboardSnapshotLoad.clear();
   try {
     await writeScoreboardSnapshot(payload);
   } catch (err) {
@@ -5069,6 +5090,23 @@ async function hostGraphicAssetSet(cards, previous = [], id = "") {
   return hosted;
 }
 
+// A contest graphic remade in P.I.G. is saved over the same Drive file, so
+// the link Weaver sends does not change and the stored copy would be kept.
+// A contest return whose P.I.G. completion finished after the stored copy was
+// made is new artwork and replaces it; a repeat of an older handoff does not.
+// Only contest returns (sourceSubmissionId) are affected: other Weaver quote
+// images get a new graphic per completion.
+async function contestReturnIsNewerThanHostedCopy(body, docId) {
+  const completedAt = Date.parse(normalizeText(body?.sourceCompletedAt));
+  if (!normalizeText(body?.sourceSubmissionId) || !Number.isFinite(completedAt)) return false;
+  const snap = await db.collection(COLLECTIONS.contentAssets).where("contentDocId", "==", docId).get();
+  const copiedAt = Math.max(0, ...snap.docs
+    .map((doc) => doc.data() || {})
+    .filter((asset) => asset.assetType === "library_graphic")
+    .map((asset) => (asset.createdAt?.toMillis?.() ?? Date.parse(asset.createdAt)) || 0));
+  return copiedAt > 0 && completedAt > copiedAt;
+}
+
 async function upsertContentLibraryItem(type, body = {}, actor = {}) {
   const collection = collectionForContentType(type);
   if (!collection) {
@@ -5149,7 +5187,8 @@ async function upsertContentLibraryItem(type, body = {}, actor = {}) {
       && !isGoogleDriveFileUrl(body.imageUrl);
     const shouldIngestRemoteGraphic = !!sourceUrl
       && !preserveProvidedImageUrl
-      && (!currentImageUrl || isGoogleDriveFileUrl(currentImageUrl));
+      && (!currentImageUrl || isGoogleDriveFileUrl(currentImageUrl)
+        || await contestReturnIsNewerThanHostedCopy(body, pendingDocId));
     if (shouldIngestRemoteGraphic) {
       const remoteUpload = await fetchRemoteMediaResponse(sourceUrl, UPLOAD_RULES.libraryGraphic, body);
       const storagePath = `content-library/graphics/${normalizeKey(pendingDocId)}/${Date.now()}.${remoteUpload.extension}`;
@@ -6065,7 +6104,7 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
     && !filters.bookGroup && !filters.contestYear && !filters.book && !filters.author
     && !filters.catalog && !filters.event;
   const pageStartedAt = Date.now();
-  const scrollPage = mobileFeed ? paginateMobileFeed(filteredNew, {
+  const regularPage = mobileFeed ? paginateMobileFeed(filteredNew, {
     ratingsSummary, servedIds, authorReview: !!filters.author, demoteStaffNegatives: defaultDiscovery,
     newcomer: !decoded?.email || votedIds.size < 8,
     preferVisual: !decoded?.email, includeMuted: Number(req.body?.sessionVotes || 0) >= 5,
@@ -6073,6 +6112,10 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
   }) : req.body?.scroll === true ? paginateScrollFeed(filteredNew, {
     seed: normalizeText(req.body?.scrollSeed), after: normalizeText(req.body?.cursor), limit: req.body?.limit || 12,
   }) : null;
+  // Typewriter mode (after the typewriter intro) leads each page with typewriter quote images.
+  const scrollPage = mobileFeed && req.body?.look === "typewriter" && defaultDiscovery
+    ? preferTypewriter(regularPage, filteredNew, { typewriterIds: TYPEWRITER_QI_IDS, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId })
+    : regularPage;
   timings.page = Date.now() - pageStartedAt;
   const fetchFilteredPayload = {
     allGraphics: scrollPage ? [] : filteredAll.map(mapToCounterArr),
@@ -6511,6 +6554,375 @@ app.get(getBoth("/staffReviewQueue"), async (req, res) => {
     }) });
 });
 
+
+/** ====== ASSIGNED READS (staff) ====== */
+// A bucket (catalogs) of items under five votes, split across staff readers.
+// Each readAssignments doc is one reader's share from one assign action.
+const READ_ASSIGNMENTS = "readAssignments";
+const READ_ASSIGNMENT_BATCHES = "readAssignmentBatches";
+// Sam asked (Dec 1) for replies to assignment emails to come to Sam.
+const READ_ASSIGNMENT_REPLY_TO = AUTHOR_MAIL_IDENTITY.fromEmail;
+
+async function staffAccountsByEmail() {
+  const users = await db.collection(COLLECTIONS.users).select("roles", "email", "status", "automaticTeamAccess").get();
+  const accounts = new Map();
+  for (const doc of users.docs) {
+    const user = doc.data();
+    const email = normalizeKey(user.email);
+    if (!email || user.status === "disabled") continue;
+    const roles = resolveRoles(user.roles, user.email, { automaticTeamAccess: user.automaticTeamAccess !== false });
+    if (!roles.some(role => role === "team" || role === "admin")) continue;
+    accounts.set(email, { uid: doc.id, email });
+  }
+  return accounts;
+}
+
+async function votedIdsForReader(account) {
+  const sets = await Promise.all(uniq([account.email, account.uid].filter(Boolean)).map(id => getUniqueVotedImageIdsByUser(id)));
+  return new Set(sets.flatMap(set => [...set].map(normalizeKey)));
+}
+
+// Votes each live item needs to count as covered: 3 backlist, 5 for 2026+.
+function readTargets(items) {
+  return new Map(items.map(item => [normalizeKey(item.imageId), eraTarget(item.releaseCatalog)]));
+}
+
+// A share's own fixed target (1-5) wins over the era target for its items, so reads
+// assigned with a fixed target above the era target (e.g. 5 on backlist) stay open until that many votes are in.
+function docTarget(doc) {
+  const target = Number(typeof doc.get === "function" ? doc.get("target") : doc.target);
+  return target > 0 ? target : 0;
+}
+
+function shareTargets(base, docs) {
+  const own = new Map();
+  for (const doc of docs) {
+    const target = docTarget(doc);
+    if (!target) continue;
+    const ids = (typeof doc.get === "function" ? doc.get("itemIds") : doc.itemIds) || [];
+    for (const itemId of ids) {
+      const id = normalizeKey(itemId);
+      own.set(id, Math.max(own.get(id) || 0, target));
+    }
+  }
+  return own.size ? { get: id => own.get(id) ?? base.get(id) } : base;
+}
+
+function lowerRatings(ratings) {
+  return Object.fromEntries(Object.entries(ratings || {}).map(([id, value]) => [normalizeKey(id), value]));
+}
+
+async function readAssignmentLiveItems() {
+  const [items, flags] = await Promise.all([getAllContentCached(), getFlaggedContentIds()]);
+  // Staff readers can see full poems, so they stay in the bucket.
+  return excludeBrokenContent(excludeFlaggedContent(items, flags));
+}
+
+async function loadReadAssignments() {
+  const snap = await db.collection(READ_ASSIGNMENTS).get();
+  return snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+}
+
+// Open reads already waiting, per item and per reader.
+function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, targets) {
+  const pendingByItem = new Map();
+  const heldByEmail = new Map();
+  for (const doc of assignments) {
+    const voted = votedByEmail.get(doc.email);
+    for (const itemId of doc.itemIds || []) {
+      const id = normalizeKey(itemId);
+      if (!heldByEmail.has(doc.email)) heldByEmail.set(doc.email, new Set());
+      heldByEmail.get(doc.email).add(id);
+      const target = docTarget(doc);
+      if (readStatus(id, { votedIds: voted || new Set(), ratings, liveIds, targets: target ? { get: () => target } : targets }) !== "open") continue;
+      pendingByItem.set(id, (pendingByItem.get(id) || 0) + 1);
+    }
+  }
+  return { pendingByItem, heldByEmail };
+}
+
+async function buildReadAssignmentPreview(body) {
+  const group = BOOK_GROUPS[normalizeText(body?.bookGroup)] || null;
+  const catalogs = group ? [] : uniq((Array.isArray(body?.catalogs) ? body.catalogs : []).map(normalizeText).filter(Boolean));
+  const emails = normalizeEmailList(body?.emails).slice(0, READ_ASSIGNMENT_MAX_READERS);
+  const cap = Math.max(0, Math.min(Number(body?.cap) || 0, 5000));
+  const target = normalizeText(body?.target) === ERA_TARGET || !body?.target ? ERA_TARGET
+    : Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
+  if (!group && !catalogs.length) return { error: "pick_a_catalog" };
+  const groupNames = group ? (group.itemIds ? [group.label] : [...group.books]) : catalogs;
+  const [items, ratingsRaw, accounts, assignments] = await Promise.all([
+    readAssignmentLiveItems(), getRatingsSummaryCached(), staffAccountsByEmail(), loadReadAssignments(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const readers = emails.filter(email => accounts.has(email));
+  const notStaff = emails.filter(email => !accounts.has(email));
+  const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
+  const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
+  const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, readTargets(items));
+  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !group.itemIds ? groupNames : null,
+    itemIds: group?.itemIds || null, label: group?.label || "", target,
+    catalogMatches: matchesCatalogFilterValue, pendingByItem });
+  const plan = planReadAssignments(bucket, readers.map(email => ({ email,
+    votedIds: votedByEmail.get(email) || new Set(), heldIds: heldByEmail.get(email) || new Set() })), { cap });
+  const byCatalog = groupNames.map(catalog => {
+    const rows = bucket.filter(row => row.catalog === catalog);
+    return { catalog, items: rows.length, readsNeeded: rows.reduce((sum, row) => sum + row.needed, 0),
+      alreadyAssigned: rows.reduce((sum, row) => sum + row.pending, 0) };
+  });
+  return { catalogs: groupNames, label: group ? group.label : catalogs.join(" + "), bookGroup: group ? normalizeText(body?.bookGroup) : "",
+    target, cap, notStaff, byCatalog, plan, digest: planDigest(plan),
+    readsNeeded: bucket.reduce((sum, row) => sum + row.needed, 0), bucketItems: bucket.length };
+}
+
+app.get(getBoth("/readAssignments/options"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const [items, accounts] = await Promise.all([readAssignmentLiveItems(), staffAccountsByEmail()]);
+  const current = staffReviewSeason().catalog;
+  res.set("Cache-Control", "private, no-store");
+  res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
+    bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description,
+      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0 })),
+    staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
+});
+
+app.post(getBoth("/readAssignments/preview"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const preview = await buildReadAssignmentPreview(req.body);
+  if (preview.error) return res.status(400).json(preview);
+  res.set("Cache-Control", "private, no-store");
+  res.json(preview);
+});
+
+// Distinct vote targets for these items: the fixed target picked, or each item's era target.
+function noticeTargets(itemIds, target, targets) {
+  if (Number(target) > 0) return [Number(target)];
+  return uniq(itemIds.map(id => targets.get(normalizeKey(id)) || READ_ASSIGNMENT_TARGET));
+}
+
+async function sendReadAssignmentNotice(email, { label, addedCount, openCount, targets }) {
+  const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
+  if (!apiKey) return { status: "not_sent", error: "mail_not_configured" };
+  try {
+    const delivery = await sendAuthorInviteWithMandrill({ apiKey, email,
+      fromEmail: CONTEST_MAIL_IDENTITY.fromEmail, fromName: "Poetry Please",
+      replyTo: READ_ASSIGNMENT_REPLY_TO, tag: "poetry-please-read-assignment",
+      message: buildReadAssignmentMessage({ label, addedCount, openCount, targets }) });
+    return { status: delivery.status };
+  } catch (error) {
+    console.warn("read_assignment_notice_failed", { email, error: error?.message || error });
+    return { status: "not_sent", error: "send_failed" };
+  }
+}
+
+async function openReadsFor(email, accounts) {
+  const account = accounts.get(email);
+  if (!account) return 0;
+  const [docs, voted, ratingsRaw, items] = await Promise.all([
+    db.collection(READ_ASSIGNMENTS).where("email", "==", email).get(),
+    votedIdsForReader(account), getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+  return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) }).open;
+}
+
+app.post(getBoth("/readAssignments/commit"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const preview = await buildReadAssignmentPreview(req.body);
+  if (preview.error) return res.status(400).json(preview);
+  if (normalizeText(req.body?.digest) !== preview.digest) {
+    return res.status(409).json({ error: "plan_changed", preview });
+  }
+  const shares = preview.plan.readers.filter(reader => reader.itemIds.length);
+  if (!shares.length) return res.status(400).json({ error: "nothing_to_assign", preview });
+  const label = preview.label;
+  const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(preview.digest);
+  const created = await db.runTransaction(async tx => {
+    if ((await tx.get(batchRef)).exists) return false;
+    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, target: preview.target, createdBy: ctx.decoded.email,
+      createdAt: FieldValue.serverTimestamp(), readers: shares.map(r => ({ email: r.email, count: r.itemIds.length })) });
+    for (const reader of shares) {
+      tx.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: preview.digest, email: reader.email,
+        itemIds: reader.itemIds, catalogs: preview.catalogs, label, target: preview.target, createdBy: ctx.decoded.email,
+        createdAt: FieldValue.serverTimestamp() });
+    }
+    return true;
+  });
+  if (!created) return res.status(409).json({ error: "already_assigned" });
+  const [accounts, liveItems] = await Promise.all([staffAccountsByEmail(), readAssignmentLiveItems()]);
+  const targets = readTargets(liveItems);
+  const notices = [];
+  for (const reader of shares) {
+    const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.itemIds.length);
+    notices.push({ email: reader.email, assigned: reader.itemIds.length,
+      ...(await sendReadAssignmentNotice(reader.email, { label, addedCount: reader.itemIds.length, openCount: Math.max(openCount, reader.itemIds.length),
+        targets: noticeTargets(reader.itemIds, preview.target, targets) })) });
+  }
+  await batchRef.update({ notices, noticesAt: FieldValue.serverTimestamp() }).catch(() => {});
+  res.json({ ok: true, label, notices, unplaced: preview.plan.unplaced });
+});
+
+// Recent assign actions with each reader's email result.
+app.get(getBoth("/readAssignments/batches"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const snap = await db.collection(READ_ASSIGNMENT_BATCHES).orderBy("createdAt", "desc").limit(10).get();
+  res.set("Cache-Control", "private, no-store");
+  res.json({ batches: snap.docs.map(doc => {
+    const data = doc.data();
+    const notices = new Map((data.notices || []).map(n => [n.email, n]));
+    return { id: doc.id, label: data.label || "", createdBy: data.createdBy || "",
+      createdAt: timestampToMs(data.createdAt) || null,
+      readers: (data.readers || []).map(r => ({ email: r.email, count: r.count,
+        emailStatus: notices.get(r.email)?.status || "unknown" })) };
+  }) });
+});
+
+// Send the notice again only to readers in one batch whose email did not go out.
+app.post(getBoth("/readAssignments/resend"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(normalizeText(req.body?.batchId) || "-");
+  const claimed = await db.runTransaction(async tx => {
+    const snap = await tx.get(batchRef);
+    if (!snap.exists) return null;
+    const data = snap.data();
+    const notices = new Map((data.notices || []).map(n => [n.email, n]));
+    const due = (data.readers || []).filter(r => !["sent", "queued", "sending"].includes(notices.get(r.email)?.status));
+    for (const r of due) notices.set(r.email, { ...(notices.get(r.email) || {}), email: r.email, assigned: r.count, status: "sending" });
+    if (due.length) tx.update(batchRef, { notices: [...notices.values()] });
+    return { data, due };
+  });
+  if (!claimed) return res.status(404).json({ error: "not_found" });
+  const [accounts, liveItems, shareDocs] = await Promise.all([staffAccountsByEmail(), readAssignmentLiveItems(),
+    claimed.due.length ? db.collection(READ_ASSIGNMENTS).where("batchId", "==", batchRef.id).get() : null]);
+  const targets = readTargets(liveItems);
+  const idsByEmail = new Map((shareDocs?.docs || []).map(doc => [doc.get("email"), doc.get("itemIds") || []]));
+  const results = [];
+  for (const reader of claimed.due) {
+    const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.count);
+    results.push({ email: reader.email, assigned: reader.count,
+      ...(await sendReadAssignmentNotice(reader.email, { label: claimed.data.label, addedCount: reader.count, openCount: Math.max(openCount, reader.count),
+        targets: noticeTargets(idsByEmail.get(reader.email) || [], claimed.data.target, targets) })) });
+  }
+  if (results.length) {
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(batchRef);
+      const notices = new Map((snap.data().notices || []).map(n => [n.email, n]));
+      for (const r of results) notices.set(r.email, { ...notices.get(r.email), ...r, resentAt: Date.now() });
+      tx.update(batchRef, { notices: [...notices.values()] });
+    });
+  }
+  res.json({ ok: true, resent: results });
+});
+
+app.get(getBoth("/readAssignments/progress"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const [assignments, accounts, ratingsRaw, items] = await Promise.all([
+    loadReadAssignments(), staffAccountsByEmail(), getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const targets = readTargets(items);
+  const byEmail = new Map();
+  for (const doc of assignments) {
+    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set(), docs: [] });
+    byEmail.get(doc.email).docs.push(doc);
+    for (const id of doc.itemIds || []) byEmail.get(doc.email).ids.add(normalizeKey(id));
+    if (doc.label) byEmail.get(doc.email).labels.add(doc.label);
+  }
+  const readers = [];
+  for (const [email, entry] of byEmail) {
+    const account = accounts.get(email);
+    const votedIds = account ? await votedIdsForReader(account) : new Set();
+    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets: shareTargets(targets, entry.docs) });
+    readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts });
+  }
+  readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
+  res.set("Cache-Control", "private, no-store");
+  res.json({ target: READ_ASSIGNMENT_TARGET, readers });
+});
+
+// Hand a reader's open reads to someone else (skipping ones they voted on or hold).
+app.post(getBoth("/readAssignments/move"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const from = normalizeEmailList(req.body?.from)[0];
+  const to = normalizeEmailList(req.body?.to)[0];
+  if (!from || !to || from === to) return res.status(400).json({ error: "pick_two_readers" });
+  const accounts = await staffAccountsByEmail();
+  if (!accounts.has(to)) return res.status(400).json({ error: "not_staff", email: to });
+  const [fromDocs, toDocs, ratingsRaw, items] = await Promise.all([
+    db.collection(READ_ASSIGNMENTS).where("email", "==", from).get(),
+    db.collection(READ_ASSIGNMENTS).where("email", "==", to).get(),
+    getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const targets = readTargets(items);
+  const fromVoted = accounts.has(from) ? await votedIdsForReader(accounts.get(from)) : new Set();
+  const toVoted = await votedIdsForReader(accounts.get(to));
+  const toHeld = new Set(toDocs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+  const moved = [];
+  const kept = [];
+  for (const doc of fromDocs.docs) {
+    for (const itemId of doc.get("itemIds") || []) {
+      const id = normalizeKey(itemId);
+      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds, targets: shareTargets(targets, [doc]) }) !== "open") continue;
+      if (toVoted.has(id) || toHeld.has(id) || moved.some(m => m.id === id)) { kept.push(itemId); continue; }
+      moved.push({ id, itemId, doc: doc.ref });
+    }
+  }
+  if (!moved.length) return res.json({ ok: true, moved: 0, kept: kept.length });
+  const label = uniq(fromDocs.docs.map(doc => doc.get("label")).filter(Boolean)).join(", ");
+  const batch = db.batch();
+  for (const ref of uniq(moved.map(m => m.doc.path))) {
+    const itemIds = moved.filter(m => m.doc.path === ref).map(m => m.itemId);
+    batch.update(db.doc(ref), { itemIds: FieldValue.arrayRemove(...itemIds),
+      movedOut: FieldValue.arrayUnion(...itemIds), updatedAt: FieldValue.serverTimestamp() });
+  }
+  const movedTargets = uniq(moved.map(m => docTarget(fromDocs.docs.find(doc => doc.ref.path === m.doc.path))));
+  batch.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: "moved", email: to, itemIds: moved.map(m => m.itemId),
+    ...(movedTargets.length === 1 && movedTargets[0] ? { target: movedTargets[0] } : {}), movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
+  await batch.commit();
+  const openCount = await openReadsFor(to, accounts).catch(() => moved.length);
+  const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length),
+    targets: noticeTargets(moved.map(m => m.itemId), uniq(fromDocs.docs.map(doc => doc.get("target"))).length === 1 ? fromDocs.docs[0].get("target") : 0, targets) });
+  res.json({ ok: true, moved: moved.length, kept: kept.length, notice });
+});
+
+// The signed-in reader's open assigned reads, with what the reader needs to show them.
+app.get(getBoth("/readAssignments/mine"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["team", "admin"]);
+  if (!ctx) return;
+  const email = normalizeKey(ctx.decoded.email);
+  const [docs, ratingsRaw, items] = await Promise.all([
+    db.collection(READ_ASSIGNMENTS).where("email", "==", email).get(),
+    getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const ratings = lowerRatings(ratingsRaw);
+  const byId = new Map(items.map(item => [normalizeKey(item.imageId), item]));
+  const liveIds = new Set(byId.keys());
+  const votedIds = await votedIdsForReader({ email, uid: ctx.decoded.uid });
+  const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) });
+  res.set("Cache-Control", "private, no-store");
+  res.json({ email, target: READ_ASSIGNMENT_TARGET, ...counts,
+    labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)),
+    items: openIds.map(id => {
+      const [author, title, book, imageId, mediaUrl, bookLink, releaseCatalog, type, excerpt, youtubeId] = mapToArr(byId.get(id));
+      const item = byId.get(id);
+      return { id: imageId, author, title, book, mediaUrl, releaseCatalog, type, excerpt, youtubeId,
+        previewUrl: item.displayPreviewUrl || "", cards: (Array.isArray(item.assetSet) ? item.assetSet : []).map(card => card?.assetPreviewUrl || card?.assetUrl).filter(Boolean),
+        votes: Number(ratings[id]?.total || 0) };
+    }) });
+});
 app.get(getBoth("/scoreboard"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
   if (!ctx) return;
@@ -6662,20 +7074,51 @@ app.post(getBoth("/admin/explorer/refreshSocialTopPosts"), async (req, res) => {
   res.json(await refreshSocialTopPosts("admin_" + (ctx.decoded?.email || "unknown")));
 });
 
+// Every full poem, read once per content change instead of on every Explorer
+// load. Content edits bump the content generation (invalidateContentCache), the
+// same signal the scoreboard's content copy uses (#484); when that copy is
+// already loaded and current, its full poems are used and nothing is read.
+const explorerFullPoemsLoad = createSharedLoad({ maxAgeMs: SCOREBOARD_CONTENT_MAX_AGE_MS });
+
+async function getFullPoemsCached() {
+  const generation = Number((await readContentCacheMetadata()).generation || 0);
+  if (isScoreboardContentUsable(scoreboardContentCache, generation)) {
+    explorerFullPoemsLoad.clear();
+    return scoreboardContentCache.fullPoems;
+  }
+  return explorerFullPoemsLoad.get(String(generation), async () => {
+    // Same shape as the scoreboard content copy (plain JSON values).
+    const items = JSON.parse(JSON.stringify(await getAllFrom(COLLECTIONS.fullPoems)));
+    console.info("explorer_full_poems_read", { generation, documentCount: items.length });
+    return items;
+  });
+}
+
+// Explorer gives up after 45 seconds but the server keeps working; a reload
+// with the same filters joins that work instead of starting a second copy.
+const shareFullPoemsRequest = createInFlightShare();
+
 app.get(getBoth("/scoreboard/fullPoems"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
   if (!ctx) return;
-  const requestedBook = normalizeText(req.query?.book);
-  const requestedCatalog = normalizeText(req.query?.catalog);
-  const charMin = parseOptionalCount(req.query?.charMin);
-  const charMax = parseOptionalCount(req.query?.charMax);
-  const lineMin = parseOptionalCount(req.query?.lineMin);
-  const lineMax = parseOptionalCount(req.query?.lineMax);
-  const includeMetadata = parseBoolean(req.query?.includeLengthMetadata);
+  const query = req.query || {};
+  const shareKey = JSON.stringify(["book", "catalog", "charMin", "charMax", "lineMin", "lineMax", "includeLengthMetadata"]
+    .map((name) => normalizeText(query[name])));
+  res.json(await shareFullPoemsRequest(shareKey, () => buildScoreboardFullPoemsPayload(query)));
+});
+
+async function buildScoreboardFullPoemsPayload(query = {}) {
+  const requestedBook = normalizeText(query.book);
+  const requestedCatalog = normalizeText(query.catalog);
+  const charMin = parseOptionalCount(query.charMin);
+  const charMax = parseOptionalCount(query.charMax);
+  const lineMin = parseOptionalCount(query.lineMin);
+  const lineMax = parseOptionalCount(query.lineMax);
+  const includeMetadata = parseBoolean(query.includeLengthMetadata);
 
   const [result, fullPoemItems, allContent, flagSnap] = await Promise.all([
     getScoreboardPayloadFromSnapshot(),
-    getAllFrom(COLLECTIONS.fullPoems),
+    getFullPoemsCached(),
     getAllContentCached(),
     db.collection(COLLECTIONS.contentFlags).where("status", "==", "pending").limit(1000).get(),
   ]);
@@ -7099,7 +7542,7 @@ app.get(getBoth("/scoreboard/fullPoems"), async (req, res) => {
       || a.book.localeCompare(b.book)
     ));
 
-  res.json({
+  return {
     ok: true,
     book: requestedBook,
     catalog: requestedCatalog,
@@ -7116,8 +7559,8 @@ app.get(getBoth("/scoreboard/fullPoems"), async (req, res) => {
       builtAtMs: result.builtAtMs,
       ttlMs: SCOREBOARD_SNAPSHOT_TTL_MS,
     },
-  });
-});
+  };
+}
 
 app.get(getBoth("/scoreboard/progress"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
@@ -11001,6 +11444,56 @@ app.post(getBoth("/internal/displayPreviews/reattachOriginals"), async (req, res
     }
   }
   console.log(JSON.stringify({ event: "reattach_graphic_originals", dryRun, results }));
+  res.json({ dryRun, results });
+});
+
+// Points records whose media link visitors can't load at the same file's
+// public bucket URL (see relinkContentMedia). The plan lives in docs/handoffs;
+// the old link is kept on each record in relinkedFrom.
+const RELINK_MAX_ITEMS = 25;
+const relinkDeps = {
+  findContent: async (id) => {
+    // A feed id can hold "/" (some INT file names do), which is not a valid
+    // document id; those records are found by their imageId field instead.
+    for (const collection of [COLLECTIONS.graphics, COLLECTIONS.videos]) {
+      if (id.includes("/")) continue;
+      const snap = await db.collection(collection).doc(id).get();
+      if (snap.exists) return { collection, docId: snap.id, data: snap.data() || {} };
+    }
+    for (const collection of [COLLECTIONS.graphics, COLLECTIONS.videos]) {
+      const match = await db.collection(collection).where("imageId", "==", id).limit(2).get();
+      if (match.size === 1) return { collection, docId: match.docs[0].id, data: match.docs[0].data() || {} };
+    }
+    return null;
+  },
+  headObject: async (bucketName, name) => {
+    const file = storage.bucket(bucketName).file(name);
+    const [exists] = await file.exists();
+    if (!exists) return null;
+    const [meta] = await file.getMetadata();
+    return { contentType: meta.contentType || "" };
+  },
+  updateContent: (collection, docId, patch) => db.collection(collection).doc(docId).update(patch),
+  now: () => Date.now(),
+};
+app.post(getBoth("/internal/displayPreviews/relinkMedia"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  const validUrl = (v) => typeof v === "string" && v.startsWith("https://") && v.length <= 2048;
+  if (!items.length || items.length > RELINK_MAX_ITEMS || items.some((item) => !item || typeof item.id !== "string"
+    || !item.id || item.id.length > 300 || !validUrl(item.expectUrl) || !validUrl(item.newUrl))) {
+    return res.status(400).json({ error: "invalid_items", maxItems: RELINK_MAX_ITEMS });
+  }
+  const dryRun = req.body?.dryRun === true;
+  const results = [];
+  for (const item of items) {
+    try {
+      results.push(await relinkContentMedia(item, relinkDeps, { dryRun }));
+    } catch (err) {
+      results.push({ id: item.id, status: "failed", error: String(err?.message || err).slice(0, 200) });
+    }
+  }
+  console.log(JSON.stringify({ event: "relink_content_media", dryRun, results }));
   res.json({ dryRun, results });
 });
 
@@ -15453,6 +15946,97 @@ app.post(getBoth("/admin/importAssistant/resolve"), async (req, res) => {
   res.json({ resolved });
 });
 
+// Reads only the start of a fetched image until its size is known, then stops.
+async function readRemoteImageDimensions(response, maxBytes = 1024 * 1024) {
+  const reader = response?.body?.getReader?.();
+  if (!reader) return null;
+  const chunks = [];
+  let total = 0;
+  try {
+    while (total < maxBytes) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(Buffer.from(value));
+      total += value.length;
+      const dims = imageDimensionsFromBuffer(Buffer.concat(chunks));
+      if (dims?.width && dims?.height) return dims;
+    }
+  } catch (_err) {
+    return null;
+  } finally {
+    try { await reader.cancel(); } catch (_err) {}
+  }
+  return null;
+}
+
+app.post(getBoth("/admin/importAssistant/loadIntFolder"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+
+  const folderId = driveFolderIdFromLink(req.body?.folderLink);
+  const spreadsheetId = spreadsheetIdFromLink(req.body?.sheetLink);
+  if (!folderId) return res.status(400).json({ error: "missing_folder_link" });
+  if (!spreadsheetId) return res.status(400).json({ error: "missing_request_sheet_link" });
+  try {
+    const token = await getDriveReadAccessToken();
+    const headers = { Authorization: `Bearer ${token}` };
+    const folderRes = await fetch(
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(folderId)}?supportsAllDrives=true&fields=id,name`,
+      { headers, signal: AbortSignal.timeout(20000) },
+    );
+    if (!folderRes.ok) return res.status(folderRes.status === 404 ? 404 : 502).json({ error: `drive_folder_${folderRes.status}` });
+    const folder = await folderRes.json();
+    const files = [];
+    let pageToken = "";
+    do {
+      const q = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
+      const listRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files?q=${q}&supportsAllDrives=true&includeItemsFromAllDrives=true&pageSize=200&fields=nextPageToken,files(id,name,mimeType)${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`,
+        { headers, signal: AbortSignal.timeout(20000) },
+      );
+      if (!listRes.ok) return res.status(502).json({ error: `drive_folder_list_${listRes.status}` });
+      const page = await listRes.json();
+      files.push(...(page.files || []));
+      pageToken = page.nextPageToken || "";
+    } while (pageToken && files.length < 1000);
+
+    const tab = normalizeText(req.body?.tab || "") || shortenerFromIntFolderName(folder.name);
+    if (!tab) return res.status(400).json({ error: "missing_sheet_tab", folderName: folder.name });
+    const range = encodeURIComponent(`'${tab.replace(/'/g, "''")}'!A1:H300`);
+    const sheetRes = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(spreadsheetId)}/values/${range}?majorDimension=ROWS&valueRenderOption=FORMATTED_VALUE`,
+      { headers, signal: AbortSignal.timeout(20000) },
+    );
+    if (!sheetRes.ok) return res.status(sheetRes.status === 400 ? 400 : 502).json({ error: `request_sheet_${sheetRes.status}`, tab });
+    const sheet = await sheetRes.json();
+
+    const paired = pairIntPhotosWithRequestRows({ files, values: sheet.values || [] });
+    const catalog = resolveCanonicalCatalogMetadata({ bookShortener: tab, fileName: paired.rows[0]?.fileName || "" });
+    const defaults = {
+      author: catalog.author || "",
+      book: catalog.book || "",
+      bookLink: catalog.bookLink || "",
+      releaseCatalog: catalog.releaseCatalog || "",
+      bookShortener: sanitizeDocIdSegment(catalog.bookShortener || tab),
+      driveFolderLink: `https://drive.google.com/drive/folders/${folderId}`,
+    };
+    const warnings = [...paired.warnings];
+    if (!catalog.match) warnings.push(`Book code ${tab} did not match the catalog. Fill author, book and book link before importing.`);
+    res.json({
+      ok: true,
+      folderName: normalizeText(folder.name),
+      tab,
+      defaults,
+      rows: paired.rows,
+      skippedFiles: paired.skippedFiles,
+      warnings,
+    });
+  } catch (err) {
+    console.error("loadIntFolder failed", err);
+    res.status(Number(err.status) || 500).json({ error: err.message || "load_int_folder_failed" });
+  }
+});
+
 app.post(getBoth("/admin/importAssistant/previewGraphics"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
@@ -15470,6 +16054,11 @@ app.post(getBoth("/admin/importAssistant/previewGraphics"), async (req, res) => 
     if (item.driveLink) {
       try {
         const remote = await fetchRemoteMediaResponse(item.driveLink, UPLOAD_RULES.libraryGraphic, item);
+        const dims = await readRemoteImageDimensions(remote.response);
+        if (dims) {
+          remote.width = dims.width;
+          remote.height = dims.height;
+        }
         resolvedRow = finalizeImportAssistantGraphicRow(resolvedRow, remote);
         item = resolvedRow.contentItem || item;
         const assigned = await assignImportAssistantGraphicDocId(resolvedRow, usedDocIds);
@@ -15484,6 +16073,7 @@ app.post(getBoth("/admin/importAssistant/previewGraphics"), async (req, res) => 
               fileName: remote.fileName,
               width: remote.width,
               height: remote.height,
+              fourByFive: isFourByFive(remote),
               fileSize: remote.fileSize,
             };
       } catch (err) {

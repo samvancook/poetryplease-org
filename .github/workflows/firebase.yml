@@ -28,32 +28,64 @@ on:
         #   diagnose-stalled read-only: downloads each stalled original and groups them by cause
         #   restore-dry-run  read-only: checks the first <preview_limit> rows of the restore plan
         #   restore-originals puts broken originals back (docs/handoffs/graphic-restore-plan-2026-11-14.json)
-        #   reattach-dry-run  read-only: checks the re-attach plan (docs/handoffs/graphic-reattach-plan-2026-11-15.json)
+        #   reattach-dry-run  read-only: checks the re-attach plan (docs/handoffs/graphic-reattach-plan-2026-12-01.json)
         #   catalog-poems-export prints the Catalog poem texts for every book named on a graphic
         #   retitle-dry-run / retitle-graphics rename quote images to the poem their image shows
         #   reattach-originals re-attaches graphics whose hosted upload is not an image, from Drive
+        #   relink-dry-run / relink-media  point records whose media link visitors can't load at the
+        #                    same file's public bucket URL (docs/handoffs/graphic-relink-plan-2026-12-01.json)
         #   dbat-title-fix-dry-run read-only: lists the DON'T BE AFRAID TO BE BAD INT graphics whose
         #                    title and image name say "Promt" (and three other typos) and the fixes planned
         #   dbat-title-fix   copies each image to its corrected name (the old object stays for the
         #                    social calendars), then fixes the graphic's title and image link
         #   excerpt-import-dry-run  read-only: checks <excerpt_batch> against the library's excerpts
         #   excerpt-import   imports the picks in <excerpt_batch> that the library does not have yet
+        #   hide-cut-coin-laundry-dry-run / hide-cut-coin-laundry  hide (reviewOnly) Carson Wolfe's 14
+        #                    excerpts from poems cut from Coin Laundry at Midnight; undo-hide-cut-coin-laundry reverts
+        #   hide-broken-short-fps-dry-run / hide-broken-short-fps  hide (reviewOnly) 16 full-poem records that
+        #                    are not poems (functions/hide_broken_short_full_poems.js); undo-hide-broken-short-fps reverts
+        #   cottonmouth-refile-dry-run  read-only: Cottonmouth full-poem text sync plan checked against
+        #                    the 19-poem handoff sheet, plus the excerpt poem-key fixes
+        #                    (docs/handoffs/cottonmouth-refile-plan-2026-12-01.json)
+        #   cottonmouth-refile  applies both, only if the plan still matches the sheet and the approved
+        #                    planHash in that file; undo-cottonmouth-excerpt-keys reverts the excerpt keys
+        #   fp-spacing-dry-run  read-only: full poems with a blank line after every line whose Catalog
+        #                    text has the same lines with stanza spacing (functions/fp_spacing_fix_2026_12_02.js)
+        #   fp-spacing-fix   writes those blank-line-only fixes, only if the planHash matches
+        #                    docs/handoffs/fp-spacing-plan-2026-12-02.json; undo-fp-spacing-fix puts the old text back
+        #   count-fp-links   read-only: counts excerpts and graphics linked to a full poem (scripts/count-fp-links.mjs)
+        #   graphic-poem-keys-dry-run  read-only: rechecks docs/handoffs/graphic-poem-key-plan-2026-12-02.json
+        #                    against the live graphics; graphic-poem-keys-canary writes the first 25,
+        #                    graphic-poem-keys writes the rest; undo-graphic-poem-keys removes what they wrote
+        #   video-poem-keys-dry-run  read-only: rechecks docs/handoffs/video-poem-key-plan-2026-12-02.json
+        #                    against the live YouTube videos; video-poem-keys writes them; undo-video-poem-keys removes them
+        #   catalog-key-batch-dry-run  read-only: rechecks docs/handoffs/catalog-key-batch-plan-2026-12-02.json
+        #                    (videos + excerpts) against live docs; catalog-key-batch writes it;
+        #                    undo-catalog-key-batch puts the prior key fields back
         #   read-log-summary read-only: counts the last 24 hours of the app's Firestore
         #                    read log lines (full_votes_scan, author_votes_scoped_read, ...)
         #                    and its busiest request paths, from Cloud Logging
+        #   contest-graphics-reimport-dry-run  read-only: lists the newest approved Weaver
+        #                    graphic for each poem of the contest named in <weaver_book>
+        #   contest-graphics-reimport  hands those graphics to Poetry Please again, so a
+        #                    remake P.I.G. saved over the same Drive file replaces the old copy
         #   signed-in-probe  not a backfill: runs only the signed_in_probe job, which measures
         #                    startup on the live site signed in as the test reader
         #   signed-in-probe-author  the same, with the test reader marked as an author
         description: Display preview backfill (none = normal deploy)
         type: choice
         default: none
-        options: [none, status, request, retry-stalled, refresh-feed, list-stalled, catalog-export, catalog-poems-export, diagnose-stalled, restore-dry-run, restore-originals, reattach-dry-run, reattach-originals, retitle-dry-run, retitle-graphics, dbat-title-fix-dry-run, dbat-title-fix, excerpt-import-dry-run, excerpt-import, read-log-summary, signed-in-probe, signed-in-probe-author]
+        options: [none, status, request, retry-stalled, refresh-feed, list-stalled, catalog-export, catalog-poems-export, diagnose-stalled, restore-dry-run, restore-originals, reattach-dry-run, reattach-originals, relink-dry-run, relink-media, retitle-dry-run, retitle-graphics, dbat-title-fix-dry-run, dbat-title-fix, excerpt-import-dry-run, excerpt-import, hide-cut-coin-laundry-dry-run, hide-cut-coin-laundry, undo-hide-cut-coin-laundry, hide-broken-short-fps-dry-run, hide-broken-short-fps, undo-hide-broken-short-fps, count-fp-links, cottonmouth-refile-dry-run, cottonmouth-refile, undo-cottonmouth-excerpt-keys, fp-spacing-dry-run, fp-spacing-fix, undo-fp-spacing-fix, contest-graphics-reimport-dry-run, contest-graphics-reimport, graphic-poem-keys-dry-run, graphic-poem-keys-canary, graphic-poem-keys, undo-graphic-poem-keys, video-poem-keys-dry-run, video-poem-keys, undo-video-poem-keys, catalog-key-batch-dry-run, catalog-key-batch, undo-catalog-key-batch, read-log-summary, signed-in-probe, signed-in-probe-author]
       preview_limit:
         description: How many graphics to request (1-5000); used by request and retry-stalled
         required: false
         default: '25'
       excerpt_batch:
         description: Excerpt batch file under imports/ (excerpt-import choices only)
+        required: false
+        default: ''
+      weaver_book:
+        description: Contest name as Weaver lists it (contest-graphics-reimport choices only)
         required: false
         default: ''
 
@@ -83,7 +115,7 @@ jobs:
 
       - name: Run function tests
         working-directory: functions
-        run: node --test video-performance-context.test.js video-renditions.test.js uploader-helpers.test.js manuscript-reconciliation-phase2.test.js weaver-video-intake.test.js author-vote-reads.test.js voted-ids-cache.test.js own-author-name.test.js scroll-feed.test.js display-preview.test.js diagnose-display-previews.test.js restore-graphic-original.test.js graphic-retitle.test.js graphic-title-fix.test.js excerpt-batch-import.test.js content-cache-policy.test.js admin-content-library.test.js flagged-content-snapshot.test.js votes-ledger.test.js scoreboard-content.test.js explorer-youtube.test.js social-top-posts.test.js swipe-feed.test.js
+        run: node --test video-performance-context.test.js video-renditions.test.js uploader-helpers.test.js manuscript-reconciliation-phase2.test.js weaver-video-intake.test.js author-vote-reads.test.js voted-ids-cache.test.js own-author-name.test.js scroll-feed.test.js display-preview.test.js diagnose-display-previews.test.js restore-graphic-original.test.js graphic-retitle.test.js graphic-title-fix.test.js excerpt-batch-import.test.js content-cache-policy.test.js admin-content-library.test.js flagged-content-snapshot.test.js votes-ledger.test.js scoreboard-content.test.js explorer-youtube.test.js social-top-posts.test.js swipe-feed.test.js shared-load.test.js int-folder-import.test.js read-assignments.test.js graphic-poem-keys.test.js cottonmouth-refile.test.js video-poem-keys.test.js fp-spacing-fix.test.js catalog-key-batch.test.js typewriter-feed.test.js
 
       - name: Run Explorer tests
         run: node --test tests/explorer.test.js
@@ -281,17 +313,17 @@ jobs:
       # Checkout must come before sign-in: it cleans the folder that holds
       # the credentials file.
       - name: Checkout (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","hide-broken-short-fps-dry-run","hide-broken-short-fps","undo-hide-broken-short-fps","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys","video-poem-keys-dry-run","video-poem-keys","undo-video-poem-keys","catalog-key-batch-dry-run","catalog-key-batch","undo-catalog-key-batch"]'), inputs.preview_backfill) }}
         uses: actions/checkout@v4
 
       - name: Set up Node (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","hide-broken-short-fps-dry-run","hide-broken-short-fps","undo-hide-broken-short-fps","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys","video-poem-keys-dry-run","video-poem-keys","undo-video-poem-keys","catalog-key-batch-dry-run","catalog-key-batch","undo-catalog-key-batch"]'), inputs.preview_backfill) }}
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
       - name: Install function dependencies (diagnose and restore only)
-        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import"]'), inputs.preview_backfill) }}
+        if: ${{ contains(fromJSON('["diagnose-stalled","restore-dry-run","restore-originals","reattach-dry-run","reattach-originals","relink-dry-run","relink-media","retitle-dry-run","retitle-graphics","excerpt-import-dry-run","excerpt-import","hide-cut-coin-laundry-dry-run","hide-cut-coin-laundry","undo-hide-cut-coin-laundry","hide-broken-short-fps-dry-run","hide-broken-short-fps","undo-hide-broken-short-fps","count-fp-links","cottonmouth-refile-dry-run","cottonmouth-refile","undo-cottonmouth-excerpt-keys","fp-spacing-dry-run","fp-spacing-fix","undo-fp-spacing-fix","graphic-poem-keys-dry-run","graphic-poem-keys-canary","graphic-poem-keys","undo-graphic-poem-keys","video-poem-keys-dry-run","video-poem-keys","undo-video-poem-keys","catalog-key-batch-dry-run","catalog-key-batch","undo-catalog-key-batch"]'), inputs.preview_backfill) }}
         working-directory: functions
         run: npm install --no-audit --no-fund
 
@@ -307,6 +339,7 @@ jobs:
           ACTION: ${{ inputs.preview_backfill }}
           LIMIT: ${{ inputs.preview_limit }}
           EXCERPT_BATCH: ${{ inputs.excerpt_batch }}
+          WEAVER_BOOK: ${{ inputs.weaver_book }}
         run: |
           set -euo pipefail
           case "$LIMIT" in ''|*[!0-9]*) echo "limit must be a whole number"; exit 2;; esac
@@ -364,7 +397,93 @@ jobs:
               done < "$RUNNER_TEMP/books.txt" ;;
             reattach-dry-run|reattach-originals)
               dry="$([ "$ACTION" = reattach-dry-run ] && echo true || echo false)"
-              post reattachOriginals "$(jq -c --argjson dry "$dry" '{dryRun: $dry, items: .items[:6]}' docs/handoffs/graphic-reattach-plan-2026-11-15.json)" | jq . ;;
+              # 6 graphics per call (each one is a Drive download).
+              jq -c --argjson dry "$dry" '.items as $all | range(0; $all | length; 6) | {dryRun: $dry, items: $all[.:. + 6]}' \
+                docs/handoffs/graphic-reattach-plan-2026-12-01.json > "$RUNNER_TEMP/reattach-batches.jsonl"
+              while IFS= read -r batch; do post reattachOriginals "$batch" | jq -c '.results[]'; done < "$RUNNER_TEMP/reattach-batches.jsonl" ;;
+            hide-broken-short-fps-dry-run|hide-broken-short-fps|undo-hide-broken-short-fps)
+              # Direct Firestore job; prints ids and counts only. Stops if a listed id is missing or not a full poem.
+              args=()
+              [ "$ACTION" = hide-broken-short-fps-dry-run ] || args+=(--apply)
+              [ "$ACTION" = undo-hide-broken-short-fps ] && args+=(--undo)
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node hide_broken_short_full_poems.js "${args[@]}") ;;
+            hide-cut-coin-laundry-dry-run|hide-cut-coin-laundry|undo-hide-cut-coin-laundry)
+              # Direct Firestore job; prints ids and counts only. Refuses to write unless it finds exactly 14.
+              args=()
+              [ "$ACTION" = hide-cut-coin-laundry-dry-run ] || args+=(--apply)
+              [ "$ACTION" = undo-hide-cut-coin-laundry ] && args+=(--undo)
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node hide_cut_coin_laundry_excerpts.js "${args[@]}") ;;
+            cottonmouth-refile-dry-run|cottonmouth-refile)
+              # Full poems through the existing catalogFullPoemSync route; excerpt keys by excerpt hash.
+              # Prints ids, keys, titles and counts only. The apply stops unless the dry run matches
+              # the handoff sheet exactly and carries the planHash recorded in the plan file.
+              sync() {
+                curl --fail-with-body --silent --show-error --max-time 300 -X POST \
+                  -H "x-api-key: $poetry_key" -H "Content-Type: application/json" -d "$1" \
+                  "https://poetryplease.org/api/internal/catalogFullPoemSync"
+              }
+              opts='"book":"Cottonmouth","updateExisting":true,"preserveReviews":true,"addMissing":true'
+              script="node cottonmouth_refile_2026_12_01.js"
+              sync "{$opts}" > "$RUNNER_TEMP/fp-dry.json" || { cat "$RUNNER_TEMP/fp-dry.json"; exit 1; }
+              if [ "$ACTION" = cottonmouth-refile-dry-run ]; then
+                (cd functions && $script --check-fp-plan "$RUNNER_TEMP/fp-dry.json") || echo "FULL POEM PLAN DOES NOT MATCH THE SHEET"
+                (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please $script --excerpts)
+              else
+                (cd functions && $script --check-fp-plan "$RUNNER_TEMP/fp-dry.json" --require-hash)
+                (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please $script --backup-fps --apply)
+                hash="$(jq -r .planHash "$RUNNER_TEMP/fp-dry.json")"
+                sync "{$opts,\"apply\":true,\"planHash\":\"$hash\"}" > "$RUNNER_TEMP/fp-apply.json" || { cat "$RUNNER_TEMP/fp-apply.json"; exit 1; }
+                jq '{appliedCount, errorCount, results: [.results[] | {id, ok, created, error}]}' "$RUNNER_TEMP/fp-apply.json"
+                [ "$(jq .errorCount "$RUNNER_TEMP/fp-apply.json")" = 0 ] || { echo "full poem apply had errors; excerpts not changed"; exit 1; }
+                (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please $script --excerpts --apply)
+                sync "{$opts}" > "$RUNNER_TEMP/fp-after.json" || { cat "$RUNNER_TEMP/fp-after.json"; exit 1; }
+                (cd functions && $script --expect-zero "$RUNNER_TEMP/fp-after.json")
+                (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please $script --excerpts) | jq 'del(.rows)'
+              fi ;;
+            fp-spacing-dry-run|fp-spacing-fix|undo-fp-spacing-fix)
+              # Direct Firestore job: blank-line-only fix for double-spaced full poems, checked against
+              # the Catalog. Prints ids, titles and counts only. The fix refuses unless the dry run's
+              # planHash equals docs/handoffs/fp-spacing-plan-2026-12-02.json.
+              args=()
+              [ "$ACTION" = fp-spacing-dry-run ] || args+=(--apply)
+              [ "$ACTION" = undo-fp-spacing-fix ] && args+=(--undo)
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node fp_spacing_fix_2026_12_02.js "${args[@]}") ;;
+            undo-cottonmouth-excerpt-keys)
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node cottonmouth_refile_2026_12_01.js --excerpts --undo --apply) ;;
+            count-fp-links)
+              # Read-only; reads the content and ratings snapshots and prints counts only.
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node ../scripts/count-fp-links.mjs) ;;
+            graphic-poem-keys-dry-run|graphic-poem-keys-canary|graphic-poem-keys|undo-graphic-poem-keys)
+              # Direct Firestore job; prints ids and counts only. Never overwrites an existing key.
+              args=()
+              case "$ACTION" in
+                graphic-poem-keys-canary) args+=(--limit 25 --apply) ;;
+                graphic-poem-keys) args+=(--apply) ;;
+                undo-graphic-poem-keys) args+=(--undo --apply) ;;
+              esac
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node backfill_graphic_poem_keys.js "${args[@]}") ;;
+            video-poem-keys-dry-run|video-poem-keys|undo-video-poem-keys)
+              # Direct Firestore job; prints ids and counts only. Never overwrites an existing key.
+              args=()
+              case "$ACTION" in
+                video-poem-keys) args+=(--apply) ;;
+                undo-video-poem-keys) args+=(--undo --apply) ;;
+              esac
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node backfill_video_poem_keys.js "${args[@]}") ;;
+            catalog-key-batch-dry-run|catalog-key-batch|undo-catalog-key-batch)
+              # Direct Firestore job; prints ids and counts only. Writes only where the live key is what the plan expects.
+              args=()
+              case "$ACTION" in
+                catalog-key-batch) args+=(--apply) ;;
+                undo-catalog-key-batch) args+=(--undo --apply) ;;
+              esac
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node backfill_catalog_key_batch.js "${args[@]}") ;;
+            relink-dry-run|relink-media)
+              # 25 records per call; each is checked against its current link first.
+              dry="$([ "$ACTION" = relink-dry-run ] && echo true || echo false)"
+              jq -c --argjson dry "$dry" '.items as $all | range(0; $all | length; 25) | {dryRun: $dry, items: ($all[.:. + 25] | map({id, expectUrl, newUrl}))}' \
+                docs/handoffs/graphic-relink-plan-2026-12-01.json > "$RUNNER_TEMP/relink-batches.jsonl"
+              while IFS= read -r batch; do post relinkMedia "$batch" | jq -c '.results[]'; done < "$RUNNER_TEMP/relink-batches.jsonl" ;;
             retitle-dry-run|retitle-graphics)
               # 50 records per call; each record is checked against the title in the plan first.
               dry="$([ "$ACTION" = retitle-dry-run ] && echo true || echo false)"
@@ -475,6 +594,21 @@ jobs:
                 | jq '{importLedgerId, createdCount, updatedCount, errorCount, results}'
               echo "Checking again after the import:"
               (cd functions && node excerpt-batch-import.mjs plan "../$EXCERPT_BATCH" "$RUNNER_TEMP/excerpt-payload-after.json") ;;
+            contest-graphics-reimport-dry-run|contest-graphics-reimport)
+              case "$WEAVER_BOOK" in *Contest*) ;; *) echo "weaver_book must name a contest"; exit 2;; esac
+              curl --fail-with-body --silent --show-error --max-time 60 -G \
+                --data-urlencode "bookTitle=$WEAVER_BOOK" \
+                "https://weaver-912447899335.us-central1.run.app/api/poetry-please/qc-approved-graphics" \
+                | jq -c '[.records[] | select(.imageType == "QI" and ((.sourceRequestId // "") | startswith("weaver:qi:")))]
+                    | group_by(.sourceRequestId) | map(max_by(.completedAt))' > "$RUNNER_TEMP/contest-graphics.json"
+              echo "Newest approved graphic per poem ($(jq length "$RUNNER_TEMP/contest-graphics.json")):"
+              jq -r '.[] | [.completedAt, .sourceCompletionId, .author, .title] | @tsv' "$RUNNER_TEMP/contest-graphics.json"
+              if [ "$ACTION" = contest-graphics-reimport-dry-run ] || [ "$(jq length "$RUNNER_TEMP/contest-graphics.json")" -eq 0 ]; then echo "Nothing sent."; exit 0; fi
+              jq -c '{imageType: "QI", payload: {records: .}}' "$RUNNER_TEMP/contest-graphics.json" \
+                | curl --fail-with-body --silent --show-error --max-time 120 -X POST \
+                  -H "x-api-key: $poetry_key" -H "Content-Type: application/json" --data-binary @- \
+                  "https://poetryplease.org/api/internal/weaverImport" \
+                | jq '{importLedgerId, createdCount, updatedCount, errorCount, results: [.results[]? | {id, ok, created, error}]}' ;;
             diagnose-stalled)
               get "status?list=stalled-details" | jq -c '.stalledDetails[]' > "$RUNNER_TEMP/stalled.jsonl"
               (cd functions && node diagnose-display-previews.mjs "$RUNNER_TEMP/stalled.jsonl") ;;
