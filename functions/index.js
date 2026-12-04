@@ -7788,7 +7788,7 @@ app.post(getBoth("/scoreboard/exportSheet"), async (req, res) => {
 
   const normalizedRows = enrichedRows.map((row) =>
     headers.map((key) => {
-      const rawValue = key === "fileLink" ? (row?.driveLink || row?.fileLink || row?.cloudLink) : row?.[key];
+      const rawValue = key === "fileLink" ? (row?.cloudLink || row?.fileLink || row?.driveLink) : row?.[key];
       return typeof rawValue === "string" ? rawValue : rawValue == null ? "" : String(rawValue);
     })
   );
