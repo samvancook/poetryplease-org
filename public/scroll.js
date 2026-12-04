@@ -1,7 +1,7 @@
 import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn } from './scroll-feed-core.js';
 import { renderPostCard, closePostDetails } from './post-cards.js';
 import { renderSwipeCard, resetSwipeReview, observeSwipeCards } from './posts-swipe.js';
-import { linkedItemPage, chapbookLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
+import { linkedItemPage, chapbookLaneFilters, workshopLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
 import { createReadingReturn } from './swipe-reading.js';
 import { createFeedLoader } from './feed-startup.js?v=20261107';
 
@@ -72,6 +72,7 @@ function isAuthorOnly() { return account?.roles?.includes('author') && !isStaff(
 function routeFilters() {
   if (contestReading) return { catalog: 'Contest', event: contestEvent, type: 'QI', locked: '1', reading: '1' };
   if (filters.bookGroup) return { bookGroup: filters.bookGroup, contestYear: filters.contestYear, type: filters.type, book: filters.book };
+  if (filters.event) return { event: filters.event };
   return { author: filters.author, ...(initial.get('authorPreview') === '1' && isStaff() ? { authorPreview: '1', locked: '1' } : {}) };
 }
 function updateRoute() {
@@ -193,6 +194,11 @@ function chooseFilters() {
   if (!contestReading && chapbookLane) {
     filters = chapbookLane;
     document.querySelector('.site-header .variant').textContent = 'Chapbook winners';
+  }
+  const workshopLane = workshopLaneFilters(location.search);
+  if (!contestReading && !chapbookLane && workshopLane && !isAuthorOnly()) {
+    filters = workshopLane;
+    document.querySelector('.site-header .variant').textContent = 'Workshop clips';
   }
   if (!contestReading && isStaff() && initial.get('authorPreview') === '1') {
     const previewAuthor = String(initial.get('author') || '').trim();

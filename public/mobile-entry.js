@@ -7,8 +7,9 @@ export function classicMobileTarget(pathname, search = '') {
   const contestReading = params.get('catalog') === 'Contest' && params.get('type')?.toUpperCase() === 'QI'
     && !!params.get('event')?.trim() && params.get('locked') === '1' && params.get('reading') === '1';
   const chapbookReview = params.get('bookGroup') === 'chapbook-winners';
+  const workshopLane = isWorkshopLane(params);
   const swipeScope = new Set(chapbookReview ? ['bookGroup', 'contestYear', 'type', 'book'] : authorPreview ? ['author', 'authorPreview', 'locked']
-    : contestReading ? ['catalog', 'event', 'type', 'locked', 'reading', 'browse'] : []);
+    : contestReading ? ['catalog', 'event', 'type', 'locked', 'reading', 'browse'] : workshopLane ? ['event'] : []);
   if (params.get('item')?.trim()) swipeScope.add('item');
   const tracking = new Set(['fbclid', 'gclid', 'msclkid']);
   for (const key of params.keys()) {
@@ -41,4 +42,14 @@ export function chapbookLaneFilters(search, { staff = false, authorOnly = false 
   if (authorOnly || params.get('bookGroup') !== 'chapbook-winners') return null;
   return { type: params.get('type') || (staff ? 'FP' : 'QI'), bookGroup: 'chapbook-winners',
     contestYear: params.get('contestYear') || '', book: params.get('book') || '', author: '' };
+}
+
+// Workshop clips lane (Sam, 4 Dec 2026): /m?event=Workshop%20Clips stays in Swipe
+// and shows only workshop teaching clips (functions/workshop-clips.js).
+export const WORKSHOP_LANE_EVENT = 'Workshop Clips';
+function isWorkshopLane(params) {
+  return params.get('event') === WORKSHOP_LANE_EVENT && !params.get('catalog');
+}
+export function workshopLaneFilters(search) {
+  return isWorkshopLane(new URLSearchParams(search)) ? { type: 'VV', event: WORKSHOP_LANE_EVENT, author: '' } : null;
 }
