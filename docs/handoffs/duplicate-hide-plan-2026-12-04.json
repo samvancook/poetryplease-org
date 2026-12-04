@@ -1,0 +1,7706 @@
+{
+ "note": "Obvious exact duplicates (Sam OK'd a dry run, 2026-12-04, thread 'Make assigning reads easy'). A set is obvious when every copy has the same type, title, author and book, the copies share the same image file (graphics) or identical text (excerpts, full poems), and at most one copy has votes. Keep: the voted copy, else one with a poem key, else the name without a -V2/-2 suffix, else the shortest id. The others are hidden (reviewOnly), not deleted; undo puts them back. Built from the Dec 4 content and ratings snapshots.",
+ "builtFrom": "Storage content + ratings snapshots, 2026-12-04",
+ "approvedHash": "aea389aa9a1b79bebd13aab7020ba5e2", "approvedBy": "Sam, decision card 2026-12-04 04:15Z (dry run run 47253662809: 671 sets, 692 copies)",
+ "sets": [
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WEAVER-VEX-40415390DEE420C988E4DC1D",
+   "hide": [
+    "WEAVER-VEX-F1025F28EA6A8C4A1EB95141"
+   ],
+   "book": "",
+   "title": "My First Restraining Order"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WEAVER-VEX-A2AC8D596E6239CCC0821882",
+   "hide": [
+    "WEAVER-VEX-E36016A87F53DE444B351F8D"
+   ],
+   "book": "",
+   "title": "My First Restraining Order"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "APP-EXC-ODE-TO-THE-BOYS-WHO-DIE-TO-MAKE-HIP-HOP-HAPPEN",
+   "hide": [
+    "APP-EXC-ODE-TO-THE-BOYS-WHO-DIE-TO-MAKE-HIP-HOP-HAPPEN-17"
+   ],
+   "book": "A Peculiar People",
+   "title": "Ode to the Boys Who Die to Make Hip Hop Happen"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-COMMIT-1",
+   "hide": [
+    "ASAB-EXC-COMMIT-12"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Commit”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-FAIRY-TALE-13",
+   "hide": [
+    "ASAB-EXC-FAIRY-TALE-14"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Fairy Tale”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-FAIRY-TALE-3",
+   "hide": [
+    "ASAB-EXC-FAIRY-TALE-8"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Fairy Tale”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-HOCUS-POCUS-7",
+   "hide": [
+    "ASAB-EXC-HOCUS-POCUS-9"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Hocus Pocus”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-MOTHER-S-PRAYERS-7",
+   "hide": [
+    "ASAB-EXC-MOTHER-S-PRAYERS-10"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Mother's Prayers”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-MY-BRAIN-PLAYS-A-GAME-OF-TELEPHONE-1",
+   "hide": [
+    "ASAB-EXC-MY-BRAIN-PLAYS-A-GAME-OF-TELEPHONE-8"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“My Brain Plays a Game of Telephone”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-MY-BRAIN-PLAYS-A-GAME-OF-TELEPHONE-5",
+   "hide": [
+    "ASAB-EXC-MY-BRAIN-PLAYS-A-GAME-OF-TELEPHONE-7"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“My Brain Plays a Game of Telephone”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-POEM-IN-WHICH-FLOWERS-ARE-REPLACED-BY-MY-BRAIN-4",
+   "hide": [
+    "ASAB-EXC-POEM-IN-WHICH-FLOWERS-ARE-REPLACED-BY-MY-BRAIN-13"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Poem in Which Flowers Are Replaced by My Brain”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-POEM-IN-WHICH-FLOWERS-ARE-REPLACED-BY-MY-BRAIN-5",
+   "hide": [
+    "ASAB-EXC-POEM-IN-WHICH-FLOWERS-ARE-REPLACED-BY-MY-BRAIN-7"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Poem in Which Flowers are Replaced by My Brain”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ASAB-EXC-RETCON-3",
+   "hide": [
+    "ASAB-EXC-RETCON-11"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“Retcon”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AFTE-EXC-DEPRESSION-IS-FUNNY-LIKE-THAT-5",
+   "hide": [
+    "AFTE-EXC-DEPRESSION-IS-FUNNY-LIKE-THAT-21"
+   ],
+   "book": "Afterwards",
+   "title": "Depression Is Funny Like That"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AFTE-EXC-CHEMISTRY-3",
+   "hide": [
+    "AFTE-EXC-CHEMISTRY-4"
+   ],
+   "book": "Afterwards",
+   "title": "“CHEMISTRY”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AFTE-EXC-MY-FATHER-SAYS-1",
+   "hide": [
+    "AFTE-EXC-MY-FATHER-SAYS-3"
+   ],
+   "book": "Afterwards",
+   "title": "“MY FATHER SAYS”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AFTE-EXC-MY-GREAT-GRANDMOTHER-DOES-NOT-REALLY-KNOW-MY-AGE-4",
+   "hide": [
+    "AFTE-EXC-MY-GREAT-GRANDMOTHER-DOES-NOT-REALLY-KNOW-MY-AGE-5"
+   ],
+   "book": "Afterwards",
+   "title": "“MY GREAT-GRANDMOTHER DOES NOT REALLY KNOW MY AGE”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AFTE-EXC-MY-THERAPIST-ASKS-IF-SHE-COULD-WAVE-A-MAGIC-WAND-AND-FIX-ONE-THING-WHAT-WOULD-IT-2",
+   "hide": [
+    "AFTE-EXC-MY-THERAPIST-ASKS-IF-SHE-COULD-WAVE-A-MAGIC-WAND-AND-FIX-ONE-THING-WHAT-WOULD-IT-4",
+    "AFTE-EXC-MY-THERAPIST-ASKS-IF-SHE-COULD-WAVE-A-MAGIC-WAND-AND-FIX-ONE-THING-WHAT-WOULD-IT-6"
+   ],
+   "book": "Afterwards",
+   "title": "“MY THERAPIST ASKS IF SHE COULD WAVE A MAGIC WAND AND FIX ONE THING, WHAT WOULD IT BE”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "AFTE-EXC-ON-HOPE-1",
+   "hide": [
+    "AFTE-EXC-ON-HOPE-3",
+    "AFTE-EXC-ON-HOPE-8"
+   ],
+   "book": "Afterwards",
+   "title": "“ON HOPE”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BPLCC-EXC-RECENTLY-DELETED-3",
+   "hide": [
+    "BPLCC-EXC-RECENTLY-DELETED-4",
+    "BPLCC-EXC-RECENTLY-DELETED-5",
+    "BPLCC-EXC-RECENTLY-DELETED-6"
+   ],
+   "book": "BPL Charm City 2026",
+   "title": "Recently Deleted"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-ELI-ELI-LAMA-SABACHTHANI-5",
+   "hide": [
+    "BIAS-EXC-ELI-ELI-LAMA-SABACHTHANI-2",
+    "BIAS-EXC-ELI-ELI-LAMA-SABACHTHANI-4"
+   ],
+   "book": "Born in a Second Language",
+   "title": "\"Eli, Eli, lama sabachthani?”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-GIVE-US-THIS-DAY-6",
+   "hide": [
+    "BIAS-EXC-GIVE-US-THIS-DAY-5",
+    "BIAS-EXC-GIVE-US-THIS-DAY-8"
+   ],
+   "book": "Born in a Second Language",
+   "title": "Give us this day"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-BIRTHWRITE-MANTSWE-2",
+   "hide": [
+    "BIAS-EXC-BIRTHWRITE-MANTSWE-4"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“Birthwrite // Mantswe”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-CALL-ME-BY-MY-NAME-1",
+   "hide": [
+    "BIAS-EXC-CALL-ME-BY-MY-NAME-4"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“Call me by my name”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-FOR-THOSE-OF-YOU-WHO-ARE-HOME-WELCOME-1",
+   "hide": [
+    "BIAS-EXC-FOR-THOSE-OF-YOU-WHO-ARE-HOME-WELCOME-5"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“For those of you who are home, welcome”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-I-AM-DECIDING-WHICH-LANGUAGE-TO-SPEND-THE-NIGHT-IN-1",
+   "hide": [
+    "BIAS-EXC-I-AM-DECIDING-WHICH-LANGUAGE-TO-SPEND-THE-NIGHT-IN-6"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“I am deciding which language to spend the night in”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-I-BEG-BOTSWANA-BACK-6",
+   "hide": [
+    "BIAS-EXC-I-BEG-BOTSWANA-BACK-7"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“I beg Botswana back”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-IN-MY-VERSION-4",
+   "hide": [
+    "BIAS-EXC-IN-MY-VERSION-5"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“In my version”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-IT-GOES-WITHOUT-SAYING-1",
+   "hide": [
+    "BIAS-EXC-IT-GOES-WITHOUT-SAYING-3",
+    "BIAS-EXC-IT-GOES-WITHOUT-SAYING-4"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“It goes without saying”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-LIFE-CYCLE-2",
+   "hide": [
+    "BIAS-EXC-LIFE-CYCLE-5"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“Life Cycle”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-LONG-DISTANCE-2",
+   "hide": [
+    "BIAS-EXC-LONG-DISTANCE-4"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“Long distance”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-WHAT-MY-HANDS-HAVE-LEARNED-1",
+   "hide": [
+    "BIAS-EXC-WHAT-MY-HANDS-HAVE-LEARNED-3"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“What my hands have learned”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BIAS-EXC-CONDITIONED-1",
+   "hide": [
+    "BIAS-EXC-CONDITIONED-2"
+   ],
+   "book": "Born in a Second Language",
+   "title": "“conditioned”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "BT-EXC-SEX-AFTER-BABY-2",
+   "hide": [
+    "BT-EXC-SEX-AFTER-BABY"
+   ],
+   "book": "Both True",
+   "title": "Sex after baby"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "CLAM-EXC-COIN-LAUNDRY-AT-MIDNIGHT-1",
+   "hide": [
+    "CLAM-EXC-COIN-LAUNDRY-AT-MIDNIGHT-5"
+   ],
+   "book": "Coin Laundry at Midnight",
+   "title": "COIN LAUNDRY AT MIDNIGHT"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "COTT-EXC-TO-JOSH",
+   "hide": [
+    "COTT-EXC-TO-JOSH-1"
+   ],
+   "book": "Cottonmouth",
+   "title": "TO JOSH"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-AFTER-SEAN-PATRICK-MULROY",
+   "hide": [
+    "DBAT-EXC-AFTER-SEAN-PATRICK-MULROY-2"
+   ],
+   "book": "DON’T BE AFRAID TO BE BAD",
+   "title": "After Sean Patrick Mulroy"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DBAT-EXC-EDITOR-S-NOTE-3",
+   "hide": [
+    "DBAT-EXC-EDITOR-S-NOTE"
+   ],
+   "book": "DON’T BE AFRAID TO BE BAD",
+   "title": "Editor's Note"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-CAMARO-14",
+   "hide": [
+    "DT-EXC-CAMARO-15",
+    "DT-EXC-CAMARO-21"
+   ],
+   "book": "Date & Time",
+   "title": "CAMARO"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-MY-GRANDMOTHER-S-BALLROOM-7",
+   "hide": [
+    "DT-EXC-MY-GRANDMOTHER-S-BALLROOM-10"
+   ],
+   "book": "Date & Time",
+   "title": "“My Grandmother's Ballroom”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-SUMMER-NEW-YORK-CITY-1",
+   "hide": [
+    "DT-EXC-SUMMER-NEW-YORK-CITY-5"
+   ],
+   "book": "Date & Time",
+   "title": "“SUMMER / NEW YORK CITY”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-THE-APPRECIATION-MEDITATION-6",
+   "hide": [
+    "DT-EXC-THE-APPRECIATION-MEDITATION-8"
+   ],
+   "book": "Date & Time",
+   "title": "“THE APPRECIATION MEDITATION”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-TEETH-4",
+   "hide": [
+    "DT-EXC-TEETH-14"
+   ],
+   "book": "Date & Time",
+   "title": "“Teeth”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-TEETH-5",
+   "hide": [
+    "DT-EXC-TEETH-10"
+   ],
+   "book": "Date & Time",
+   "title": "“Teeth”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DT-EXC-UNALIENABLE-1",
+   "hide": [
+    "DT-EXC-UNALIENABLE-6"
+   ],
+   "book": "Date & Time",
+   "title": "“Unalienable”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-1",
+   "hide": [
+    "DAIH-EXC-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-12"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“BLACK FIRE BALLAD (I FEEL MOST EVIL IN MY MOTHER’S GOWNS)”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-11",
+   "hide": [
+    "DAIH-EXC-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-13"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“BLACK FIRE BALLAD (I FEEL MOST EVIL IN MY MOTHER’S GOWNS)”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-3",
+   "hide": [
+    "DAIH-EXC-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-5",
+    "DAIH-EXC-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-8"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“BLACK FIRE BALLAD (I FEEL MOST EVIL IN MY MOTHER’S GOWNS)”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-DEAR-AZULA-1",
+   "hide": [
+    "DAIH-EXC-DEAR-AZULA-6",
+    "DAIH-EXC-DEAR-AZULA-8"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“DEAR AZULA”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-DEAR-AZULA-2",
+   "hide": [
+    "DAIH-EXC-DEAR-AZULA-9"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“DEAR AZULA”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-I-HAVE-A-CRUSH-ON-SHEGO-5",
+   "hide": [
+    "DAIH-EXC-I-HAVE-A-CRUSH-ON-SHEGO-9",
+    "DAIH-EXC-I-HAVE-A-CRUSH-ON-SHEGO-12"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“I HAVE A CRUSH ON SHEGO”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-I-HAVE-A-CRUSH-ON-SHEGO-7",
+   "hide": [
+    "DAIH-EXC-I-HAVE-A-CRUSH-ON-SHEGO-1",
+    "DAIH-EXC-I-HAVE-A-CRUSH-ON-SHEGO-3"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“I HAVE A CRUSH ON SHEGO”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-SELF-PORTRAIT-DANNY-PHANTOM-1",
+   "hide": [
+    "DAIH-EXC-SELF-PORTRAIT-DANNY-PHANTOM-4",
+    "DAIH-EXC-SELF-PORTRAIT-DANNY-PHANTOM-9"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“SELF PORTRAIT: DANNY PHANTOM”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-SELF-PORTRAIT-DANNY-PHANTOM-2",
+   "hide": [
+    "DAIH-EXC-SELF-PORTRAIT-DANNY-PHANTOM-5",
+    "DAIH-EXC-SELF-PORTRAIT-DANNY-PHANTOM-7"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“SELF PORTRAIT: DANNY PHANTOM”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-ZUKO-S-ODE-1",
+   "hide": [
+    "DAIH-EXC-ZUKO-S-ODE-3",
+    "DAIH-EXC-ZUKO-S-ODE-8"
+   ],
+   "book": "Dear Azula, I Have A Crush On Danny Phantom",
+   "title": "“ZUKO’S ODE”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-FIONA-CHOSE-TO-BE-AN-OGRE-1",
+   "hide": [
+    "DAIH-EXC-FIONA-CHOSE-TO-BE-AN-OGRE-2",
+    "DAIH-EXC-FIONA-CHOSE-TO-BE-AN-OGRE-11"
+   ],
+   "book": "Dear Azula, I Have A Crush on Danny Phantom",
+   "title": "“FIONA CHOSE TO BE AN OGRE”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DAIH-EXC-MY-GIRLFRIEND-TURNS-INTO-THE-MOON-5",
+   "hide": [
+    "DAIH-EXC-MY-GIRLFRIEND-TURNS-INTO-THE-MOON-3",
+    "DAIH-EXC-MY-GIRLFRIEND-TURNS-INTO-THE-MOON-6"
+   ],
+   "book": "Dear Azula, I Have A Crush on Danny Phantom",
+   "title": "“MY GIRLFRIEND TURNS INTO THE MOON”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DOMT-EXC-EXPLAINING-MY-DEPRESSION-TO-MY-MOTHER-A-CONVERSATION-4",
+   "hide": [
+    "DOMT-EXC-EXPLAINING-MY-DEPRESSION-TO-MY-MOTHER-A-CONVERSATION-11"
+   ],
+   "book": "Depression and Other Magic Tricks",
+   "title": "explaining my depression to my mother, a conversation"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DOMT-EXC-GIRL-BEHIND-YOU-1",
+   "hide": [
+    "DOMT-EXC-GIRL-BEHIND-YOU-2"
+   ],
+   "book": "Depression and Other Magic Tricks",
+   "title": "girl behind you"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DOMT-EXC-UNREQUITED-LOVE-IN-NINE-ACTS-2",
+   "hide": [
+    "DOMT-EXC-UNREQUITED-LOVE-IN-NINE-ACTS-6"
+   ],
+   "book": "Depression and Other Magic Tricks",
+   "title": "unrequited love in nine acts"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "DOMT-EXC-SEVEN-SMALL-WAYS-IN-WHICH-I-LOVED-MYSELF-THIS-WEEK-4",
+   "hide": [
+    "DOMT-EXC-SEVEN-SMALL-WAYS-IN-WHICH-I-LOVED-MYSELF-THIS-WEEK-6"
+   ],
+   "book": "Depression and Other Magic Tricks",
+   "title": "“seven small ways in which i loved myself this week”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-AFTER-CHURCH-SHE-GETS-HIGH-AGAIN-2",
+   "hide": [
+    "ETSA-EXC-AFTER-CHURCH-SHE-GETS-HIGH-AGAIN-7"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“After Church She Gets High Again”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-BLUE-RIBBON-5",
+   "hide": [
+    "ETSA-EXC-BLUE-RIBBON-6"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“BLUE RIBBON”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-CHURCH-GIRL-LEARNS-TO-PRAY-AGAIN-12",
+   "hide": [
+    "ETSA-EXC-CHURCH-GIRL-LEARNS-TO-PRAY-AGAIN-14"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“CHURCH GIRL LEARNS TO PRAY AGAIN”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-FOR-KORAH-1",
+   "hide": [
+    "ETSA-EXC-FOR-KORAH-6"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“For Korah”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-FOR-KORAH-2",
+   "hide": [
+    "ETSA-EXC-FOR-KORAH-3"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“For Korah”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-IT-IS-WRITTEN-2",
+   "hide": [
+    "ETSA-EXC-IT-IS-WRITTEN-5"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“It is Written!”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-IT-IS-WRITTEN-3",
+   "hide": [
+    "ETSA-EXC-IT-IS-WRITTEN-6"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“It is Written!”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-JONAH-WAS-TRAPPED-BEFORE-HE-MET-THE-FISH-6",
+   "hide": [
+    "ETSA-EXC-JONAH-WAS-TRAPPED-BEFORE-HE-MET-THE-FISH-8"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“Jonah Was Trapped Before He Met the Fish”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-TOUCHING-1",
+   "hide": [
+    "ETSA-EXC-TOUCHING-8"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“Touching”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ETSA-EXC-TOUCHING-7",
+   "hide": [
+    "ETSA-EXC-TOUCHING-15"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“Touching”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WEAVER-EXC-81ead5f82dbc55b2dd55707071afefc2382506464665b2c06590210b0710735c",
+   "hide": [
+    "WEAVER-EXC-20ba9c418eeed7e0668505b6c72aa35121452c05663f7f3fea9dcfa58c8cf317"
+   ],
+   "book": "From Video",
+   "title": "“Why I Will Never Learn to Play the Cello”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "GLAN-EXC-BLUE-COLLAR-3",
+   "hide": [
+    "GLAN-EXC-BLUE-COLLAR"
+   ],
+   "book": "Glandscapes",
+   "title": "Blue Collar"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "HELI-EXC-OUCH-1",
+   "hide": [
+    "HELI-EXC-OUCH-2"
+   ],
+   "book": "Helium",
+   "title": "“Ouch”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "HELI-EXC-PAGE-1",
+   "hide": [
+    "HELI-EXC-PAGE-3"
+   ],
+   "book": "Helium",
+   "title": "“Page”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IRBD-EXC-RED-SEA",
+   "hide": [
+    "IRBD-EXC-RED-SEA-2"
+   ],
+   "book": "I'd Rather Be Destroyed",
+   "title": "Red Sea"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IFA-EXC-WHEN-YOU-WALK-INTO-THE-ROOM-3",
+   "hide": [
+    "IFA-EXC-WHEN-YOU-WALK-INTO-THE-ROOM-4"
+   ],
+   "book": "I'll Fly Away",
+   "title": "When you walk into the room"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IFA-EXC-I-WANT-THE-KIND-OF-HAPPINESS-3",
+   "hide": [
+    "IFA-EXC-I-WANT-THE-KIND-OF-HAPPINESS-4"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“I want the kind of happiness”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IFA-EXC-PERHAPS-I-TOLD-YOU-I-WAS-LEAVING-2",
+   "hide": [
+    "IFA-EXC-PERHAPS-I-TOLD-YOU-I-WAS-LEAVING-3"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“Perhaps I told you I was leaving”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IFA-EXC-SEVENTEEN-6",
+   "hide": [
+    "IFA-EXC-SEVENTEEN-13"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“Seventeen”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IMFB-EXC-A-MODERN-SONNET-ON-MELTING-4",
+   "hide": [
+    "IMFB-EXC-A-MODERN-SONNET-ON-MELTING-6"
+   ],
+   "book": "If My Flowers Bloom",
+   "title": "A Modern Sonnet on Melting"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IMFB-EXC-BIBLE-2",
+   "hide": [
+    "IMFB-EXC-BIBLE-3"
+   ],
+   "book": "If My Flowers Bloom",
+   "title": "Bible"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "IMFB-EXC-WHEN-I-REALIZED-I-WAS-LONELY-5",
+   "hide": [
+    "IMFB-EXC-WHEN-I-REALIZED-I-WAS-LONELY-4"
+   ],
+   "book": "If My Flowers Bloom",
+   "title": "When I Realized I was Lonely"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "NABF-EXC-JORDAN-CONVINCED-ME-THAT-PADS-ARE-DISGUSTING-6",
+   "hide": [
+    "NABF-EXC-JORDAN-CONVINCED-ME-THAT-PADS-ARE-DISGUSTING-5"
+   ],
+   "book": "New American Best Friend",
+   "title": "Jordan Convinced Me That Pads Are Disgusting"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "NABF-EXC-ODE-TO-ELISE-IN-EIGHTH-GRADE-HEALTH-CLASS-3",
+   "hide": [
+    "NABF-EXC-ODE-TO-ELISE-IN-EIGHTH-GRADE-HEALTH-CLASS-6"
+   ],
+   "book": "New American Best Friend",
+   "title": "Ode to Elise in Eighth Grade Health Class"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "NIO-EXC-BE-THE-CAKE-YOU-WANT-TO-SEE-IN-THE-WORLD-1",
+   "hide": [
+    "NIO-EXC-BE-THE-CAKE-YOU-WANT-TO-SEE-IN-THE-WORLD-3"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "Be The Cake You Want To See In The World"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PE-EXC-WEATHERS-HERE-WISH-YOU-WERE-BEAUTIFUL-3",
+   "hide": [
+    "BPLCC-EXC-WEATHER-S-HERE-WISH-YOU-WERE-BEAUTIFUL-2"
+   ],
+   "book": "Pink Elephant",
+   "title": "WEATHER’S HERE, WISH YOU WERE BEAUTIFUL"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PE-EXC-WEATHER-S-HERE-WISH-YOU-WERE-BEAUTIFUL-2",
+   "hide": [
+    "WEAVER-VEX-984F2FFA8B903DFCF71F1FB0"
+   ],
+   "book": "Pink Elephant",
+   "title": "Weather's Here, Wish You Were Beautiful"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PBC-EXC-BEAUTY-IS-A-BURNING-CURSE-1",
+   "hide": [
+    "PBC-EXC-BEAUTY-IS-A-BURNING-CURSE-2"
+   ],
+   "book": "Poetry By Chance",
+   "title": "Beauty is a Burning Curse"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SP-EXC-MORE-THAN-LOVE-1",
+   "hide": [
+    "SP-EXC-MORE-THAN-LOVE-2"
+   ],
+   "book": "Smut Psalm",
+   "title": "More Than Love"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ST-EXC-MANMADE-SHELTER-BENEATH-RUPTURING-SKY-2",
+   "hide": [
+    "ST-EXC-MANMADE-SHELTER-BENEATH-RUPTURING-SKY-5"
+   ],
+   "book": "St. Trigger",
+   "title": "Manmade Shelter Beneath Rupturing Sky"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ST-EXC-ON-SURRENDER-9",
+   "hide": [
+    "ST-EXC-ON-SURRENDER-12"
+   ],
+   "book": "St. Trigger",
+   "title": "“On Surrender”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SRH-EXC-DEAR-TSA-AGENT-11",
+   "hide": [
+    "SRH-EXC-DEAR-TSA-AGENT-12"
+   ],
+   "book": "Staying Right Here",
+   "title": "“Dear TSA Agent”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SRH-EXC-TIME-HAS-MOVED-2",
+   "hide": [
+    "SRH-EXC-TIME-HAS-MOVED-6"
+   ],
+   "book": "Staying Right Here",
+   "title": "“Time Has Moved”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SCDM-EXC-CALL-THE-GOSPEL-BY-ITS-GIVEN-NAME-6",
+   "hide": [
+    "SCDM-EXC-CALL-THE-GOSPEL-BY-ITS-GIVEN-NAME-10"
+   ],
+   "book": "Still Cant Do My Daughters Hair",
+   "title": "“Call the Gospel by Its Given Name”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SCDM-EXC-IT-S-TUESDAY-AND-WE-DIDN-T-SEE-ANY-NEW-SHOOTINGS-OF-BLACK-PEOPLE-BY-POLICE-TODAY-1",
+   "hide": [
+    "SCDM-EXC-IT-S-TUESDAY-AND-WE-DIDN-T-SEE-ANY-NEW-SHOOTINGS-OF-BLACK-PEOPLE-BY-POLICE-TODAY-5"
+   ],
+   "book": "Still Cant Do My Daughters Hair",
+   "title": "“It's Tuesday and We Didn't See Any New Shootings of Black People by Police Today…”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SCDM-EXC-THE-BOYS-RAN-PAST-AND-THE-FLOWERS-NEVER-GREW-BACK-14",
+   "hide": [
+    "SCDM-EXC-THE-BOYS-RAN-PAST-AND-THE-FLOWERS-NEVER-GREW-BACK-15"
+   ],
+   "book": "Still Cant Do My Daughters Hair",
+   "title": "“The Boys Ran Past and the Flowers Never Grew Back”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SCDM-EXC-THE-BOYS-RAN-PAST-AND-THE-FLOWERS-NEVER-GREW-BACK-8",
+   "hide": [
+    "SCDM-EXC-THE-BOYS-RAN-PAST-AND-THE-FLOWERS-NEVER-GREW-BACK-13"
+   ],
+   "book": "Still Cant Do My Daughters Hair",
+   "title": "“The Boys Ran Past and the Flowers Never Grew Back”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SCDM-EXC-WILDLIFE-6",
+   "hide": [
+    "SCDM-EXC-WILDLIFE-8"
+   ],
+   "book": "Still Cant Do My Daughters Hair",
+   "title": "“Wildlife”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-TOUCHDOWN-JESUS-2",
+   "hide": [
+    "SWAL-EXC-TOUCHDOWN-JESUS-3"
+   ],
+   "book": "Swallowtail",
+   "title": "Touchdown Jesus"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-I-SWORE-I-WOULDN-T-DO-THIS-AGAIN-1",
+   "hide": [
+    "SWAL-EXC-I-SWORE-I-WOULDN-T-DO-THIS-AGAIN-8"
+   ],
+   "book": "Swallowtail",
+   "title": "“I Swore I Wouldn't Do This Again”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-SOMEONE-LIVES-IN-APARTMENT-FOUR-2",
+   "hide": [
+    "SWAL-EXC-SOMEONE-LIVES-IN-APARTMENT-FOUR-3"
+   ],
+   "book": "Swallowtail",
+   "title": "“Someone Lives in Apartment Four”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-THE-FISHERMAN-TAKES-THE-FISH-HOME-TELLS-HER-HE-LOVES-HER-1",
+   "hide": [
+    "SWAL-EXC-THE-FISHERMAN-TAKES-THE-FISH-HOME-TELLS-HER-HE-LOVES-HER-8"
+   ],
+   "book": "Swallowtail",
+   "title": "“The Fisherman Takes the Fish Home & Tells Her He Loves Her”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-THE-FISHERMAN-TAKES-THE-FISH-HOME-TELLS-HER-HE-LOVES-HER-3",
+   "hide": [
+    "SWAL-EXC-THE-FISHERMAN-TAKES-THE-FISH-HOME-TELLS-HER-HE-LOVES-HER-4"
+   ],
+   "book": "Swallowtail",
+   "title": "“The Fisherman Takes the Fish Home & Tells Her He Loves Her”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-TOUCHDOWN-JESUS-7",
+   "hide": [
+    "SWAL-EXC-TOUCHDOWN-JESUS-8"
+   ],
+   "book": "Swallowtail",
+   "title": "“Touchdown Jesus”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-WHAT-I-VE-LEARNED-ABOUT-TRAUMA-1",
+   "hide": [
+    "SWAL-EXC-WHAT-I-VE-LEARNED-ABOUT-TRAUMA-6"
+   ],
+   "book": "Swallowtail",
+   "title": "“What I've Learned About Trauma”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "SWAL-EXC-WHAT-I-VE-LEARNED-ABOUT-TRAUMA-3",
+   "hide": [
+    "SWAL-EXC-WHAT-I-VE-LEARNED-ABOUT-TRAUMA-2"
+   ],
+   "book": "Swallowtail",
+   "title": "“What I’ve Learned about Trauma”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TCAW-EXC-ALL-OF-THE-BLACK-BOYS-FINALLY-STOPPED-PACKING-SWITCHBLADES-6",
+   "hide": [
+    "TCAW-EXC-ALL-OF-THE-BLACK-BOYS-FINALLY-STOPPED-PACKING-SWITCHBLADES-7"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "All Of The Black Boys Finally Stopped Packing Switchblades"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TW-EXC-FISHING-THE-LITTLE-PIGEON-1",
+   "hide": [
+    "TW-EXC-FISHING-THE-LITTLE-PIGEON-5"
+   ],
+   "book": "The Willies",
+   "title": "Fishing the Little Pigeon"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TW-EXC-ADOPTION-2",
+   "hide": [
+    "TW-EXC-ADOPTION-3"
+   ],
+   "book": "The Willies",
+   "title": "“Adoption”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TW-EXC-ADOPTION-4",
+   "hide": [
+    "TW-EXC-ADOPTION-5"
+   ],
+   "book": "The Willies",
+   "title": "“Adoption”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TW-EXC-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-I-VE-DONE-THIS-WEEK-1",
+   "hide": [
+    "TW-EXC-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-I-VE-DONE-THIS-WEEK-2"
+   ],
+   "book": "The Willies",
+   "title": "“Kissing Your Shoulder Blade Is the Most Honest Thing I’ve Done This Week”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "TW-EXC-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-I-VE-DONE-THIS-WEEK-3",
+   "hide": [
+    "TW-EXC-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-I-VE-DONE-THIS-WEEK-4"
+   ],
+   "book": "The Willies",
+   "title": "“Kissing Your Shoulder Blade is the Most Honest Thing I've Done this Week”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WWAS-EXC-ECHO-OF-AN-EPILOGUE-7",
+   "hide": [
+    "WWAS-EXC-ECHO-OF-AN-EPILOGUE-8"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "\"Echo of an Epilogue\""
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WWAS-EXC-A-CASE-STUDY-IN-BLACK-GIRL-MAGIC-2",
+   "hide": [
+    "WWAS-EXC-A-CASE-STUDY-IN-BLACK-GIRL-MAGIC-13"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "A Case Study In Black Girl Magic"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WWAS-EXC-PRECIOUS-LITTLE-LIFE-6",
+   "hide": [
+    "WWAS-EXC-PRECIOUS-LITTLE-LIFE-9"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "“Precious Little Life”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-DON-T-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS-5",
+   "hide": [
+    "WILF-EXC-DON-T-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS-8"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "\"Don’t Ask Me to Pour Out My Heart When I Can See the Gaps in Your Fingers"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-IT-ISN-T-PRETTY-BUT-IT-IS-BEAUTIFUL-IT-ISN-T-FEARLESS-BUT-IT-IS-BRAVE-4",
+   "hide": [
+    "WILF-EXC-IT-ISN-T-PRETTY-BUT-IT-IS-BEAUTIFUL-IT-ISN-T-FEARLESS-BUT-IT-IS-BRAVE-7"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "\"It Isn’t Pretty, but It Is Beautiful. It Isn’t Fearless, but It Is Brave.”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-I-M-NO-LONGER-AFRAID-OF-GIVING-I-VE-SPENT-ENOUGH-TIME-IN-THE-WOODS-TO-KNOW-GROWT-1",
+   "hide": [
+    "WILF-EXC-I-M-NO-LONGER-AFRAID-OF-GIVING-I-VE-SPENT-ENOUGH-TIME-IN-THE-WOODS-TO-KNOW-GROWT-2"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "\"I’m No Longer Afraid of Giving. I’ve Spent Enough Time in the Woods to Know Growth Only Comes When You Let Things Go.”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-NOT-EVERYTHING-IN-THIS-WORLD-IS-MEANT-FOR-YOU-1",
+   "hide": [
+    "WILF-EXC-NOT-EVERYTHING-IN-THIS-WORLD-IS-MEANT-FOR-YOU-4",
+    "WILF-EXC-NOT-EVERYTHING-IN-THIS-WORLD-IS-MEANT-FOR-YOU-7"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "\"Not Everything in This World Is Meant for You.”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-THE-BRAVEST-THING-YOU-CAN-DO-IS-TELL-YOURSELF-THE-TRUTH-1",
+   "hide": [
+    "WILF-EXC-THE-BRAVEST-THING-YOU-CAN-DO-IS-TELL-YOURSELF-THE-TRUTH-4"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "The Bravest Thing You Can Do Is Tell Yourself the Truth."
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-THINGS-THAT-MAKE-ME-FEEL-ALIVE-2",
+   "hide": [
+    "WILF-EXC-THINGS-THAT-MAKE-ME-FEEL-ALIVE-3"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "Things That Make Me Feel Alive"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "WILF-EXC-YOU-SEEK-SALVATION-IN-OTHERS-PALMS-NEVER-REALIZING-WHAT-YOU-NEED-IS-NOT-IN-THEIR-2",
+   "hide": [
+    "WILF-EXC-YOU-SEEK-SALVATION-IN-OTHERS-PALMS-NEVER-REALIZING-WHAT-YOU-NEED-IS-NOT-IN-THEIR-6",
+    "WILF-EXC-YOU-SEEK-SALVATION-IN-OTHERS-PALMS-NEVER-REALIZING-WHAT-YOU-NEED-IS-NOT-IN-THEIR-8"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "You Seek Salvation in Others’ Palms, Never Realizing What You Need Is Not in Their Hands, but Your Own."
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "CN-EXC-BORN-TO-EMBODY-IT-5",
+   "hide": [
+    "CN-EXC-BORN-TO-EMBODY-IT-12"
+   ],
+   "book": "crown noble",
+   "title": "“BORN TO EMBODY IT”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "CN-EXC-CROWN-GARLAND-1",
+   "hide": [
+    "CN-EXC-CROWN-GARLAND-6"
+   ],
+   "book": "crown noble",
+   "title": "“Crown Garland”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "CN-EXC-CROWN-GARLAND-7",
+   "hide": [
+    "CN-EXC-CROWN-GARLAND-8"
+   ],
+   "book": "crown noble",
+   "title": "“Crown Garland”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "CN-EXC-ESTRELLA-1",
+   "hide": [
+    "CN-EXC-ESTRELLA-2"
+   ],
+   "book": "crown noble",
+   "title": "“Estrella”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ISST-EXC-GOD-IS-GOOD-ALL-THE-TIME-2",
+   "hide": [
+    "ISST-EXC-GOD-IS-GOOD-ALL-THE-TIME-4"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "God is Good All the time"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ISST-EXC-ODE-TO-MY-MOUTH-4",
+   "hide": [
+    "ISST-EXC-ODE-TO-MY-MOUTH-8"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "“Ode to My Mouth”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ISST-EXC-PARABLE-3",
+   "hide": [
+    "ISST-EXC-PARABLE-4"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "“Parable”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "ISST-EXC-TODAY-IS-A-DAY-OF-TINY-MASSACRES-3",
+   "hide": [
+    "ISST-EXC-TODAY-IS-A-DAY-OF-TINY-MASSACRES-4"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "“Today is a Day of Tiny Massacres”"
+  },
+  {
+   "match": "text",
+   "type": "EXC",
+   "collection": "excerpts",
+   "keep": "PELU-EXC-ORIGIN-REGIMEN-2",
+   "hide": [
+    "PELU-EXC-ORIGIN-REGIMEN-3"
+   ],
+   "book": "peluda",
+   "title": "Origin Regimen"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "CLAM-FP-AT-CASA-DIABLO-PORTLAND-S-WORLD-INFAMOUS-VEGAN-STRIP-CLUB",
+   "hide": [
+    "CLAM-FP-AT-CASA-DIABLO-PORTLAND-S-WORLD-INFAMOUS-VEGAN-STRIP-CLUB-2"
+   ],
+   "book": "Coin Laundry at Midnight",
+   "title": "AT CASA DIABLO: PORTLAND’S WORLD INFAMOUS VEGAN STRIP CLUB"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "ETSA-FP-ON-JOB",
+   "hide": [
+    "ETSA-FP-ON-JOB-3"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "On Job"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "MDCL-FP-I-CAN-T-FIND-MAGIC-IN-REMEMBERING-2",
+   "hide": [
+    "MDCL-FP-I-CAN-T-FIND-MAGIC-IN-REMEMBERING"
+   ],
+   "book": "My Dear Cult Leader",
+   "title": "i can’t find magic in remembering"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "MDCL-FP-I-CAN-T-MAKE-THIS-UP",
+   "hide": [
+    "MDCL-FP-I-CAN-T-MAKE-THIS-UP-2"
+   ],
+   "book": "My Dear Cult Leader",
+   "title": "i can’t make this up"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "MDCL-FP-IT-S-ALWAYS-THE-SAME-THESE-DAYS",
+   "hide": [
+    "MDCL-FP-IT-S-ALWAYS-THE-SAME-THESE-DAYS-2"
+   ],
+   "book": "My Dear Cult Leader",
+   "title": "it’s always the same these days"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "MDCL-FP-I-LL-WRITE-YOU-AS-MY-VILLAIN-BUT-ONCE-YOU-WERE-MY-GOD",
+   "hide": [
+    "MDCL-FP-I-LL-WRITE-YOU-AS-MY-VILLAIN-BUT-ONCE-YOU-WERE-MY-GOD-2"
+   ],
+   "book": "My Dear Cult Leader",
+   "title": "i’ll write you as my villain, but once you were my god"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "MDCL-FP-YOUR-MOTHER-S-HOUSE-IN-TENNESSEE-2",
+   "hide": [
+    "MDCL-FP-YOUR-MOTHER-S-HOUSE-IN-TENNESSEE"
+   ],
+   "book": "My Dear Cult Leader",
+   "title": "your mother’s house in tennessee"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-CALIFORNIA-1984",
+   "hide": [
+    "PE-FP-CALIFORNIA"
+   ],
+   "book": "Pink Elephant",
+   "title": "California, 1984"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-CENTRAL-PARK-MOTHER-S-DAY-2",
+   "hide": [
+    "PE-FP-CENTRAL-PARK-MOTHER-S-DAY"
+   ],
+   "book": "Pink Elephant",
+   "title": "Central Park, Mother’s Day"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-EASTER-1981",
+   "hide": [
+    "PE-FP-EASTER"
+   ],
+   "book": "Pink Elephant",
+   "title": "Easter, 1981"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-FOR-DU-A-KHALIL-2",
+   "hide": [
+    "PE-FP-FOR-DU-A-KHALIL"
+   ],
+   "book": "Pink Elephant",
+   "title": "For Du’a Khalil"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-FOR-PETER-S-SAKE-2",
+   "hide": [
+    "PE-FP-FOR-PETER-S-SAKE"
+   ],
+   "book": "Pink Elephant",
+   "title": "For Peter’s Sake"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-I-FORGET-WHO-I-SAID-IT-TO-BUT-I-REMEMBER-HOW-AFTERWARDS-THEY-LOOKED-AT-ME-AS-THO-2",
+   "hide": [
+    "PE-FP-I-FORGET-WHO-I-SAID-IT-TO-BUT-I-REMEMBER-HOW-AFTERWARDS-THEY-LOOKED-AT-ME-AS-THO"
+   ],
+   "book": "Pink Elephant",
+   "title": "I Forget Who I Said it To, But I Remember How, Afterwards, They Looked at Me as Though I Had Driven a Steak Knife Through Their Mother’s Hand"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-ON-ORDERING-PAY-PER-VIEW-PORN-AT-5-A-M",
+   "hide": [
+    "PE-FP-ON-ORDERING-PAY-PER-VIEW-PORN-AT-5-A-M-2"
+   ],
+   "book": "Pink Elephant",
+   "title": "On Ordering Pay-per-view Porn at 5 a.m."
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-WEATHER-S-HERE-WISH-YOU-WERE-BEAUTIFUL-2",
+   "hide": [
+    "PE-FP-WEATHER-S-HERE-WISH-YOU-WERE-BEAUTIFUL"
+   ],
+   "book": "Pink Elephant",
+   "title": "Weather’s Here, Wish You Were Beautiful"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "PE-FP-WORCESTER-MA-CHRISTMAS",
+   "hide": [
+    "PE-FP-WORCESTER-MA-CHRISTMAS-2003"
+   ],
+   "book": "Pink Elephant",
+   "title": "Worcester, MA Christmas 2003"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "WWAS-FP-ANATOMY-OF-A-PRAYER",
+   "hide": [
+    "WWAS-FP-ANATOMY-OF-A-PRAYER-2"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "Anatomy Of A Prayer"
+  },
+  {
+   "match": "text",
+   "type": "FP",
+   "collection": "fullPoems",
+   "keep": "AEO-FP-MIRRORS-THIS-MORNING-I-SIT-ACROSS-FROM-CAT-AND-SHE-DOESN-T-MOAN-IN-PITY-WHEN-I-T",
+   "hide": [
+    "AEO-FP-MIRRORS"
+   ],
+   "book": "an everyday occurrence",
+   "title": "Mirrors"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-AN-HONEST-QUESTION",
+   "hide": [
+    "APP-QI-A-WITNESS-CHOOSE-YOUR-OWN-ADVENTURE"
+   ],
+   "book": "A Peculiar People",
+   "title": "An Honest Question"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-BLACK-FOLK-DONT-HAVE-BIRTHDAYS",
+   "hide": [
+    "APP-QI-COMRADE-BROTHER-HAMPTON-ADDRESSES-THE-PEOPLE-V2"
+   ],
+   "book": "A Peculiar People",
+   "title": "Comrade Brother Hampton Addresses The People"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-IN-SUMMER-WE-SACRIFICE-OUR-BOYS-TO-THE-SUN",
+   "hide": [
+    "APP-QI-IMAGINED-ETYMOLOGY-29"
+   ],
+   "book": "A Peculiar People",
+   "title": "In summer we sacrifice our boys to the sun"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-JOHN-HENRY-OF-RUSTBELT-A-FOLKLORE",
+   "hide": [
+    "APP-QI-INSTEAD-OF-A-SUICIDE-NOTE-I-WROTE-THIS"
+   ],
+   "book": "A Peculiar People",
+   "title": "John Henry of Rustbelt (A Folklore)"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-NO-BLACK-BOYS-DIE-ON-MOTHERS-DAY",
+   "hide": [
+    "APP-QI-NO-BLACK-BOYS-DIE-ON-MOTHER-S-DAY"
+   ],
+   "book": "A Peculiar People",
+   "title": "NO BLACK BOYS DIE ON MOTHER’S DAY"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-NO-BLACK-BOYS-DIE-ON-MOTHERS-DAY-V3",
+   "hide": [
+    "APP-QI-NO-BLACK-BOYS-DIE-ON-MOTHER-S-DAY-V3"
+   ],
+   "book": "A Peculiar People",
+   "title": "NO BLACK BOYS DIE ON MOTHER’S DAY"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-NO-BLACK-BOYS-DIE-ON-MOTHER-S-DAY-V2",
+   "hide": [
+    "APP-QI-NO-BLACK-BOYS-DIE-ON-MOTHERS-DAY-V2"
+   ],
+   "book": "A Peculiar People",
+   "title": "No Black Boys Die on Mother’s Day"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-THE-GANGSTA-S-GHAZAL",
+   "hide": [
+    "APP-QI-THE-FIRST-TIME-A-MAN-ATTEMPTS-TO-FIGHT-HIS-FATHER-A-FLASH-FICTION"
+   ],
+   "book": "A Peculiar People",
+   "title": "The Gangsta’s Ghazal"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-WHEN-MY-INCOME-TAX-COME",
+   "hide": [
+    "APP-QI-WISHES-FOR-THE-RICH-AFTER-LUCILLE-CLIFTON-V3"
+   ],
+   "book": "A Peculiar People",
+   "title": "WISHES FOR THE RICH ‘after Lucille Clifton’"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-CANONIZATION-AFTER-JEANANN-VERLEES-BRAWLER",
+   "hide": [
+    "ASAB-QI-CARLY-RAE-JEPSEN-ANNOUNCES-HER-NEXT-ALBUM-S-RELEASE-DATE"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Carly Rae Jepsen Announces Her Next Album’s Release Date"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-CANONIZATION-AFTER-JEANANN-VERLEES-BRAWLER-V2",
+   "hide": [
+    "ASAB-QI-CARLY-RAE-JEPSEN-ANNOUNCES-HER-NEXT-ALBUM-S-RELEASE-DATE-V3"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Carly Rae Jepsen Announces Her Next Album’s Release Date"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-CANONIZATION-AFTER-JEANANN-VERLEES-BRAWLER-V4",
+   "hide": [
+    "ASAB-QI-CARLY-RAE-JEPSEN-ANNOUNCES-HER-NEXT-ALBUM-S-RELEASE-DATE-V2"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Carly Rae Jepsen Announces Her Next Album’s Release Date"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-FAIRY-TALE-V5",
+   "hide": [
+    "ASAB-QI-EVERYTHING-MY-BRAIN-KNOWS-IT-LEARNED-FROM-DRAG-V3"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Fairy Tale"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-FAIRY-TALE",
+   "hide": [
+    "ASAB-QI-GHAZAL-FOR-MY-GRANDMOTHER"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Ghazal for My Grandmother"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-GRAVITY",
+   "hide": [
+    "ASAB-QI-HOCUS-POCUS-V6"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Hocus Pocus"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-GRAVITY-V2",
+   "hide": [
+    "ASAB-QI-HOCUS-POCUS-V8"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Hocus Pocus"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-GRAVITY-V3",
+   "hide": [
+    "ASAB-QI-HOCUS-POCUS-V9"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Hocus Pocus"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-GRAVITY-V4",
+   "hide": [
+    "ASAB-QI-HOCUS-POCUS-V7"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Hocus Pocus"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-HUDSON-V2",
+   "hide": [
+    "ASAB-QI-HOCUS-POCUS-V2"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Hudson"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-HUDSON-V3",
+   "hide": [
+    "ASAB-QI-HOCUS-POCUS-V3"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Hudson"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-HUDSON",
+   "hide": [
+    "ASAB-QI-ICARUS-AFTER-BASTILLE"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Icarus after Bastille"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-IN-WHICH-MY-MOTHER-S-PRAYERS-TEACH-ME-ABOUT-JOY-V3",
+   "hide": [
+    "ASAB-QI-IN-WHICH-I-MEET-MY-FATHER-FOR-THE-FIRST-TIME-SINCE-HIS-DEATH-V4"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "In Which My Mother’s Prayers Teach Me about Joy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-IN-WHICH-MY-MOTHER-S-PRAYERS-TEACH-ME-ABOUT-JOY-V5",
+   "hide": [
+    "ASAB-QI-IN-WHICH-MY-MOTHERS-PRAYERS-TEACH-ME-ABOUT-JOY-V6"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "In Which My Mother’s Prayers Teach Me about Joy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-IN-WHICH-MY-MOTHERS-PRAYERS-TEACH-ME-ABOUT-JOY",
+   "hide": [
+    "ASAB-QI-IN-WHICH-MY-MOTHER-S-PRAYERS-TEACH-ME-ABOUT-JOY"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "In Which My Mother’s Prayers Teach Me about Joy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-IN-WHICH-MY-MOTHERS-PRAYERS-TEACH-ME-ABOUT-JOY-V2",
+   "hide": [
+    "ASAB-QI-IN-WHICH-MY-MOTHER-S-PRAYERS-TEACH-ME-ABOUT-JOY-V4"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "In Which My Mother’s Prayers Teach Me about Joy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-LAFAYETTE-STREET",
+   "hide": [
+    "ASAB-QI-LAZARUS-TAKING-MY-ANTIDEPRESSANTS-V3"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Lazarus Taking My Antidepressants"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-LOVE-SONG",
+   "hide": [
+    "ASAB-QI-LAZARUS-TAKING-MY-ANTIDEPRESSANTS-V2"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Love Song"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-ODE-TO-STREETLIGHTS-AFTER-CARLY-RAE-JEPSEN",
+   "hide": [
+    "ASAB-QI-ODE-TO-VITAMIN-D-V4"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Ode to Vitamin D"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-ODE-TO-VITAMIN-D-V5",
+   "hide": [
+    "ASAB-QI-ODE-TO-STREETLIGHTS-AFTER-CARLY-RAE-JEPSEN-V2"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Ode to Vitamin D"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-ODE-TO-VITAMIN-D",
+   "hide": [
+    "ASAB-QI-OPEN-LETTER-TO-THE-AUTHOR-V5"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Open Letter to the Author"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-RETCON",
+   "hide": [
+    "ASAB-QI-PRINCESS"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Retcon"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-RETCON-V2",
+   "hide": [
+    "ASAB-QI-PRINCESS-V2"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Retcon"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-SELF-PORTRAIT-AS-PIRANHA-PLANT-V3",
+   "hide": [
+    "ASAB-QI-SIRI-V4"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "Siri"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-THE-STRANGER-AFTER-BILLY-JOEL",
+   "hide": [
+    "ASAB-QI-THE-PERFECT-PANIC-ATTACK-NPS-2015"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "The Stranger ‘after Billy Joel’"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-IN-WHICH-MY-MOTHERS-PRAYERS-TEACH-ME-ABOUT-JOY-V4",
+   "hide": [
+    "ASAB-QI-IN-WHICH-MY-MOTHER-S-PRAYERS-TEACH-ME-ABOUT-JOY-V2"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“In Which My Mother’s Prayers Teach Me about Joy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ASAB-QI-IN-WHICH-MY-MOTHERS-PRAYERS-TEACH-ME-ABOUT-JOY-V5",
+   "hide": [
+    "ASAB-QI-IN-WHICH-MY-MOTHER-S-PRAYERS-TEACH-ME-ABOUT-JOY-V6"
+   ],
+   "book": "A Socially Acceptable Breakdown",
+   "title": "“In Which My Mother’s Prayers Teach Me about Joy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AUTO-QI-DON-T-TELL-YOUR-UBER-DRIVER-YOU-RE-GOING-TO-AN-ORGY",
+   "hide": [
+    "AUTO-QI-DONT-TELL-YOUR-UBER-DRIVER-YOURE-GOING-TO-AN-ORGY-V2"
+   ],
+   "book": "Autopsy",
+   "title": "Don’t Tell Your Uber Driver You’re Going to an Orgy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AUTO-QI-DONT-TELL-YOUR-UBER-DRIVER-YOURE-GOING-TO-AN-ORGY-V4",
+   "hide": [
+    "AUTO-QI-DON-T-TELL-YOUR-UBER-DRIVER-YOU-RE-GOING-TO-AN-ORGY-V2"
+   ],
+   "book": "Autopsy",
+   "title": "Don’t Tell Your Uber Driver You’re Going to an Orgy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-A-POEM-TO-MARCUS",
+   "hide": [
+    "BUTC-QI-AN-OPEN-LETTER-TO-RAVEN-SYMON"
+   ],
+   "book": "BUTCHER",
+   "title": "An Open Letter to Raven Symoné"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-ADVICE-FROM-MY-GRANDMOTHER",
+   "hide": [
+    "BUTC-QI-AN-OPEN-LETTER-TO-RAVEN-SYMON-V2"
+   ],
+   "book": "BUTCHER",
+   "title": "An Open Letter to Raven Symoné"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-CHOPPED",
+   "hide": [
+    "BUTC-QI-CORRECTION-V3"
+   ],
+   "book": "BUTCHER",
+   "title": "Correction"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-DEAR-KENNEKA-JENKINS",
+   "hide": [
+    "BUTC-QI-FAMILY-REUNION-V7"
+   ],
+   "book": "BUTCHER",
+   "title": "Family Reunion"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-FAMILY-REUNION-V6",
+   "hide": [
+    "BUTC-QI-DEAR-KENNEKA-JENKINS-V2"
+   ],
+   "book": "BUTCHER",
+   "title": "Family Reunion"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-INSOMNIA",
+   "hide": [
+    "BUTC-QI-NOBODY-S-BODY-IS-A-CRIME-V3"
+   ],
+   "book": "BUTCHER",
+   "title": "Nobody’s Body Is a Crime"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-NOBODYS-BODY-IS-A-CRIME",
+   "hide": [
+    "BUTC-QI-ON-TURNING-MY-NEPHEW-INTO-A-VEGAN-V3"
+   ],
+   "book": "BUTCHER",
+   "title": "On Turning My Nephew Into a Vegan"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-SANGRIA-V4",
+   "hide": [
+    "BUTC-QI-TEN-THINGS-YOU-SOUND-LIKE-WHEN-YOU-SAY-ALL-LIVES-MATTER-IN-RESPONSE-TO-BLACK-LIVES-MATTER-V5"
+   ],
+   "book": "BUTCHER",
+   "title": "Ten Things You Sound Like When You say “all lives matter” in Response to Black Lives Matter"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-THE-HOOD-BE-EATING-EVERYTHING-ALIVE",
+   "hide": [
+    "BUTC-QI-THE-MEANING-V3"
+   ],
+   "book": "BUTCHER",
+   "title": "The Meaning"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-THE-MEANING",
+   "hide": [
+    "BUTC-QI-THE-OTHER-BLACK-MAN"
+   ],
+   "book": "BUTCHER",
+   "title": "The Other Black Man"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-UNEXPECTED",
+   "hide": [
+    "BUTC-QI-WHAT-ARE-THE-CONSEQUENCES-OF-SILENCE-AFTER-MAHOGANY-L-BROWNE"
+   ],
+   "book": "BUTCHER",
+   "title": "What Are the Consequences of Silence? (after Mahogany L. Browne)"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-DEAR-KENNEKA-JENKINS-V4",
+   "hide": [
+    "BUTC-QI-CORRECTION"
+   ],
+   "book": "BUTCHER",
+   "title": "“Dear Kenneka Jenkins”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-NOBODY-S-BODY-IS-A-CRIME",
+   "hide": [
+    "BUTC-QI-NOBODYS-BODY-IS-A-CRIME-V2"
+   ],
+   "book": "BUTCHER",
+   "title": "“Nobody’s Body Is a Crime”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-NOBODYS-BODY-IS-A-CRIME-V4",
+   "hide": [
+    "BUTC-QI-NOBODY-S-BODY-IS-A-CRIME-V2"
+   ],
+   "book": "BUTCHER",
+   "title": "“Nobody’s Body Is a Crime”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-THE-ANSWER-IS-KINDNESS",
+   "hide": [
+    "BUTC-QI-TEN-THINGS-YOU-SOUND-LIKE-WHEN-YOU-SAY-ALLLIVESMATTER-IN-RESPONSE-TO-BLACKLIVESMATTER"
+   ],
+   "book": "BUTCHER",
+   "title": "“The Answer Is Kindness”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BUTC-QI-THE-ANSWER-IS-KINDNESS-V2",
+   "hide": [
+    "BUTC-QI-TEN-THINGS-YOU-SOUND-LIKE-WHEN-YOU-SAY-ALLLIVESMATTER-IN-RESPONSE-TO-BLACKLIVESMATTER-V2"
+   ],
+   "book": "BUTCHER",
+   "title": "“The Answer Is Kindness”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BLOO-QI-ITS-ALL-MENTAL",
+   "hide": [
+    "BLOO-QI-IT-S-ALL-MENTAL"
+   ],
+   "book": "BloodFresh",
+   "title": "“IT’S ALL MENTAL”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-AFTER-MYLES-MIRANDA",
+   "hide": [
+    "COTT-QI-AFTER-MYLES-MIRANDA-V2"
+   ],
+   "book": "Cottonmouth",
+   "title": "After Myles’ Miranda"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-BEFORE-THE-INTERNET",
+   "hide": [
+    "DT-QI-BEGINNING-MIDDLE-END-V5"
+   ],
+   "book": "Date & Time",
+   "title": "BEGINNING, MIDDLE & END"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-BEFORE-THE-INTERNET-V2",
+   "hide": [
+    "DT-QI-BEGINNING-MIDDLE-END-V6"
+   ],
+   "book": "Date & Time",
+   "title": "BEGINNING, MIDDLE & END"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-BURIAL",
+   "hide": [
+    "DT-QI-CAMARO-V5"
+   ],
+   "book": "Date & Time",
+   "title": "CAMARO"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-BURIAL-V2",
+   "hide": [
+    "DT-QI-CAMARO-V6"
+   ],
+   "book": "Date & Time",
+   "title": "CAMARO"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-MR-JONES-ME",
+   "hide": [
+    "DT-QI-MAYFLIES-FT-THE-WESTERLIES"
+   ],
+   "book": "Date & Time",
+   "title": "MR. JONES & ME"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-MY-GRANDMOTHERS-BALLROOM",
+   "hide": [
+    "DT-QI-MY-GRANDMOTHER-S-BALLROOM"
+   ],
+   "book": "Date & Time",
+   "title": "MY GRANDMOTHER’S BALLROOM"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-NUMBERS-MAN-V2",
+   "hide": [
+    "DT-QI-ON-STARTING-V2"
+   ],
+   "book": "Date & Time",
+   "title": "ON STARTING"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-PRICELESS",
+   "hide": [
+    "DT-QI-REFLECTIONS-ON-THE-NEW-GLASS-V2"
+   ],
+   "book": "Date & Time",
+   "title": "REFLECTIONS ON THE NEW GLASS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-SICK-DAY",
+   "hide": [
+    "DT-QI-SONG-FOR-THE-DIRT"
+   ],
+   "book": "Date & Time",
+   "title": "SONG FOR THE DIRT"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-TEETH",
+   "hide": [
+    "DT-QI-THE-APPRECIATION-MEDITATION"
+   ],
+   "book": "Date & Time",
+   "title": "THE APPRECIATION MEDITATION"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DT-QI-THE-NEW-APARTMENT",
+   "hide": [
+    "DT-QI-THE-INTERNET-SPEAKS-BACK-TO-THE-AUTHOR"
+   ],
+   "book": "Date & Time",
+   "title": "“THE NEW APARTMENT”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-DADDY",
+   "hide": [
+    "DDJ-QI-DEAD-DAD-JOKES-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "DEAD DAD JOKES"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-V2",
+   "hide": [
+    "DDJ-QI-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-V3"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "I Find a Chunk of Bone the Width of My Index Finger"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-IT-S-GOING-TO-BE-OKAY",
+   "hide": [
+    "DDJ-QI-IT-S-GOING-TO-BE-OKAY-V3"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "It's Going to Be Okay"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-ONCE-YOUVE-SEEN-IT",
+   "hide": [
+    "DDJ-QI-ONCE-YOU-VE-SEEN-IT"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "ONCE YOU’VE SEEN IT"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-ONCE-YOUVE-SEEN-IT-V2",
+   "hide": [
+    "DDJ-QI-ONCE-YOU-VE-SEEN-IT-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "ONCE YOU’VE SEEN IT"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-ONCE-YOUVE-SEEN-IT-V3",
+   "hide": [
+    "DDJ-QI-ONCE-YOU-VE-SEEN-IT-V3"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "ONCE YOU’VE SEEN IT"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-THAT-S-WHAT-YOU-SWALLOW-WHEN-YOU-LET-YOUR-GRAVES-OVERFLOW",
+   "hide": [
+    "DDJ-QI-THAT-S-WHAT-YOU-SWALLOW-WHEN-YOU-LET-YOUR-GRAVES-OVERFLOW-V3"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "That's What You Swallow When You Let Your Graves Overflow"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-THE-SCAB-TO-PEEL-BACK",
+   "hide": [
+    "DDJ-QI-THE-SCAB-TO-PEEL-BACK"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "The Scab to Peel Back"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-A-DARE",
+   "hide": [
+    "DDJ-QI-A-HAND-BECOMES"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "a hand becomes"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-FORGIVENESS",
+   "hide": [
+    "DDJ-QI-GAS-STATION-V3"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "gas station"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-GAS-STATION",
+   "hide": [
+    "DDJ-QI-GAY-LOVE-IS-THE-ONLY-THING-SAVING-ME-V4"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "gay love is the only thing saving me"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-GAS-STATION-V2",
+   "hide": [
+    "DDJ-QI-GAY-LOVE-IS-THE-ONLY-THING-SAVING-ME-V3"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "gay love is the only thing saving me"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-FORGIVENESS-V2",
+   "hide": [
+    "DDJ-QI-GAY-LOVE-IS-THE-ONLY-THING-SAVING-ME-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "gay love is the only thing saving me"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-HE-YELLS-FOR-ME-AND-I-GO-TO-HIM-V3",
+   "hide": [
+    "DDJ-QI-HIS-FOOT-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "his foot"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-I-BUY-MY-GRIEF-SECOND-HAND-AT-THE-GOODWILL-PAY-BY-THE-POUND",
+   "hide": [
+    "DDJ-QI-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "i find a chunk of bone the width of my index finger"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-I-MAKE-UP-NEW-COLORS-FOR-GRIEF-V2",
+   "hide": [
+    "DDJ-QI-I-NEVER-WANTED-TO-BELIEVE-IN-GHOSTS-V6"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "i never wanted to believe in ghosts"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-I-MAKE-UP-NEW-COLORS-FOR-GRIEF-V3",
+   "hide": [
+    "DDJ-QI-I-NEVER-WANTED-TO-BELIEVE-IN-GHOSTS-V5"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "i never wanted to believe in ghosts"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-I-MAKE-UP-NEW-COLORS-FOR-THE-GRIEF",
+   "hide": [
+    "DDJ-QI-I-NEVER-WANTED-TO-BELIEVE-IN-GHOSTS-V7"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "i never wanted to believe in ghosts"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-I-WAS-NEVER-PROMISED-JOY",
+   "hide": [
+    "DDJ-QI-I-WATCHED-HIM-DIE-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "i watched him die"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-IF-IT-WAS-A-BLESSING-IN-DISGUISE",
+   "hide": [
+    "DDJ-QI-IF-THE-CELLS-THAT-MAKE-UP-HAIR-ARE-ALREADY-DEAD"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "if the cells that make up hair are already dead"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-SOMETIMES-I-WANT-TO-HURT-PEOPLE-WHO-HAVE-HURT-ME",
+   "hide": [
+    "DDJ-QI-THAT-S-WHAT-YOU-SWALLOW-WHEN-YOU-LET-YOUR-GRAVES-OVERFLOW-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "that’s what you swallow when you let your graves overflow"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-THE-FIREPIT",
+   "hide": [
+    "DDJ-QI-THE-FIRST-BIRTHDAY-HE-IS-NOT-ALIVE-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "the first birthday he is not alive"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-THE-FIREPIT-V2",
+   "hide": [
+    "DDJ-QI-THE-FIRST-BIRTHDAY-HE-IS-NOT-ALIVE"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "the first birthday he is not alive"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-THE-MONTHS-AFTER-MY-FATHERS-DEATH-IN-10-PLAGUES",
+   "hide": [
+    "DDJ-QI-THE-QUARRY-SANDSTONE-MN"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "the quarry, sandstone, mn"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DDJ-QI-URN",
+   "hide": [
+    "DDJ-QI-WE-ARE-ON-A-ROAD-TRIP-V2"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "we are on a road trip"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WIDT-QI-URN-V2",
+   "hide": [
+    "DDJ-QI-WE-ARE-ON-A-ROAD-TRIP"
+   ],
+   "book": "Dead Dad Jokes",
+   "title": "we are on a road trip"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ETSA-QI-BLUE-RIBBON-V4",
+   "hide": [
+    "ETSA-QI-CHURCH-GIRL-ANSWERS-WHAT-IS-SADNESS-V6"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "CHURCH GIRL ANSWERS WHAT IS SADNESS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ETSA-QI-CHURCH-GIRL-ANSWERS-WHAT-IS-SADNESS-V7",
+   "hide": [
+    "ETSA-QI-BLUE-RIBBON-V6"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "CHURCH GIRL ANSWERS WHAT IS SADNESS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ETSA-QI-WASTED-GROOMING",
+   "hide": [
+    "ETSA-QI-TOUCHING-V2"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "WASTED GROOMING"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ETSA-QI-A-GOOD-SAINT-WORSHIPS-AND-SACRIFICES",
+   "hide": [
+    "ETSA-QI-2015-2016"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“A GOOD SAINT WORSHIPS AND SACRIFICES”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ETSA-QI-CHURCH-GIRL-S-FIRST-SINNER-FRIEND",
+   "hide": [
+    "ETSA-QI-CHURCH-GIRL-RAPS-TO-HERSELF-UNDER-THE-COVERS"
+   ],
+   "book": "Even the Saints Audition",
+   "title": "“CHURCH GIRL’S FIRST SINNER FRIEND”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-NAKED-ATONEMENT-V3",
+   "hide": [
+    "FGFS-QI-MY-WHITENESS-HITS-ON-ME-IN-A-BAR-V2"
+   ],
+   "book": "Fat Girl Finishing School",
+   "title": "NAKED ATONEMENT"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-PADLOCKS-DAUGHTER",
+   "hide": [
+    "FGFS-QI-PAPER-BABIES-V2"
+   ],
+   "book": "Fat Girl Finishing School",
+   "title": "PAPER BABIES"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-THERE-USED-TO-BE-A-FOTOMAT-HERE",
+   "hide": [
+    "RB-QI-THEORY-OF-THE-ORIGIN-OF-WHITENESS"
+   ],
+   "book": "Fat Girl Finishing School",
+   "title": "THERE USED TO BE A FOTOMAT HERE"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FORT-QI-BEGATS-III",
+   "hide": [
+    "FORT-QI-CERTAINLY-V3"
+   ],
+   "book": "Fortunately",
+   "title": "CERTAINLY"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FORT-QI-LANDING",
+   "hide": [
+    "FORT-QI-MATERIALS-V2"
+   ],
+   "book": "Fortunately",
+   "title": "MATERIALS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-HAPPY-MOTHERS-DAY",
+   "hide": [
+    "HGH-QI-HAPPY-MOTHER-S-DAY"
+   ],
+   "book": "Home.Girl.Hood.",
+   "title": "“Happy Mother’s Day”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-HOW-TO-PROPERLY-FLIRT-WITH-SOMEONE-YOURE-ATTRACTED-TO-AND-WANT-TO-BE-YOUR-BOO",
+   "hide": [
+    "HGH-QI-HOW-TO-PROPERLY-FLIRT-WITH-SOMEONE-YOU-RE-ATTRACTED-TO-AND-WANT-TO-BE-YOUR-BOO"
+   ],
+   "book": "Home.Girl.Hood.",
+   "title": "“How to Properly Flirt with Someone You’re Attracted to and Want to Be Your Boo”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HGH-QI-I-GOT-SOME-FRIENDS-BLACK-WHEN-ITS-CONVENIENT",
+   "hide": [
+    "HGH-QI-I-GOT-SOME-FRIENDS-BLACK-WHEN-IT-S-CONVENIENT"
+   ],
+   "book": "Home.Girl.Hood.",
+   "title": "“I got some friends Black when it’s convenient.”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HTME-QI-AT-THE-COFFEESHOP-ON-ROGERS",
+   "hide": [
+    "HTME-QI-AT-THE-END-OF-BEFORE-V2"
+   ],
+   "book": "How to Maintain Eye Contact",
+   "title": "At the End of Before"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-BELDIN",
+   "hide": [
+    "IFA-QI-VALUE-V5"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Beldin"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-BRESIL",
+   "hide": [
+    "IFA-QI-VALUE-V6"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Bresil"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-BREVIS",
+   "hide": [
+    "IFA-QI-VALUE-V7"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Brevis"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-CLICK",
+   "hide": [
+    "EMAI-QI-CHAMELEON"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Click"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-COLIBER",
+   "hide": [
+    "IFA-QI-VALUE-V9"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Coliber"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-CULI",
+   "hide": [
+    "IFA-QI-VALUE-V10"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Culi"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-DEAR-PTSD-V2",
+   "hide": [
+    "HELI-QI-CORRECTLY"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Dear PTSD"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-DEAR-PTSD",
+   "hide": [
+    "IFA-QI-DIVORCE-IS-A-STUBBORN-GREASE-FIRE"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Divorce is a stubborn grease fire"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-DRIVE",
+   "hide": [
+    "IFA-QI-DROWNING-FISH-V13"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Drowning Fish"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-DRIVE-V2",
+   "hide": [
+    "IFA-QI-DROWNING-FISH-V14"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Drowning Fish"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-DROWNING-FISH-V11",
+   "hide": [
+    "EMAI-QI-DROWNING-FISH-V4"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Drowning Fish"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-DROWNING-FISH-V12",
+   "hide": [
+    "EMAI-QI-DROWNING-FISH-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Drowning Fish"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-FELENTER",
+   "hide": [
+    "IFA-QI-VALUE-V11"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Felenter"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-GREST",
+   "hide": [
+    "IFA-QI-VALUE-V12"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Grest"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-VALUE-V13",
+   "hide": [
+    "IFA-QI-GRUSIC"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Grusic"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-HERE-I-AM-TODAY",
+   "hide": [
+    "EMAI-QI-HAVE-YOU-EVER-NOTICED"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Here I am today"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-HORIZON",
+   "hide": [
+    "IFA-QI-HOW-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "How"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-I-ONCE-FELT-SAD-ABOUT-FALLING-STARS",
+   "hide": [
+    "IFA-QI-I-ONCE-HELD-ON-TO-A-GRUDGE-V3"
+   ],
+   "book": "I'll Fly Away",
+   "title": "I once held on to a grudge"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-I-ONCE-HELD-ON-TO-A-GRUDGE-V2",
+   "hide": [
+    "EMAI-QI-I-LEARNED-WORKING-WITH-THE-NEGATIVES-CAN-MAKE-FOR-BETTER-PICTURES-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "I once held on to a grudge"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-I-SAY-BLACK-FATHERHOOD",
+   "hide": [
+    "IFA-QI-I-WANT-THE-KIND-OF-HAPPINESS-V3"
+   ],
+   "book": "I'll Fly Away",
+   "title": "I want the kind of happiness"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-I-THINK-I-M-READY-TO-SIDE-WITH-TOMMY",
+   "hide": [
+    "IFA-QI-I-WANT-THE-KIND-OF-HAPPINESS-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "I want the kind of happiness"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-I-THINK-I-M-READY-TO-SIDE-WITH-TOMMY-V2",
+   "hide": [
+    "IFA-QI-I-WANT-THE-KIND-OF-HAPPINESS-V4"
+   ],
+   "book": "I'll Fly Away",
+   "title": "I want the kind of happiness"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-INSTRUCTIONS-FOR-BLACK-PEOPLE-V2",
+   "hide": [
+    "IFA-QI-IT-IS-THE-YEAR-2036-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "It is the year 2036"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-KELVET",
+   "hide": [
+    "IFA-QI-VALUE-V14"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Kelvet"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-LEGEND-HAS-IT-V2",
+   "hide": [
+    "IFA-QI-LASALLE"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Legend has it"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-LEGEND-HAS-IT",
+   "hide": [
+    "IFA-QI-LET-S-JUST-SAY"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Let’s just say"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-MENDLE",
+   "hide": [
+    "IFA-QI-VALUE-V15"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Mendle"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-VALUE-V16",
+   "hide": [
+    "IFA-QI-MORTAPRIME"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Mortaprime"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-MOST-OF-WHAT-I-KNOW",
+   "hide": [
+    "EMAI-QI-MOST-OF-WHAT-I-KNOW"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Most of what I know"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-VALUE-V17",
+   "hide": [
+    "IFA-QI-MUTANOM"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Mutanom"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-NESCIUM",
+   "hide": [
+    "IFA-QI-VALUE-V18"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Nescium"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-NOLEXI",
+   "hide": [
+    "IFA-QI-VALUE-V19"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Nolexi"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-NOMORTICE",
+   "hide": [
+    "IFA-QI-VALUE-V20"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Nomortice"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-ODE-TO-SUMMER",
+   "hide": [
+    "IFA-QI-ODE-TO-THE-BLOCK-BUTTON-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Ode to the Block Button"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-ODE-TO-THE-BLOCK-BUTTON",
+   "hide": [
+    "EMAI-QI-ODE-TO-THE-BLOCK-BUTTON"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Ode to the Block Button"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-ODE-TO-THE-BLOCK-BUTTON-V4",
+   "hide": [
+    "EMAI-QI-ODE-TO-THE-BLOCK-BUTTON-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Ode to the block button"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-PARLEE",
+   "hide": [
+    "IFA-QI-VALUE-V22"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Parlee"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-PEACE-LILY",
+   "hide": [
+    "IFA-QI-PERHAPS-I-TOLD-YOU-I-WAS-LEAVING"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Perhaps I told you I was leaving"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-THE-POEM-WHERE-I-LIE-ABOUT-EVERYTHING-V3",
+   "hide": [
+    "EMAI-QI-THE-PHOTO"
+   ],
+   "book": "I'll Fly Away",
+   "title": "The poem where I lie about everything"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-THE-YOUTH-CHOIR-SINGS-I-BELIEVE-I-CAN-FLY-V2",
+   "hide": [
+    "IFA-QI-THERE-ARE-PEOPLE-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "There are people"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-THERE-ARE-PEOPLE",
+   "hide": [
+    "IFA-QI-THE-YOUTH-CHOIR-SINGS-I-BELIEVE-I-CAN-FLY"
+   ],
+   "book": "I'll Fly Away",
+   "title": "There are people"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-THINGS-I-STRONGLY-BELIEVE-NOT-IN-BOOK-V2",
+   "hide": [
+    "IFA-QI-THIS-IS-HOW-I-SCARE-THE-DIRT"
+   ],
+   "book": "I'll Fly Away",
+   "title": "This is how I scare the dirt"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-THIS-SONG-MAKES-ME-CRY-WANNA-HEAR-IT-MOV",
+   "hide": [
+    "IFA-QI-THROUGHOUT-MOST-OF-MY-CHILDHOOD-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Throughout most of my childhood"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-TO-THE-BLACK-DONALD-TRUMP-SUPPORTERS",
+   "hide": [
+    "IFA-QI-TO-THE-BLACK-DONALD-TRUMP-SUPPORTERS"
+   ],
+   "book": "I'll Fly Away",
+   "title": "To the Black Donald Trump Supporters"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-UNTITLED",
+   "hide": [
+    "IFA-QI-UWANI-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "Uwani"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-AND-THE-ARTICLE-SAYS",
+   "hide": [
+    "IFA-QI-AND-THE-MORNING-SHOWS-UP-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "and the morning shows up"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-AND-THE-ARTICLE-SAYS-V2",
+   "hide": [
+    "IFA-QI-AND-THE-MORNING-SHOWS-UP-V3"
+   ],
+   "book": "I'll Fly Away",
+   "title": "and the morning shows up"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-DROWNING-FISH-V3",
+   "hide": [
+    "IFA-QI-DROWNING-FISH-V10"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“Drowning Fish”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-SEVENTEEN-V7",
+   "hide": [
+    "EMAI-QI-SEVENTEEN-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“Seventeen”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-WHAT-I-KNOW-IS-THIS-V2",
+   "hide": [
+    "EMAI-QI-WHAT-I-KNOW-IS-THIS"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“What I know is this’”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-WHAT-I-KNOW-IS-THIS-V3",
+   "hide": [
+    "EMAI-QI-WHAT-I-KNOW-IS-THIS-V2"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“What I know is this’”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-WHAT-I-KNOW-IS-THIS-V4",
+   "hide": [
+    "EMAI-QI-WHAT-I-KNOW-IS-THIS-V3"
+   ],
+   "book": "I'll Fly Away",
+   "title": "“What I know is this’”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IMBC-QI-I-DIDNT-ALWAYS-SALIVATE-OVER-SKELETONS",
+   "hide": [
+    "IMBC-QI-I-DIDN-T-ALWAYS-SALIVATE-OVER-SKELETONS"
+   ],
+   "book": "If My Body Could Speak",
+   "title": "“I DIDN’T ALWAYS SALIVATE OVER SKELETONS”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IMBC-QI-WHAT-I-COULDN-T-EXPLAIN-VIA-TEXT-V2",
+   "hide": [
+    "IMBC-QI-WHAT-I-COULDNT-EXPLAIN-VIA-TEXT-V2"
+   ],
+   "book": "If My Body Could Speak",
+   "title": "“WHAT I COULDN’T EXPLAIN VIA TEXT”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IMBC-QI-WHAT-I-COULDNT-EXPLAIN-VIA-TEXT",
+   "hide": [
+    "IMBC-QI-WHAT-I-COULDN-T-EXPLAIN-VIA-TEXT"
+   ],
+   "book": "If My Body Could Speak",
+   "title": "“WHAT I COULDN’T EXPLAIN VIA TEXT”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IMBC-QI-WHAT-I-COULDNT-EXPLAIN-VIA-TEXT-V3",
+   "hide": [
+    "IMBC-QI-WHAT-I-COULDN-T-EXPLAIN-VIA-TEXT-V3"
+   ],
+   "book": "If My Body Could Speak",
+   "title": "“WHAT I COULDN’T EXPLAIN VIA TEXT”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-MY-BROTHER-WAILING-V6",
+   "hide": [
+    "KTTY-QI-MY-BROTHER-WAILING"
+   ],
+   "book": "Keep This To Yourself",
+   "title": "My Brother Wailing"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-REVERSE-OVERDOSE-III-V7",
+   "hide": [
+    "KTTY-QI-REVERSE-OVERDOSE-III"
+   ],
+   "book": "Keep This To Yourself",
+   "title": "Reverse Overdose: III"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-MY-BROTHER-WAILING-V7",
+   "hide": [
+    "KTTY-QI-MY-BROTHER-WAILING-V2"
+   ],
+   "book": "Keep This To Yourself",
+   "title": "“My Brother Wailing”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-WEEKS-AFTER-MY-BROTHER-OVERDOSES-V3",
+   "hide": [
+    "KTTY-QI-WEEKS-AFTER-MY-BROTHER-OVERDOSES-V6"
+   ],
+   "book": "Keep This To Yourself",
+   "title": "“Weeks After My Brother Overdoses”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-WHEN-MY-BROTHER-DIES-V2",
+   "hide": [
+    "KTTY-QI-WHEN-MY-BROTHER-DIES-V7"
+   ],
+   "book": "Keep This To Yourself",
+   "title": "“When My Brother Dies”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "LOTB-QI-PHOTOSHOPPING-MY-SISTERS-MUGSHOT",
+   "hide": [
+    "LOTB-QI-PHOTOSHOPPING-MY-SISTER-S-MUGSHOT"
+   ],
+   "book": "Lord of the Butterflies",
+   "title": "“PHOTOSHOPPING MY SISTER’S MUGSHOT”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-AND-IT-DONT-STOP",
+   "hide": [
+    "NCM-QI-AND-IT-DON-T-STOP"
+   ],
+   "book": "Never Catch Me",
+   "title": "“AND IT DON’T STOP”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-AND-IT-DONT-STOP-V2",
+   "hide": [
+    "NCM-QI-AND-IT-DON-T-STOP-V2"
+   ],
+   "book": "Never Catch Me",
+   "title": "“AND IT DON’T STOP”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-AND-IT-DONT-STOP-V3",
+   "hide": [
+    "NCM-QI-AND-IT-DON-T-STOP-V3"
+   ],
+   "book": "Never Catch Me",
+   "title": "“AND IT DON’T STOP”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-EARLY-2000S-FASHION-WAS-A-CONFUSING-TIME-FOR-ALL-OF-US",
+   "hide": [
+    "NCM-QI-EARLY-2000-S-FASHION-WAS-A-CONFUSING-TIME-FOR-ALL-OF-US"
+   ],
+   "book": "Never Catch Me",
+   "title": "“EARLY 2000’S FASHION WAS A CONFUSING TIME FOR ALL OF US”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-IF-IM-CAUGHT-BETWEEN-A-BADGE-AND-A-HARD-PLACE-THREE-HOURS-AFTER-THE-STREET-LIGHTS-TURN-ON",
+   "hide": [
+    "NCM-QI-IF-I-M-CAUGHT-BETWEEN-A-BADGE-AND-A-HARD-PLACE-THREE-HOURS-AFTER-THE-STREET-LIGHTS-TURN-ON"
+   ],
+   "book": "Never Catch Me",
+   "title": "“IF I’M CAUGHT BETWEEN A BADGE AND A HARD PLACE THREE HOURS AFTER THE STREET LIGHTS TURN ON”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-OK-SO-MAYBE-THE-RALLY-WONT-GET-US-FREE",
+   "hide": [
+    "NCM-QI-OK-SO-MAYBE-THE-RALLY-WON-T-GET-US-FREE"
+   ],
+   "book": "Never Catch Me",
+   "title": "“OK SO MAYBE THE RALLY WON’T GET US FREE”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-OK-SO-MAYBE-THE-RALLY-WONT-GET-US-FREE-V2",
+   "hide": [
+    "NCM-QI-OK-SO-MAYBE-THE-RALLY-WON-T-GET-US-FREE-V2"
+   ],
+   "book": "Never Catch Me",
+   "title": "“OK SO MAYBE THE RALLY WON’T GET US FREE”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-THERES-FIRES-TO-START",
+   "hide": [
+    "NCM-QI-THERE-S-FIRES-TO-START"
+   ],
+   "book": "Never Catch Me",
+   "title": "“THERE’S FIRES TO START”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-THERES-FIRES-TO-START-V2",
+   "hide": [
+    "NCM-QI-THERE-S-FIRES-TO-START-V2"
+   ],
+   "book": "Never Catch Me",
+   "title": "“THERE’S FIRES TO START”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-WE-DONT-DIE",
+   "hide": [
+    "NCM-QI-WE-DON-T-DIE"
+   ],
+   "book": "Never Catch Me",
+   "title": "“WE DON’T DIE”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-WE-DONT-DIE-V2",
+   "hide": [
+    "NCM-QI-WE-DON-T-DIE-V2"
+   ],
+   "book": "Never Catch Me",
+   "title": "“WE DON’T DIE”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-WE-DONT-DIE-V3",
+   "hide": [
+    "NCM-QI-WE-DON-T-DIE-V3"
+   ],
+   "book": "Never Catch Me",
+   "title": "“WE DON’T DIE”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-WHAT-DONT-KILL-YOU",
+   "hide": [
+    "NCM-QI-WHAT-DON-T-KILL-YOU"
+   ],
+   "book": "Never Catch Me",
+   "title": "“WHAT DON’T KILL YOU”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NCM-QI-WHAT-DONT-KILL-YOU-V2",
+   "hide": [
+    "NCM-QI-WHAT-DON-T-KILL-YOU-V2"
+   ],
+   "book": "Never Catch Me",
+   "title": "“WHAT DON’T KILL YOU”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME",
+   "hide": [
+    "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V8"
+   ],
+   "book": "New American Best Friend",
+   "title": "Alternate Universe in Which I Am Unfazed by the Men Who Do Not Love Me"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V5",
+   "hide": [
+    "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V9",
+    "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V4"
+   ],
+   "book": "New American Best Friend",
+   "title": "Alternate Universe in Which I Am Unfazed by the Men Who Do Not Love Me"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-AT-THE-OWL",
+   "hide": [
+    "NABF-QI-AT-THE-OWL-V3"
+   ],
+   "book": "New American Best Friend",
+   "title": "At The Owl"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-BACKPEDAL",
+   "hide": [
+    "NABF-QI-BACKPEDAL-V6"
+   ],
+   "book": "New American Best Friend",
+   "title": "Backpedal"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-BACKPEDAL-V2",
+   "hide": [
+    "NABF-QI-BACKPEDAL-V7"
+   ],
+   "book": "New American Best Friend",
+   "title": "Backpedal"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-BACKPEDAL-V8",
+   "hide": [
+    "NABF-QI-BACKPEDAL-V3"
+   ],
+   "book": "New American Best Friend",
+   "title": "Backpedal"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-BACKPEDAL-V9",
+   "hide": [
+    "NABF-QI-AT-THE-OWL-V2"
+   ],
+   "book": "New American Best Friend",
+   "title": "Backpedal"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-FOURTH-WEEK-OF-TWO-A-DAYS-IN-JULY-V3",
+   "hide": [
+    "NABF-QI-FOURTH-WEEK-OF-TWO-A-DAYS-IN-JULY"
+   ],
+   "book": "New American Best Friend",
+   "title": "Fourth Week of Two-A-Days in July"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-FOURTH-WEEK-OF-TWO-A-DAYS-IN-JULY-V4",
+   "hide": [
+    "NABF-QI-FOURTH-WEEK-OF-TWO-A-DAYS-IN-JULY-V2"
+   ],
+   "book": "New American Best Friend",
+   "title": "Fourth Week of Two-A-Days in July"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-JORDAN-CONVINCED-ME-THAT-PADS-ARE-DISGUSTING-V2",
+   "hide": [
+    "NABF-QI-JORDAN-CONVINCED-ME-THAT-PADS-ARE-DISGUSTING-V4"
+   ],
+   "book": "New American Best Friend",
+   "title": "Jordan Convinced Me That Pads Are Disgusting"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-LIKE-US-V5",
+   "hide": [
+    "NABF-QI-LIBERTY"
+   ],
+   "book": "New American Best Friend",
+   "title": "Like Us"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ODE-TO-ELISE-IN-EIGHTH-GRADE-HEALTH-CLASS",
+   "hide": [
+    "NABF-QI-ODE-TO-MY-BITCH-FACE-V5"
+   ],
+   "book": "New American Best Friend",
+   "title": "Ode to My Bitch Face"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ODE-TO-MY-BITCH-FACE",
+   "hide": [
+    "NABF-QI-ODE-TO-MY-BITCH-FACE-V4"
+   ],
+   "book": "New American Best Friend",
+   "title": "Ode to My Bitch Face"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ODE-TO-MY-LOVER-S-LEFT-HAND",
+   "hide": [
+    "NABF-QI-ODE-TO-MY-PERIOD-UNDERWEAR-V2"
+   ],
+   "book": "New American Best Friend",
+   "title": "Ode to My Period Underwear"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-ANTHEM-I-HAVE-SUNG-V2",
+   "hide": [
+    "NABF-QI-SUMMER-OF-2008-AT-ALTURA-PARK-V2"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Anthem I Have Sung"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-ANTHEM-I-HAVE-SUNG",
+   "hide": [
+    "NABF-QI-THE-AUTOCROSS-V3"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Autocross"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-AUTOCROSS",
+   "hide": [
+    "NABF-QI-THE-AUTOCROSS-V2"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Autocross"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-FIRST-SHAVE-V3",
+   "hide": [
+    "NABF-QI-THE-FIRST-SHAVE-V2"
+   ],
+   "book": "New American Best Friend",
+   "title": "The First Shave"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-FIRST-SHAVE",
+   "hide": [
+    "NABF-QI-THE-ONLY-THING-I-BROUGHT-FROM-AMERICA"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Only Thing I Brought From America"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-RITUAL-V2",
+   "hide": [
+    "NABF-QI-THE-RITUAL-V6"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Ritual"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-RITUAL-V3",
+   "hide": [
+    "NABF-QI-THE-RITUAL-V7"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Ritual"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-JORDAN-CONVINCED-ME-THAT-PADS-ARE-DISGUSTING",
+   "hide": [
+    "NABF-QI-JORDAN-CONVINCED-ME-THAT-PADS-ARE-DISGUSTING-V3"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Scholar"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-RITUAL-V5",
+   "hide": [
+    "NABF-QI-THE-SCHOLAR-V4"
+   ],
+   "book": "New American Best Friend",
+   "title": "The Scholar"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-SCHOLAR",
+   "hide": [
+    "NABF-QI-WHAT-SEX-BECOMES"
+   ],
+   "book": "New American Best Friend",
+   "title": "What Sex Becomes"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V2",
+   "hide": [
+    "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V6"
+   ],
+   "book": "New American Best Friend",
+   "title": "“Alternate Universe in Which I Am Unfazed by the Men Who Do Not Love Me”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V3",
+   "hide": [
+    "NABF-QI-ALTERNATE-UNIVERSE-IN-WHICH-I-AM-UNFAZED-BY-THE-MEN-WHO-DO-NOT-LOVE-ME-V7"
+   ],
+   "book": "New American Best Friend",
+   "title": "“Alternate Universe in Which I Am Unfazed by the Men Who Do Not Love Me”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-LIKE-US-V3",
+   "hide": [
+    "NABF-QI-LIKE-US-V4"
+   ],
+   "book": "New American Best Friend",
+   "title": "“Like Us”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ODE-TO-MY-PERIOD-UNDERWEAR",
+   "hide": [
+    "NABF-QI-ODE-TO-MY-PERIOD-UNDERWEAR-V3"
+   ],
+   "book": "New American Best Friend",
+   "title": "“Ode to My Period Underwear”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ODE-TO-MY-BITCH-FACE-V2",
+   "hide": [
+    "NABF-QI-ODE-TO-MY-BITCH-FACE-V6"
+   ],
+   "book": "New American Best Friend",
+   "title": "“Ode to my Bitch Face”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-ODE-TO-MY-BITCH-FACE-V3",
+   "hide": [
+    "NABF-QI-ODE-TO-MY-BITCH-FACE-V7"
+   ],
+   "book": "New American Best Friend",
+   "title": "“Ode to my Bitch Face”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-THE-SCHOLAR-V2",
+   "hide": [
+    "NABF-QI-THE-SCHOLAR-V3"
+   ],
+   "book": "New American Best Friend",
+   "title": "“The Scholar”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-10-HONEST-THOUGHTS-ON-BEING-LOVED-BY-A-SKINNY-BOY",
+   "hide": [
+    "NIO-QI-A-GREEN-BOOK-FOR-MY-NIECE-V4"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "A Green Book for My Niece"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-FAT-JOKE-V4",
+   "hide": [
+    "RB-QI-EXILIUM-ANXIETATEM-A-COUNTER-CURSE-FOR-WITCHES-WITH-UNSETTLED-SPIRITS-RIDING-THEIR-SHOULDERS-V2"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "Fat Joke"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-GLORY-IN-TWO-PARTS",
+   "hide": [
+    "NIO-QI-GLORY-IN-TWO-PARTS-V4"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "Glory in Two Parts"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-GRAVE-ROBBER",
+   "hide": [
+    "NIO-QI-GRIEF-V3"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "Grief"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-INTERSECTIONAL-FEMINISM-AKA-ACTUAL-FUCKING-FEMINISM-PLAYS-THE-DOZENS-WITH-WHITE-FEMINISM",
+   "hide": [
+    "NIO-QI-LETTER-TO-MY-CAT-EXPLORING-MY-IMPENDING-SPINSTERHOOD-V4"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "Letter to My Cat Exploring My Impending Spinsterhood"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-THE-FAT-JOKE",
+   "hide": [
+    "NIO-QI-THE-LEAVING-V3"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "The Leaving"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-THE-MOTHER-RIDDLE",
+   "hide": [
+    "NIO-QI-THE-OPPOSITE-OF-UP-V7"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "The Opposite of Up"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-BELLY-KISSES",
+   "hide": [
+    "NIO-QI-BELLY-KISSES-V3"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "“Belly Kisses”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-BELLY-KISSES-V2",
+   "hide": [
+    "NIO-QI-BELLY-KISSES-V4"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "“Belly Kisses”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-GRIEF",
+   "hide": [
+    "NIO-QI-GRIEF-V2"
+   ],
+   "book": "Nothing Is Okay",
+   "title": "“Grief”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V9"
+   ],
+   "book": "Our Numbered Days",
+   "title": "Here and Away"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-LITTLE-POEMS-V2",
+   "hide": [
+    "OND-QI-LITTLE-POEMS-V4"
+   ],
+   "book": "Our Numbered Days",
+   "title": "Little Poems"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-MEMORIAL-DAY",
+   "hide": [
+    "TFLE-QI-MEMORIAL-DAY"
+   ],
+   "book": "Our Numbered Days",
+   "title": "Memorial Day"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AT-QI-NOT-AVOIDANT-JUST-TIRED",
+   "hide": [
+    "OND-QI-NOT-DEAD-V2"
+   ],
+   "book": "Our Numbered Days",
+   "title": "Not Dead"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-NOT-DEAD",
+   "hide": [
+    "OND-QI-NOT-DEAD-V3"
+   ],
+   "book": "Our Numbered Days",
+   "title": "Not Dead"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-SNOW-THEORY",
+   "hide": [
+    "OND-QI-SNOW-THEORY-V2"
+   ],
+   "book": "Our Numbered Days",
+   "title": "Snow Theory"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-BALLAD-OF-THE-BRUISED-LUNG",
+   "hide": [
+    "OND-QI-BALLAD-OF-THE-BRUISED-LUNG-V2"
+   ],
+   "book": "Our Numbered Days",
+   "title": "“Ballad of the Bruised Lung”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PCOB-QI-HEAP-V9",
+   "hide": [
+    "PCOB-QI-HEAP-V10"
+   ],
+   "book": "Please Come Off-Book",
+   "title": "/ HEAP"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PCOB-QI-HEAP-V5",
+   "hide": [
+    "PCOB-QI-HEAP-V6"
+   ],
+   "book": "Please Come Off-Book",
+   "title": "“/ HEAP”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PCOB-QI-I-AM-SURE-V3",
+   "hide": [
+    "PCOB-QI-I-AM-SURE-V4"
+   ],
+   "book": "Please Come Off-Book",
+   "title": "“I AM SURE”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PCOB-QI-I-GO-TO-SEE-A-PLAY-ABOUT-COMPETITIVE-AIR-GUITAR-AND-WIND-UP-FEELING-SEASICK-V4",
+   "hide": [
+    "PCOB-QI-I-GO-TO-SEE-A-PLAY-ABOUT-COMPETITIVE-AIR-GUITAR-AND-WIND-UP-FEELING-SEASICK-V5"
+   ],
+   "book": "Please Come Off-Book",
+   "title": "“I GO TO SEE A PLAY ABOUT COMPETITIVE AIR GUITAR AND WIND UP FEELING SEASICK”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PCOB-QI-LETS-PLAY-HOUSE",
+   "hide": [
+    "PCOB-QI-LET-S-PLAY-HOUSE"
+   ],
+   "book": "Please Come Off-Book",
+   "title": "“LET’S PLAY HOUSE”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PCOB-QI-OEDIPUSSY",
+   "hide": [
+    "PCOB-QI-OEDIPUSSY-V2"
+   ],
+   "book": "Please Come Off-Book",
+   "title": "“OEDIPUSSY”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PCOB-QI-PEOPLE-YOU-MAY-KNOW-V2",
+   "hide": [
+    "PCOB-QI-PEOPLE-YOU-MAY-KNOW-V3"
+   ],
+   "book": "Please Come Off-Book",
+   "title": "“PEOPLE YOU MAY KNOW”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-EXECUTIVE-FUNCTIONING",
+   "hide": [
+    "RB-QI-EXILIUM-ANXIETATEM-A-COUNTER-CURSE-FOR-WITCHES-WITH-UNSETTLED-SPIRITS-RIDING-THEIR-SHOULDERS-V3"
+   ],
+   "book": "Revenge Body",
+   "title": "EXILIUM ANXIETATEM: A COUNTER CURSE FOR WITCHES WITH UNSETTLED SPIRITS RIDING THEIR SHOULDERS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-EXCUSES-V2",
+   "hide": [
+    "FGFS-QI-DRY-CAKE-WISHES-AND-TAP-WATER-DREAMS-NPS-2015-V3"
+   ],
+   "book": "Revenge Body",
+   "title": "Excuses"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-EXCUSES",
+   "hide": [
+    "RB-QI-EXECUTIVE-FUNCTIONING-V5"
+   ],
+   "book": "Revenge Body",
+   "title": "Executive Functioning"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-FAT-JOKE-V3",
+   "hide": [
+    "RB-QI-FEMME-FATALE-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "Femme Fatale"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-FEMME-FATALE",
+   "hide": [
+    "NIO-QI-FAT-JOKE-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "Femme Fatale"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-FLOAT",
+   "hide": [
+    "FGFS-QI-FEMME-VISIBILITY"
+   ],
+   "book": "Revenge Body",
+   "title": "Float"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-FOR-NICHOLAS-WHO-IS-SO-CONCERNED",
+   "hide": [
+    "RB-QI-GHOST-ME-I-LL-WRITE-YOUR-EULOGY-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "Ghost Me, I’ll Write Your Eulogy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-FORM-LETTER-TO-MY-EXES-TO-PREPARE-THEM-FOR-AN-ONCOMING-PLAGUE-OF-GIRLS-WHO-WERE-JUST-SO-SURE",
+   "hide": [
+    "RB-QI-GHOST-ME-I-LL-WRITE-YOUR-EULOGY"
+   ],
+   "book": "Revenge Body",
+   "title": "Ghost Me, I’ll Write Your Eulogy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-MISGUIDED-LITTLE-UNFORGIVABLE-HIERARCHIES",
+   "hide": [
+    "FGFS-QI-MARY-THE-ELEPHANT-WOWPS-2014"
+   ],
+   "book": "Revenge Body",
+   "title": "Misguided Little Unforgivable Hierarchies"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-NAKED-ATONEMENT",
+   "hide": [
+    "RB-QI-NEW-MOON-WHO-THIS"
+   ],
+   "book": "Revenge Body",
+   "title": "New Moon, Who This?"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-NOTES-ON-DEPRESSION",
+   "hide": [
+    "RB-QI-ODE-TO-THE-INVISIBLE-GIRL-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "Ode to the Invisible Girl"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-PEACHES",
+   "hide": [
+    "RB-QI-POEM-FOR-SUSAN-BOOMER-JENKINS-FROM-THE-AUSTRALIAN-TV-SHOW-WENTWORTH"
+   ],
+   "book": "Revenge Body",
+   "title": "POEM FOR SUSAN ‘BOOMER’ JENKINS From the Australian TV Show Wentworth"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-POEM-FOR-SUSAN-BOOMER-JENKINS",
+   "hide": [
+    "RB-QI-PRAISE-TO-THE-LONGEST-NIGHT-OF-THE-YEAR-V4"
+   ],
+   "book": "Revenge Body",
+   "title": "PRAISE TO THE LONGEST NIGHT OF THE YEAR"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-POEM-FOR-SUSAN-BOOMER-JENKINS-V2",
+   "hide": [
+    "RB-QI-PRAISE-TO-THE-LONGEST-NIGHT-OF-THE-YEAR-V5"
+   ],
+   "book": "Revenge Body",
+   "title": "PRAISE TO THE LONGEST NIGHT OF THE YEAR"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-PROZAC-30MG",
+   "hide": [
+    "FGFS-QI-PROZAC-30MG"
+   ],
+   "book": "Revenge Body",
+   "title": "Prozac 30mg"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-RED-HERRING",
+   "hide": [
+    "FGFS-QI-QUESTIONS-FOR-YOKO-ONO-WHEN-MY-LOVE-DECIDES-WE-NEED-A-BREAK-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "Red Herring"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-REVENGE-BODY",
+   "hide": [
+    "RB-QI-SAFETY-SPELL-FOR-SEA-MONSTERS"
+   ],
+   "book": "Revenge Body",
+   "title": "SAFETY SPELL FOR SEA MONSTERS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-REVENGE-BODY-V2",
+   "hide": [
+    "RB-QI-SAFETY-SPELL-FOR-SEA-MONSTERS-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "SAFETY SPELL FOR SEA MONSTERS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-REVENGE-BODY-V3",
+   "hide": [
+    "RB-QI-SAFETY-SPELL-FOR-SEA-MONSTERS-V3"
+   ],
+   "book": "Revenge Body",
+   "title": "SAFETY SPELL FOR SEA MONSTERS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-THE-LEAVING-V2",
+   "hide": [
+    "RB-QI-THE-MOTHER-RIDDLE-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "THE MOTHER RIDDLE"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-THE-MOTHER-RIDDLE",
+   "hide": [
+    "NIO-QI-THE-LEAVING"
+   ],
+   "book": "Revenge Body",
+   "title": "THE MOTHER RIDDLE"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-THE-USUAL",
+   "hide": [
+    "RB-QI-THE-WAY-BACK-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "The Way Back"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-THINNER",
+   "hide": [
+    "RB-QI-THIRTY-SIX-V4"
+   ],
+   "book": "Revenge Body",
+   "title": "Thirty-Six"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-WANT-NOT",
+   "hide": [
+    "FGFS-QI-WAND-10-2-3-UNKNOWN-DRIFTWOOD-WITH-A-MERMAID-HAIR-CORE"
+   ],
+   "book": "Revenge Body",
+   "title": "Want Not"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-WHEN-THE-FAT-GIRL-STAYS-FAT",
+   "hide": [
+    "FGFS-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "When the Fat Girl Stays Fat"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V3",
+   "hide": [
+    "FGFS-QI-WHEN-THE-FAT-GIRL-STAYS-FAT"
+   ],
+   "book": "Revenge Body",
+   "title": "When the Fat Girl Stays Fat"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V3",
+   "hide": [
+    "RB-QI-WHEN-THE-FAT-GIRL-STAYS-FAT-V2"
+   ],
+   "book": "Revenge Body",
+   "title": "“When the Fat Girl Stays Fat”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "APP-QI-WISHES-FOR-THE-RICH-AFTER-LUCILLE-CLIFTON",
+   "hide": [
+    "SW-QI-SADNESS-WORKSHOP-V7"
+   ],
+   "book": "Sadness Workshop",
+   "title": "Against Desire"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-2-A-M-THE-EVE-OF-NEW-YEAR-S-EVE-V2",
+   "hide": [
+    "SS-QI-2-A-M-THE-EVE-OF-NEW-YEARS-EVE-V2"
+   ],
+   "book": "So, Stranger",
+   "title": "2 A.M., the Eve of New Year’s Eve"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-2-A-M-THE-EVE-OF-NEW-YEARS-EVE",
+   "hide": [
+    "SS-QI-2-A-M-THE-EVE-OF-NEW-YEAR-S-EVE"
+   ],
+   "book": "So, Stranger",
+   "title": "2 A.M., the Eve of New Year’s Eve"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-ARS-POETICA-IV-STILL-LIFE-AS-LOVER-UNARMED-V3",
+   "hide": [
+    "POMB-QI-ARS-POETICA-IV-STILL-LIFE-AS-LOVER-UNARMED"
+   ],
+   "book": "So, Stranger",
+   "title": "Ars Poetica IV: Still Life as Lover Unarmed"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-ARS-POETICA-VI-I-PROMISE-I-HAVE-BETTER-THINGS-TO-SAY-THAN-THIS-FT-STEFAN-HOPWOOD",
+   "hide": [
+    "SS-QI-BEFORE-V4"
+   ],
+   "book": "So, Stranger",
+   "title": "Before"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-ARS-POETICA-VI-I-PROMISE-I-HAVE-BETTER-THINGS-TO-SAY-THAN-THIS-FOR-NATALIE",
+   "hide": [
+    "SS-QI-BEFORE-V3"
+   ],
+   "book": "So, Stranger",
+   "title": "Before"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-CALL-ME-BEFORE-YOU-LEAVE-AGAIN",
+   "hide": [
+    "SS-QI-DEAR-MONSOON-V6"
+   ],
+   "book": "So, Stranger",
+   "title": "Dear Monsoon"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-EVENT-HORIZON",
+   "hide": [
+    "SS-QI-GHOST-FIELD-1999-V3"
+   ],
+   "book": "So, Stranger",
+   "title": "Ghost Field, 1999"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-HIGH-SPECIFIC-HEAT",
+   "hide": [
+    "SS-QI-I-FOUND-A-NEW-WORLD-ACROSS-THE-SEA-V2"
+   ],
+   "book": "So, Stranger",
+   "title": "I Found a New World Across the Sea"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-HIGH-SPECIFIC-HEAT-V2",
+   "hide": [
+    "SS-QI-I-FOUND-A-NEW-WORLD-ACROSS-THE-SEA-V3"
+   ],
+   "book": "So, Stranger",
+   "title": "I Found a New World Across the Sea"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-IN-A-DREAM-YOU-SAW-A-WAY-TO-SURVIVE-AFTER-JENNY-HOLZER",
+   "hide": [
+    "SS-QI-IN-YOUR-ABSENCE-V2"
+   ],
+   "book": "So, Stranger",
+   "title": "In Your Absence"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-MONOTHEIST-V2",
+   "hide": [
+    "SS-QI-NO-ACCIDENT"
+   ],
+   "book": "So, Stranger",
+   "title": "No Accident"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-NEW-YORK-CITY-PROBABLY-HAS-AN-ANXIETY-DISORDER",
+   "hide": [
+    "SS-QI-NO-ACCIDENT-V2"
+   ],
+   "book": "So, Stranger",
+   "title": "No Accident"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-NOTES-ON-ARRIVAL",
+   "hide": [
+    "SS-QI-OCD-LITANY-V4"
+   ],
+   "book": "So, Stranger",
+   "title": "OCD Litany"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-RELAPSE-V3",
+   "hide": [
+    "POMB-QI-RELAPSE"
+   ],
+   "book": "So, Stranger",
+   "title": "Relapse"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-SEVENTEEN-FOR-GAI",
+   "hide": [
+    "SS-QI-SHIP-V3"
+   ],
+   "book": "So, Stranger",
+   "title": "Ship"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-SEVENTY-TWO-HOURS",
+   "hide": [
+    "SS-QI-SHIP-V4"
+   ],
+   "book": "So, Stranger",
+   "title": "Ship"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-DEAR-MONSOON-V8",
+   "hide": [
+    "POMB-QI-SO-STRANGER"
+   ],
+   "book": "So, Stranger",
+   "title": "So, Stranger"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-SO-STRANGER-V2",
+   "hide": [
+    "SS-QI-DEAR-MONSOON-V7"
+   ],
+   "book": "So, Stranger",
+   "title": "So, Stranger"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-TAME",
+   "hide": [
+    "SS-QI-THAT-SUMMER-I-WROTE-THE-SAME-POEM-OVER-OVER-V4"
+   ],
+   "book": "So, Stranger",
+   "title": "That Summer I Wrote the Same Poem Over & Over"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "POMB-QI-WHERE-ARE-YOU-REALLY-FROM",
+   "hide": [
+    "SS-QI-TEN-WEEK-CONFESSIONAL-V3"
+   ],
+   "book": "So, Stranger",
+   "title": "जनम् भमू ि (Ten-Week Confessional)"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-SO-STRANGER-V3",
+   "hide": [
+    "SS-QI-DEAR-MONSOON-V3"
+   ],
+   "book": "So, Stranger",
+   "title": "“So, Stranger”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SS-QI-WAR-STORY-WITH-MY-FATHER-V2",
+   "hide": [
+    "POMB-QI-WAR-STORY-WITH-MY-FATHER"
+   ],
+   "book": "So, Stranger",
+   "title": "“War Story with My Father”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SCDM-QI-AURIBUS-TENEO-LUPUM",
+   "hide": [
+    "SCDM-QI-AURIBUS-TENEO-LUPUM-V2"
+   ],
+   "book": "Still Cant Do My Daughters Hair",
+   "title": "Auribus Teneo Lupum"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V28",
+   "hide": [
+    "SWAL-QI-A-COWORKER-ASKS-ME-IF-I-AM-SAD-STILL"
+   ],
+   "book": "Swallowtail",
+   "title": "A Coworker Asks Me If I Am Sad, Still"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V44",
+   "hide": [
+    "SWAL-QI-A-COWORKER-ASKS-ME-IF-I-AM-SAD-STILL-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "A Coworker Asks Me If I Am Sad, Still"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V13",
+   "hide": [
+    "SWAL-QI-ANXIETY-A-GHOST-STORY-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "Anxiety: A Ghost Story"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V56",
+   "hide": [
+    "SWAL-QI-ANXIETY-A-GHOST-STORY-V3"
+   ],
+   "book": "Swallowtail",
+   "title": "Anxiety: A Ghost Story"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V46",
+   "hide": [
+    "SWAL-QI-CONSIDER-THIS-YOUR-ONLY-WARNING-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "Consider This Your Only Warning"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V54",
+   "hide": [
+    "SWAL-QI-CONVERSATIONS-ABOUT-TOP-CHEF-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "Conversations about Top Chef"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V31",
+   "hide": [
+    "SWAL-QI-FANTASTIC-BREASTS-AND-WHERE-TO-FIND-THEM-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "Fantastic Breasts and Where to Find Them"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V39",
+   "hide": [
+    "SWAL-QI-FANTASTIC-BREASTS-AND-WHERE-TO-FIND-THEM-V3"
+   ],
+   "book": "Swallowtail",
+   "title": "Fantastic Breasts and Where to Find Them"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V48",
+   "hide": [
+    "SWAL-QI-FANTASTIC-BREASTS-AND-WHERE-TO-FIND-THEM-V4"
+   ],
+   "book": "Swallowtail",
+   "title": "Fantastic Breasts and Where to Find Them"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V61",
+   "hide": [
+    "SWAL-QI-HEY-JEFF-PROBST-I-WANNA-BE-ON-YOUR-SHOW-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "Hey, Jeff Probst! I Wanna Be on Your Show"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-I-GUESS-I-LL-TELL-IT-LIKE-THIS",
+   "hide": [
+    "SWAL-QI-I-GUESS-ILL-TELL-IT-LIKE-THIS"
+   ],
+   "book": "Swallowtail",
+   "title": "I Guess I’ll Tell It Like This"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V10",
+   "hide": [
+    "SWAL-QI-I-GUESS-ILL-TELL-IT-LIKE-THIS-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "I Guess I’ll Tell It Like This"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V14",
+   "hide": [
+    "SWAL-QI-I-GUESS-ILL-TELL-IT-LIKE-THIS-V3"
+   ],
+   "book": "Swallowtail",
+   "title": "I Guess I’ll Tell It Like This"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V50",
+   "hide": [
+    "SWAL-QI-I-GUESS-ILL-TELL-IT-LIKE-THIS-V4"
+   ],
+   "book": "Swallowtail",
+   "title": "I Guess I’ll Tell It Like This"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V51",
+   "hide": [
+    "SWAL-QI-I-GUESS-ILL-TELL-IT-LIKE-THIS-V5"
+   ],
+   "book": "Swallowtail",
+   "title": "I Guess I’ll Tell It Like This"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V58",
+   "hide": [
+    "SWAL-QI-I-SWORE-I-WOULDNT-DO-THIS-AGAIN-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "I Swore I Wouldn’t Do This Again"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V24",
+   "hide": [
+    "SWAL-QI-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "In Which I Do Not Fear Harvey Dent"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V25",
+   "hide": [
+    "SWAL-QI-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT-V4"
+   ],
+   "book": "Swallowtail",
+   "title": "In Which I Do Not Fear Harvey Dent"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V47",
+   "hide": [
+    "SWAL-QI-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT-V5"
+   ],
+   "book": "Swallowtail",
+   "title": "In Which I Do Not Fear Harvey Dent"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V5",
+   "hide": [
+    "SWAL-QI-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT"
+   ],
+   "book": "Swallowtail",
+   "title": "In Which I Do Not Fear Harvey Dent"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V52",
+   "hide": [
+    "SWAL-QI-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT-V6"
+   ],
+   "book": "Swallowtail",
+   "title": "In Which I Do Not Fear Harvey Dent"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V53",
+   "hide": [
+    "SWAL-QI-IT-HAS-BEEN-TOO-LONG-SINCE-ANYONE-HAS-SEEN-ME-NAKED-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "It Has Been Too Long Since Anyone Has Seen Me Naked"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-JANUARY-V5",
+   "hide": [
+    "SWAL-QI-JANUARY"
+   ],
+   "book": "Swallowtail",
+   "title": "January"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-JANUARY-V6",
+   "hide": [
+    "SWAL-QI-JANUARY-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "January"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V38",
+   "hide": [
+    "SWAL-QI-JANUARY-V3"
+   ],
+   "book": "Swallowtail",
+   "title": "January"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V22",
+   "hide": [
+    "SWAL-QI-ON-KISSING-THE-NEXT-BOY"
+   ],
+   "book": "Swallowtail",
+   "title": "On Kissing the Next Boy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V6",
+   "hide": [
+    "SWAL-QI-SOMEONE-LIVES-IN-APARTMENT-FOUR"
+   ],
+   "book": "Swallowtail",
+   "title": "Someone Lives in Apartment Four"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V20",
+   "hide": [
+    "SWAL-QI-THE-FISHERMAN-TAKES-THE-FISH-HOME-TELLS-HER-HE-LOVES-HER"
+   ],
+   "book": "Swallowtail",
+   "title": "The Fisherman Takes the Fish Home & Tells Her He Loves Her"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V27",
+   "hide": [
+    "SWAL-QI-THE-FISHERMAN-TAKES-THE-FISH-HOME-TELLS-HER-HE-LOVES-HER-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "The Fisherman Takes the Fish Home & Tells Her He Loves Her"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V60",
+   "hide": [
+    "SWAL-QI-TO-THE-GUY-IN-THE-BACK-OF-THE-ROOM-COMPLAINING-ABOUT-READING-ANOTHER-RAPE-POEM-V4"
+   ],
+   "book": "Swallowtail",
+   "title": "To the Guy in the Back of the Room Complaining about Reading Another Rape Poem"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V57",
+   "hide": [
+    "SWAL-QI-WHAT-IVE-LEARNED-ABOUT-TRAUMA-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "What I’ve Learned about Trauma"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-WHAT-I-VE-LEARNED-ABOUT-TRAUMA",
+   "hide": [
+    "SWAL-QI-WHAT-IVE-LEARNED-ABOUT-TRAUMA"
+   ],
+   "book": "Swallowtail",
+   "title": "What I’ve Learned about Trauma"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V29",
+   "hide": [
+    "SWAL-QI-WHEN-I-SAY-I-DONT-TRUST-MYSELF-AROUND-YOU-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "When I Say, ‘I Don’t Trust Myself around You’"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V55",
+   "hide": [
+    "SWAL-QI-WHEN-THE-CRAZY-CAME-BACK"
+   ],
+   "book": "Swallowtail",
+   "title": "When The Crazy Came Back"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-ARIEL-IS-NOT-THE-FIRST-URSULAS-MADE-AN-OFFER-TO",
+   "hide": [
+    "SWAL-QI-ARIEL-IS-NOT-THE-FIRST-URSULA-S-MADE-AN-OFFER-TO"
+   ],
+   "book": "Swallowtail",
+   "title": "“(Ariel Is Not The First Ursula’s Made An Offer To.)”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-ANXIETY-A-GHOST-STORY",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V9"
+   ],
+   "book": "Swallowtail",
+   "title": "“Anxiety: A Ghost Story”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-COLFAX",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V40"
+   ],
+   "book": "Swallowtail",
+   "title": "“Colfax”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-CONSIDER-THIS-YOUR-ONLY-WARNING",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V41"
+   ],
+   "book": "Swallowtail",
+   "title": "“Consider This Your Only Warning”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-CONVERSATIONS-ABOUT-TOP-CHEF",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V17"
+   ],
+   "book": "Swallowtail",
+   "title": "“Conversations about Top Chef”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-FANTASTIC-BREASTS-AND-WHERE-TO-FIND-THEM",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V11"
+   ],
+   "book": "Swallowtail",
+   "title": "“Fantastic Breasts and Where to Find Them”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-HE-HAS-ANOTHER-WOMANS-NAME-TATTOOED-ON-THE-INSIDE-OF-HIS-LEFT-WRIST",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V7"
+   ],
+   "book": "Swallowtail",
+   "title": "“He Has Another Woman’s Name Tattooed On The Inside of His Left Wrist”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-HEY-JEFF-PROBST-I-WANNA-BE-ON-YOUR-SHOW",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V8"
+   ],
+   "book": "Swallowtail",
+   "title": "“Hey, Jeff Probst! I Wanna Be on Your Show”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-I-AM-NOT-CLINICALLY-CRAZY-ANYMORE",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V23"
+   ],
+   "book": "Swallowtail",
+   "title": "“I Am Not Clinically Crazy Anymore”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-I-DO",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V63"
+   ],
+   "book": "Swallowtail",
+   "title": "“I Do”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-I-SWORE-I-WOULDNT-DO-THIS-AGAIN",
+   "hide": [
+    "SWAL-QI-I-SWORE-I-WOULDN-T-DO-THIS-AGAIN"
+   ],
+   "book": "Swallowtail",
+   "title": "“I Swore I Wouldn’t Do This Again”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT-V3",
+   "hide": [
+    "SWAL-QI-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT-V7"
+   ],
+   "book": "Swallowtail",
+   "title": "“In Which I Do Not Fear Harvey Dent”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-JANUARY-V4",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V42"
+   ],
+   "book": "Swallowtail",
+   "title": "“January”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-MONDEGREEN",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V3"
+   ],
+   "book": "Swallowtail",
+   "title": "“Mondegreen”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-MONDEGREEN-V2",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V16"
+   ],
+   "book": "Swallowtail",
+   "title": "“Mondegreen”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-MY-THERAPIST-ASKS-ME-TO-DESCRIBE-YOU",
+   "hide": [
+    "SWAL-QI-MY-THERAPIST-ASKS-ME-TO-DESCRIBE-YOU-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "“My Therapist Asks Me to Describe You”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-ON-SEEING-PHOTOS-OF-HIS-NEW-GIRLFRIEND-ON-FACEBOOK",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V45"
+   ],
+   "book": "Swallowtail",
+   "title": "“On Seeing Photos of His New Girlfriend on Facebook”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V2",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V32"
+   ],
+   "book": "Swallowtail",
+   "title": "“Swallowtail”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-THAT-AWFUL-MONTH-I-CAN-ONLY-WRITE-POEMS-ABOUT-LEAVING-AND-OR-ABOUT-LIMP-BIZKIT",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V18"
+   ],
+   "book": "Swallowtail",
+   "title": "“That Awful Month I Can Only Write Poems about Leaving, and/or about Limp Bizkit”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-THE-PEACHES-SHRIVEL-ON-THE-COUNTER",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V43"
+   ],
+   "book": "Swallowtail",
+   "title": "“The Peaches Shrivel on the Counter\""
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-THE-PROBLEMS-WITH-FIRST-DATES-OR-HOW-TO-REALLY-REALLY-REALLY-NOT-GET-LAID",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V12"
+   ],
+   "book": "Swallowtail",
+   "title": "“The Problems with First Dates, or How to Really Really Really Not Get Laid”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-THE-PROBLEMS-WITH-FIRST-DATES-OR-HOW-TO-REALLY-REALLY-REALLY-NOT-GET-LAID-V2",
+   "hide": [
+    "SWAL-QI-THE-PROBLEMS-WITH-FIRST-DATES-OR-HOW-TO-REALLY-REALLY-REALLY-NOT-GET-LAID-V3"
+   ],
+   "book": "Swallowtail",
+   "title": "“The Problems with First Dates, or How to Really Really Really Not Get Laid”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-THERE-S-THIS-STORY-MOM-TELLS",
+   "hide": [
+    "SWAL-QI-THERES-THIS-STORY-MOM-TELLS"
+   ],
+   "book": "Swallowtail",
+   "title": "“There’s This Story Mom Tells”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-THREE-TRUE-THINGS-ABOUT-THE-MAN-FROM-THAT-LAST-POEM",
+   "hide": [
+    "SWAL-QI-THREE-TRUE-THINGS-ABOUT-THE-MAN-FROM-THAT-LAST-POEM-V2"
+   ],
+   "book": "Swallowtail",
+   "title": "“Three True Things about the Man from That Last Poem”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-TOUCHDOWN-JESUS",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V36"
+   ],
+   "book": "Swallowtail",
+   "title": "“Touchdown Jesus”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-WHAT-I-MEAN-WHEN-I-SAY-SURVIVOR",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V34"
+   ],
+   "book": "Swallowtail",
+   "title": "“What I Mean When I Say Survivor”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-WHEN-HE-TELLS-THE-STORY",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V62"
+   ],
+   "book": "Swallowtail",
+   "title": "“When He Tells the Story”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-WHEN-I-SAY-I-FORGIVE-YOU-KNOW-THIS",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V19"
+   ],
+   "book": "Swallowtail",
+   "title": "“When I Say I Forgive You, Know This”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-WHEN-I-SAY-I-DONT-TRUST-MYSELF-AROUND-YOU",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V15"
+   ],
+   "book": "Swallowtail",
+   "title": "“When I Say, ‘I Don’t Trust Myself around You’”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V41",
+   "hide": [
+    "TCAW-QI-1995-AFTER-THE-STREETLIGHTS-DRINK-WHATEVER-DARKNESS-IS-LEFT-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "1995. After the Streetlights Drink Whatever Darkness Is Left"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V42",
+   "hide": [
+    "TCAW-QI-1995-AFTER-THE-STREETLIGHTS-DRINK-WHATEVER-DARKNESS-IS-LEFT-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "1995. After the Streetlights Drink Whatever Darkness Is Left"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V75",
+   "hide": [
+    "TCAW-QI-ALL-OF-THE-BLACK-BOYS-FINALLY-STOPPED-PACKING-SWITCHBLADES-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "All of the Black Boys Finally Stopped Packing Switchblades"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V81",
+   "hide": [
+    "TCAW-QI-ALL-OF-THE-BLACK-BOYS-FINALLY-STOPPED-PACKING-SWITCHBLADES-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "All of the Black Boys Finally Stopped Packing Switchblades"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V82",
+   "hide": [
+    "TCAW-QI-ALL-OF-THE-BLACK-BOYS-FINALLY-STOPPED-PACKING-SWITCHBLADES-V4"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "All of the Black Boys Finally Stopped Packing Switchblades"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V44",
+   "hide": [
+    "TCAW-QI-ALL-THE-GANG-BANGERS-FORGOT-ABOUT-THE-DRIVE-BY-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "All the Gang Bangers Forgot about the Drive-By"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V49",
+   "hide": [
+    "TCAW-QI-ALL-THE-GANG-BANGERS-FORGOT-ABOUT-THE-DRIVE-BY-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "All the Gang Bangers Forgot about the Drive-By"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V67",
+   "hide": [
+    "TCAW-QI-ALL-THE-WHITE-BOYS-ON-THE-EASTSIDE-LOVED-LARRY-BIRD-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "All the White Boys on the Eastside Loved Larry Bird"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V22",
+   "hide": [
+    "TCAW-QI-AT-MY-FIRST-PUNK-SHOW-EVER-1998-V5"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "At My First Punk Show Ever, 1998"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V40",
+   "hide": [
+    "TCAW-QI-AT-MY-FIRST-PUNK-SHOW-EVER-1998-V6"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "At My First Punk Show Ever, 1998"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V55",
+   "hide": [
+    "TCAW-QI-AT-MY-FIRST-PUNK-SHOW-EVER-1998-V4"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "At My First Punk Show Ever, 1998"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V24",
+   "hide": [
+    "TCAW-QI-AT-THE-HOUSE-PARTY-WHERE-WE-FOUND-OUT-WHITNEY-HOUSTON-WAS-DEAD-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "At the House Party Where We Found Out Whitney Houston Was Dead"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V27",
+   "hide": [
+    "TCAW-QI-AT-THE-HOUSE-PARTY-WHERE-WE-FOUND-OUT-WHITNEY-HOUSTON-WAS-DEAD-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "At the House Party Where We Found Out Whitney Houston Was Dead"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V77",
+   "hide": [
+    "TCAW-QI-COLLEGE-AVENUE-HALLOWEEN-2002-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "College Avenue, Halloween, 2002"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V36",
+   "hide": [
+    "TCAW-QI-I-DONT-REMEMBER-THE-WHOLE-SUMMER-WHEN-DO-THE-RIGHT-THING-DROPPED-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "I Don’t Remember the Whole Summer When ‘Do The Right Thing’ Dropped"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V66",
+   "hide": [
+    "TCAW-QI-I-MEAN-MAYBE-NONE-OF-US-ARE-ACTUALLY-FROM-ANYWHERE-V5"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "I Mean Maybe None of Us Are Actually from Anywhere"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V71",
+   "hide": [
+    "TCAW-QI-I-MEAN-MAYBE-NONE-OF-US-ARE-ACTUALLY-FROM-ANYWHERE-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "I Mean Maybe None of Us Are Actually from Anywhere"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V59",
+   "hide": [
+    "TCAW-QI-IN-DEFENSE-OF-THAT-WINTER-WHERE-I-LISTENED-TO-THE-FIRST-TAKING-BACK-SUNDAY-ALBUM-EVERY-DAY-UNTIL-THE-SNOW-PEELED-ITSELF-BACK-FROM-THE-GRASS-AND-I-FOUND-MY-COLLEGE-SWEATSHIRT-AGAIN-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "In Defense of that Winter Where I Listened to the First Taking Back Sunday Album Every Day Until the Snow Peeled Itself Back from the Grass and I Found My College Sweatshirt Again"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V19",
+   "hide": [
+    "TCAW-QI-MY-WIFE-SAYS-THAT-EVERYONE-OUR-AGE-RIGHT-NOW-IS-LISTENING-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "My Wife Says that Everyone Our Age Right Now Is Listening"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V35",
+   "hide": [
+    "TCAW-QI-ODE-TO-DRAKE-ENDING-WITH-BLOOD-IN-A-FIELD-V4"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "Ode to Drake, Ending with Blood in a Field"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V54",
+   "hide": [
+    "TCAW-QI-ODE-TO-DRAKE-ENDING-WITH-BLOOD-IN-A-FIELD-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "Ode to Drake, Ending with Blood in a Field"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V58",
+   "hide": [
+    "TCAW-QI-ODE-TO-DRAKE-ENDING-WITH-BLOOD-IN-A-FIELD-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "Ode to Drake, Ending with Blood in a Field"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V31",
+   "hide": [
+    "TCAW-QI-ODE-TO-ELLIOTT-SMITH-ENDING-IN-THE-FIRST-SNOWFALL-OF-2003-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "Ode to Elliott Smith, Ending in the First Snowfall of 2003"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V72",
+   "hide": [
+    "TCAW-QI-ODE-TO-ELLIOTT-SMITH-ENDING-IN-THE-FIRST-SNOWFALL-OF-2003-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "Ode to Elliott Smith, Ending in the First Snowfall of 2003"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V26",
+   "hide": [
+    "TCAW-QI-ODE-TO-PETE-WENTZ-ENDING-IN-TYLERS-FUNERAL-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "Ode to Pete Wentz, Ending in Tyler’s Funeral"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V29",
+   "hide": [
+    "TCAW-QI-ODE-TO-PETE-WENTZ-ENDING-IN-TYLERS-FUNERAL-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "Ode to Pete Wentz, Ending in Tyler’s Funeral"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V14",
+   "hide": [
+    "TCAW-QI-ON-HUNGER-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "On Hunger"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V28",
+   "hide": [
+    "TCAW-QI-THE-AUTHOR-EXPLAINS-GOOD-KID-M-A-A-D-CITY-TO-HIS-WHITE-FRIEND-WHILE-DRIVING-THROUGH-SOUTHEAST-OHIO-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "The Author Explains good kid, m.A.A.d. city to His White Friend While Driving Through Southeast Ohio"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V16",
+   "hide": [
+    "TCAW-QI-THE-STORY-OF-THE-LAST-PUNK-ROCK-SHOW-BEFORE-THE-CITY-TORE-DOWN-LITTLE-BROTHERS-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "The Story of The Last Punk Rock Show Before the City Tore Down Little Brother’s"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V21",
+   "hide": [
+    "TCAW-QI-THE-YEAR-MY-BROTHER-STOPPED-LISTENING-TO-HIP-HOP-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "The Year My Brother Stopped Listening to Hip-Hop"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V65",
+   "hide": [
+    "TCAW-QI-THE-YEAR-MY-BROTHER-STOPPED-LISTENING-TO-HIP-HOP-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "The Year My Brother Stopped Listening to Hip-Hop"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V69",
+   "hide": [
+    "TCAW-QI-WHEN-I-SAY-THAT-LOVING-ME-IS-KIND-OF-LIKE-BEING-A-CHICAGO-BULLS-FAN-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "When I Say that Loving Me Is Kind of Like Being a Chicago Bulls Fan"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V23",
+   "hide": [
+    "TCAW-QI-WHEN-WE-WERE-13-JEFFS-FATHER-LEFT-THE-NEEDLE-DOWN-ON-A-JOURNEY-RECORD-BEFORE-LEAVING-THE-HOUSE-ONE-MORNING-AND-NEVER-COMING-BACK-V3"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "When We Were 13, Jeff’s Father Left The Needle Down On A Journey Record Before Leaving The House One Morning And Never Coming Back"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V46",
+   "hide": [
+    "TCAW-QI-WHEN-WE-WERE-13-JEFFS-FATHER-LEFT-THE-NEEDLE-DOWN-ON-A-JOURNEY-RECORD-BEFORE-LEAVING-THE-HOUSE-ONE-MORNING-AND-NEVER-COMING-BACK-V2"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "When We Were 13, Jeff’s Father Left The Needle Down On A Journey Record Before Leaving The House One Morning And Never Coming Back"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V50",
+   "hide": [
+    "TCAW-QI-WHEN-WE-WERE-13-JEFFS-FATHER-LEFT-THE-NEEDLE-DOWN-ON-A-JOURNEY-RECORD-BEFORE-LEAVING-THE-HOUSE-ONE-MORNING-AND-NEVER-COMING-BACK-V4"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "When We Were 13, Jeff’s Father Left The Needle Down On A Journey Record Before Leaving The House One Morning And Never Coming Back"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-1995-AFTER-THE-STREETLIGHTS-DRINK-WHATEVER-DARKNESS-IS-LEFT",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V53"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“1995. After the Streetlights Drink Whatever Darkness Is Left”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-IN-DEFENSE-OF-THAT-WINTER-WHERE-I-LISTENED-TO-THE-FIRST-TAKING-BACK-SUNDAY-ALBUM-EVERY-DAY-UNTIL-THE-SNOW-PEELED-ITSELF-BACK-FROM-THE-GRASS-AND-I-FOUND-MY-COLLEGE-SWEATSHIRT-AGAIN-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V68"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“In Defense of that Winter Where I Listened to the First Taking Back Sunday Album Every Day Until the Snow Peeled Itself Back from the Grass and I Found My College Sweatshirt Again”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-IN-DEFENSE-OF-MOIST-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V57"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“In Defense of ‘Moist'”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-IN-DEFENSE-OF-MOIST-V3",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V38"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“In Defense of ‘Moist'”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-MY-WIFE-SAYS-THAT-THERE-ARE-SO-MANY-SONGS",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V76"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“My Wife Says that There Are So Many Songs”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ODE-TO-PETE-WENTZ-ENDING-IN-TYLERS-FUNERAL",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V17"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“Ode to Pete Wentz, Ending in Tyler’s Funeral”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-HUNGER",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V51"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Hunger”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-HUNGER-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V48"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Hunger”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-HUNGER-V4",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V37"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Hunger”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-HUNGER-V5",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V43"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Hunger”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-HUNGER-V6",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V39"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Hunger”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-HUNGER-V7",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V56"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Hunger”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-SAINTHOOD",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V34"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Sainthood”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-SAINTHOOD-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V33"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Sainthood”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-ON-SAINTHOOD-V3",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V20"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“On Sainthood”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-SHERIDAN-AVENUE-2002-V3",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V78"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“Sheridan Avenue, 2002\""
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V32"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“The Crown Ain’t Worth Much”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH-V5",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V15"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“The Crown Ain’t Worth Much”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH-V6",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V30"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“The Crown Ain’t Worth Much”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH-V8",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V25"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“The Crown Ain’t Worth Much”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-WHEN-I-SAY-THAT-LOVING-ME-IS-KIND-OF-LIKE-BEING-A-CHICAGO-BULLS-FAN",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V73"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“When I Say that Loving Me Is Kind of Like Being a Chicago Bulls Fan”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-WINDSOR-TERRACE-1990",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V64"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“Windsor Terrace, 1990\""
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-WINDSOR-TERRACE-1990-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V63"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“Windsor Terrace, 1990\""
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-WINDSOR-TERRACE-1990-V3",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V47"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“Windsor Terrace, 1990\""
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-XVI-V2",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V61"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“XVI”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-XVI-V3",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V60"
+   ],
+   "book": "The Crown Ain't Worth Much",
+   "title": "“XVI”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-AGAINST-HUGS",
+   "hide": [
+    "TF-QI-AGAINST-HUGS-V3"
+   ],
+   "book": "The Future",
+   "title": "Against Hugs"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V30",
+   "hide": [
+    "TF-QI-AGAINST-HUGS-V2"
+   ],
+   "book": "The Future",
+   "title": "Against Hugs"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ALL-AGES",
+   "hide": [
+    "TF-QI-ALL-AGES-V3"
+   ],
+   "book": "The Future",
+   "title": "All Ages"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ALL-AGES-V2",
+   "hide": [
+    "TF-QI-ALL-AGES-V4"
+   ],
+   "book": "The Future",
+   "title": "All Ages"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-ALL-HARVESTMEN-ARE-MISSING-A-LEG",
+   "hide": [
+    "TF-QI-ALTERNATE-UNIVERSE-IN-WHICH-MY-FATHER-DID-NOT-LEAVE-BUT-DIED"
+   ],
+   "book": "The Future",
+   "title": "Alternate Universe in Which My Father Did Not Leave but Died"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-AN-ODE-TO-THE-GASLIGHT-ANTHEM-ENDING-IN-HOSPITAL-BILLS",
+   "hide": [
+    "TF-QI-THE-FUTURE-V9"
+   ],
+   "book": "The Future",
+   "title": "And Missed"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-AS-MUCH-WIND-AS-POSSIBLE",
+   "hide": [
+    "TF-QI-AS-MUCH-WIND-AS-POSSIBLE-V2"
+   ],
+   "book": "The Future",
+   "title": "As Much Wind as Possible"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-BIG-GOLD-JUKEBOX",
+   "hide": [
+    "TFLE-QI-BIG-GOLD-JUKEBOX-V2"
+   ],
+   "book": "The Future",
+   "title": "Big Gold Jukebox"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V14",
+   "hide": [
+    "TFLE-QI-BIG-GOLD-JUKEBOX-V3"
+   ],
+   "book": "The Future",
+   "title": "Big Gold Jukebox"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-BIG-GOLD-JUKEBOX",
+   "hide": [
+    "TF-QI-THE-FUTURE-V33"
+   ],
+   "book": "The Future",
+   "title": "Blood in My Sock"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-BLOOD-IN-MY-SOCK",
+   "hide": [
+    "TF-QI-BLOOD-IN-MY-SOCK-V2"
+   ],
+   "book": "The Future",
+   "title": "Blood in My Sock"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-FOR-HENRY-WHO-HAS-JUST-GONE",
+   "hide": [
+    "TF-QI-FOR-HENRY-WHO-HAS-JUST-GONE-V7"
+   ],
+   "book": "The Future",
+   "title": "For Henry, Who Has Just Gone"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AT-QI-FULL-REPROBATE-YEARS",
+   "hide": [
+    "TF-QI-THE-FUTURE-V24"
+   ],
+   "book": "The Future",
+   "title": "Futility Machine"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-FUTURE-TENSE",
+   "hide": [
+    "TF-QI-GET-UP-EARLY-GET-TO-THE-DOCK-V2"
+   ],
+   "book": "The Future",
+   "title": "Get Up Early, Get to the Dock"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-GET-UP-EARLY-GET-TO-THE-DOCK",
+   "hide": [
+    "TFLE-QI-PSALM-12-IN-WHICH-THE-AUTHOR-ALIENATES-HIS-AUDIENCE",
+    "TF-QI-THE-FUTURE-V46"
+   ],
+   "book": "The Future",
+   "title": "Going to Texas"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-GET-UP-EARLY-GET-TO-THE-DOCK",
+   "hide": [
+    "TF-QI-THE-FUTURE-V42"
+   ],
+   "book": "The Future",
+   "title": "Going to Texas"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-HISTORY-OF-PUNK-ROCK",
+   "hide": [
+    "TF-QI-HOW-DO-YOU-SLEEP-WITH-AN-IV-IN-V2"
+   ],
+   "book": "The Future",
+   "title": "How Do You Sleep with an IV In?"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-I-DON-T-NEED-TO-HAVE-A-BETTER-DAY-I-NEED-TO-FEEL-BETTER-ABOUT-THIS-ONE",
+   "hide": [
+    "TF-QI-THE-FUTURE-V7"
+   ],
+   "book": "The Future",
+   "title": "I Don't Need to Have a Better Day, I Need to Feel Better About This One"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-I-DONT-NEED-TO-HAVE-A-BETTER-DAY-I-NEED-TO-FEEL-BETTER-ABOUT-THIS-ONE",
+   "hide": [
+    "TF-QI-THE-FUTURE-V4"
+   ],
+   "book": "The Future",
+   "title": "I Don’t Need to Have a Better Day, I Need to Feel Better About This One"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V19",
+   "hide": [
+    "TF-QI-I-DONT-NEED-TO-HAVE-A-BETTER-DAY-I-NEED-TO-FEEL-BETTER-ABOUT-THIS-ONE-V3"
+   ],
+   "book": "The Future",
+   "title": "I Don’t Need to Have a Better Day, I Need to Feel Better About This One"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-JOEY-FORGETS",
+   "hide": [
+    "TF-QI-THE-FUTURE-V20"
+   ],
+   "book": "The Future",
+   "title": "Karina"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ME-BUT-HAPPY-V11",
+   "hide": [
+    "TFLE-QI-ME-BUT-HAPPY-V4"
+   ],
+   "book": "The Future",
+   "title": "Me, But Happy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ME-BUT-HAPPY-V2",
+   "hide": [
+    "TF-QI-THE-FUTURE-V49"
+   ],
+   "book": "The Future",
+   "title": "Me, But Happy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ME-BUT-HAPPY-V3",
+   "hide": [
+    "TF-QI-ME-BUT-HAPPY-V13"
+   ],
+   "book": "The Future",
+   "title": "Me, But Happy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V44",
+   "hide": [
+    "TFLE-QI-ME-BUT-HAPPY-V2"
+   ],
+   "book": "The Future",
+   "title": "Me, But Happy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-MOVE-IN-DAY",
+   "hide": [
+    "TF-QI-THE-FUTURE-V29"
+   ],
+   "book": "The Future",
+   "title": "Move-In Day"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-NEXT-EXIT",
+   "hide": [
+    "AT-QI-NEW-CHEMICAL"
+   ],
+   "book": "The Future",
+   "title": "Next Exit"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-NEW-CHEMICAL",
+   "hide": [
+    "TF-QI-THE-FUTURE-V31"
+   ],
+   "book": "The Future",
+   "title": "Next Exit"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ODE-TO-THE-GASLIGHT-ANTHEM-ENDING-IN-THE-END-OF-CHILDHOOD",
+   "hide": [
+    "TF-QI-THE-FUTURE-V39"
+   ],
+   "book": "The Future",
+   "title": "Ode to The Gaslight Anthem, Ending in the End of Childhood"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-PSALM-12-IN-WHICH-THE-AUTHOR-ALIENATES-HIS-AUDIENCE",
+   "hide": [
+    "TF-QI-THE-FUTURE-V41"
+   ],
+   "book": "The Future",
+   "title": "Psalm 12, in Which the Author Alienates His Audience"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-REVENGE-SEXY",
+   "hide": [
+    "TF-QI-REVENGE-SEXY-V2"
+   ],
+   "book": "The Future",
+   "title": "Revenge Sexy"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-DOOR",
+   "hide": [
+    "TF-QI-THE-FUTURE-V5"
+   ],
+   "book": "The Future",
+   "title": "The Door"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V3",
+   "hide": [
+    "TFLE-QI-THE-FUTURE-V2"
+   ],
+   "book": "The Future",
+   "title": "The Future"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V37",
+   "hide": [
+    "TFLE-QI-THE-FUTURE-V5"
+   ],
+   "book": "The Future",
+   "title": "The Future"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V43",
+   "hide": [
+    "TFLE-QI-THE-FUTURE-V7"
+   ],
+   "book": "The Future",
+   "title": "The Future"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V51",
+   "hide": [
+    "TFLE-QI-THE-FUTURE-V4"
+   ],
+   "book": "The Future",
+   "title": "The Future"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V53",
+   "hide": [
+    "TFLE-QI-THE-FUTURE-V6"
+   ],
+   "book": "The Future",
+   "title": "The Future"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-THE-FUTURE",
+   "hide": [
+    "TF-QI-THE-FUTURE-V45"
+   ],
+   "book": "The Future",
+   "title": "The Future"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V22",
+   "hide": [
+    "TF-QI-TWO-DAYS-IN-WILLIAMSPORT-PA-V2"
+   ],
+   "book": "The Future",
+   "title": "Two Days in Williamsport, PA"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-TWO-DAYS-IN-WILLIAMSPORT-PA",
+   "hide": [
+    "TF-QI-THE-FUTURE-V21"
+   ],
+   "book": "The Future",
+   "title": "Two Days in Williamsport, PA"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-TWO-DAYS-IN-WILLIAMSPORT-PA",
+   "hide": [
+    "TF-QI-THE-FUTURE-V23"
+   ],
+   "book": "The Future",
+   "title": "Two Days in Williamsport, PA"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V18",
+   "hide": [
+    "TFLE-QI-UGH-FORGIVENESS-V2"
+   ],
+   "book": "The Future",
+   "title": "Vocabulary"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-VOCABULARY",
+   "hide": [
+    "TF-QI-THE-FUTURE-V6"
+   ],
+   "book": "The Future",
+   "title": "Vocabulary"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-VOCABULARY-V2",
+   "hide": [
+    "TF-QI-VOCABULARY-V4"
+   ],
+   "book": "The Future",
+   "title": "Vocabulary"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-UGH-FORGIVENESS",
+   "hide": [
+    "TF-QI-THE-FUTURE-V16"
+   ],
+   "book": "The Future",
+   "title": "Vocabulary"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-BLOOD-IN-MY-SOCK",
+   "hide": [
+    "TF-QI-THE-FUTURE-V25"
+   ],
+   "book": "The Future",
+   "title": "“Blood in My Sock”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-FOR-HENRY-WHO-HAS-JUST-GONE-V3",
+   "hide": [
+    "TF-QI-FOR-HENRY-WHO-HAS-JUST-GONE-V8"
+   ],
+   "book": "The Future",
+   "title": "“For Henry, Who Has Just Gone”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-I-DON-T-NEED-TO-HAVE-A-BETTER-DAY-I-NEED-TO-FEEL-BETTER-ABOUT-THIS-ONE",
+   "hide": [
+    "TF-QI-I-DONT-NEED-TO-HAVE-A-BETTER-DAY-I-NEED-TO-FEEL-BETTER-ABOUT-THIS-ONE-V2"
+   ],
+   "book": "The Future",
+   "title": "“I Don’t Need to Have a Better Day, I Need to Feel Better About This One”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-KISSES",
+   "hide": [
+    "TFLE-QI-KISSES"
+   ],
+   "book": "The Future",
+   "title": "“Kisses”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-LAKE-V3",
+   "hide": [
+    "TF-QI-LAKE-V5"
+   ],
+   "book": "The Future",
+   "title": "“Lake”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-LAKE-V4",
+   "hide": [
+    "TF-QI-LAKE-V6"
+   ],
+   "book": "The Future",
+   "title": "“Lake”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ME-BUT-HAPPY-V12",
+   "hide": [
+    "TF-QI-ME-BUT-HAPPY"
+   ],
+   "book": "The Future",
+   "title": "“Me, But Happy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ME-BUT-HAPPY-V6",
+   "hide": [
+    "TF-QI-THE-FUTURE-V48"
+   ],
+   "book": "The Future",
+   "title": "“Me, But Happy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ME-BUT-HAPPY-V7",
+   "hide": [
+    "TF-QI-ME-BUT-HAPPY-V14"
+   ],
+   "book": "The Future",
+   "title": "“Me, But Happy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-ME-BUT-HAPPY-V9",
+   "hide": [
+    "TFLE-QI-ME-BUT-HAPPY-V3"
+   ],
+   "book": "The Future",
+   "title": "“Me, But Happy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-ME-BUT-HAPPY",
+   "hide": [
+    "TF-QI-ME-BUT-HAPPY-V10"
+   ],
+   "book": "The Future",
+   "title": "“Me, But Happy”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-DOOR-V4",
+   "hide": [
+    "TFLE-QI-THE-DOOR-V3"
+   ],
+   "book": "The Future",
+   "title": "“The Door”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-THE-DOOR",
+   "hide": [
+    "TF-QI-THE-FUTURE-V8"
+   ],
+   "book": "The Future",
+   "title": "“The Door”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TFLE-QI-THE-DOOR-V2",
+   "hide": [
+    "TF-QI-THE-FUTURE-V15"
+   ],
+   "book": "The Future",
+   "title": "“The Door”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE",
+   "hide": [
+    "TF-QI-THE-FUTURE-V50"
+   ],
+   "book": "The Future",
+   "title": "“The Future”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-THE-FUTURE-V47",
+   "hide": [
+    "TFLE-QI-THE-FUTURE-V3"
+   ],
+   "book": "The Future",
+   "title": "“The Future”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TF-QI-VOCABULARY-V3",
+   "hide": [
+    "TF-QI-THE-FUTURE-V12"
+   ],
+   "book": "The Future",
+   "title": "“Vocabulary”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-A-TALE-OF-TWO-CITIES-V5",
+   "hide": [
+    "TW-QI-A-TALE-OF-TWO-CITIES-V2"
+   ],
+   "book": "The Willies",
+   "title": "A Tale of Two Cities"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-GET-WELL-SOON-FROM-RIVERSIDE-CHURCH-V3",
+   "hide": [
+    "TW-QI-GET-WELL-SOON-FROM-RIVERSIDE-CHURCH-V4"
+   ],
+   "book": "The Willies",
+   "title": "“Get Well Soon from Riverside Church”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-GOSPEL",
+   "hide": [
+    "TW-QI-GOSPEL-V6"
+   ],
+   "book": "The Willies",
+   "title": "“Gospel”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-HOLDEN-S-POEM-AFTER-FRANK-OCEAN",
+   "hide": [
+    "TW-QI-HOLDENS-POEM-AFTER-FRANK-OCEAN-V2"
+   ],
+   "book": "The Willies",
+   "title": "“Holden’s Poem” (after Frank Ocean)"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-HOLDENS-POEM-AFTER-FRANK-OCEAN-V4",
+   "hide": [
+    "TW-QI-HOLDEN-S-POEM-AFTER-FRANK-OCEAN-V2"
+   ],
+   "book": "The Willies",
+   "title": "“Holden’s Poem” (after Frank Ocean)"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-INTAKE-III",
+   "hide": [
+    "TW-QI-INTAKE-III-V2"
+   ],
+   "book": "The Willies",
+   "title": "“Intake” (iii)"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-IVE-DONE-THIS-WEEK",
+   "hide": [
+    "TW-QI-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-I-VE-DONE-THIS-WEEK"
+   ],
+   "book": "The Willies",
+   "title": "“Kissing Your Shoulder Blade Is the Most Honest Thing I’ve Done This Week”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-LET-S-GET-ONE-THING-HALFWAY-STRAIGHT",
+   "hide": [
+    "TW-QI-LETS-GET-ONE-THING-HALFWAY-STRAIGHT-V2"
+   ],
+   "book": "The Willies",
+   "title": "“Let’s Get One Thing Halfway Straight”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-LOOK-AT-MY-NOW-V3",
+   "hide": [
+    "TW-QI-LOOK-AT-MY-NOW-V6"
+   ],
+   "book": "The Willies",
+   "title": "“Look At My Now”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-LOOK-AT-MY-NOW-V5",
+   "hide": [
+    "TW-QI-LOOK-AT-MY-NOW-V7"
+   ],
+   "book": "The Willies",
+   "title": "“Look At My Now”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THE-YEAR-THE-BLUEPRINT-DROPS-V2",
+   "hide": [
+    "TW-QI-THE-YEAR-THE-BLUEPRINT-DROPS-V3"
+   ],
+   "book": "The Willies",
+   "title": "“The Year The Blueprint Drops”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-GUN-VIOLENCE-VILLANELLE-V2",
+   "hide": [
+    "TG-QI-GUN-VIOLENCE-VILLANELLE"
+   ],
+   "book": "Toy Gun",
+   "title": "Gun Violence Villanelle"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-SPONGEBOB-CHARACTERS-SUFFER-THEIR-CARDINAL-SINS",
+   "hide": [
+    "TG-QI-SPONGEBOB-CHARACTERS-SUFFER-THEIR-CARDINAL-SINS-V2"
+   ],
+   "book": "Toy Gun",
+   "title": "SPONGEBOB CHARACTERS SUFFER THEIR CARDINAL SINS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-BARRAGE-V2",
+   "hide": [
+    "TG-QI-BARRAGE-V3"
+   ],
+   "book": "Toy Gun",
+   "title": "barrage"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-PLAYDATE",
+   "hide": [
+    "TG-QI-PLAYDATE-V2"
+   ],
+   "book": "Toy Gun",
+   "title": "playdate"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-COUGHING-V2",
+   "hide": [
+    "URBA-QI-ON-THE-DAY-I-LEARNED-MY-FATHER-WAS-MURDERED-I-LEARNED-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "Coughing"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-GRINDING",
+   "hide": [
+    "URBA-QI-URBAN-GIRL-FINALLY-RESPONDS-TO-THE-YO-MAMA-JOKES-V3"
+   ],
+   "book": "Urbanshee",
+   "title": "Grinding"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-I-WISH-I-COULD-HAVE-KISSED-DEVON-WILSON-ON-THE-MOUTH",
+   "hide": [
+    "URBA-QI-HAINT-GLITTER-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "Haint Glitter"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-HAINT-RED",
+   "hide": [
+    "URBA-QI-IN-ATTEMPTS-TO-BRING-YOU-BACK"
+   ],
+   "book": "Urbanshee",
+   "title": "Haint Red"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-HOW-CLEOPATRA-MIGHT-VE-FELT-IN-CLEVELAND-OHIO",
+   "hide": [
+    "URBA-QI-HOW-CLEOPATRA-MIGHTVE-FELT-IN-CLEVELAND-OHIO-V3"
+   ],
+   "book": "Urbanshee",
+   "title": "How Cleopatra Might’ve Felt in Cleveland, Ohio"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-HOW-CLEOPATRA-MIGHTVE-FELT-IN-CLEVELAND-OHIO",
+   "hide": [
+    "URBA-QI-HOW-CLEOPATRA-MIGHT-VE-FELT-IN-CLEVELAND-OHIO-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "How Cleopatra Might’ve Felt in Cleveland, Ohio"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-WASTE-FULL",
+   "hide": [
+    "URBA-QI-I-WISH-I-COULD-HAVE-KISSED-DEVON-WILSON-ON-THE-MOUTH-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "I Wish I Could Have Kissed Devon Wilson on the Mouth"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-STARTED-FROM-THE-BOTTOM-NOW-IM-SULA",
+   "hide": [
+    "URBA-QI-I-WONDER-WHAT-HAPPENS-TO-THE-LITTLE-BLACK-GIRL-FROM-KILL-BILL-VOL-2-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "I Wonder What Happens to the Little Black Girl from Kill Bill Vol. 2"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-WORLD-IN-WHICH-THE-WORD-FATHER-IS-REPLACED-BY-HOOD",
+   "hide": [
+    "URBA-QI-NECROMANCY-EXPLAINS-THE-AUTHOR-V5"
+   ],
+   "book": "Urbanshee",
+   "title": "Necromancy Explains the Author"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-ONCE-YOU-KNOW-WHAT-YOUR-FATHERS-BRAIN-LOOKS-LIKE",
+   "hide": [
+    "URBA-QI-ORANGE-IS-THE-NEW-BLOOD-V3"
+   ],
+   "book": "Urbanshee",
+   "title": "Orange Is the New Blood"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-STARTED-FROM-THE-BOTTOM-NOW-I-M-SULA",
+   "hide": [
+    "URBA-QI-POP-QUIZ-DO-YOU-UNDERSTAND-WHAT-YOU-ARE-READING-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "Started from the Bottom Now I’m Sula"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-STARTED-FROM-THE-BOTTOM-NOW-I-M-SULA-V2",
+   "hide": [
+    "URBA-QI-POP-QUIZ-DO-YOU-UNDERSTAND-WHAT-YOU-ARE-READING-V3"
+   ],
+   "book": "Urbanshee",
+   "title": "Started from the Bottom Now I’m Sula"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-THE-ONE-NIGHT-V4",
+   "hide": [
+    "URBA-QI-THE-DRUG-DEALER-S-DAUGHTER-RUSTBELT-2014"
+   ],
+   "book": "Urbanshee",
+   "title": "The One Night"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-WE-KNOW-ITS-RUDE-TO-ASK-FOR-AMBER-ROSE",
+   "hide": [
+    "URBA-QI-THINGS-I-LEARNED-IN-THE-HOOD-BEFORE-TURNING-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "Things I Learned in the Hood before Turning"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-URBAN-GIRL-IN-FOUR-NON-OSCAR-NOMINATED-PARTS-PART-3-SO-WHATS-THE-PROCEDURE-WHEN-YOU-HAVE-A-GUN-TO-YOUR-HEAD-FRANKIE",
+   "hide": [
+    "URBA-QI-UNFORTUNATE-V2"
+   ],
+   "book": "Urbanshee",
+   "title": "Unfortunate"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-WASTE-FULL-V5",
+   "hide": [
+    "URBA-QI-URBANSHEE-PREDICTS-THE-BIRTH-OF-TONI-MORRISON-WRITES-HER-A-LETTER"
+   ],
+   "book": "Urbanshee",
+   "title": "Waste(full)"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-X-THINGS-THEY-NEVER-TELL-YOU-ABOUT-THE-DRUG-DEALER-S-DAUGHTER-V2",
+   "hide": [
+    "URBA-QI-X-THINGS-THEY-NEVER-TELL-YOU-ABOUT-THE-DRUG-DEALERS-DAUGHTER"
+   ],
+   "book": "Urbanshee",
+   "title": "X Things They Never Tell You About the Drug Dealer’s Daughter"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "URBA-QI-HOW-CLEOPATRA-MIGHTVE-FELT-IN-CLEVELAND-OHIO-V4",
+   "hide": [
+    "URBA-QI-HOW-CLEOPATRA-MIGHT-VE-FELT-IN-CLEVELAND-OHIO-V4"
+   ],
+   "book": "Urbanshee",
+   "title": "“How Cleopatra Might’ve Felt in Cleveland, Ohio\""
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-AFTER-S-AFTER-PARTY",
+   "hide": [
+    "WWAS-QI-ACCORDING-TO-UBERFACTS-ON-TWITTER"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "After’s After Party"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-EVENTUALLY-SOMEBODY-HAS-TO-BE-THE-LAST-OF-US",
+   "hide": [
+    "WWAS-QI-EVER-WONDER-WHAT-HAPPENS-WHEN-SOMEONE-SAYS-ALL-LIVES-MATTER-FIVE-TIMES-INTO-A-MIRROR-V3"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "Ever Wonder What Happens When Someone Says “All Lives Matter” Five Times Into A Mirror"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-EVENTUALLY-SOMEBODY-HAS-TO-BE-THE-LAST-OF-US-V2",
+   "hide": [
+    "WWAS-QI-EVER-WONDER-WHAT-HAPPENS-WHEN-SOMEONE-SAYS-ALL-LIVES-MATTER-FIVE-TIMES-INTO-A-MIRROR-V4"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "Ever Wonder What Happens When Someone Says “All Lives Matter” Five Times Into A Mirror"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-NIGGAS-IN-MIDDLE-EARTH-V4",
+   "hide": [
+    "WWAS-QI-NOMINEE-FOR-BEST-PICTURE-OF-THE-YEAR-V6"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "Nominee For Best Picture Of The Year"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-PART-II",
+   "hide": [
+    "WWAS-QI-PRECIOUS-LITTLE-LIFE-V4"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "Precious Little Life"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-PRETTY-WOMEN-LOVE-PUNS-EPILOGUE",
+   "hide": [
+    "WWAS-QI-SUCH-IS-GENETICS-V2"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "Such is Genetics"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WWAS-QI-THE-BLACKEST-NIGHT-OF-MY-LIFE",
+   "hide": [
+    "WWAS-QI-THE-4C-COMPLEX-V3"
+   ],
+   "book": "We Were All Someone Else Yesterday",
+   "title": "The Blackest Night Of My Life"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-ENDINGS-DON-T-ALWAYS-MATTER-BEGINNINGS-ALWAYS-DO",
+   "hide": [
+    "WILF-QI-ENDINGS-DONT-ALWAYS-MATTER-BEGINNINGS-ALWAYS-DO-V2"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "Endings Don’t Always Matter. Beginnings Always Do."
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IF-THE-WORLD-TEACHES-US-ANYTHING-IT-S-THAT-YOU-CAN-BE-SURROUNDED-BY-NOURISHMENT-AND-STILL-HAVE-NO-IDEA-HOW-TO-FIND-IT",
+   "hide": [
+    "WILF-QI-IF-THE-WORLD-TEACHES-US-ANYTHING-ITS-THAT-YOU-CAN-BE-SURROUNDED-BY-NOURISHMENT-AND-STILL-HAVE-NO-IDEA-HOW-TO-FIND-IT-V2"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "If the World Teaches Us Anything, It’s That You Can Be Surrounded by Nourishment and Still Have No Idea How to Find It."
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IT-WASN-T-THAT-THE-FLOWERS-SMELLED-BETTER-OR-LOOKED-MORE-BEAUTIFUL-IT-WAS-THAT-FOR-THE-FIRST-TIME-I-UNDERSTOOD-WHAT-IT-MEANT-TO-BLOOM",
+   "hide": [
+    "WILF-QI-IT-WASNT-THAT-THE-FLOWERS-SMELLED-BETTER-OR-LOOKED-MORE-BEAUTIFUL-IT-WAS-THAT-FOR-THE-FIRST-TIME-I-UNDERSTOOD-WHAT-IT-MEANT-TO-BLOOM-V2"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "It Wasn’t That the Flowers Smelled Better or Looked More Beautiful. It Was That for The First Time I Understood What It Meant to Bloom."
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-ONCE-YOU-REALIZE-THAT-YOUR-HEART-ISN-T-REALLY-THAT-THING-IN-YOUR-CHEST-BUT-ALL-THE-THINGS-THAT-BRING-YOU-JOY-YOU-FIND-HOW-HARD-IT-ACTUALLY-IS-TO-BREAK-IT",
+   "hide": [
+    "WILF-QI-ONCE-YOU-REALIZE-THAT-YOUR-HEART-ISNT-REALLY-THAT-THING-IN-YOUR-CHEST-BUT-ALL-THE-THINGS-THAT-BRING-YOU-JOY-YOU-FIND-HOW-HARD-IT-ACTUALLY-IS-TO-BREAK-IT"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "Once You Realize That Your Heart Isn’t Really That Thing in Your Chest, but All the Things That Bring You Joy, You Find How Hard It Actually Is to Break It."
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-DONT-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS-V4",
+   "hide": [
+    "WILF-QI-DON-T-ASK-ME-TO-POUR-OUT-MY-HEART-WHEN-I-CAN-SEE-THE-GAPS-IN-YOUR-FINGERS-V2"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "“Don’t Ask Me to Pour Out My Heart When I Can See the Gaps in Your Fingers”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-HUMAN-DOESN-T-MEAN-HUMANE",
+   "hide": [
+    "WILF-QI-HUMAN-DOESNT-MEAN-HUMANE"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "“Human Doesn’t Mean Humane.”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-IM-NO-LONGER-AFRAID-OF-GIVING-IVE-SPENT-ENOUGH-TIME-IN-THE-WOODS-TO-KNOW-GROWTH-ONLY-COMES-WHEN-YOU-LET-THINGS-GO",
+   "hide": [
+    "WILF-QI-I-M-NO-LONGER-AFRAID-OF-GIVING-I-VE-SPENT-ENOUGH-TIME-IN-THE-WOODS-TO-KNOW-GROWTH-ONLY-COMES-WHEN-YOU-LET-THINGS-GO"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "“I’m No Longer Afraid of Giving. I’ve Spent Enough Time in the Woods to Know Growth Only Comes When You Let Things Go.”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILF-QI-THAT-ISNT-STARDUST-UNDER-YOUR-FINGERS-ITS-DIRT-YOU-DONT-SHINE-LIKE-THE-SUN-YOU-SWEAT",
+   "hide": [
+    "WILF-QI-THAT-ISN-T-STARDUST-UNDER-YOUR-FINGERS-IT-S-DIRT-YOU-DON-T-SHINE-LIKE-THE-SUN-YOU-SWEAT"
+   ],
+   "book": "What I Learned from the Trees",
+   "title": "“That Isn’t Stardust Under Your Fingers, It’s Dirt You Don’t Shine Like the Sun, You Sweat.”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "YBBL-QI-WHAT-YOU-WISH-YOU-D-SAID-TO-THE-HIGH-SCHOOL-GUIDANCE-COUNSELOR",
+   "hide": [
+    "YBBL-QI-WHAT-YOU-WISH-YOUD-SAID-TO-THE-HIGH-SCHOOL-GUIDANCE-COUNSELOR"
+   ],
+   "book": "You Better Be Lightning",
+   "title": "WHAT YOU WISH YOU’D SAID TO THE HIGH SCHOOL GUIDANCE COUNSELOR"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "YBBL-QI-MY-GIRLFRIENDS-KARAOKE-SONG",
+   "hide": [
+    "YBBL-QI-MY-GIRLFRIEND-S-KARAOKE-SONG"
+   ],
+   "book": "You Better Be Lightning",
+   "title": "“MY GIRLFRIEND’S KARAOKE SONG”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "YBBL-QI-WHAT-CANT-BE-TAKEN",
+   "hide": [
+    "YBBL-QI-WHAT-CAN-T-BE-TAKEN"
+   ],
+   "book": "You Better Be Lightning",
+   "title": "“WHAT CAN’T BE TAKEN”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ANNB-QI-CUZ-HE-S-BLACK",
+   "hide": [
+    "ANNB-QI-CUZ-HES-BLACK-V2"
+   ],
+   "book": "ain't never not been black",
+   "title": "“CUZ HE’S BLACK”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ANNB-QI-CUZ-HE-S-BLACK-V2",
+   "hide": [
+    "ANNB-QI-CUZ-HES-BLACK-V3"
+   ],
+   "book": "ain't never not been black",
+   "title": "“CUZ HE’S BLACK”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ANNB-QI-CUZ-HES-BLACK-V4",
+   "hide": [
+    "ANNB-QI-CUZ-HE-S-BLACK-V3"
+   ],
+   "book": "ain't never not been black",
+   "title": "“CUZ HE’S BLACK”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ANNB-QI-CUZ-HES-BLACK-V5",
+   "hide": [
+    "ANNB-QI-CUZ-HE-S-BLACK-V4"
+   ],
+   "book": "ain't never not been black",
+   "title": "“CUZ HE’S BLACK”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ANNB-QI-CUZ-HES-BLACK-V6",
+   "hide": [
+    "ANNB-QI-CUZ-HE-S-BLACK-V5"
+   ],
+   "book": "ain't never not been black",
+   "title": "“CUZ HE’S BLACK”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ISST-QI-ALADDIN-S-GENIE-ON-EMANCIPATION",
+   "hide": [
+    "ISST-QI-BLACK-SPELLS-V2"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "BLACK SPELLS"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ISST-QI-GOD-IS-GOOD-ALL-THE-TIME",
+   "hide": [
+    "ISST-QI-GHAZAL-FOR-THE-CHICAGO-TWO-STEP-V2"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "God is Good All the time"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ISST-QI-SOUTHSIDE-APOCALYPSE",
+   "hide": [
+    "ISST-QI-TANGLED-A-K-A-RAPUNZEL-A-K-A-LONG-HAIR-DON-T-CARE-AND-WHAT-V3"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "Tangled a.k.a Rapunzel a.k.a. long-hair-don't-care and what"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ISST-QI-BEYONCE-BE-LIKE",
+   "hide": [
+    "ISST-QI-CONTINENT-FROM-THE-LATIN-CONTIN-RE-MEANING-TO-CONTAIN"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "continent from the latin continēre meaning to contain"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ISST-QI-HAD-MY-PARENTS-NOT-BEEN-SEPARATED-V2",
+   "hide": [
+    "ISST-QI-I-AM-NEITHER-THE-POEM-NOR-THE-WORDS-NOR-THE-LETTERS-NOR-THE-IMAGES-THEY-ELICIT-V3"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "i am neither the poem, nor the words, nor the letters, nor the images they elicit"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ISST-QI-LISTEN-MY-RIGHT-HAND-IS-COVERED-IN-BLOOD",
+   "hide": [
+    "ISST-QI-INTERLUDE-AT-A-NEIGHBORHOOD-GAS-STATION-2001"
+   ],
+   "book": "i shimmer sometimes, too",
+   "title": "listen: my right hand is covered in blood"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM-V8",
+   "hide": [
+    "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM"
+   ],
+   "book": "peluda",
+   "title": "Yosra Strings Off My Mustache Two Days After the Election in a Harvard Square Bathroom"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-I-SHAVE-MY-SISTERS-BACK-BEFORE-PROM",
+   "hide": [
+    "PELU-QI-I-SHAVE-MY-SISTER-S-BACK-BEFORE-PROM-V3"
+   ],
+   "book": "peluda",
+   "title": "“I Shave My Sister’s Back Before Prom”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-MAMI-SAYS-HAVE-YOU-BEEN-CRYING-V2",
+   "hide": [
+    "PELU-QI-MAMI-SAYS-HAVE-YOU-BEEN-CRYING-V8"
+   ],
+   "book": "peluda",
+   "title": "“Mami Says Have You Been Crying”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V4",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V17"
+   ],
+   "book": "peluda",
+   "title": "“Ode to Brown Girls With Bangs”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V6",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V19"
+   ],
+   "book": "peluda",
+   "title": "“Ode to Brown Girls With Bangs”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ORIGIN-REGIMEN-V6",
+   "hide": [
+    "PELU-QI-ORIGIN-REGIMEN"
+   ],
+   "book": "peluda",
+   "title": "“Origin Regimen”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-SELF-PORTRAIT-WITH-HISTORICAL-MOMENTS-V2",
+   "hide": [
+    "PELU-QI-SELF-PORTRAIT-WITH-HISTORICAL-MOMENTS-V6"
+   ],
+   "book": "peluda",
+   "title": "“Self-Portrait With Historical Moments”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-SELF-PORTRAIT-WITH-HISTORICAL-MOMENTS-V3",
+   "hide": [
+    "PELU-QI-SELF-PORTRAIT-WITH-HISTORICAL-MOMENTS-V7"
+   ],
+   "book": "peluda",
+   "title": "“Self-Portrait With Historical Moments”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V21",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V5"
+   ],
+   "book": "peluda",
+   "title": "“You Know How to Say Arroz con Pollo but Not What You Are”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V4",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V20"
+   ],
+   "book": "peluda",
+   "title": "“You Know How to say Arroz con Pollo but Not What You Are”"
+  },
+  {
+   "match": "file",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V9",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V22"
+   ],
+   "book": "peluda",
+   "title": "“You Know How to say Arroz con Pollo but Not What You Are”"
+  }
+ ]
+}
