@@ -69,6 +69,60 @@ export function observeSwipeCards(cards) {
   for (const card of cards) if (card.isConnected && !card.hidden) observer.observe(card);
 }
 
+// Test only (?cue=fade or ?cue=pulse, remembered for the tab; ?cue=off clears):
+// show when a full poem runs past the screen. Without the flag nothing changes.
+const poemCue = (() => {
+  try {
+    const value = new URLSearchParams(location.search).get('cue');
+    if (value === 'fade' || value === 'pulse') sessionStorage.setItem('pp_poem_cue', value);
+    if (value === 'off') sessionStorage.removeItem('pp_poem_cue');
+    const saved = sessionStorage.getItem('pp_poem_cue');
+    return saved === 'fade' || saved === 'pulse' ? saved : '';
+  } catch { return ''; }
+})();
+const POEM_CUE_CSS = `
+.poem-cue{position:absolute;z-index:2;opacity:0;pointer-events:none;transition:opacity .25s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.poem-has-more .poem-cue{opacity:1;pointer-events:auto}
+.poem-cue-fade{right:14px;bottom:10px;padding:7px 13px;border:1px solid #777;border-radius:999px;background:#000d;color:#fff;font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em}
+body.poem-cue-mode-fade .poem-has-more .post-full-poem .post-poem{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.poem-cue-pulse{right:2px;bottom:0;width:44px;height:44px;display:grid;place-items:center}
+.poem-cue-pulse::after{content:"";width:12px;height:12px;border-radius:50%;background:#f3d27a;opacity:.5}
+.swipe-current.poem-has-more .poem-cue-pulse::after{animation:poem-cue-pulse 1.3s ease-out .5s 2 both}
+@keyframes poem-cue-pulse{0%{opacity:1;box-shadow:0 0 0 0 #f3d27acc}70%{opacity:1;box-shadow:0 0 0 16px #f3d27a00}100%{opacity:.5;box-shadow:0 0 0 0 #f3d27a00}}
+@media (prefers-reduced-motion:reduce){.swipe-current.poem-has-more .poem-cue-pulse::after{animation:none;opacity:.85}}
+`;
+function attachPoemCue(card) {
+  const poem = card.querySelector('.post-full-poem .post-poem');
+  if (!poem) return;
+  if (!document.getElementById('poem-cue-style')) {
+    const style = document.createElement('style');
+    style.id = 'poem-cue-style';
+    style.textContent = POEM_CUE_CSS;
+    document.head.append(style);
+    document.body.classList.add('poem-cue-mode-' + poemCue);
+  }
+  const cue = document.createElement('span');
+  cue.className = 'poem-cue poem-cue-' + poemCue;
+  cue.setAttribute('aria-hidden', 'true');
+  if (poemCue === 'fade') cue.textContent = 'more \u2193';
+  poem.parentElement.append(cue);
+  const update = () => {
+    const more = poem.scrollHeight - poem.clientHeight > 4;
+    const atEnd = poem.scrollTop + poem.clientHeight >= poem.scrollHeight - 8;
+    card.classList.toggle('poem-has-more', more && !atEnd);
+  };
+  poem.addEventListener('scroll', update, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(poem);
+  cue.addEventListener('click', event => {
+    // The cue sits inside the card's open button: scroll the poem instead of opening it.
+    event.preventDefault();
+    event.stopPropagation();
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    poem.scrollBy({ top: poem.clientHeight * 0.7, behavior: smooth ? 'smooth' : 'auto' });
+  });
+  requestAnimationFrame(update);
+}
+
 export function renderSwipeCard(item, options) {
   if (!dock) {
     dock = document.createElement('div');
@@ -101,6 +155,7 @@ export function renderSwipeCard(item, options) {
       return [];
     },
   });
+  if (poemCue) attachPoemCue(card);
   const zoom = attachGraphicZoom(card);
   if (zoom) zooms.set(card, zoom);
   // Observe after the shared feed appends this card. The majority-visible post
