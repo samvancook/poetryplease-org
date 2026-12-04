@@ -3,7 +3,8 @@
  "decision": "Sam, 2026-12-04: votes move; always keep the copy with a connected poem id, book, etc.",
  "rule": "Same type and same image file (graphics) or identical text (excerpts, full poems). Keep: poem key, then a real book, then author, then release season, then most votes, then no -V/-N suffix, then shortest id. Each voter keeps one vote on the kept copy: their latest one moves there; older ones are set aside (supersededAt), not deleted.",
  "notIncluded": "Held for Sam: same poem in two books (anthology + collection), one file linked to two different poems, and unkeyed copies whose titles disagree.",
- "approvedHash": null,
+ "approvedHash": "0caf8f55cafcb7b9ece60840064f4551",
+ "approvedBy": "Sam, decision card in thread Make assigning reads easy, 2026-12-04, after live dry run run 47272940771",
  "sets": [
   {
    "match": "file",
