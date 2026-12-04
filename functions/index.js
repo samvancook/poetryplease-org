@@ -10968,6 +10968,18 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
       !verifiedAt || assetUpdatedAt !== binding.renditionUpdatedAt ||
       !binding.evidence?.url || !normalizeTimestamp(binding.certifiedAt)) return null;
 
+  // The approved caption is tied to this exact output either because it was approved on that file,
+  // or because a recorded transcript of that exact file contains the approved words once
+  // (Weaver output-matching evidence, 2026-12-03/04). Either way the approval itself is unchanged.
+  const ev = binding.evidence || {};
+  const transcriptMatch = ev.method === "transcript_match_on_exact_output" &&
+    ev.matchedExactly === true && ev.uniqueMatchesInOutput === 1 &&
+    ev.outputFileId === binding.outputFileId && ev.captionFingerprintSha256 === binding.approvedTextHash &&
+    /^[a-f0-9]{64}$/.test(ev.transcriptSha256 || "") && /^[a-f0-9]{64}$/.test(ev.outputSha256 || "") &&
+    Number.isFinite(ev.fromMs) && Number.isFinite(ev.toMs) && ev.fromMs >= 0 && ev.toMs > ev.fromMs &&
+    Number.isFinite(ev.durationSeconds) && ev.toMs <= ev.durationSeconds * 1000 + 1000;
+  const captionOnOutput = transcriptMatch ||
+    (ev.method === "existing_approval_on_exact_output" && excerpt.sourceVideoFileId === binding.outputFileId);
   let media;
   if (binding.mediaKind === "durable_copy") {
     // An approval made against this exact output needs no derivative transcript.
@@ -10980,8 +10992,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
         !/^[A-Za-z0-9+/]{22}==$/.test(binding.checksum || "") ||
         extractGoogleDriveFileId(asset.sourceUrl) !== binding.outputFileId ||
         extractGoogleDriveFileId(video.driveLink) !== binding.outputFileId ||
-        excerpt.sourceVideoFileId !== binding.outputFileId ||
-        binding.evidence.method !== "existing_approval_on_exact_output") return null;
+        !captionOnOutput) return null;
     media = {
       status: "verified", assetId: binding.assetId, outputFileId: binding.outputFileId,
       mode: "durable", verifiedAt, byteCount: asset.fileSize,
@@ -10995,8 +11006,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
         (video.videoUrl || video.url) !== asset.publicUrl ||
         extractGoogleDriveFileId(asset.sourceUrl) !== binding.outputFileId ||
         extractGoogleDriveFileId(video.driveLink) !== binding.outputFileId ||
-        excerpt.sourceVideoFileId !== binding.outputFileId ||
-        binding.evidence.method !== "existing_approval_on_exact_output" ||
+        !captionOnOutput ||
         !binding.evidence.mediaVerificationUrl || !/^[a-f0-9]{64}$/.test(binding.sha256 || "") ||
         !storageMetadata || storageMetadata.generation !== binding.storageGeneration ||
         storageMetadata.md5Hash !== binding.checksum || Number(storageMetadata.size) !== binding.byteCount) return null;
@@ -11032,7 +11042,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
     caption: {
       status: "approved", canonicalExcerptId: binding.canonicalExcerptId,
       sourceRecordId: excerpt.sourceRecordId, fingerprint, approvedAt, text: excerpt.excerpt,
-      ...(["durable_copy", "verified_hosted_copy"].includes(binding.mediaKind) ? {} : {
+      ...(["durable_copy", "verified_hosted_copy"].includes(binding.mediaKind) && !transcriptMatch ? {} : {
         fromMs: binding.evidence.fromMs, toMs: binding.evidence.toMs,
       }),
     },
