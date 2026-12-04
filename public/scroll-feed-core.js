@@ -10,7 +10,7 @@ export function normalizeScrollItem(row) {
   return { author: String(author || ''), title: String(title || ''), book: String(book || ''),
     id: String(id), mediaUrl: safeMediaUrl(mediaUrl), previewUrl, bookUrl: safeMediaUrl(bookUrl),
     catalog: String(catalog || ''), type: kind, text: String(text || ''), assetSet,
-    bookRelation: String(row[20] || '') };
+    bookRelation: String(row[20] || ''), classic: String(row[20] || '') === 'classic' };
 }
 
 // How to name the book next to an item. Most items come from the book they list.
@@ -127,14 +127,10 @@ export class ScrollFeedPager {
   }
 }
 
-// ---------- Test mix of public-domain classics (Swipe, ?classics=1 only) ----------
-// Off unless the page was opened with ?classics=1 (remembered for the tab).
-// Nothing here changes the normal feed, and votes on classic cards are kept in
-// this browser only: they never reach the vote API or anyone's scores.
-// Sample and proposal: imports/dispenser-pool/README.md.
-export const CLASSICS_EVERY = 10; // one classic per this many cards, never two in a row
+// ---------- Public-domain classics in Swipe (test link: ?classics=1) ----------
+// The server mixes the classics in (functions/classics-feed.js); this only
+// remembers, for the tab, that the test link asked for them.
 const CLASSICS_FLAG = 'pp_classics_test';
-
 
 export function classicsTestOn(search = globalThis.location?.search || '', store) {
   const value = new URLSearchParams(search).get('classics');
@@ -146,53 +142,4 @@ export function classicsTestOn(search = globalThis.location?.search || '', store
   } catch {
     return value === '1';
   }
-}
-
-// rows from classics-mix.json -> feed items the shared card renderer can draw.
-export function classicItems(data) {
-  return (data?.poems || []).map((p) => ({
-    id: 'PD-' + p.id, type: 'FP', classic: true,
-    title: String(p.title || ''), author: String(p.author || ''),
-    text: (p.lines || []).join('\n'),
-    book: p.source || '', bookRelation: 'classic', bookUrl: '', mediaUrl: '', previewUrl: '',
-    catalog: '', assetSet: null,
-  }));
-}
-
-// Puts one classic after every EVERY-1 regular cards, carrying the count
-// across batches. Each classic is shown once per page load.
-export function createClassicsMixer(items, { every = CLASSICS_EVERY, random = Math.random } = {}) {
-  const queue = items.slice();
-  for (let i = queue.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [queue[i], queue[j]] = [queue[j], queue[i]];
-  }
-  let sinceLast = 0;
-  return function mix(batch) {
-    const out = [];
-    for (const item of batch) {
-      out.push(item);
-      sinceLast++;
-      if (sinceLast >= every - 1 && queue.length) {
-        out.push(queue.shift());
-        sinceLast = 0;
-      }
-    }
-    return out;
-  };
-}
-
-export function saveClassicVote(item, value, store) {
-  try {
-    const storage = store ?? globalThis.localStorage;
-    const all = JSON.parse(storage.getItem('pp_classics_test_votes') || '{}');
-    all[item.id] = { vote: value, title: item.title, author: item.author, at: new Date().toISOString() };
-    storage.setItem('pp_classics_test_votes', JSON.stringify(all));
-  } catch { /* A test vote that can't be stored is simply not kept. */ }
-}
-
-export async function loadClassicsMixer(fetcher = globalThis.fetch) {
-  const res = await fetcher('/classics-mix.json');
-  if (!res.ok) throw new Error('classics-mix.json ' + res.status);
-  return createClassicsMixer(classicItems(await res.json()));
 }

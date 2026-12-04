@@ -1,4 +1,4 @@
-import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn, loadClassicsMixer, saveClassicVote } from './scroll-feed-core.js';
+import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn } from './scroll-feed-core.js';
 import { renderPostCard, closePostDetails } from './post-cards.js';
 import { renderSwipeCard, resetSwipeReview, observeSwipeCards } from './posts-swipe.js';
 import { linkedItemPage, chapbookLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
@@ -23,13 +23,8 @@ let account = null;
 let ownAuthor = '';
 let automaticPages = true;
 let sessionVotes = 0;
-// Test only: classic public-domain poems mixed into Swipe when opened with
-// ?classics=1. The normal feed fetches nothing extra.
-let mixClassics = null;
-if (swipeVariant && classicsTestOn()) {
-  loadClassicsMixer().then((mix) => { mixClassics = mix; })
-    .catch(() => { /* The test mix is optional; the normal feed carries on. */ });
-}
+// Test link only (?classics=1): ask the server to mix public-domain classics in.
+const classicsTest = swipeVariant && classicsTestOn();
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
 // The scroll view has one mixed feed. URL lane/book filters are intentionally ignored.
 let filters = { type: 'PROMO', author: '' };
@@ -140,7 +135,7 @@ const pager = new ScrollFeedPager({
     }
     if (feedContext.cursor === AFTER_LINKED_ITEM) feedContext.cursor = null;
     return api('fetchFiltered', { ...feedContext, anonId: anonymousId, scroll: !contestReading, limit: swipeVariant && !contestReading ? 3 : 12,
-    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook() } : {}),
+    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}) } : {}),
     }, signal);
   },
   // On Swipe the footer fills the screen. A reader who reaches it before the next
@@ -150,7 +145,7 @@ const pager = new ScrollFeedPager({
     const before = $('feed').children.length;
     const onFooter = swipeVariant && automaticPages && !$('feed-footer').hidden
       && $('feed-footer').getBoundingClientRect().top < innerHeight / 2;
-    (mixClassics ? mixClassics(items) : items).forEach(renderCard);
+    items.forEach(renderCard);
     if (onFooter) $('feed').children[before]?.scrollIntoView({ block: 'start', behavior: 'instant' });
   },
   changed: loader.update,
@@ -410,13 +405,6 @@ function createVoteControls(item, card) {
     button.addEventListener('click', async () => {
       const identity = readerIdentity();
       for (const control of controls.children) control.disabled = true;
-      if (item.classic) {
-        // Test classics: kept in this browser only, never sent as a vote.
-        saveClassicVote(item, value);
-        button.setAttribute('aria-pressed', 'true');
-        status.textContent = 'Saved: ' + label + ' (test only, not counted).';
-        return;
-      }
       status.textContent = 'Saving your response…';
       try {
         if (!auth.currentUser) await auth.signInAnonymously();

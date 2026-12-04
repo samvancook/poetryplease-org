@@ -142,7 +142,7 @@ test("playdate export: poems.json is current and fits the screen", () => {
   }
 });
 
-test("classics test mix: off by default, one in ten, never two in a row", async () => {
+test("classics test link flag: off by default, remembered for the tab", async () => {
   const mix = await import("../public/scroll-feed-core.js");
   const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: (k) => m.delete(k) }; };
   const s = store();
@@ -150,31 +150,26 @@ test("classics test mix: off by default, one in ten, never two in a row", async 
   assert.equal(mix.classicsTestOn("?classics=1", s), true);
   assert.equal(mix.classicsTestOn("", s), true, "remembered for the tab");
   assert.equal(mix.classicsTestOn("?classics=0", s), false);
-
-  const data = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "public", "classics-mix.json"), "utf8"));
-  const classics = mix.classicItems(data);
-  assert.ok(classics.length >= 30);
-  for (const c of classics) {
-    assert.ok(c.classic && c.type === "FP" && c.id.startsWith("PD-") && c.text && c.title && c.author, c.id);
-    assert.ok(!c.bookUrl, `${c.id} must not link to a Button book`);
-  }
-  const mixer = mix.createClassicsMixer(classics, { random: () => 0.5 });
-  const shown = [];
-  for (let b = 0; b < 20; b++) shown.push(...mixer(Array.from({ length: 3 }, (_, i) => ({ id: `r${b}-${i}` }))));
-  const flags = shown.map((x) => !!x.classic);
-  for (let i = 1; i < flags.length; i++) assert.ok(!(flags[i] && flags[i - 1]), "two classics in a row");
-  const n = flags.filter(Boolean).length;
-  assert.equal(n, Math.floor(60 / (mix.CLASSICS_EVERY - 1)), "one classic after every nine regular cards");
-  assert.equal(new Set(shown.filter((x) => x.classic).map((x) => x.id)).size, n, "no repeats");
+  const row = ["Clare", "Autumn", "died 1864 · public domain", "PD-john-clare-autumn", "", "", "", "FP", "text"];
+  row[20] = "classic";
+  assert.equal(mix.normalizeScrollItem(row).classic, true);
+  row[20] = "";
+  assert.equal(mix.normalizeScrollItem(row).classic, false);
 });
 
-test("classics test mix: data matches the checked sample", () => {
+test("live classics: 50 checked poems, at most 3 per poet, file is current", () => {
   const cm = require("../scripts/dispenser-pool/build-classics-mix.js");
-  const fresh = JSON.parse(JSON.stringify(cm.exportMix(JSON.parse(fs.readFileSync(cm.SAMPLE, "utf8")))));
+  const fresh = JSON.parse(JSON.stringify(cm.buildClassics(...cm.readInputs())));
   assert.deepEqual(JSON.parse(fs.readFileSync(cm.OUT, "utf8")), fresh, "run: node scripts/dispenser-pool/build-classics-mix.js");
+  assert.equal(fresh.poems.length, 50);
   const ids = new Set(pool.poems.map((p) => p.id));
+  const perPoet = new Map();
   for (const p of fresh.poems) {
     assert.ok(ids.has(p.id), `${p.id} is not in the cleared pool`);
     assert.match(p.checkedUrl, /^https:\/\//, `${p.id} has no source for its date`);
+    assert.match(p.source, /public domain$/);
+    assert.ok(p.text && p.title && p.author, p.id);
+    perPoet.set(p.author, (perPoet.get(p.author) || 0) + 1);
   }
+  for (const [author, n] of perPoet) assert.ok(n <= cm.MAX_PER_POET, `${author} has ${n}`);
 });

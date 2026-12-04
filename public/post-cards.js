@@ -241,7 +241,7 @@ export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRe
       if (result === 'manual') { link.focus(); link.select(); }
     } finally { share.disabled = false; }
   });
-  // Test classics have no permalink or related links yet (scroll-feed-core.js).
+  // Classics have no permalink or related links yet (functions/classics-feed.js).
   if (!item.classic) actions.append(share);
   const related = item.classic ? { element: make('div'), load() {} } : createPoemLinks(item.id, openRelated);
   info.append(actions, related.element, shareStatus, link);
