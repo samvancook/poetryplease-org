@@ -13,17 +13,29 @@
 //   node merge_duplicates_2026_12_04.js --apply           merge; refuses unless the dry run's planHash equals
 //                                                         the plan file's approvedHash
 //   node merge_duplicates_2026_12_04.js --undo [--apply]  put back everything this script changed
+//   add --plan same-image to any of these for the second plan (same Drive image and title)
 //
 // Prints ids, types and counts only, never poem text or voter ids: this repository's logs are public.
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
-const TAG = "maintenance:merge_duplicates_2026_12_04";
-const PLAN_FILE = new URL("../docs/handoffs/duplicate-merge-plan-2026-12-04.json", import.meta.url);
+// --plan same-image runs the second plan (same Drive image, same title, found by Drive file id); its writes carry
+// their own tag so each plan undoes separately.
+const PLANS = {
+  remaining: { tag: "maintenance:merge_duplicates_2026_12_04", file: "duplicate-merge-plan-2026-12-04.json" },
+  "same-image": { tag: "maintenance:merge_duplicates_same_image_2026_12_04", file: "duplicate-merge-same-image-plan-2026-12-04.json" },
+};
+const PLAN_NAME = process.argv.includes("--plan") ? process.argv[process.argv.indexOf("--plan") + 1] : "remaining";
+const { tag: TAG, file: PLAN_NAME_FILE } = PLANS[PLAN_NAME] || {};
+const PLAN_FILE = PLAN_NAME_FILE ? new URL(`../docs/handoffs/${PLAN_NAME_FILE}`, import.meta.url) : null;
 const COLLECTIONS = ["graphics", "excerpts", "fullPoems"];
 
 const norm = (value) => String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const fileKey = (value) => String(value ?? "").toLowerCase().replace(/\.(png|jpe?g)$/, "").trim();
+export const driveFileId = (link) => {
+  const match = /\/d\/([\w-]{20,})|[?&]id=([\w-]{20,})/.exec(String(link || ""));
+  return match ? match[1] || match[2] : "";
+};
 
 // Why a set can't be merged as planned right now, or "" when it can.
 // docs: { keep, hide: [...] } of plain objects ({ exists, data }).
@@ -34,7 +46,10 @@ export function checkSet(set, docs) {
   if (data.some((d) => d.reviewOnly === true || d.catalogRetired === true)) return "already_hidden";
   const same = (fn) => new Set(data.map(fn)).size === 1;
   if (!same((d) => String(d.imageType || "").toUpperCase())) return "type_differs";
-  if (set.match === "file" ? !same((d) => fileKey(d.sourceFileName)) || !fileKey(data[0].sourceFileName)
+  if (set.match === "drive") {
+    if (!same((d) => driveFileId(d.driveLink)) || !driveFileId(data[0].driveLink)) return "content_differs";
+    if (!same((d) => norm(d.title))) return "titles_differ";
+  } else if (set.match === "file" ? !same((d) => fileKey(d.sourceFileName)) || !fileKey(data[0].sourceFileName)
     : !same((d) => norm(d.excerpt)) || norm(data[0].excerpt).length <= 20) return "content_differs";
   const keepKey = String(docs.keep.data.poemKey || "");
   if (set.keepHasKey && !keepKey) return "kept_copy_lost_its_key";
@@ -104,6 +119,7 @@ async function main() {
   const { initializeApp } = await import("firebase-admin/app");
   const { getFirestore, FieldValue } = await import("firebase-admin/firestore");
   initializeApp();
+  if (!TAG) throw new Error(`unknown --plan ${PLAN_NAME}`);
   const db = getFirestore(undefined, "poetrypleasedatabase");
 
   if (undo) {
@@ -147,7 +163,7 @@ async function main() {
   const hash = planHash(ok.map((row) => row.set));
   const count = (rows, fn) => rows.reduce((acc, row) => { const k = fn(row); acc[k] = (acc[k] || 0) + 1; return acc; }, {});
   const sum = (fn) => ok.reduce((n, row) => n + fn(row), 0);
-  console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", operation: "merge",
+  console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", operation: "merge", plan: PLAN_NAME,
     planSets: plan.sets.length, readySets: ok.length, copiesToHide: sum((row) => row.set.hide.length),
     readyByType: count(ok, (row) => row.set.type), heldByReason: count(held, (row) => row.reason),
     votesInReadySets: sum((row) => row.votes), votesToMove: sum((row) => row.move.length),
