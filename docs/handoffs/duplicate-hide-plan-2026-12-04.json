@@ -1,7 +1,7 @@
 {
  "note": "Obvious exact duplicates (Sam OK'd a dry run, 2026-12-04, thread 'Make assigning reads easy'). A set is obvious when every copy has the same type, title, author and book, the copies share the same image file (graphics) or identical text (excerpts, full poems), and at most one copy has votes. Keep: the voted copy, else one with a poem key, else the name without a -V2/-2 suffix, else the shortest id. The others are hidden (reviewOnly), not deleted; undo puts them back. Built from the Dec 4 content and ratings snapshots.",
  "builtFrom": "Storage content + ratings snapshots, 2026-12-04",
- "approvedHash": null,
+ "approvedHash": "aea389aa9a1b79bebd13aab7020ba5e2", "approvedBy": "Sam, decision card 2026-12-04 04:15Z (dry run run 47253662809: 671 sets, 692 copies)",
  "sets": [
   {
    "match": "text",
