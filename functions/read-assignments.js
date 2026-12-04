@@ -63,6 +63,14 @@ export const BOOK_GROUPS = Object.freeze({
     itemIds: TOP_BOOKS_TARGETED_IDS },
   "short-full-poems": { label: "Short full poems", description: "Full poems that fit one phone screen in Swipe",
     itemIds: SHORT_FULL_POEM_IDS },
+  // The lanes of Staff review priorities (Dec 4 2026). Their pieces change with the season, so the server
+  // fills them in from the staff review queue when the group is picked.
+  "lane-video-excerpts": { label: "Staff review: Video excerpts", description: "The Video excerpts lane of Staff review priorities",
+    lane: "videoExcerpts" },
+  "lane-new-full-poems": { label: "Staff review: New full poems", description: "The New full poems lane of Staff review priorities",
+    lane: "fullPoems" },
+  "lane-frontlist": { label: "Staff review: Frontlist marketing", description: "The Frontlist marketing lane of Staff review priorities",
+    lane: "frontlist" },
 });
 const bookKey = (value) => String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
