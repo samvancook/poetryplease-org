@@ -49,6 +49,27 @@ Sam's idea after seeing the Swipe intros (PR #449, live 23 Nov): a version of th
 - **First step.** Count how many excerpts fit at 3 and at 5 lines, so we know the size of the pool before building.
 - Prototype art: [Poetry Dispenser Intros](https://claude.ai/artifact/SbHSc2bM3NYW9RYfSuN4qn). Intro test code: `public/swipe-intro*.js`.
 
+## Public-domain classics in Swipe — plan (3 December 2026)
+
+Sam liked the classics mix on the test link and asked for a plan: start with a small amount live, expand on a drip, rotate out what doesn't do well, and offer deep links for a famous poet or two. Nothing is live yet. Test link (until 10 Dec): [Swipe with classics](https://poetryplease-org--claude-project-thread-n2nyr1-buu2bvim.web.app/posts-swipe?classics=1).
+
+- **What we have (3 Dec).** `imports/dispenser-pool/pool.json` holds 8,141 short public-domain poems by 193 poets: 5,579 from the public-domain-poetry.com collection, 1,560 from 26 Gutenberg books and 1,002 from PoetryDB. 5,930 of them fit one phone screen (5,604 are not dark). The whole collection (33,728 poems, each marked cleared or not) is in the project files under `poem-collections/`. Sources, rights rules and scoring are in `imports/dispenser-pool/README.md`.
+- **What's held back.**
+  - 14,181 collection poems: the poet lived past 1930, or it's a translation with no known translator, or the poet isn't checked yet.
+  - Dickinson, Clare and Owen are taken only from safe early editions, because some of their poems were first printed after 1930.
+  - Dropped: 706 with lost characters, 546 fragments and 686 duplicates.
+  - Gutenberg books contribute only poems of 16 lines or fewer.
+- **Rights check.** US public domain means first published before 1931. Death dates were checked against a source only for the 36 sample poets (`imports/dispenser-pool/classics-sample-2026-11-28.json` on the test branch). Check every new batch's dates before it goes live.
+- **Skew.** Herrick (820), Dickinson (366), Wordsworth (341) and Tagore (322) dominate, so rotation caps each poet.
+- **Plan.**
+  1. **Give classics a home.** Classic poems become real items so votes count (today the test keeps classic votes on the phone). They stay out of Button book and author scores, author pages, outreach and contests. Label: "Classic · Public domain".
+  2. **Start tiny.** About 50 live, at most 3 per poet, one card in 10 on Swipe, never two in a row. Desktop follows after Swipe.
+  3. **Drip.** About 25 more each week from the best-scoring poems left in the pool, with dates checked per batch.
+  4. **Rotate out.** After about 15 votes, a classic whose Love+Like share is below the classics median leaves rotation. Strong ones stay.
+  5. **Deep links.** A link that plays only one famous poet's classics (for example Dickinson), for texts and posts.
+  6. **Ingest sources one at a time.** Each new free source (more Gutenberg books, the sets from the poetry database survey) goes through the same rights check, cleanup and tests before joining the pool.
+- **Open before building.** Sam's OK on the label, the 1-in-10 rate and the rotation rule.
+
 ## Typewriter Swipe mode — idea (26 November 2026)
 
 Sam's idea: a whole version of Swipe where you load in and everything is in typewriter fonts, with typewriter-style quote images (QI) shown first. Sam (27 Nov): the typewriter intro should lead into this mode eventually; for now it is fine that it leads into regular Swipe. Roadmap only; not approved for the live site yet.
