@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, TOP_BOOKS_TARGETED_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 
 const matches = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
 const items = [
@@ -97,4 +97,41 @@ test("the short full poems group lists distinct full-poem ids", () => {
   assert.ok(SHORT_FULL_POEM_IDS.length >= 100);
   assert.equal(new Set(SHORT_FULL_POEM_IDS.map((id) => id.toLowerCase())).size, SHORT_FULL_POEM_IDS.length);
   assert.ok(SHORT_FULL_POEM_IDS.every((id) => /-FP-/.test(id)));
+});
+
+test("era target: 3 for backlist, 5 for 2026 and later", async () => {
+  const { eraTarget, ERA_TARGET } = await import("./read-assignments.js");
+  assert.equal(eraTarget("Fall 2026"), 5);
+  assert.equal(eraTarget("Spring 2027"), 5);
+  assert.equal(eraTarget("Fall 2025"), 3);
+  assert.equal(eraTarget(""), 3);
+  const bucket = readBucketItems(items, ratings, { catalogs: ["Fall 2026", "Fall 2025"], target: ERA_TARGET, catalogMatches: matches });
+  assert.deepEqual(bucket.map(r => [r.id, r.needed]), [["B", 5], ["D", 3], ["A", 1]]);
+  const targets = new Map([["d", 3]]);
+  assert.equal(readStatus("D", { votedIds: new Set(), ratings: { d: { total: 3 } }, targets }), "covered");
+});
+
+test("notice email states the real vote target", async () => {
+  const { readTargetSentence } = await import("./read-assignments.js");
+  assert.equal(readTargetSentence([5]), "Please help each one reach five staff reviews.");
+  assert.equal(readTargetSentence([3]), "Please help each one reach three staff reviews.");
+  assert.equal(readTargetSentence([1]), "Please help each one reach one staff review.");
+  assert.equal(readTargetSentence([5, 3, 3]), "Please help each one reach three staff reviews (five staff reviews for pieces from 2026 and later).");
+  assert.match(buildReadAssignmentMessage({ label: "Short full poems", addedCount: 2, openCount: 2, targets: [3] }).text, /reach three staff reviews\./);
+  assert.match(buildReadAssignmentMessage({ label: "x", addedCount: 2, openCount: 2 }).text, /reach five staff reviews\./);
+});
+
+test("top books targeted group is a fixed, de-duplicated item list", () => {
+  const group = BOOK_GROUPS["top-books-targeted"];
+  assert.equal(group.itemIds, TOP_BOOKS_TARGETED_IDS);
+  assert.ok(TOP_BOOKS_TARGETED_IDS.length >= 1000);
+  assert.equal(new Set(TOP_BOOKS_TARGETED_IDS.map((id) => id.toLowerCase())).size, TOP_BOOKS_TARGETED_IDS.length);
+});
+
+test("a share's fixed target keeps a backlist read open past 3 votes", () => {
+  const targets = new Map([["d", 3]]);
+  const own = { get: id => (id === "d" ? 5 : targets.get(id)) };
+  const ctx = { votedIds: new Set(), ratings: { d: { total: 3 } } };
+  assert.equal(readStatus("D", { ...ctx, targets }), "covered");
+  assert.equal(readStatus("D", { ...ctx, targets: own }), "open");
 });

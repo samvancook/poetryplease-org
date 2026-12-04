@@ -69,6 +69,46 @@ export function observeSwipeCards(cards) {
   for (const card of cards) if (card.isConnected && !card.hidden) observer.observe(card);
 }
 
+// When a full poem runs past the screen, its last lines fade and a "more"
+// chip sits in the bottom-right corner. Tapping it scrolls the poem; the cue
+// goes away at the end. (Sam picked this over a pulsing light, Dec 3 2026.)
+const POEM_CUE_CSS = `
+.poem-cue{position:absolute;z-index:2;opacity:0;pointer-events:none;transition:opacity .25s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.poem-has-more .poem-cue{opacity:1;pointer-events:auto}
+.poem-cue{right:14px;bottom:10px;padding:7px 13px;border:1px solid #777;border-radius:999px;background:#000d;color:#fff;font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.02em}
+body.posts-swipe .poem-has-more .post-full-poem .post-poem{-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+`;
+function attachPoemCue(card) {
+  const poem = card.querySelector('.post-full-poem .post-poem');
+  if (!poem) return;
+  if (!document.getElementById('poem-cue-style')) {
+    const style = document.createElement('style');
+    style.id = 'poem-cue-style';
+    style.textContent = POEM_CUE_CSS;
+    document.head.append(style);
+  }
+  const cue = document.createElement('span');
+  cue.className = 'poem-cue';
+  cue.setAttribute('aria-hidden', 'true');
+  cue.textContent = 'more \u2193';
+  poem.parentElement.append(cue);
+  const update = () => {
+    const more = poem.scrollHeight - poem.clientHeight > 4;
+    const atEnd = poem.scrollTop + poem.clientHeight >= poem.scrollHeight - 8;
+    card.classList.toggle('poem-has-more', more && !atEnd);
+  };
+  poem.addEventListener('scroll', update, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(update).observe(poem);
+  cue.addEventListener('click', event => {
+    // The cue sits inside the card's open button: scroll the poem instead of opening it.
+    event.preventDefault();
+    event.stopPropagation();
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    poem.scrollBy({ top: poem.clientHeight * 0.7, behavior: smooth ? 'smooth' : 'auto' });
+  });
+  requestAnimationFrame(update);
+}
+
 export function renderSwipeCard(item, options) {
   if (!dock) {
     dock = document.createElement('div');
@@ -101,6 +141,7 @@ export function renderSwipeCard(item, options) {
       return [];
     },
   });
+  attachPoemCue(card);
   const zoom = attachGraphicZoom(card);
   if (zoom) zooms.set(card, zoom);
   // Observe after the shared feed appends this card. The majority-visible post

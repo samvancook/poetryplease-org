@@ -3546,11 +3546,12 @@
       output.className = 'status';
       try {
         const payload = await api(`admin/contentLibrary/importJobs/${encodeURIComponent(batchId)}`);
-        const failed = (payload.items || []).filter((item) => item.state === 'failed');
+        const failed = (payload.items || []).filter((item) => item.state === 'failed' || item.state === 'duplicate');
         output.textContent = failed.length
           ? failed.map((item) => {
               const identity = item.requestedId || item.sourceDriveFileId || item.itemId || item.id;
               const row = Number(item.index || 0) + 1;
+              if (item.state === 'duplicate') return `Item ${row} · ${identity}: not created, already in Poetry Please as ${item.duplicateOf || 'another record'}`;
               return `Item ${row} · ${identity}: ${item.error || item.errorCode || 'import_failed'}`;
             }).join('\n')
           : `No failed items are persisted in ${batchId}.`;
@@ -4468,7 +4469,17 @@
           duration: document.getElementById('content-duration').value.trim(),
           ...uploadPayload,
         };
-        const payload = await api('admin/contentLibrary/upsert', { method: 'POST', body });
+        let payload;
+        try {
+          payload = await api('admin/contentLibrary/upsert', { method: 'POST', body });
+        } catch (err) {
+          // The import guard refuses a second copy of something already in Poetry Please; an admin can still
+          // save one on purpose (for example an anthology copy).
+          const match = /"duplicateOf":"([^"]+)"/.exec(err.message || '');
+          if (!/duplicate_of_existing/.test(err.message || '')
+            || !window.confirm(`This is already in Poetry Please as ${match ? match[1] : 'another record'}. Save a second copy anyway?`)) throw err;
+          payload = await api('admin/contentLibrary/upsert', { method: 'POST', body: { ...body, allowDuplicate: true } });
+        }
         statusEl.textContent = payload.created ? 'Content created.' : 'Content updated.';
         clearContentForm();
         await loadContentLibrary();

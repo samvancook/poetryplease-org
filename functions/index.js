@@ -17,8 +17,11 @@ import { fileURLToPath } from "node:url";
 import { GoogleAuth, Impersonated } from "google-auth-library";
 import { paginateScrollFeed } from "./scroll-feed.js";
 import { paginateMobileFeed } from "./swipe-feed.js";
+import { preferTypewriter, typewriterIdSet } from "./typewriter-feed.js";
+import { classicsFromJson, mixClassics } from "./classics-feed.js";
 import { relatedExcerptIds, resolvePoemRelations } from "./poem-relations.js";
 import { registerImportJobRoutes } from "./import-jobs.js";
+import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
@@ -34,7 +37,7 @@ import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
-import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
 // Firebase Admin v12 (modular)
@@ -330,6 +333,47 @@ const __dirname = path.dirname(__filename);
 const BOOK_CATALOG_LOOKUP_ROWS = JSON.parse(
   readFileSync(path.join(__dirname, "book-catalog-lookup.json"), "utf8")
 );
+const TYPEWRITER_QI_IDS = typewriterIdSet(JSON.parse(
+  readFileSync(path.join(__dirname, "typewriter-qi-ids.json"), "utf8")
+));
+// Public-domain classics mixed into Swipe (functions/classics-feed.js). Until
+// Sam approves them for everyone, only requests sending `classics: true` (the
+// test link, /posts-swipe?classics=1) get them.
+const CLASSICS = classicsFromJson(JSON.parse(
+  readFileSync(path.join(__dirname, "classics.json"), "utf8")
+));
+const CLASSICS_FOR_EVERYONE = false;
+const CLASSICS_REST_DOC_ID = "classicsRest";
+const CLASSICS_REST_TTL_MS = 10 * 60 * 1000;
+const classicsRestCache = { atMs: 0, state: null, inFlight: null };
+
+// One small systemState document holds each classic's rest record. It is read
+// at most once per 10 minutes per instance and written only when a classic
+// starts a rest, so it adds almost nothing to Firestore use.
+async function getClassicsRestState() {
+  if (classicsRestCache.state && Date.now() - classicsRestCache.atMs < CLASSICS_REST_TTL_MS) return classicsRestCache.state;
+  if (!classicsRestCache.inFlight) {
+    classicsRestCache.inFlight = db.collection(COLLECTIONS.systemState).doc(CLASSICS_REST_DOC_ID).get()
+      .then((snap) => {
+        classicsRestCache.state = (snap.exists ? snap.data()?.poems : null) || {};
+        classicsRestCache.atMs = Date.now();
+        return classicsRestCache.state;
+      })
+      .finally(() => { classicsRestCache.inFlight = null; });
+  }
+  return classicsRestCache.inFlight;
+}
+
+function saveClassicsRestUpdates(updates) {
+  const ids = Object.keys(updates || {});
+  if (!ids.length) return;
+  classicsRestCache.state = { ...(classicsRestCache.state || {}), ...updates };
+  console.info("classics_rest", { ids, retired: ids.filter((id) => updates[id].retired) });
+  db.collection(COLLECTIONS.systemState).doc(CLASSICS_REST_DOC_ID)
+    .set({ poems: updates, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+    .catch((err) => console.warn("Classics rest write failed", err));
+}
+
 const BROKEN_QI_MANIFEST = JSON.parse(
   readFileSync(path.join(__dirname, "broken-qi-ids.json"), "utf8")
 );
@@ -5107,6 +5151,27 @@ async function contestReturnIsNewerThanHostedCopy(body, docId) {
   return copiedAt > 0 && completedAt > copiedAt;
 }
 
+// A new record must not repeat one Poetry Please already has (same Drive image, or same text); see
+// duplicate-guard.js. The refused item is logged to the Duplicate Review ledger and the import reports it.
+async function refuseDuplicateCopy(collection, body, docId, actor) {
+  if (![COLLECTIONS.graphics, COLLECTIONS.excerpts, COLLECTIONS.fullPoems].includes(collection)) return;
+  if (!duplicateMatchKey(collection, body, extractGoogleDriveFileId)) return;
+  const items = await getAllContentCached();
+  const match = findExistingCopy({ collection, item: body, docId, items, extractDriveFileId: extractGoogleDriveFileId });
+  if (!match) return;
+  await createContentDuplicateForItem({ ...body, imageId: docId }, { imageId: match.id, title: match.title,
+    author: match.author, book: match.book, driveLink: match.driveLink }, actor, {
+    source: "import_guard", duplicateMatchType: match.matchType,
+    note: "Not created: this import repeats a record Poetry Please already has.",
+  }).catch((err) => console.warn("Duplicate ledger write failed", err));
+  console.info(JSON.stringify({ event: "import_duplicate_refused", collection, docId, duplicateOf: match.id,
+    matchType: match.matchType }));
+  const err = new Error("duplicate_of_existing");
+  err.status = 409;
+  err.duplicateOf = match.id;
+  throw err;
+}
+
 async function upsertContentLibraryItem(type, body = {}, actor = {}) {
   const collection = collectionForContentType(type);
   if (!collection) {
@@ -5140,6 +5205,8 @@ async function upsertContentLibraryItem(type, body = {}, actor = {}) {
     err.status = 409;
     throw err;
   }
+
+  if (!sourceSnap.exists) await refuseDuplicateCopy(collection, body, pendingDocId, actor);
 
   const incomingAssetSet = normalizeKey(type) === "graphics" ? normalizeGraphicAssetSet(body.assetSet) : null;
   if (!incomingAssetSet && existing.assetSet?.length > 1 && body.sourceSystem === "weaver") {
@@ -6112,7 +6179,7 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
     && !filters.bookGroup && !filters.contestYear && !filters.book && !filters.author
     && !filters.catalog && !filters.event;
   const pageStartedAt = Date.now();
-  const scrollPage = mobileFeed ? paginateMobileFeed(filteredNew, {
+  const regularPage = mobileFeed ? paginateMobileFeed(filteredNew, {
     ratingsSummary, servedIds, authorReview: !!filters.author, demoteStaffNegatives: defaultDiscovery,
     newcomer: !decoded?.email || votedIds.size < 8,
     preferVisual: !decoded?.email, includeMuted: Number(req.body?.sessionVotes || 0) >= 5,
@@ -6120,6 +6187,25 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
   }) : req.body?.scroll === true ? paginateScrollFeed(filteredNew, {
     seed: normalizeText(req.body?.scrollSeed), after: normalizeText(req.body?.cursor), limit: req.body?.limit || 12,
   }) : null;
+  // Typewriter mode (after the typewriter intro) leads each page with typewriter quote images.
+  let scrollPage = mobileFeed && req.body?.look === "typewriter" && defaultDiscovery
+    ? preferTypewriter(regularPage, filteredNew, { typewriterIds: TYPEWRITER_QI_IDS, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId })
+    : regularPage;
+  const withClassics = mobileFeed && defaultDiscovery && scrollPage && req.body?.look !== "typewriter"
+    && (CLASSICS_FOR_EVERYONE || req.body?.classics === true);
+  if (withClassics) {
+    try {
+      const mixed = mixClassics(scrollPage, {
+        classics: CLASSICS, ratingsSummary: ratingsSummary || {}, restState: await getClassicsRestState(),
+        votedIds, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId,
+      });
+      scrollPage = mixed.page;
+      saveClassicsRestUpdates(mixed.updates);
+    } catch (err) {
+      // Classics are optional; the regular page still goes out.
+      console.warn("Classics mix failed", err);
+    }
+  }
   timings.page = Date.now() - pageStartedAt;
   const fetchFilteredPayload = {
     allGraphics: scrollPage ? [] : filteredAll.map(mapToCounterArr),
@@ -6607,6 +6693,32 @@ async function votedIdsForReader(account) {
   return new Set(sets.flatMap(set => [...set].map(normalizeKey)));
 }
 
+// Votes each live item needs to count as covered: 3 backlist, 5 for 2026+.
+function readTargets(items) {
+  return new Map(items.map(item => [normalizeKey(item.imageId), eraTarget(item.releaseCatalog)]));
+}
+
+// A share's own fixed target (1-5) wins over the era target for its items, so reads
+// assigned with a fixed target above the era target (e.g. 5 on backlist) stay open until that many votes are in.
+function docTarget(doc) {
+  const target = Number(typeof doc.get === "function" ? doc.get("target") : doc.target);
+  return target > 0 ? target : 0;
+}
+
+function shareTargets(base, docs) {
+  const own = new Map();
+  for (const doc of docs) {
+    const target = docTarget(doc);
+    if (!target) continue;
+    const ids = (typeof doc.get === "function" ? doc.get("itemIds") : doc.itemIds) || [];
+    for (const itemId of ids) {
+      const id = normalizeKey(itemId);
+      own.set(id, Math.max(own.get(id) || 0, target));
+    }
+  }
+  return own.size ? { get: id => own.get(id) ?? base.get(id) } : base;
+}
+
 function lowerRatings(ratings) {
   return Object.fromEntries(Object.entries(ratings || {}).map(([id, value]) => [normalizeKey(id), value]));
 }
@@ -6623,7 +6735,7 @@ async function loadReadAssignments() {
 }
 
 // Open reads already waiting, per item and per reader.
-function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds) {
+function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, targets) {
   const pendingByItem = new Map();
   const heldByEmail = new Map();
   for (const doc of assignments) {
@@ -6632,8 +6744,8 @@ function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds) {
       const id = normalizeKey(itemId);
       if (!heldByEmail.has(doc.email)) heldByEmail.set(doc.email, new Set());
       heldByEmail.get(doc.email).add(id);
-      if (voted && readStatus(id, { votedIds: voted, ratings, liveIds }) !== "open") continue;
-      if (!voted && (!liveIds.has(id) || Number(ratings[id]?.total || 0) >= READ_ASSIGNMENT_TARGET)) continue;
+      const target = docTarget(doc);
+      if (readStatus(id, { votedIds: voted || new Set(), ratings, liveIds, targets: target ? { get: () => target } : targets }) !== "open") continue;
       pendingByItem.set(id, (pendingByItem.get(id) || 0) + 1);
     }
   }
@@ -6645,7 +6757,8 @@ async function buildReadAssignmentPreview(body) {
   const catalogs = group ? [] : uniq((Array.isArray(body?.catalogs) ? body.catalogs : []).map(normalizeText).filter(Boolean));
   const emails = normalizeEmailList(body?.emails).slice(0, READ_ASSIGNMENT_MAX_READERS);
   const cap = Math.max(0, Math.min(Number(body?.cap) || 0, 5000));
-  const target = Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
+  const target = normalizeText(body?.target) === ERA_TARGET || !body?.target ? ERA_TARGET
+    : Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
   if (!group && !catalogs.length) return { error: "pick_a_catalog" };
   const groupNames = group ? (group.itemIds ? [group.label] : [...group.books]) : catalogs;
   const [items, ratingsRaw, accounts, assignments] = await Promise.all([
@@ -6657,7 +6770,7 @@ async function buildReadAssignmentPreview(body) {
   const notStaff = emails.filter(email => !accounts.has(email));
   const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
   const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
-  const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds);
+  const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, readTargets(items));
   const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !group.itemIds ? groupNames : null,
     itemIds: group?.itemIds || null, label: group?.label || "", target,
     catalogMatches: matchesCatalogFilterValue, pendingByItem });
@@ -6681,7 +6794,7 @@ app.get(getBoth("/readAssignments/options"), async (req, res) => {
   res.set("Cache-Control", "private, no-store");
   res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
     bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description,
-      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0, target: g.target || 0 })),
+      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0 })),
     staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
 });
 
@@ -6694,14 +6807,20 @@ app.post(getBoth("/readAssignments/preview"), async (req, res) => {
   res.json(preview);
 });
 
-async function sendReadAssignmentNotice(email, { label, addedCount, openCount }) {
+// Distinct vote targets for these items: the fixed target picked, or each item's era target.
+function noticeTargets(itemIds, target, targets) {
+  if (Number(target) > 0) return [Number(target)];
+  return uniq(itemIds.map(id => targets.get(normalizeKey(id)) || READ_ASSIGNMENT_TARGET));
+}
+
+async function sendReadAssignmentNotice(email, { label, addedCount, openCount, targets }) {
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) return { status: "not_sent", error: "mail_not_configured" };
   try {
     const delivery = await sendAuthorInviteWithMandrill({ apiKey, email,
       fromEmail: CONTEST_MAIL_IDENTITY.fromEmail, fromName: "Poetry Please",
       replyTo: READ_ASSIGNMENT_REPLY_TO, tag: "poetry-please-read-assignment",
-      message: buildReadAssignmentMessage({ label, addedCount, openCount }) });
+      message: buildReadAssignmentMessage({ label, addedCount, openCount, targets }) });
     return { status: delivery.status };
   } catch (error) {
     console.warn("read_assignment_notice_failed", { email, error: error?.message || error });
@@ -6719,7 +6838,7 @@ async function openReadsFor(email, accounts) {
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  return summarizeReader(ids, { votedIds: voted, ratings, liveIds }).open;
+  return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) }).open;
 }
 
 app.post(getBoth("/readAssignments/commit"), async (req, res) => {
@@ -6736,22 +6855,24 @@ app.post(getBoth("/readAssignments/commit"), async (req, res) => {
   const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(preview.digest);
   const created = await db.runTransaction(async tx => {
     if ((await tx.get(batchRef)).exists) return false;
-    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, createdBy: ctx.decoded.email,
+    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, target: preview.target, createdBy: ctx.decoded.email,
       createdAt: FieldValue.serverTimestamp(), readers: shares.map(r => ({ email: r.email, count: r.itemIds.length })) });
     for (const reader of shares) {
       tx.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: preview.digest, email: reader.email,
-        itemIds: reader.itemIds, catalogs: preview.catalogs, label, createdBy: ctx.decoded.email,
+        itemIds: reader.itemIds, catalogs: preview.catalogs, label, target: preview.target, createdBy: ctx.decoded.email,
         createdAt: FieldValue.serverTimestamp() });
     }
     return true;
   });
   if (!created) return res.status(409).json({ error: "already_assigned" });
-  const accounts = await staffAccountsByEmail();
+  const [accounts, liveItems] = await Promise.all([staffAccountsByEmail(), readAssignmentLiveItems()]);
+  const targets = readTargets(liveItems);
   const notices = [];
   for (const reader of shares) {
     const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.itemIds.length);
     notices.push({ email: reader.email, assigned: reader.itemIds.length,
-      ...(await sendReadAssignmentNotice(reader.email, { label, addedCount: reader.itemIds.length, openCount: Math.max(openCount, reader.itemIds.length) })) });
+      ...(await sendReadAssignmentNotice(reader.email, { label, addedCount: reader.itemIds.length, openCount: Math.max(openCount, reader.itemIds.length),
+        targets: noticeTargets(reader.itemIds, preview.target, targets) })) });
   }
   await batchRef.update({ notices, noticesAt: FieldValue.serverTimestamp() }).catch(() => {});
   res.json({ ok: true, label, notices, unplaced: preview.plan.unplaced });
@@ -6789,12 +6910,16 @@ app.post(getBoth("/readAssignments/resend"), async (req, res) => {
     return { data, due };
   });
   if (!claimed) return res.status(404).json({ error: "not_found" });
-  const accounts = await staffAccountsByEmail();
+  const [accounts, liveItems, shareDocs] = await Promise.all([staffAccountsByEmail(), readAssignmentLiveItems(),
+    claimed.due.length ? db.collection(READ_ASSIGNMENTS).where("batchId", "==", batchRef.id).get() : null]);
+  const targets = readTargets(liveItems);
+  const idsByEmail = new Map((shareDocs?.docs || []).map(doc => [doc.get("email"), doc.get("itemIds") || []]));
   const results = [];
   for (const reader of claimed.due) {
     const openCount = await openReadsFor(reader.email, accounts).catch(() => reader.count);
     results.push({ email: reader.email, assigned: reader.count,
-      ...(await sendReadAssignmentNotice(reader.email, { label: claimed.data.label, addedCount: reader.count, openCount: Math.max(openCount, reader.count) })) });
+      ...(await sendReadAssignmentNotice(reader.email, { label: claimed.data.label, addedCount: reader.count, openCount: Math.max(openCount, reader.count),
+        targets: noticeTargets(idsByEmail.get(reader.email) || [], claimed.data.target, targets) })) });
   }
   if (results.length) {
     await db.runTransaction(async tx => {
@@ -6815,9 +6940,11 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   ]);
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const targets = readTargets(items);
   const byEmail = new Map();
   for (const doc of assignments) {
-    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set() });
+    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set(), docs: [] });
+    byEmail.get(doc.email).docs.push(doc);
     for (const id of doc.itemIds || []) byEmail.get(doc.email).ids.add(normalizeKey(id));
     if (doc.label) byEmail.get(doc.email).labels.add(doc.label);
   }
@@ -6825,7 +6952,7 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   for (const [email, entry] of byEmail) {
     const account = accounts.get(email);
     const votedIds = account ? await votedIdsForReader(account) : new Set();
-    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds });
+    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets: shareTargets(targets, entry.docs) });
     readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts });
   }
   readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
@@ -6849,6 +6976,7 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
   ]);
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const targets = readTargets(items);
   const fromVoted = accounts.has(from) ? await votedIdsForReader(accounts.get(from)) : new Set();
   const toVoted = await votedIdsForReader(accounts.get(to));
   const toHeld = new Set(toDocs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
@@ -6857,7 +6985,7 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
   for (const doc of fromDocs.docs) {
     for (const itemId of doc.get("itemIds") || []) {
       const id = normalizeKey(itemId);
-      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds }) !== "open") continue;
+      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds, targets: shareTargets(targets, [doc]) }) !== "open") continue;
       if (toVoted.has(id) || toHeld.has(id) || moved.some(m => m.id === id)) { kept.push(itemId); continue; }
       moved.push({ id, itemId, doc: doc.ref });
     }
@@ -6870,11 +6998,13 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
     batch.update(db.doc(ref), { itemIds: FieldValue.arrayRemove(...itemIds),
       movedOut: FieldValue.arrayUnion(...itemIds), updatedAt: FieldValue.serverTimestamp() });
   }
+  const movedTargets = uniq(moved.map(m => docTarget(fromDocs.docs.find(doc => doc.ref.path === m.doc.path))));
   batch.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: "moved", email: to, itemIds: moved.map(m => m.itemId),
-    movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
+    ...(movedTargets.length === 1 && movedTargets[0] ? { target: movedTargets[0] } : {}), movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
   await batch.commit();
   const openCount = await openReadsFor(to, accounts).catch(() => moved.length);
-  const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length) });
+  const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length),
+    targets: noticeTargets(moved.map(m => m.itemId), uniq(fromDocs.docs.map(doc => doc.get("target"))).length === 1 ? fromDocs.docs[0].get("target") : 0, targets) });
   res.json({ ok: true, moved: moved.length, kept: kept.length, notice });
 });
 
@@ -6892,7 +7022,7 @@ app.get(getBoth("/readAssignments/mine"), async (req, res) => {
   const liveIds = new Set(byId.keys());
   const votedIds = await votedIdsForReader({ email, uid: ctx.decoded.uid });
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds });
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) });
   res.set("Cache-Control", "private, no-store");
   res.json({ email, target: READ_ASSIGNMENT_TARGET, ...counts,
     labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)),
@@ -7715,7 +7845,7 @@ app.post(getBoth("/scoreboard/exportSheet"), async (req, res) => {
 
   const normalizedRows = enrichedRows.map((row) =>
     headers.map((key) => {
-      const rawValue = key === "fileLink" ? (row?.driveLink || row?.fileLink || row?.cloudLink) : row?.[key];
+      const rawValue = key === "fileLink" ? (row?.cloudLink || row?.fileLink || row?.driveLink) : row?.[key];
       return typeof rawValue === "string" ? rawValue : rawValue == null ? "" : String(rawValue);
     })
   );
@@ -9168,7 +9298,8 @@ app.post(getBoth("/admin/contentLibrary/upsert"), async (req, res) => {
     await invalidateScoreboardSnapshot(`content_upsert:${normalizeKey(result?.item?.id || "")}`);
     res.json(result);
   } catch (err) {
-    return res.status(err.status || 400).json({ error: err.message || "invalid_content_payload" });
+    return res.status(err.status || 400).json({ error: err.message || "invalid_content_payload",
+      ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}) });
   }
 });
 
@@ -9275,6 +9406,7 @@ app.post(getBoth("/admin/contentLibrary/bulkUpsert"), async (req, res) => {
         ok: false,
         id: deriveContentDocId(type, item) || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -9612,6 +9744,8 @@ async function importWeaverGraphicsPayload(rawPayload, defaultImageType, actor =
         ...item,
         imageUrl: item.primaryImageUrl || item.imageUrl,
         remoteIngestMode: item.primaryImageUrl ? "preserve_image_url" : "",
+        // Deliberately replaces the matched copy, so the import duplicate guard must let it through.
+        allowDuplicate: true,
       });
       return;
     }
@@ -9643,6 +9777,7 @@ async function importWeaverGraphicsPayload(rawPayload, defaultImageType, actor =
         ok: false,
         id: deriveContentDocId("graphics", item) || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10031,6 +10166,7 @@ async function importWeaverExcerptsPayload(rawPayload, actor = {}) {
         ok: false,
         id: deriveContentDocId("excerpts", item) || item.docId || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10075,6 +10211,7 @@ async function importWeaverFullPoemsPayload(rawPayload, actor = {}) {
         ok: false,
         id: deriveContentDocId("fullpoems", item) || item.docId || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10418,11 +10555,15 @@ app.post(getBoth("/internal/catalogFullPoemSync"), async (req, res) => {
         }
       }
       for (const item of addMissing ? missing : []) {
-        const result = await upsertContentLibraryItem("fullpoems", item, {
-          uid: "catalog-sync",
-          email: "catalog-sync@poetryplease.org",
-        });
-        results.push({ id: item.docId, created: !!result.created });
+        try {
+          const result = await upsertContentLibraryItem("fullpoems", item, {
+            uid: "catalog-sync",
+            email: "catalog-sync@poetryplease.org",
+          });
+          results.push({ id: item.docId, created: !!result.created });
+        } catch (err) {
+          results.push({ id: item.docId, ok: false, error: err.message || "catalog_add_failed", duplicateOf: err.duplicateOf || "" });
+        }
       }
       if (results.length) {
         await invalidateContentCache("catalog_full_poem_sync");
@@ -10977,6 +11118,18 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
       !verifiedAt || assetUpdatedAt !== binding.renditionUpdatedAt ||
       !binding.evidence?.url || !normalizeTimestamp(binding.certifiedAt)) return null;
 
+  // The approved caption is tied to this exact output either because it was approved on that file,
+  // or because a recorded transcript of that exact file contains the approved words once
+  // (Weaver output-matching evidence, 2026-12-03/04). Either way the approval itself is unchanged.
+  const ev = binding.evidence || {};
+  const transcriptMatch = ev.method === "transcript_match_on_exact_output" &&
+    ev.matchedExactly === true && ev.uniqueMatchesInOutput === 1 &&
+    ev.outputFileId === binding.outputFileId && ev.captionFingerprintSha256 === binding.approvedTextHash &&
+    /^[a-f0-9]{64}$/.test(ev.transcriptSha256 || "") && /^[a-f0-9]{64}$/.test(ev.outputSha256 || "") &&
+    Number.isFinite(ev.fromMs) && Number.isFinite(ev.toMs) && ev.fromMs >= 0 && ev.toMs > ev.fromMs &&
+    Number.isFinite(ev.durationSeconds) && ev.toMs <= ev.durationSeconds * 1000 + 1000;
+  const captionOnOutput = transcriptMatch ||
+    (ev.method === "existing_approval_on_exact_output" && excerpt.sourceVideoFileId === binding.outputFileId);
   let media;
   if (binding.mediaKind === "durable_copy") {
     // An approval made against this exact output needs no derivative transcript.
@@ -10989,8 +11142,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
         !/^[A-Za-z0-9+/]{22}==$/.test(binding.checksum || "") ||
         extractGoogleDriveFileId(asset.sourceUrl) !== binding.outputFileId ||
         extractGoogleDriveFileId(video.driveLink) !== binding.outputFileId ||
-        excerpt.sourceVideoFileId !== binding.outputFileId ||
-        binding.evidence.method !== "existing_approval_on_exact_output") return null;
+        !captionOnOutput) return null;
     media = {
       status: "verified", assetId: binding.assetId, outputFileId: binding.outputFileId,
       mode: "durable", verifiedAt, byteCount: asset.fileSize,
@@ -11004,8 +11156,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
         (video.videoUrl || video.url) !== asset.publicUrl ||
         extractGoogleDriveFileId(asset.sourceUrl) !== binding.outputFileId ||
         extractGoogleDriveFileId(video.driveLink) !== binding.outputFileId ||
-        excerpt.sourceVideoFileId !== binding.outputFileId ||
-        binding.evidence.method !== "existing_approval_on_exact_output" ||
+        !captionOnOutput ||
         !binding.evidence.mediaVerificationUrl || !/^[a-f0-9]{64}$/.test(binding.sha256 || "") ||
         !storageMetadata || storageMetadata.generation !== binding.storageGeneration ||
         storageMetadata.md5Hash !== binding.checksum || Number(storageMetadata.size) !== binding.byteCount) return null;
@@ -11041,7 +11192,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
     caption: {
       status: "approved", canonicalExcerptId: binding.canonicalExcerptId,
       sourceRecordId: excerpt.sourceRecordId, fingerprint, approvedAt, text: excerpt.excerpt,
-      ...(["durable_copy", "verified_hosted_copy"].includes(binding.mediaKind) ? {} : {
+      ...(["durable_copy", "verified_hosted_copy"].includes(binding.mediaKind) && !transcriptMatch ? {} : {
         fromMs: binding.evidence.fromMs, toMs: binding.evidence.toMs,
       }),
     },

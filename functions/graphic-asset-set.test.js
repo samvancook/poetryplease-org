@@ -46,7 +46,7 @@ test('actual QI and FPI import mapping, payload, storage and feed preserve all c
    FieldValue:{serverTimestamp:()=> 'now'}, UPLOAD_RULES:{libraryGraphic:{}},
    isGoogleDriveFileUrl:()=>false, fetchRemoteMediaResponse:async()=>({extension:'png'}),
    streamRemoteMediaToStorage:async({sourceUrl})=>{uploads++;return {publicUrl:sourceUrl.replace('example.test','storage.example.test')};},
-   mapAdminContentDoc:(_collection,snap)=>({id:snap.id,...snap.data()}), console,
+   mapAdminContentDoc:(_collection,snap)=>({id:snap.id,...snap.data()}), console, refuseDuplicateCopy:async()=>{},
   };
   const names=['firstNonEmpty','firstArray','normalizeWeaverGraphicsPayload','flattenWeaverGraphicsRecords','deriveWeaverGraphicsDocId','mapWeaverGraphicRecord','shouldImportWeaverGraphicRecord','buildWeaverGraphicsImportItems','deriveContentDocId','buildContentDocPayload','collectionForContentType','hostGraphicAssetSet','upsertContentLibraryItem','parseDoc','mapToArr'];
   const f=vm.runInNewContext(names.map(definition).join('\n')+'; ({buildWeaverGraphicsImportItems,upsertContentLibraryItem,parseDoc,mapToArr})',context);

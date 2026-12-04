@@ -49,6 +49,27 @@ Sam's idea after seeing the Swipe intros (PR #449, live 23 Nov): a version of th
 - **First step.** Count how many excerpts fit at 3 and at 5 lines, so we know the size of the pool before building.
 - Prototype art: [Poetry Dispenser Intros](https://claude.ai/artifact/SbHSc2bM3NYW9RYfSuN4qn). Intro test code: `public/swipe-intro*.js`.
 
+## Public-domain classics in Swipe — plan (3 December 2026)
+
+Sam liked the classics mix on the test link and asked for a plan: start with a small amount live, expand on a drip, rotate out what doesn't do well, and offer deep links for a famous poet or two. Nothing is live yet. Test link (until 10 Dec): [Swipe with classics](https://poetryplease-org--claude-project-thread-n2nyr1-buu2bvim.web.app/posts-swipe?classics=1).
+
+- **What we have (3 Dec).** `imports/dispenser-pool/pool.json` holds 8,141 short public-domain poems by 193 poets: 5,579 from the public-domain-poetry.com collection, 1,560 from 26 Gutenberg books and 1,002 from PoetryDB. 5,930 of them fit one phone screen (5,604 are not dark). The whole collection (33,728 poems, each marked cleared or not) is in the project files under `poem-collections/`. Sources, rights rules and scoring are in `imports/dispenser-pool/README.md`.
+- **What's held back.**
+  - 14,181 collection poems: the poet lived past 1930, or it's a translation with no known translator, or the poet isn't checked yet.
+  - Dickinson, Clare and Owen are taken only from safe early editions, because some of their poems were first printed after 1930.
+  - Dropped: 706 with lost characters, 546 fragments and 686 duplicates.
+  - Gutenberg books contribute only poems of 16 lines or fewer.
+- **Rights check.** US public domain means first published before 1931. Death dates were checked against a source only for the 36 sample poets (`imports/dispenser-pool/classics-sample-2026-11-28.json` on the test branch). Check every new batch's dates before it goes live.
+- **Skew.** Herrick (820), Dickinson (366), Wordsworth (341) and Tagore (322) dominate, so rotation caps each poet.
+- **Plan.**
+  1. **Give classics a home.** Classic poems become real items so votes count (today the test keeps classic votes on the phone). They stay out of Button book and author scores, author pages, outreach and contests. Label: "Classic · Public domain".
+  2. **Start tiny.** About 50 live, at most 3 per poet, one card in 10 on Swipe, never two in a row. Desktop follows after Swipe.
+  3. **Drip.** About 25 more each week from the best-scoring poems left in the pool, with dates checked per batch.
+  4. **Rotate out.** After about 15 votes, a classic whose Love+Like share is below the classics median leaves rotation. Strong ones stay.
+  5. **Deep links.** A link that plays only one famous poet's classics (for example Dickinson), for texts and posts.
+  6. **Ingest sources one at a time.** Each new free source (more Gutenberg books, the sets from the poetry database survey) goes through the same rights check, cleanup and tests before joining the pool.
+- **Open before building.** Sam's OK on the label, the 1-in-10 rate and the rotation rule.
+
 ## Typewriter Swipe mode — idea (26 November 2026)
 
 Sam's idea: a whole version of Swipe where you load in and everything is in typewriter fonts, with typewriter-style quote images (QI) shown first. Sam (27 Nov): the typewriter intro should lead into this mode eventually; for now it is fine that it leads into regular Swipe. Roadmap only; not approved for the live site yet.
@@ -477,6 +498,23 @@ This section supersedes conflicting status and next-step claims in older entries
   - keep these out of automated cleanup until the intended book can be confirmed
 
 ## Parked For Return
+### Duplicate content: leftovers after the 4 December cleanup
+Done 4 Dec 2026 with Sam's OK at each step: 1,769 duplicate copies hidden (reviewOnly, nothing deleted), votes moved to the kept copy (each voter keeps their latest vote; older repeats set aside with `supersededAt`), assigned reads pointed at the kept copies. Rule (Sam): keep the copy with a poem key, book, etc.; votes move. Jobs and undo: `hide-duplicates`, `merge-duplicates`, `merge-duplicates-same-image`, `swap-assigned-dupes` in firebase.yml (plans in `docs/handoffs/duplicate-*-2026-12-04.json`).
+Parked by Sam (4 Dec), each needs a decision or a look, not a rule:
+- 62 sets: the same poem in the DON'T BE AFRAID TO BE BAD anthology (or BPL Charm City) and in the poet's own book, each with its own poem key. Policy call for Sam: keep both as separate items or not.
+- 6 sets: one image file linked to two different poem keys (TCAW, unreliable narrator); 8 sets with no poem key whose titles disagree. List: project files `/mnt/project-files/duplicates/remaining-duplicates-merge-dry-run-2026-12-04.csv` (status "held").
+- ~190 graphics sharing a Drive file but with different titles: likely mislinked records (like the Nov 17 quote-image audit), not just duplicates.
+- 127 images filed as both an interior page (INT) and a quote image (QI).
+- ~370 excerpt/full-poem pairs with 97%+ identical text (typos, small edits).
+- 759 graphics with no file name or Drive link, so same-file matching can't check them.
+Next (Sam chose 4 Dec): prevention in the shared save step (`upsertContentLibraryItem`): refuse to create a new record when a copy with the same Drive file (graphics) or same text (excerpts, full poems) exists; log it to the Duplicate Review ledger; admin "allow duplicate" override.
+
+### Revisit "My assigned reads" with Sam (3 December 2026)
+Sam flagged that assigned reads got their own page, `public/my-reads.html` (PR #506, Dec 1), separate from the existing review flow, without Sam being asked about that first. The approved plan said reads would be added to the Staff review priorities page; the separate page was first described in the PR #506 note, before Sam OK'd the merge. Revisit with Sam: whether assigned reads should live inside the existing review flow (staff review page, desktop or Swipe) instead. No change until Sam decides.
+
+### Assign reads: "go past the target" checkbox (3 December 2026)
+Sam's idea, parked: a checkbox in the Assign reads panel (staff-review.html) to assign reads beyond the usual maximum of 5 votes per piece. For now the "Until each item has this many votes" pulldown covers it (pick 4 or 5 instead of the 3/5 default). If built: allow fixed targets above 5 in `/readAssignments/preview` and the email wording (`readTargetSentence`), since shares already keep their own target.
+
 ### Long Full Poems (`FP`)
 Status: Paused intentionally for now.
 
