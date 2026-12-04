@@ -35,3 +35,12 @@ test("each voter keeps one vote, their latest, on the kept copy", () => {
 test("plan hash ignores hide order", () => {
   assert.equal(planHash([{ collection: "graphics", keep: "A", hide: ["B", "C"] }]), planHash([{ collection: "graphics", keep: "A", hide: ["C", "B"] }]));
 });
+
+test("same-image sets match on the Drive file id and title", () => {
+  const drive = { ...set, match: "drive" };
+  const link = (id) => `https://drive.google.com/file/d/${id}/view?usp=drivesdk`;
+  const a = "1cw8s2dMo_7V75L_bC3qh3l23P81_8oWB";
+  assert.equal(checkSet(drive, { keep: doc({ poemKey: "BPP-1", driveLink: link(a), sourceFileName: "" }), hide: [doc({ driveLink: link(a) })] }), "");
+  assert.equal(checkSet(drive, { keep: doc({ poemKey: "BPP-1", driveLink: link(a) }), hide: [doc({ driveLink: link("1xxxxxxxxxxxxxxxxxxxxxxxxxxxx") })] }), "content_differs");
+  assert.equal(checkSet(drive, { keep: doc({ poemKey: "BPP-1", driveLink: link(a) }), hide: [doc({ driveLink: link(a), title: "Other" })] }), "titles_differ");
+});
