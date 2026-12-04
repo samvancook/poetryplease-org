@@ -91,6 +91,24 @@ body.poem-cue-mode-fade .poem-has-more .post-full-poem .post-poem{-webkit-mask-i
 @keyframes poem-cue-pulse{0%{opacity:1;box-shadow:0 0 0 0 #f3d27acc}70%{opacity:1;box-shadow:0 0 0 16px #f3d27a00}100%{opacity:.5;box-shadow:0 0 0 0 #f3d27a00}}
 @media (prefers-reduced-motion:reduce){.swipe-current.poem-has-more .poem-cue-pulse::after{animation:none;opacity:.85}}
 `;
+// Test only (?icons=1 / ?icons=0, remembered for the tab): vote buttons show
+// just their icons. Each button keeps its spoken name (aria-label).
+(() => {
+  let on = false;
+  try {
+    const value = new URLSearchParams(location.search).get('icons');
+    if (value === '1') sessionStorage.setItem('pp_icon_votes', '1');
+    if (value === '0') sessionStorage.removeItem('pp_icon_votes');
+    on = sessionStorage.getItem('pp_icon_votes') === '1';
+  } catch { /* No storage: leave the labels. */ }
+  if (!on) return;
+  const style = document.createElement('style');
+  style.textContent = `.posts-swipe .swipe-review .vote-button > span:not(.emoji){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.posts-swipe .swipe-review .vote-button{position:relative;display:grid;place-items:center}
+.posts-swipe .swipe-review .vote-button .emoji{font-size:28px;transform:scale(1.2)}`;
+  document.head.append(style);
+})();
+
 function attachPoemCue(card) {
   const poem = card.querySelector('.post-full-poem .post-poem');
   if (!poem) return;
