@@ -455,6 +455,13 @@ export function registerImportJobRoutes({
         }, { merge: true });
         processed.push({ itemId: data.itemId, ok: true, id: result.item?.id || "" });
       } catch (err) {
+        if (err.message === "duplicate_of_existing") {
+          // Already in Poetry Please under another id: not created, not a failure to retry.
+          await itemDoc.ref.set({ state: "duplicate", duplicateOf: err.duplicateOf || "", error: err.message,
+            leaseExpiresAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+          processed.push({ itemId: data.itemId, ok: false, error: err.message, duplicateOf: err.duplicateOf || "" });
+          continue;
+        }
         await itemDoc.ref.set({
           state: "failed",
           error: err.message || "import_failed",
