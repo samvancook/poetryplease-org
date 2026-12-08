@@ -2,6 +2,30 @@
 
 Completed work is recorded in `ROADMAP_ARCHIVE.md`.
 
+## Swipe: sign-out, sharing and lanes — after 1.0 (8 December 2026)
+
+Sam asked for these on 8 December. They are roadmap only: 1.0 is in a feature freeze. What exists today was read in the code and checked on the live site that day as a signed-out visitor on an iPhone 13 profile. Link behavior follows `LINK_GUIDE.md`.
+
+1. **Make sign-out easy to find in Swipe.** Sam couldn't find a way to log out on a phone. Today it is there but hidden: tap **Account** (top right, next to "Poetry, Please · Swipe"), then **Sign out**. The Account button disappears while a full poem or video opened from a card's Info is showing; it comes back after **×** or **Continue browsing**. Proposed: keep Account visible in that view too, and make it look like a button.
+2. **Easy Share button on or next to the card.** Today Share is two taps deep: tap the poem to open **Info**, then **Share ↗**. On phones it opens the phone's share menu, or copies the link. The link is `https://poetryplease.org/app?item=ID`, which opens Swipe on a phone (the item, then the normal feed) and `/app` on desktop. Classics have no Share. Proposed: a Share button on the card or in the vote dock, using the same link and share code (`sharePost` in `public/post-cards.js`).
+3. **Lock the feed to a lane from Account ("more from this book", "more from this author").** Today Swipe has no lane controls and no "more from" links. Info shows the book name, **View book ↗** (the store page), and "Read the full poem" / "Watch the video" links to related pieces. "More from this poet: BOOK" is a label, not a link. Book, author, type and catalog lanes exist, but only as links, and on a phone they open the classic single-item view, not Swipe (see item 4). Proposed: in Account, "More from this book" and "More from this author" for the card being read, staying in the lane until it runs out, then **Show me more poems!** back to the normal feed, the same as `locked=1` links. Needs item 4 first.
+4. **Book and author lanes inside Swipe.** Sam chose "Build book lanes in Swipe, show me first" on 24 November; not started. Today these links leave Swipe on a phone and open the classic view, which shows the lane correctly: `book`, `author`, `type`, `catalog`, and `item` combined with any of them. That includes every book-embed tap on buttonpoetry.com and the Rudy-style "poem then the rest of the book" links. Moving them is a change to protected routing (`classicMobileTarget` in `public/mobile-entry.js`); it needs Sam's named OK and the **Checking links before a change** run in `LINK_GUIDE.md`.
+5. **Workshop video embed opens a different lane.** `/embed?type=VV&catalog=2025 Vertical Workshop Excerpts` shows workshop clips, but **Explore collection** opens `/app?catalog=Spring 2026&type=VV&locked=1`, because the embed uses the shown clip's own catalog (`deepLink` in `public/embed.html`). On a phone that is the classic view, with Spring 2026 videos rather than the workshop set. Proposed: point it at the Swipe workshop clips lane (`/m?event=Workshop%20Clips`). Visitors would see this change, so it needs Sam's OK.
+
+Live check, 8 December 2026 (phone, signed out):
+
+| Link or embed | Opens on a phone | Result |
+| --- | --- | --- |
+| `/?item=ID` and the Share link `/app?item=ID` | Swipe | The item, then the normal feed |
+| `/m?bookGroup=chapbook-winners&type=QI` | Swipe | Winners lane |
+| `/m?catalog=Contest&event=…&type=QI&locked=1&reading=1` | Swipe | Nine winners, then the end message |
+| `/m?event=Workshop%20Clips` | Swipe | Workshop clips |
+| `?item=…&book=…&locked=1`, `book`, `author`, `type`, `catalog`, contest `book` lanes | Classic view | Right first card and lane; not Swipe |
+| Book embed (`/embed?book=…`) | Embed works | Tapping a piece or **Explore collection** opens the classic view, book lane |
+| Chapbook winners embed | Embed works | Tap opens Swipe, tapped piece first |
+| Short-form contest winners embed | Embed works | Tap opens Swipe winners reading |
+| Workshop video embed (`/embed?type=VV&catalog=…`) | Embed works | **Explore collection** opens a different catalog in the classic view (item 5) |
+
 ## Author suite — takeover priority (23 November 2026)
 
 Sam made the whole author suite a priority of the Claude takeover: author accounts, public author pages, the author editor, the command center, invites, claims and submissions. Owner: Claude (see `docs/OWNERSHIP.md`). The detailed wish list under "Get author accounts fully usable" and "Build the Author Account Command Center" below still stands; this section is the starting point and the order.
