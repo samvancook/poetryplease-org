@@ -1,4 +1,5 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
+import { createQiStatusHandler } from './pig-qi-status.js';
 import { normalizeFootageConnections, mergeFootageConnections } from './footage-provenance.js';
 import { bookReviewAttributes, matchesBookReviewGroup, bookReviewGroups } from './book-review-groups.js';
 import { normalizeGraphicAssetSet, validateAffectedCardIndex, repairAssetSetUpdate, repairReplacementCard } from "./graphic-asset-set.js";
@@ -7763,6 +7764,29 @@ app.get(getBoth("/admin/teamProgress"), async (req, res) => {
       ttlMs: SCOREBOARD_SNAPSHOT_TTL_MS,
     },
   });
+});
+
+const pigQiStatusHandler = createQiStatusHandler({
+  readGeneration: async () => Number((await readContentCacheMetadata()).generation || 0),
+  readSnapshot: () => getAllContentCached({ allowStale: false }),
+  readFlaggedIds: getFlaggedContentIds,
+  readGraphics: async (ids) => {
+    const docs = await db.getAll(...ids.map(id => db.collection(COLLECTIONS.graphics).doc(id)), {
+      fieldMask: ['imageId', 'imageID', 'imageType', 'author', 'book', 'title', 'poem', 'sourceText', 'excerpt',
+        'sourceRecordId', 'sourceCompletionId', 'sourceSystem', 'approved', 'approvedAt', 'graphicsQcDecision',
+        'imageUrl', 'cloudLink', 'driveLink', 'assetSet', 'mediaStatus', 'status', 'catalogRetired', 'syntheticTest',
+        'reviewOnly', 'flagged', 'quarantined', 'quarantineReleased', 'hidden', 'deleted', 'maintenanceDuplicateOf'],
+    });
+    return docs.filter(doc => doc.exists).map(doc => {
+      const row = canonicalizeContentRecord(doc.data());
+      return { ...row, id: doc.id, quarantined: row.quarantined === true
+        || (BROKEN_QI_IDS.has(normalizeKey(row.imageId || doc.id)) && row.quarantineReleased !== true) };
+    });
+  },
+});
+app.post(getBoth("/pig/qi-status"), async (req, res) => {
+  if (!await requirePigReadAccess(req, res)) return;
+  return pigQiStatusHandler(req, res);
 });
 
 app.get(getBoth("/pig/ranked-texts"), async (req, res) => {
