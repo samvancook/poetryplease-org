@@ -458,6 +458,14 @@ $('account-toggle').addEventListener('click', () => {
   $('account-toggle').setAttribute('aria-expanded', String(!$('account-menu').hidden));
 });
 $('sign-in').addEventListener('click', async () => {
+  // Phones sign in by redirect, as the classic viewer does (app.js): a pop-up
+  // tab sits on /__/auth/handler while it hands the result back to a
+  // backgrounded Swipe tab. Desktop keeps the pop-up.
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+    try { await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); }
+    catch { $('account-status').textContent = 'Sign-in did not complete. Please try again.'; }
+    return;
+  }
   try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
   catch (error) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error.code)) await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); else $('account-status').textContent = 'Sign-in did not complete. Please try again.'; }
 });
