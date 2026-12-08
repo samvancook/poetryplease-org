@@ -1,6 +1,7 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
 import { createQiStatusHandler } from './pig-qi-status.js';
 import { CARD_EXPORT_HEADERS, enrichExportRow } from "./scoreboard-export.js";
+import { releaseDecision, releaseFields, worthChecking } from "./weaver-video-release.js";
 import { readContentRecords, hiddenDuplicateLookup, survivorExtras, validLookupId } from "./maintenance-lookup.js";
 import { normalizeFootageConnections, mergeFootageConnections } from './footage-provenance.js';
 import { bookReviewAttributes, matchesBookReviewGroup, bookReviewGroups } from './book-review-groups.js';
@@ -16647,6 +16648,44 @@ export const weaverrepairnotify = onDocumentCreated({
 // changes the original, and any failure leaves the graphic showing its original
 // as before. The feed picks the preview up the next time the content cache is
 // rebuilt.
+// Weaver videos go live once their hosted copy and caption certificate both pass
+// (Sam, 2026-12-08). See weaver-video-release.js. Videos hidden on purpose stay hidden.
+export const weavervideoautorelease = onDocumentWritten({
+  document: "videos/{docId}",
+  database: "poetrypleasedatabase",
+  region: "us-central1",
+  memory: "512MiB",
+  timeoutSeconds: 60,
+  maxInstances: 2,
+  concurrency: 1,
+  retry: false,
+}, async (event) => {
+  const after = event.data?.after;
+  if (!after?.exists) return;
+  const before = event.data.before?.exists ? (event.data.before.data() || {}) : null;
+  if (!worthChecking(before, after.data() || {})) return;
+  const docId = after.id;
+  try {
+    const readiness = await readWeaverVideoReadiness(after);
+    const decision = releaseDecision(after.data() || {}, readiness);
+    if (!decision.release) {
+      console.info(JSON.stringify({ event: "weaver_video_auto_release_skipped", docId, reason: decision.reason }));
+      return;
+    }
+    const released = await db.runTransaction(async (tx) => {
+      const fresh = await tx.get(after.ref);
+      if (!releaseDecision(fresh.data() || {}, readiness).release) return false;
+      tx.update(after.ref, { ...releaseFields(new Date().toISOString()), updatedAt: FieldValue.serverTimestamp() });
+      return true;
+    });
+    if (!released) return;
+    console.info(JSON.stringify({ event: "weaver_video_auto_released", docId }));
+    await invalidateContentCache(`weaver_video_auto_release:${docId}`);
+  } catch (err) {
+    console.warn(JSON.stringify({ event: "weaver_video_auto_release_failed", docId, error: String(err?.message || err).slice(0, 300) }));
+  }
+});
+
 export const graphicdisplaypreview = onDocumentWritten({
   document: "graphics/{docId}",
   database: "poetrypleasedatabase",
