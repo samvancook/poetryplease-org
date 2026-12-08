@@ -101,7 +101,7 @@ export function mapPhase2Payload(payload) {
 export async function authorizeTeam(fetcher = fetch) {
   const config = {
     apiKey: "AIzaSyDhDlg_3VjDTfamRvjcsguqMaiFS3DogT8",
-    authDomain: "poetry-please.firebaseapp.com",
+    authDomain: "poetryplease.org",
     projectId: "poetry-please",
     storageBucket: "poetry-please.firebasestorage.app",
     messagingSenderId: "609992589187",

@@ -469,7 +469,7 @@ if (typeof document !== "undefined") {
     const E = window.ContentExplorer;
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDhDlg_3VjDTfamRvjcsguqMaiFS3DogT8",
-      authDomain: "poetry-please.firebaseapp.com",
+      authDomain: "poetryplease.org",
       projectId: "poetry-please",
       storageBucket: "poetry-please.firebasestorage.app",
       messagingSenderId: "609992589187",
