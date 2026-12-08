@@ -7,6 +7,8 @@ body.posts-swipe { --swipe-top:calc(64px + env(safe-area-inset-top)); }
 body.posts-swipe:has(.site-header .contest-winners-promo) { --swipe-top:calc(140px + env(safe-area-inset-top)); }
 .posts-swipe .site-header { position:fixed; top:0; left:0; width:100%; height:auto; min-height:calc(64px + env(safe-area-inset-top)); padding-top:calc(10px + env(safe-area-inset-top)); background:#000; }
 .posts-swipe .account-menu { position:absolute; top:100%; left:12px; right:12px; margin-top:0; background:#000; }
+.posts-swipe .account-menu button { color:#111; }
+@media(min-width:504px) { .posts-swipe .account-menu { left:50%; right:auto; width:456px; transform:translateX(-50%); } }
 .posts-swipe main { max-width:480px; padding:0; }
 .posts-swipe .post-card { height:100vh; height:100dvh; margin:0; padding:var(--swipe-top) 0 calc(116px + env(safe-area-inset-bottom)); scroll-snap-align:start; scroll-snap-stop:always; }
 .posts-swipe .post-open { height:100%; touch-action:pan-y pinch-zoom; }
