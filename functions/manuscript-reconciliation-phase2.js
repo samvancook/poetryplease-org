@@ -388,6 +388,59 @@ function sendError(res, error) {
   res.status(status).set("Cache-Control", "private, no-store").json(payload);
 }
 
+
+export async function previewOperatorEpub(source, { fetcher = fetch, readSecret = accessCatalogSecret } = {}) {
+  if (!Buffer.isBuffer(source) || !source.length || source.length > 25 * 1024 * 1024) {
+    const error = new Error("epub_required_or_too_large");
+    error.status = 400;
+    throw error;
+  }
+  const credential = await readSecret(CATALOG_SECRET_NAMES.read);
+  const response = await fetcher(CATALOG_PHASE2_API + "/operator/preview-epub", {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      Authorization: "Bearer " + credential,
+      "Content-Type": "application/epub+zip",
+    },
+    body: source,
+    signal: AbortSignal.timeout(50000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(payload?.error || "catalog_preview_" + response.status);
+    error.status = response.status;
+    throw error;
+  }
+  if (!Array.isArray(payload.poems) || !Number.isInteger(payload.poemCount)
+      || typeof payload.sourceSha256 !== "string") {
+    const error = new Error("catalog_preview_shape_invalid");
+    error.status = 502;
+    throw error;
+  }
+  return payload;
+}
+
+export async function readOperatorBookPoems(book, dependencies = {}) {
+  const title = String(book || "").trim();
+  if (!title || title.length > 200) {
+    const error = new Error("book_title_required");
+    error.status = 400;
+    throw error;
+  }
+  const rows = await catalogJson("/books/" + encodeURIComponent(title) + "/poems?limit=200", dependencies);
+  if (!Array.isArray(rows)) {
+    const error = new Error("catalog_book_poems_shape_invalid");
+    error.status = 502;
+    throw error;
+  }
+  return rows.map((row) => ({
+    poem_key: row.poem_key || null,
+    title: row.title || "",
+    text: row.served_text ?? row.text ?? "",
+  }));
+}
+
 export function createManuscriptReconciliationPhase2App({ verifyReviewer, fetcher = fetch, readSecret = accessCatalogSecret }) {
   const app = express();
   app.use(express.json({ limit: "64kb" }));
@@ -464,6 +517,42 @@ export function createManuscriptReconciliationPhase2App({ verifyReviewer, fetche
         readSecret,
       });
       res.set("Cache-Control", "private, no-store").json(result);
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  app.post([
+    "/admin/manuscriptReconciliations/operator/preview-epub",
+    "/api/admin/manuscriptReconciliations/operator/preview-epub",
+  ], express.raw({ type: "application/epub+zip", limit: "25mb" }), async (req, res) => {
+    const ctx = await verifyReviewer(req, res);
+    if (!ctx) return;
+    try {
+      normalizeReviewer(ctx);
+      if (!req.is("application/epub+zip")) {
+        const error = new Error("epub_required");
+        error.status = 415;
+        throw error;
+      }
+      const source = Buffer.isBuffer(req.body) ? req.body : req.rawBody;
+      const result = await previewOperatorEpub(source, { fetcher, readSecret });
+      res.set("Cache-Control", "private, no-store").json(result);
+    } catch (error) {
+      sendError(res, error);
+    }
+  });
+
+  app.get([
+    "/admin/manuscriptReconciliations/operator/book-poems",
+    "/api/admin/manuscriptReconciliations/operator/book-poems",
+  ], async (req, res) => {
+    const ctx = await verifyReviewer(req, res);
+    if (!ctx) return;
+    try {
+      normalizeReviewer(ctx);
+      const rows = await readOperatorBookPoems(req.query.book, { fetcher, readSecret });
+      res.set("Cache-Control", "private, no-store").json(rows);
     } catch (error) {
       sendError(res, error);
     }
