@@ -1,5 +1,6 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
 import { createQiStatusHandler } from './pig-qi-status.js';
+import { readContentRecords, hiddenDuplicateLookup, survivorExtras, validLookupId } from "./maintenance-lookup.js";
 import { normalizeFootageConnections, mergeFootageConnections } from './footage-provenance.js';
 import { bookReviewAttributes, matchesBookReviewGroup, bookReviewGroups } from './book-review-groups.js';
 import { normalizeGraphicAssetSet, validateAffectedCardIndex, repairAssetSetUpdate, repairReplacementCard } from "./graphic-asset-set.js";
@@ -6419,7 +6420,22 @@ app.get(getBoth("/contentById"), async (req, res) => {
   const item = canonicalReadingMatch(matches);
   if (matches.length > 1 && !item) return res.status(409).json({ error: "ambiguous_content_id" });
 
-  if (!item) return res.status(404).json({ error: "not_found" });
+  // With a valid Poetry Please API key (Weaver), a hidden duplicate answers
+  // with its stored maintenanceDuplicateOf pointer instead of a bare 404, and
+  // a visible record adds its visibility markers and video parent. Anonymous
+  // requests are unchanged. See maintenance-lookup.js.
+  const keyed = hasValidPoetryPleaseApiKey(req) && validLookupId(targetId);
+  if (keyed) res.set("Cache-Control", "private, no-store");
+  if (!item) {
+    if (keyed) {
+      const records = await readContentRecords(db, targetId);
+      if (records.length > 1) return res.status(409).json({ error: "ambiguous_content_id" });
+      const hidden = hiddenDuplicateLookup(targetId, records);
+      if (hidden) return res.json(hidden);
+    }
+    return res.status(404).json({ error: "not_found" });
+  }
+  const extras = keyed ? survivorExtras(await readContentRecords(db, item.imageId || targetId), item) : {};
   res.json({
     item: mapToArr(item),
     imageId: item.imageId || "",
@@ -6427,6 +6443,7 @@ app.get(getBoth("/contentById"), async (req, res) => {
     poemKey: item.poemKey || "",
     poemKeySource: item.poemKeySource || "",
     poemKeyConfidence: item.poemKeyConfidence ?? null,
+    ...extras,
   });
 });
 
