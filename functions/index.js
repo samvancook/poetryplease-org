@@ -1,5 +1,7 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
 import { createQiStatusHandler } from './pig-qi-status.js';
+import { CARD_EXPORT_HEADERS, enrichExportRow } from "./scoreboard-export.js";
+import { readContentRecords, hiddenDuplicateLookup, survivorExtras, validLookupId } from "./maintenance-lookup.js";
 import { normalizeFootageConnections, mergeFootageConnections } from './footage-provenance.js';
 import { bookReviewAttributes, matchesBookReviewGroup, bookReviewGroups } from './book-review-groups.js';
 import { normalizeGraphicAssetSet, validateAffectedCardIndex, repairAssetSetUpdate, repairReplacementCard } from "./graphic-asset-set.js";
@@ -6419,7 +6421,22 @@ app.get(getBoth("/contentById"), async (req, res) => {
   const item = canonicalReadingMatch(matches);
   if (matches.length > 1 && !item) return res.status(409).json({ error: "ambiguous_content_id" });
 
-  if (!item) return res.status(404).json({ error: "not_found" });
+  // With a valid Poetry Please API key (Weaver), a hidden duplicate answers
+  // with its stored maintenanceDuplicateOf pointer instead of a bare 404, and
+  // a visible record adds its visibility markers and video parent. Anonymous
+  // requests are unchanged. See maintenance-lookup.js.
+  const keyed = hasValidPoetryPleaseApiKey(req) && validLookupId(targetId);
+  if (keyed) res.set("Cache-Control", "private, no-store");
+  if (!item) {
+    if (keyed) {
+      const records = await readContentRecords(db, targetId);
+      if (records.length > 1) return res.status(409).json({ error: "ambiguous_content_id" });
+      const hidden = hiddenDuplicateLookup(targetId, records);
+      if (hidden) return res.json(hidden);
+    }
+    return res.status(404).json({ error: "not_found" });
+  }
+  const extras = keyed ? survivorExtras(await readContentRecords(db, item.imageId || targetId), item) : {};
   res.json({
     item: mapToArr(item),
     imageId: item.imageId || "",
@@ -6427,6 +6444,7 @@ app.get(getBoth("/contentById"), async (req, res) => {
     poemKey: item.poemKey || "",
     poemKeySource: item.poemKeySource || "",
     poemKeyConfidence: item.poemKeyConfidence ?? null,
+    ...extras,
   });
 });
 
@@ -7879,28 +7897,21 @@ app.post(getBoth("/scoreboard/exportSheet"), async (req, res) => {
       driveLink: normalizeText(item.driveLink || ""),
       sourceFolderLink: normalizeText(item.sourceFolderLink || readMiscValue(item.misc, "sourceFolderLink")),
       sourceFileName: normalizeText(item.sourceFileName || readMiscValue(item.misc, "sourceFileName")),
+      assetSet: Array.isArray(item.assetSet) ? item.assetSet : null,
     };
     keys.forEach((key) => freshMetaById.set(key, freshMeta));
   });
 
-  const enrichedRows = rows.map((row) => {
-    const freshMeta = freshMetaById.get(normalizeKey(row?.imageId)) || {};
-    return {
-      ...row,
-      cloudLink: row?.cloudLink || freshMeta.cloudLink || "",
-      driveLink: row?.driveLink || freshMeta.driveLink || "",
-      sourceFolderLink: row?.sourceFolderLink || freshMeta.sourceFolderLink || "",
-      sourceFileName: row?.sourceFileName || freshMeta.sourceFileName || "",
-      fileLink: row?.fileLink || freshMeta.fileLink || "",
-    };
-  });
+  // Fresh stored metadata wins over the scoreboard row, and card sets carry
+  // their ordered hosted cards (scoreboard-export.js).
+  const enrichedRows = rows.map((row) => enrichExportRow(row, freshMetaById.get(normalizeKey(row?.imageId)) || null));
   if (req.body?.enrichOnly) {
     return res.json({ ok: true, rows: enrichedRows });
   }
 
   const headers = isUserView
-    ? ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", "sourceFolderLink", "sourceFileName", "excerpt", "vote"]
-    : ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", "sourceFolderLink", "sourceFileName", "excerpt", "likes", "dislikes", "meh", "movedMe", "totalVotes", "fpDerivativePoints", "score"];
+    ? ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", ...CARD_EXPORT_HEADERS, "sourceFolderLink", "sourceFileName", "excerpt", "vote"]
+    : ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", ...CARD_EXPORT_HEADERS, "sourceFolderLink", "sourceFileName", "excerpt", "likes", "dislikes", "meh", "movedMe", "totalVotes", "fpDerivativePoints", "score"];
 
   const normalizedRows = enrichedRows.map((row) =>
     headers.map((key) => {
