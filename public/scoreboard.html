@@ -209,7 +209,7 @@
             <option value="missingFP">Books missing Full Poems</option>
           </select>
         </label>
-        <button id="exportBtn" type="button" title="Export the content rows matching the current filters for calendar planning.">Export content to Google Sheet</button>
+        <button id="exportBtn" type="button" title="Exports the rows shown on this page (current filters and page size). Raise the page size to export more.">Export content to Google Sheet</button>
         <button id="refreshSnapshotBtn" type="button" style="display:none;">Refresh snapshot</button>
         <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;">
           <button id="bookRankingsBtn" type="button">Books</button>
@@ -635,8 +635,8 @@
         };
       };
       const headers = isUserView
-        ? ['imageId', 'author', 'poemTitle', 'bookTitle', 'type', 'charCount', 'fileLink', 'cloudLink', 'driveLink', 'sourceFolderLink', 'sourceFileName', 'excerpt', 'vote']
-        : ['imageId', 'author', 'poemTitle', 'bookTitle', 'type', 'charCount', 'fileLink', 'cloudLink', 'driveLink', 'sourceFolderLink', 'sourceFileName', 'excerpt', 'likes', 'dislikes', 'meh', 'movedMe', 'totalVotes', 'fpDerivativePoints', 'score', 'scorePerVote', 'likeRate', 'movedMeRate', 'mehRate', 'dislikeRate'];
+        ? ['imageId', 'author', 'poemTitle', 'bookTitle', 'type', 'charCount', 'fileLink', 'cloudLink', 'driveLink', 'cardCount', 'cardLinks', 'cardSources', 'sourceFolderLink', 'sourceFileName', 'excerpt', 'vote']
+        : ['imageId', 'author', 'poemTitle', 'bookTitle', 'type', 'charCount', 'fileLink', 'cloudLink', 'driveLink', 'cardCount', 'cardLinks', 'cardSources', 'sourceFolderLink', 'sourceFileName', 'excerpt', 'likes', 'dislikes', 'meh', 'movedMe', 'totalVotes', 'fpDerivativePoints', 'score', 'scorePerVote', 'likeRate', 'movedMeRate', 'mehRate', 'dislikeRate'];
       const values = [
         headers,
         ...rows.map((row) => {
