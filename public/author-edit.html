@@ -198,7 +198,8 @@
       <div class="card-body" data-panel-body="profile">
         <p class="hint">Your photo, bio, name, and links appear on your public author page. Save them here when they need updating. Review graphics and vote on poems in the <a id="profile-review-link" href="/app">Poetry Please queue</a>.</p>
         <div style="margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft);">
-          <label class="inline" style="font-weight:700;">
+          <label class="inline" style="flex-direction:row;font-size:16px;font-weight:700;">
+            <!-- flex-direction:row: the general label rule stacks children, which put the box above its text. -->
             <input id="published" type="checkbox" />
             Show my public author page
           </label>
