@@ -5,13 +5,17 @@ import { createPoemLinks } from './poem-links.js';
 // The renderer can be newer than a cached HTML shell. Keep its layout CSS in
 // step with the .post-art markup, including on already-cached continuous pages.
 export async function syncPostStyles(doc) {
-  const versions = new Map([['/posts.css', '20261026a'], ['/posts-continuous.css', '20261020a'], ['/posts-swipe.css', '20261125-footer']]);
+  const versions = new Map([['/posts.css', '20261026a'], ['/posts-continuous.css', '20261020a'], ['/posts-swipe.css', '20261208-account']]);
   const pending = [];
   for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) {
     const url = new URL(link.href, doc.baseURI);
     const version = versions.get(url.pathname);
     if (!version || url.origin !== new URL(doc.baseURI).origin) continue;
-    if (url.searchParams.get('v') === version) continue;
+    // Only ever upgrade: a shell that already names this version or a newer
+    // one (versions start YYYYMMDD) keeps its link, so this list can never
+    // swap a fresh stylesheet back to an older one.
+    const current = url.searchParams.get('v') || '';
+    if (current && current >= version) continue;
     url.searchParams.set('v', version);
     pending.push(new Promise(resolve => {
       link.addEventListener('load', resolve, { once: true });
