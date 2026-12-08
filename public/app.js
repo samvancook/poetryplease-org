@@ -918,17 +918,26 @@ function renderAuthorReviewGuide() {
   const laneHref = (type) => `${IS_MOBILE_UI ? '/m' : '/app'}?author=${encodeURIComponent(selectedAuthor)}&locked=1${filterByBook && selectedBook ? `&book=${encodeURIComponent(selectedBook)}` : ''}${authorPreviewMode ? '&authorPreview=1' : ''}&type=${encodeURIComponent(type)}`;
   const feedbackHref = 'mailto:support@buttonpoetry.com?subject=Poetry%20Please%20author%20feedback';
   const savedCollapse = safeLocalStorageGet('pp_author_review_guide_collapsed');
-  // Open on an author's first visit so the button meanings are visible; remember their choice after that.
-  const collapsed = savedCollapse === 'true';
+  // Desktop opens on an author's first visit so the button meanings are visible.
+  // Phones start folded so the poem stays in view (the tour explains the buttons there).
+  // Either way, the author's own choice is remembered after that.
+  const collapsed = savedCollapse === 'true' || savedCollapse === 'false'
+    ? savedCollapse === 'true'
+    : IS_MOBILE_UI;
   topBar?.classList.toggle('author-guide-collapsed', collapsed);
+  const downloadHow = IS_MOBILE_UI
+    ? 'Tap the round download button at the top right of any of your graphics to save it and post it yourself.'
+    : 'Use <strong>Download image</strong> under any of your graphics to save it and post it yourself.';
   guide.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-    <h2 style="margin:0;font-size:${IS_MOBILE_UI ? '1rem' : '1.2rem'};">Review your graphics and excerpts</h2>
+    <h2 style="margin:0;font-size:${IS_MOBILE_UI ? '1rem' : '1.2rem'};">Your book on Poetry Please</h2>
     <button type="button" id="author-review-guide-toggle" style="min-height:44px;" aria-expanded="${!collapsed}" aria-controls="author-review-guide-body">${collapsed ? 'Expand' : 'Collapse'}</button>
   </div>
   <div id="author-review-guide-body" ${collapsed ? 'hidden' : ''} style="margin-top:8px;">
-    <p style="margin:0 0 8px;"><strong>1. Review graphics:</strong> Start with <a href="${escapeHtml(laneHref('QI'))}">quote images</a> and <a href="${escapeHtml(laneHref('INT'))}">interior photos</a>. Choose <strong>Like</strong> for graphics you want us to use, <strong>Moved Me</strong> for favorites you want in prominent positions and more places, <strong>Meh</strong> if you have no strong preference, or <strong>Dislike</strong> for graphics you do not want us to run again.</p>
-    <p style="margin:0 0 8px;"><strong>2. Review excerpts:</strong> Vote on <a href="${escapeHtml(laneHref('EXC'))}">Excerpts</a> you would most like us to use when promoting your book. Your choices help us decide what to feature and what graphics to make next.</p>
-    <p style="margin:0;">Would you be interested in helping us review poems or in having an author landing page here? <a href="${feedbackHref}">Tell us what you think</a>. We are asking before adding either task to author accounts.</p>
+    <p style="margin:0 0 8px;"><strong>1. Pick your favorites.</strong> Start with <a href="${escapeHtml(laneHref('QI'))}">quote images</a> and <a href="${escapeHtml(laneHref('INT'))}">interior photos</a>. Choose <strong>Like</strong> for graphics you want us to use, <strong>Moved Me</strong> for favorites you want in prominent positions and more places, <strong>Meh</strong> if you have no strong preference, or <strong>Dislike</strong> for graphics you do not want us to run again.</p>
+    <p style="margin:0 0 8px;"><strong>2. Then your excerpts.</strong> Vote on the <a href="${escapeHtml(laneHref('EXC'))}">excerpts</a> you would most like us to use when we promote your book. Your choices help us decide what to feature and what graphics to make next.</p>
+    <p style="margin:0 0 8px;"><strong>3. Take them with you.</strong> ${downloadHow}</p>
+    <p style="margin:0 0 8px;"><strong>4. Make your page yours.</strong> In your <a href="/author/edit">author page editor</a>, add a photo, bio and links, choose your featured work, and turn on your public author page.</p>
+    <p style="margin:0;"><strong>5. Something wrong?</strong> Use <strong>Flag issue with this content</strong>, or <a href="${feedbackHref}">email our support team</a> with the title and a note.</p>
   </div>`;
   guide.querySelector('#author-review-guide-toggle').addEventListener('click', () => {
     const body = guide.querySelector('#author-review-guide-body');
@@ -4634,7 +4643,7 @@ async function ppAutoloadFirstItem() {
 const AuthorQueueTour = (() => {
   const steps = [
     {
-      title: 'Review your graphics and excerpts',
+      title: 'Your book on Poetry Please',
       copy: 'Start with the quote images and interior photos, then review excerpts for your book.',
       target: () => document.getElementById('author-review-guide') || document.getElementById('author-content-badge') || document.getElementById('user-status') || document.getElementById('mobile-login-status') || document.getElementById('media-wrap'),
     },
@@ -4645,7 +4654,7 @@ const AuthorQueueTour = (() => {
     },
     {
       title: 'Choose excerpts for marketing',
-      copy: 'Vote on Excerpts you would most like us to use when promoting your book. The guide also lets you tell us if you would be interested in reviewing poems or having an author landing page later.',
+      copy: 'Vote on the excerpts you would most like us to use when we promote your book. The guide also shows how to download your graphics and set up your public author page.',
       target: () => document.getElementById('mobile-side-votes') || document.getElementById('vote-row') || document.getElementById('media-wrap'),
     },
   ];
