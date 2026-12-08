@@ -5572,6 +5572,18 @@ async function assignImportAssistantGraphicDocId(row = {}, usedIds = new Set()) 
   return { row, action: "error", error: "suffix_exhausted" };
 }
 
+// Author pages (public page, editor, staff preview) read the shared content
+// cache the feed already keeps, not the four content collections. Reading
+// every collection on each visit took 10-30 s and billed ~30k reads per view.
+async function loadAuthorProfileContent() {
+  const [items, ratings, flaggedIds] = await Promise.all([
+    getAllContentCached(),
+    getRatingsSummaryCached(),
+    getFlaggedContentIds(),
+  ]);
+  return [excludeFlaggedContent(items, flaggedIds), ratings];
+}
+
 function pickProfileContent(profile, allContent, ratings) {
   const authorKeys = new Set(
     uniq([profile.displayName, ...(profile.authorNameVariants || [])])
@@ -8169,15 +8181,7 @@ app.get(getBoth("/authorProfiles/:slug"), async (req, res) => {
   const profile = mapProfileDoc(snap.docs[0].id, snap.docs[0].data());
   if (!profile.published) return res.status(404).json({ error: "not_found" });
 
-  const [g, e, fp, v, ratings, flaggedIds] = await Promise.all([
-    getAllFrom(COLLECTIONS.graphics),
-    getAllFrom(COLLECTIONS.excerpts),
-    getAllFrom(COLLECTIONS.fullPoems),
-    getAllFrom(COLLECTIONS.videos),
-    getRatingsSummaryCached(),
-    getFlaggedContentIds(),
-  ]);
-  const allContent = excludeFlaggedContent([...g, ...e, ...fp, ...v], flaggedIds);
+  const [allContent, ratings] = await loadAuthorProfileContent();
   const { authored, featured } = pickProfileContent(profile, allContent, ratings);
 
   res.json({
@@ -8639,15 +8643,7 @@ app.get(getBoth("/my/authorProfileEditorData"), async (req, res) => {
     published: false,
   });
 
-  const [g, e, fp, v, ratings, flaggedIds] = await Promise.all([
-    getAllFrom(COLLECTIONS.graphics),
-    getAllFrom(COLLECTIONS.excerpts),
-    getAllFrom(COLLECTIONS.fullPoems),
-    getAllFrom(COLLECTIONS.videos),
-    getRatingsSummaryCached(),
-    getFlaggedContentIds(),
-  ]);
-  const allContent = excludeFlaggedContent([...g, ...e, ...fp, ...v], flaggedIds);
+  const [allContent, ratings] = await loadAuthorProfileContent();
   const { authored, featured } = pickProfileContent(workingProfile, allContent, ratings);
 
   res.json({
@@ -8677,15 +8673,7 @@ app.get(getBoth("/admin/authorReviewPreview"), async (req, res) => {
     published: false,
   });
 
-  const [g, e, fp, v, ratings, flaggedIds] = await Promise.all([
-    getAllFrom(COLLECTIONS.graphics),
-    getAllFrom(COLLECTIONS.excerpts),
-    getAllFrom(COLLECTIONS.fullPoems),
-    getAllFrom(COLLECTIONS.videos),
-    getRatingsSummaryCached(),
-    getFlaggedContentIds(),
-  ]);
-  const allContent = excludeFlaggedContent([...g, ...e, ...fp, ...v], flaggedIds);
+  const [allContent, ratings] = await loadAuthorProfileContent();
   const { authored, featured } = pickProfileContent(workingProfile, allContent, ratings);
 
   res.json({
