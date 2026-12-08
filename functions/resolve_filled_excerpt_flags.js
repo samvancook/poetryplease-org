@@ -10,7 +10,14 @@
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 
-const RESOLVER = "maintenance:resolve_filled_excerpt_flags";
+// --source=<linebreakSource> picks which filled excerpts (default "book_filled", the October fill;
+// "book_ellipsis_fill" is the 2026-11-30 fill). Each source gets its own resolver tag so --undo
+// only reverts that source's flags.
+const sourceArg = process.argv.find((arg) => arg.startsWith("--source="));
+const SOURCE = sourceArg ? sourceArg.slice("--source=".length) : "book_filled";
+const RESOLVER = SOURCE === "book_filled"
+  ? "maintenance:resolve_filled_excerpt_flags"
+  : `maintenance:resolve_filled_excerpt_flags:${SOURCE}`;
 const NOTE = "Excerpt filled in with the full book passage; the middle ellipsis this flag was raised for is gone.";
 const apply = process.argv.includes("--apply");
 const undo = process.argv.includes("--undo");
@@ -26,7 +33,7 @@ async function main() {
     const snap = await db.collection("contentFlags").where("reviewedBy", "==", RESOLVER).get();
     targets = snap.docs.filter((doc) => doc.data().status === "resolved");
   } else {
-    const filled = await db.collection("excerpts").where("linebreakSource", "==", "book_filled").get();
+    const filled = await db.collection("excerpts").where("linebreakSource", "==", SOURCE).get();
     const ids = new Set(filled.docs.map((doc) => normalizeKey(doc.data().imageId || doc.id)));
     const pending = await db.collection("contentFlags").where("status", "==", "pending").get();
     targets = pending.docs.filter((doc) => ids.has(normalizeKey(doc.data().imageId)));
@@ -35,6 +42,7 @@ async function main() {
 
   const report = {
     mode: apply ? "apply" : "dry-run",
+    source: SOURCE,
     operation: undo ? "undo" : "resolve",
     flags: targets.length,
     excerpts: new Set(targets.map((doc) => doc.data().imageId)).size,
