@@ -107,15 +107,17 @@ test("startup check rejects missing local dependencies before browser navigation
 // swipe-intro.js module and bumps the pp-analytics.js cache key.
 // Re-baselined mobile-entry.js Dec 4 2026: Sam chose "Both: live + Swipe link" (workshop clips
 // lane): /m?event=Workshop%20Clips stays in Swipe and shows only workshop clips.
+// Re-baselined index.html, mobile.html, posts-swipe.html and posts-swipe-outline.html Dec 8 2026:
+// Sam approved "switching sign-in to poetryplease.org on the startup pages (PR 563)" (authDomain only).
 // Update a baseline only after Sam explicitly approves that startup change.
 const startupBoundary = [
   { file: "startup-loader.js", scriptsOnly: false, sha256: "f46b2281ae18af0358dbeec65bf43cae86ab5ac98110af843f5897d9dfb650a7" },
   { file: "feed-startup.js", scriptsOnly: false, sha256: "df5cfcbd0c75e31ead6f0e2b5281f5626fbf728bd95f19bb6c6ef53d8134c120" },
   { file: "mobile-entry.js", scriptsOnly: false, sha256: "2f75cfeead47bd58f2c545ec883c57f314e3d4adaa77e86079a572fcaee19548" },
-  { file: "index.html", scriptsOnly: true, sha256: "feaf35c58da45846c257ac5fe8182aefc4aa83000bdd1b5bb62af4b2ea944b6b" },
-  { file: "mobile.html", scriptsOnly: true, sha256: "1afbfd01782183be0fcdc40a90d8ae521ff232aba4a224a50f47c9c78935a3b8" },
-  { file: "posts-swipe.html", scriptsOnly: true, sha256: "cf5c06bd7b0dda943405f77e58f2ea2c1ee65efad739a1a67393fb8ed3c1afbb" },
-  { file: "posts-swipe-outline.html", scriptsOnly: true, sha256: "c1ebbd8a76bd625f3e732ef8bd2b308a87b2bc3a79dcc7f730c7a01cc52d0009" },
+  { file: "index.html", scriptsOnly: true, sha256: "a184111728f6a1e1d31212c82c3750ca446ac61ec579beeff60d261049fdcb3c" },
+  { file: "mobile.html", scriptsOnly: true, sha256: "432f7ea8aba966614e8c4b549f872e157fdcc9904af389f99cdce62abc09de39" },
+  { file: "posts-swipe.html", scriptsOnly: true, sha256: "6e97645fc9ebcdd8092a9afa8f8836514ea718a9d3fda18f0d4c8c46ffd918a8" },
+  { file: "posts-swipe-outline.html", scriptsOnly: true, sha256: "a3c2a9ee571c38c19c69cadbd9f2efad54abba8ab060add0567f9f4426f2f1ad" },
 ];
 
 function checkStartupBoundary(overrides = {}) {
