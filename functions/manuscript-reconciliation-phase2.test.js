@@ -5,11 +5,14 @@ import { createHmac, createHash } from "node:crypto";
 import {
   CATALOG_PHASE2_API,
   CATALOG_SECRET_NAMES,
+  createManuscriptReconciliationPhase2App,
   SAFE_PREVIEW_RECONCILIATION_ID,
   SAFE_PREVIEW_RESOLUTION_ID,
   buildSignedCatalogHeaders,
   isSafePreviewTarget,
   normalizeReviewer,
+  previewOperatorEpub,
+  readOperatorBookPoems,
   readPhase2Reconciliation,
   sanitizeDecision,
   sanitizeVisualContextFlag,
@@ -708,4 +711,89 @@ test("summary cards filter only the intended reconciliation rows", () => {
   assert.deepEqual(filterRowsBySummary(rows, "auto-approved").map((row) => row.resolutionId), [1]);
   assert.deepEqual(filterRowsBySummary(rows, "pending").map((row) => row.resolutionId), [2, 3]);
   assert.deepEqual(filterRowsBySummary(rows, "warnings").map((row) => row.resolutionId), [2, 3]);
+});
+
+test("online operator preview proxies EPUB bytes with the existing read secret", async () => {
+  const source = Buffer.from("synthetic-epub");
+  let observed;
+  const result = await previewOperatorEpub(source, {
+    readSecret: async (name) => {
+      assert.equal(name, CATALOG_SECRET_NAMES.read);
+      return "existing-read-key";
+    },
+    fetcher: async (url, options) => {
+      observed = { url, options };
+      return new Response(JSON.stringify({
+        sourceSha256: "fixture-hash", parser: "epub_navigation", poemCount: 1,
+        poems: [{ title: "Fixture", text: "first\\nsecond" }],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    },
+  });
+  assert.equal(observed.url, CATALOG_PHASE2_API + "/operator/preview-epub");
+  assert.equal(observed.options.method, "POST");
+  assert.equal(observed.options.headers.Authorization, "Bearer existing-read-key");
+  assert.equal(observed.options.headers["Content-Type"], "application/epub+zip");
+  assert.equal(observed.options.body, source);
+  assert.equal(result.poemCount, 1);
+});
+
+test("online operator rejects an empty source before reaching Catalog", async () => {
+  let called = false;
+  await assert.rejects(
+    previewOperatorEpub(Buffer.alloc(0), { fetcher: async () => { called = true; } }),
+    /epub_required_or_too_large/,
+  );
+  assert.equal(called, false);
+});
+
+test("online operator reads served Catalog text with stable poem keys", async () => {
+  const rows = await readOperatorBookPoems("Roads", {
+    readSecret: async () => "existing-read-key",
+    fetcher: async (url, options) => {
+      assert.equal(url, CATALOG_PHASE2_API + "/books/Roads/poems?limit=200");
+      assert.equal(options.headers.Authorization, "Bearer existing-read-key");
+      return new Response(JSON.stringify([
+        { title: "Fixture", poem_key: "BPP-00001", text: "raw", served_text: "served" },
+      ]), { status: 200, headers: { "Content-Type": "application/json" } });
+    },
+  });
+  assert.deepEqual(rows, [{ poem_key: "BPP-00001", title: "Fixture", text: "served" }]);
+});
+
+test("online operator route requires team auth and returns a parsed preview", async () => {
+  const source = Buffer.from("synthetic-epub");
+  const app = createManuscriptReconciliationPhase2App({
+    verifyReviewer: async (req, res) => {
+      if (!req.get("Authorization")) {
+        res.status(401).json({ error: "auth" });
+        return null;
+      }
+      return { decoded: { uid: "reviewer-1", email: "reviewer@example.com" },
+        userRecord: { roles: ["team"] } };
+    },
+    readSecret: async () => "existing-read-key",
+    fetcher: async (url, options) => {
+      assert.equal(url, CATALOG_PHASE2_API + "/operator/preview-epub");
+      assert.equal(options.body.toString(), source.toString());
+      return new Response(JSON.stringify({
+        sourceSha256: "fixture-hash", parser: "epub_navigation", poemCount: 1,
+        poems: [{ title: "Fixture", text: "first" }],
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    },
+  });
+  const server = app.listen(0);
+  await new Promise(resolve => server.once("listening", resolve));
+  try {
+    const url = "http://127.0.0.1:" + server.address().port
+      + "/api/admin/manuscriptReconciliations/operator/preview-epub";
+    const headers = { "Content-Type": "application/epub+zip" };
+    const denied = await fetch(url, { method: "POST", headers, body: source });
+    assert.equal(denied.status, 401);
+    const allowed = await fetch(url, { method: "POST",
+      headers: { ...headers, Authorization: "Bearer team-token" }, body: source });
+    assert.equal(allowed.status, 200);
+    assert.equal((await allowed.json()).poemCount, 1);
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
 });
