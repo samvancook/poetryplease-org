@@ -940,9 +940,6 @@ function renderAuthorReviewGuide() {
     ? savedCollapse === 'true'
     : IS_MOBILE_UI;
   topBar?.classList.toggle('author-guide-collapsed', collapsed);
-  const downloadHow = IS_MOBILE_UI
-    ? 'Tap the round download button at the top right of any of your graphics to save it and post it yourself.'
-    : 'Use <strong>Download image</strong> under any of your graphics to save it and post it yourself.';
   guide.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
     <h2 style="margin:0;font-size:${IS_MOBILE_UI ? '1rem' : '1.2rem'};">Your book on Poetry Please</h2>
     <button type="button" id="author-review-guide-toggle" style="min-height:44px;" aria-expanded="${!collapsed}" aria-controls="author-review-guide-body">${collapsed ? 'Expand' : 'Collapse'}</button>
@@ -950,8 +947,7 @@ function renderAuthorReviewGuide() {
   <div id="author-review-guide-body" ${collapsed ? 'hidden' : ''} style="margin-top:8px;">
     <p style="margin:0 0 8px;"><strong>1. Pick your favorites.</strong> Start with <a href="${escapeHtml(laneHref('QI'))}">quote images</a> and <a href="${escapeHtml(laneHref('INT'))}">interior photos</a>. Choose <strong>Like</strong> for graphics you want us to use, <strong>Moved Me</strong> for favorites you want in prominent positions and more places, <strong>Meh</strong> if you have no strong preference, or <strong>Dislike</strong> for graphics you do not want us to run again.</p>
     <p style="margin:0 0 8px;"><strong>2. Then your excerpts.</strong> Vote on the <a href="${escapeHtml(laneHref('EXC'))}">excerpts</a> you would most like us to use when we promote your book. Your choices help us decide what to feature and what graphics to make next.</p>
-    <p style="margin:0 0 8px;"><strong>3. Take them with you.</strong> ${downloadHow}</p>
-    <p style="margin:0;"><strong>4. Something wrong?</strong> Use <strong>Flag issue with this content</strong> on that item and tell us what's wrong. Our team will fix it or make a new one.</p>
+    <p style="margin:0;"><strong>3. Something wrong?</strong> Use <strong>Flag issue with this content</strong> on that item and tell us what's wrong. Our team will fix it or make a new one.</p>
   </div>`;
   guide.querySelector('#author-review-guide-toggle').addEventListener('click', () => {
     const body = guide.querySelector('#author-review-guide-body');
@@ -4708,7 +4704,7 @@ const AuthorQueueTour = (() => {
     },
     {
       title: 'Choose excerpts for marketing',
-      copy: 'Vote on the excerpts you would most like us to use when we promote your book. The guide also shows how to download your graphics.',
+      copy: 'Vote on the excerpts you would most like us to use when we promote your book.',
       target: () => document.getElementById('mobile-side-votes') || document.getElementById('vote-row') || document.getElementById('media-wrap'),
     },
     {
