@@ -6618,13 +6618,16 @@ function staffReviewSeason(now = new Date()) {
 // includeFormer (Sam, 9 Dec 2026: "Why not use former staff to hide?"): a disabled
 // @buttonpoetry.com account still counts, so former staff votes keep hiding weak
 // pieces and deciding which excerpts go public. Read queues count current staff only.
+// Sam (9 Dec 2026): his personal account's votes count as staff votes there too.
+const EXTRA_STAFF_VOTER_EMAILS = new Set(["samvancook@gmail.com"]);
 function staffReviewIdentities(users, { includeFormer = false } = {}) {
   const staff = new Map();
   const voteIds = new Set();
   for (const doc of users.docs) {
     const user = doc.data();
-    const former = includeFormer && user.status === "disabled"
-      && normalizeKey(user.email).endsWith("@buttonpoetry.com");
+    const former = includeFormer && ((user.status === "disabled"
+      && normalizeKey(user.email).endsWith("@buttonpoetry.com"))
+      || EXTRA_STAFF_VOTER_EMAILS.has(normalizeKey(user.email)));
     if (!former && (user.status === "disabled" || !resolveRoles(user.roles, user.email, {
       automaticTeamAccess: user.automaticTeamAccess !== false,
     }).some(role => role === "team" || role === "admin"))) continue;
