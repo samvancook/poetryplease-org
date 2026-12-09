@@ -30,6 +30,7 @@ import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
+import { PLANNING_SHEETS, classesFromSheet, nextClassByInstructor, checkUniversityPages } from "./workshop-schedule-sheet.js";
 import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
@@ -10780,6 +10781,47 @@ app.post(getBoth("/internal/workshopClips/schedule"), async (req, res) => {
   res.json({ ok: true, dryRun, instructorCount: Object.keys(instructors).length, instructors });
 });
 
+// Each instructor's next class, read from the Workshop Planning sheet(s). The runtime service account
+// needs view access to each sheet. Writes systemState/workshopSchedule only when it changed.
+const workshopSheetsAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"] });
+async function refreshWorkshopScheduleFromSheets({ dryRun = true, reason = "" } = {}) {
+  const client = await workshopSheetsAuth.getClient();
+  const tokenResult = await client.getAccessToken();
+  const token = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
+  const classes = [];
+  for (const sheet of PLANNING_SHEETS) {
+    const ranges = ["'Button 101 Confirmed Course Info'!A1:Z300", "'Multi-Week Confirmed Course Info'!A1:Z300"]
+      .map((r) => `ranges=${encodeURIComponent(r)}`).join("&");
+    const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheet.id}/values:batchGet?${ranges}`, {
+      headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw new Error(`workshop_sheet_${res.status}`);
+    const body = await res.json();
+    const [rows101, rowsMulti] = (body.valueRanges || []).map((v) => v.values || []);
+    classes.push(...classesFromSheet({ rows101, rowsMulti, year: sheet.year }));
+  }
+  const entries = await checkUniversityPages(nextClassByInstructor(classes, centralDate()));
+  const instructors = normalizeWorkshopSchedule(entries);
+  const ref = db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID);
+  const current = (await ref.get()).data()?.instructors || {};
+  const changed = JSON.stringify(normalizeWorkshopSchedule(current)) !== JSON.stringify(instructors);
+  if (!dryRun && changed && Object.keys(instructors).length) {
+    await ref.set({ instructors, source: `Workshop Planning sheet, refreshed ${new Date().toISOString()} (${reason})`.slice(0, 300),
+      updatedAt: FieldValue.serverTimestamp() });
+    workshopScheduleCache.loadedAt = 0;
+  }
+  return { ok: true, dryRun, changed, classCount: classes.length, instructorCount: Object.keys(instructors).length,
+    instructors, pageMissing: entries.filter((e) => e.pageMissing).map((e) => ({ instructor: e.instructor, tried: e.pageMissing })) };
+}
+
+app.post(getBoth("/internal/workshopClips/refreshSchedule"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    res.json(await refreshWorkshopScheduleFromSheets({ dryRun: req.body?.dryRun !== false, reason: "manual" }));
+  } catch (err) {
+    res.status(502).json({ error: err.message || "workshop_schedule_refresh_failed" });
+  }
+});
+
 // importJob: new clips go through the ordinary content import job, which
 // copies each video from Drive into storage. process handles one clip per call
 // so each request stays inside the hosting timeout; the workflow repeats it.
@@ -16962,6 +17004,17 @@ export const socialtoppostsrefresh = onSchedule({
   timeoutSeconds: 540,
 }, async () => {
   await refreshSocialTopPosts("scheduled");
+});
+
+export const workshopschedulerefresh = onSchedule({
+  schedule: "15 6 * * *",
+  timeZone: "America/Chicago",
+  region: "us-central1",
+  timeoutSeconds: 120,
+}, async () => {
+  const out = await refreshWorkshopScheduleFromSheets({ dryRun: false, reason: "daily" });
+  console.log(JSON.stringify({ event: "workshop_schedule_refresh", changed: out.changed,
+    instructorCount: out.instructorCount, pageMissing: out.pageMissing.length }));
 });
 
 // Keep this LAST
