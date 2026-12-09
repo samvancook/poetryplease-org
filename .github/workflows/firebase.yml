@@ -41,7 +41,8 @@ on:
         #   excerpt-import-dry-run  read-only: checks <excerpt_batch> against the library's excerpts
         #   excerpt-import   imports the picks in <excerpt_batch> that the library does not have yet
         #   export-unbroken-excerpts read-only: uploads excerpts with no line break as a 3-day artifact
-        #                    (line-break review rebuild); prints counts only
+        #                    (line-break review rebuild); prints counts, plus the file encrypted to
+        #                    tools/unbroken-export-pubkey.pem (unreadable without the reviewer's private key)
         #   resolve-filled-flags-dry-run / resolve-filled-flags  return start...end excerpts filled from the
         #                    book to the feed by resolving their pending ellipsis flags (both fills); undo-resolve-filled-flags reverts
         #   hide-cut-coin-laundry-dry-run / hide-cut-coin-laundry  hide (reviewOnly) Carson Wolfe's 14
@@ -466,7 +467,20 @@ jobs:
             export-unbroken-excerpts)
               # Read-only; the file goes up as a short-lived artifact in the next step.
               mkdir -p "$RUNNER_TEMP/unbroken"
-              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node export_unbroken_excerpts.js "$RUNNER_TEMP/unbroken/unbroken-excerpts.jsonl.gz") ;;
+              (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node export_unbroken_excerpts.js "$RUNNER_TEMP/unbroken/unbroken-excerpts.jsonl.gz")
+              # Also print the file into this log, encrypted to tools/unbroken-export-pubkey.pem, because the
+              # line-break review session can read job logs but not artifacts. The log is public; only the
+              # holder of the matching private key can read the content. Random AES key, wrapped with RSA-OAEP.
+              f="$RUNNER_TEMP/unbroken/unbroken-excerpts.jsonl.gz"
+              aes_key=$(openssl rand -hex 32); aes_iv=$(openssl rand -hex 16)
+              openssl enc -aes-256-cbc -K "$aes_key" -iv "$aes_iv" -in "$f" -out "$f.enc"
+              wrapped=$(printf '%s:%s' "$aes_key" "$aes_iv" | openssl pkeyutl -encrypt -pubin -inkey tools/unbroken-export-pubkey.pem -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 | base64 -w0)
+              unset aes_key aes_iv
+              echo "UNBROKEN-EXPORT-SHA256 $(sha256sum "$f" | cut -d' ' -f1)"
+              echo "UNBROKEN-EXPORT-KEY $wrapped"
+              echo "UNBROKEN-EXPORT-BEGIN"
+              base64 -w 4000 "$f.enc" | sed 's/^/UNBROKEN-EXPORT-DATA /'
+              echo "UNBROKEN-EXPORT-END" ;;
             resolve-filled-flags-dry-run|resolve-filled-flags|undo-resolve-filled-flags)
               # Direct Firestore job; prints ids and counts only. Runs both fills: October (book_filled) and 2026-11-30 (book_ellipsis_fill).
               args=()
