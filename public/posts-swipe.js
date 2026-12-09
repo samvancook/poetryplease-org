@@ -87,8 +87,13 @@ function parkResponse() {
   current = null;
   if (dock) dock.hidden = true;
 }
+// Called whenever a different card becomes the active one (scroll.js uses it to
+// clear the poet-discovery prompt).
+let cardChange = null;
+export function onSwipeCardChange(handler) { cardChange = handler; }
 function activate(card) {
   if (card === current || !card.isConnected) return;
+  try { cardChange?.(card); } catch { /* never block swiping */ }
   parkResponse();
   current = card;
   loadNearbyGraphics(card);

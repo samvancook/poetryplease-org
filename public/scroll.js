@@ -1,6 +1,6 @@
 import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn } from './scroll-feed-core.js';
 import { renderPostCard, closePostDetails, sharePost } from './post-cards.js';
-import { renderSwipeCard, resetSwipeReview, observeSwipeCards } from './posts-swipe.js';
+import { renderSwipeCard, resetSwipeReview, observeSwipeCards, onSwipeCardChange } from './posts-swipe.js';
 import { linkedItemPage, chapbookLaneFilters, workshopLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
 import { createReadingReturn } from './swipe-reading.js';
 import { createFeedLoader } from './feed-startup.js?v=20261107';
@@ -25,6 +25,29 @@ let automaticPages = true;
 let sessionVotes = 0;
 // Test link only (?classics=1): ask the server to mix public-domain classics in.
 const classicsTest = swipeVariant && classicsTestOn();
+// Poet discovery (swipe-discover.js). On for everyone on plain Swipe since 9 Dec 2026
+// (Sam: "Just push it live"). OFF SWITCH: set POET_DISCOVERY_FOR_EVERYONE = false; then only
+// devices that opened /posts-swipe?discover=1 get it. ?discover=0 turns it off on one device.
+// Loaded in the background after startup, so Swipe never waits for it.
+const POET_DISCOVERY_FOR_EVERYONE = true;
+const discoverFlag = swipeVariant && !contestReading && (() => {
+  const value = initial.get('discover');
+  try {
+    if (value === '1') localStorage.setItem('pp_discover', '1');
+    if (value === '0') localStorage.setItem('pp_discover', '0');
+    const stored = localStorage.getItem('pp_discover');
+    return stored === '1' || (POET_DISCOVERY_FOR_EVERYONE && stored !== '0');
+  } catch { return value === '1' || (POET_DISCOVERY_FOR_EVERYONE && value !== '0'); }
+})();
+let discover = null;
+if (discoverFlag) {
+  import(new URL('./swipe-discover.js', import.meta.url).href).then(module => {
+    discover = module;
+    onSwipeCardChange(() => discover.hideChips());
+  }).catch(() => {});
+}
+let wovenAt = 0;
+let linkedConsumed = false; // a lane or its x replaces the linked-poem start
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
 // The scroll view has one mixed feed. URL lane/book filters are intentionally ignored.
 let filters = { type: 'PROMO', author: '' };
@@ -70,6 +93,7 @@ function feedLook() { return window.ppFeedLook || (initial.get('intro') === 'typ
 function isStaff() { return account?.roles?.some((role) => role === 'team' || role === 'admin'); }
 function isAuthorOnly() { return account?.roles?.includes('author') && !isStaff(); }
 function routeFilters() {
+  if (filters.lane) return {};
   if (contestReading) return { catalog: 'Contest', event: contestEvent, type: 'QI', locked: '1', reading: '1' };
   if (filters.bookGroup) return { bookGroup: filters.bookGroup, contestYear: filters.contestYear, type: filters.type, book: filters.book };
   if (filters.event) return { event: filters.event };
@@ -77,7 +101,7 @@ function routeFilters() {
 }
 function updateRoute() {
   const params = new URLSearchParams();
-  if (linkedItemId) params.set('item', linkedItemId);
+  if (linkedItemId && !linkedConsumed) params.set('item', linkedItemId);
   for (const [key, value] of Object.entries(routeFilters())) if (value) params.set(key, value);
   history.replaceState(null, '', location.pathname + (params.size ? '?' + params.toString() : ''));
   $('original-view').href = '/m-classic' + (params.size ? '?' + params.toString() : '');
@@ -121,7 +145,7 @@ const loader = createFeedLoader({
   status: $('feed-status'),
   loadMore: $('load-more'),
   onRetry: () => { automaticPages = true; pager.loadMore(); },
-  endMessage: (state) => contestReading && state.seen.size ? 'You’ve reached the end of the winners collection.' : state.seen.size ? 'You’ve reached the end of this queue.' : 'No unreviewed items are available right now.',
+  endMessage: (state) => filters.lane && state.seen.size ? 'That’s everything here for now. Tap × at the top for all poems.' : contestReading && state.seen.size ? 'You’ve reached the end of the winners collection.' : state.seen.size ? 'You’ve reached the end of this queue.' : 'No unreviewed items are available right now.',
 });
 const pager = new ScrollFeedPager({
   // A linked poem (from a text or email) comes first, then the normal Swipe
@@ -136,17 +160,23 @@ const pager = new ScrollFeedPager({
     }
     if (feedContext.cursor === AFTER_LINKED_ITEM) feedContext.cursor = null;
     return api('fetchFiltered', { ...feedContext, anonId: anonymousId, scroll: !contestReading, limit: swipeVariant && !contestReading ? 3 : 12,
-    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}) } : {}),
+    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}), ...(discover && discoveryFeed() ? { lovedPoets: discover.lovedPoets(), wovenAt } : {}) } : {}),
     }, signal);
   },
   // On Swipe the footer fills the screen. A reader who reaches it before the next
   // page arrives would stay on it while the new poems load above, out of sight,
   // so move them to the first new poem.
-  append: (items) => {
+  append: (items, page) => {
     const before = $('feed').children.length;
     const onFooter = swipeVariant && automaticPages && !$('feed-footer').hidden
       && $('feed-footer').getBoundingClientRect().top < innerHeight / 2;
     items.forEach(renderCard);
+    if (discover && Array.isArray(page?.woven)) {
+      for (const { id, poet } of page.woven) {
+        const card = [...$('feed').children].find((el) => el.dataset?.itemId === id);
+        if (card && poet) { discover.markWoven(card, poet); wovenAt = pager.seen.size; }
+      }
+    }
     if (onFooter) $('feed').children[before]?.scrollIntoView({ block: 'start', behavior: 'instant' });
   },
   changed: loader.update,
@@ -206,13 +236,34 @@ function chooseFilters() {
     filters.author = previewAuthor;
   }
 }
+// The plain Swipe feed (or a poet/book lane opened from it): not a contest,
+// chapbook, workshop, author-review or staff-preview view.
+function discoveryFeed(includeLane = false) {
+  if (contestReading || isAuthorOnly() || filters.bookGroup || filters.event || filters.eventReading) return false;
+  if (filters.lane) return includeLane;
+  return !filters.author && !filters.book;
+}
+function enterLane({ kind, value, label }) {
+  linkedConsumed = true;
+  filters = kind === 'poet' ? { type: 'PROMO', author: value, lane: 'poet' } : { type: 'PROMO', author: '', book: value, lane: 'book' };
+  discover?.showLane(document.querySelector('.site-header'), { label }, leaveLane);
+  window.ppTrack?.('discover_lane', { kind, value });
+  restartFeed().then(() => scrollTo({ top: 0, behavior: 'instant' }));
+}
+function leaveLane() {
+  discover?.hideLane();
+  chooseFilters();
+  restartFeed().then(() => scrollTo({ top: 0, behavior: 'instant' }));
+}
+
 function restartFeed() {
   automaticPages = true;
   updateRoute();
-  const started = pager.reset({ ...filters, ...(linkedItemId ? {linkedItemId} : {}), scrollSeed: crypto.randomUUID() });
+  const linked = linkedItemId && !linkedConsumed;
+  const started = pager.reset({ ...filters, ...(linked ? {linkedItemId} : {}), scrollSeed: crypto.randomUUID() });
   // A lone linked poem can leave the footer in view the whole time, so the
   // footer watcher never fires again. Fetch the next page once it shows.
-  return linkedItemId ? started.then(() => { if (automaticPages && !pager.error) return pager.loadMore(); }) : started;
+  return linked ? started.then(() => { if (automaticPages && !pager.error) return pager.loadMore(); }) : started;
 }
 
 let readingCard, readingFooter, readingClose, readingOrigin;
@@ -438,6 +489,10 @@ function createVoteControls(item, card) {
           }
         }
         button.setAttribute('aria-pressed', 'true');
+        if (discover && value === 'moved me' && discoveryFeed(true)) {
+          discover.rememberLovedPoet(item.author);
+          discover.showChips(item, enterLane);
+        }
         status.textContent = 'Saved: ' + label + '.';
       } catch (error) {
         if (identity !== readerIdentity() || !card.isConnected) return;
