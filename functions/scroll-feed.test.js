@@ -1,4 +1,5 @@
 import { matchesBookReviewGroup } from './book-review-groups.js';
+import { provenRequest, paginateProvenFeed } from './proven-feed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -139,6 +140,7 @@ function routeHarness(customContent, ratings = {}, votedIds = ['item-0'], bootst
     preferTypewriter, TYPEWRITER_QI_IDS: new Set(['item-7', 'item-8', 'item-9']),
     mixClassics, CLASSICS: classicsFromJson({ poems: [{ id: 'pd-a', title: 'A', author: 'Poet A', text: 'x', source: 'died 1900 · public domain' }] }),
     CLASSICS_FOR_EVERYONE: false, getClassicsRestState: async () => ({}), saveClassicsRestUpdates() {},
+    provenRequest, paginateProvenFeed, getSocialProvenKeys: async () => new Set(['BPP-00005']),
   });
   vm.runInContext(source.slice(source.indexOf('function prioritizeVisualContent('), source.indexOf('function matchesFilterValue(')) + '\n' +
     source.slice(source.indexOf('function matchesFilterValue('), source.indexOf('function firstNonEmpty(')) + '\n' +
@@ -230,7 +232,7 @@ test('only Swipe requests mobile ranking and sends all already-shown IDs on the 
   const block = client.slice(client.indexOf('const pager = new ScrollFeedPager('), client.indexOf('function restartFeed()'));
   for (const swipeVariant of [false, true]) {
     const requests = [];
-    const context = vm.createContext({ ScrollFeedPager, swipeVariant, contestReading: false, linkedItemId: '', anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, feedLook: () => undefined, classicsTest: false, discover: null, wovenAt: 0, linkedConsumed: false,
+    const context = vm.createContext({ ScrollFeedPager, swipeVariant, contestReading: false, linkedItemId: '', anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, feedLook: () => undefined, classicsTest: false, provenTest: null, discover: null, wovenAt: 0, linkedConsumed: false,
       renderCard() {}, loader: { update() {} }, discardReading() {}, closePostDetails() {}, resetSwipeReview() {}, postVariant: true, $: () => ({ replaceChildren() {} }),
       api: async (path, body) => { requests.push({ path, body }); return { newGraphics: requests.length === 1 ? [row('A'), row('B')] : [row('C')], hasMore: requests.length === 1, nextCursor: requests.length === 1 ? 'next' : null }; },
     });
@@ -251,7 +253,7 @@ test('a linked poem opens first and the normal Swipe feed follows it', async () 
   const client = readFileSync(new URL('../public/scroll.js', import.meta.url), 'utf8');
   const block = client.slice(client.indexOf('const pager = new ScrollFeedPager('), client.indexOf('function restartFeed()'));
   const requests = [];
-  const context = vm.createContext({ ScrollFeedPager, swipeVariant: true, contestReading: false, anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, feedLook: () => undefined, classicsTest: false, discover: null, wovenAt: 0, linkedConsumed: false,
+  const context = vm.createContext({ ScrollFeedPager, swipeVariant: true, contestReading: false, anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, feedLook: () => undefined, classicsTest: false, provenTest: null, discover: null, wovenAt: 0, linkedConsumed: false,
     renderCard() {}, loader: { update() {} }, discardReading() {}, closePostDetails() {}, resetSwipeReview() {}, postVariant: false, $: () => ({ replaceChildren() {} }),
     URLSearchParams,
     linkedItemPage: async (id, fetchItem) => { const result = await fetchItem(id); return { newGraphics: [result.item], hasMore: false, nextCursor: null }; },
@@ -447,4 +449,18 @@ test('public Swipe discovery leaves out excerpts staff have not passed', async (
   assert.deepEqual(ids, ['item-3']);
   const lane = (await call({ scroll: true, feedPolicy: 'mobile', anonId: 'reader', type: '', book: 'Roads', limit: 12, scrollSeed: 's' })).data.newGraphics.map(r => r[3]);
   assert.ok(lane.length > 1, 'filtered lanes keep every excerpt');
+});
+
+test('proven-first Swipe (test link) leads with proven pieces and leaves lanes alone', async () => {
+  const all = content(30).map((item, i) => ({ ...item, imageType: 'QI', ...(i === 5 ? { poemKey: 'BPP-00005' } : {}) }));
+  const ratings = { 'item-3': { total: 2, movedMe: 1, meh: 1, staffMovedMeh: true, staffMoved: true }, 'item-4': { total: 1, movedMe: 1, staffMoved: true } };
+  const call = routeHarness(all, ratings);
+  const base = { scroll: true, feedPolicy: 'mobile', anonId: 'reader', type: 'PROMO', limit: 3, scrollSeed: 's' };
+  const ids = async (body) => (await call(body)).data.newGraphics.map(r => r[3]);
+  assert.deepEqual((await ids({ ...base, proven: true })).slice(0, 2).sort(), ['item-3', 'item-5']);
+  assert.deepEqual((await ids({ ...base, proven: 'broad' })).sort(), ['item-3', 'item-4', 'item-5']);
+  const off = await ids(base);
+  assert.notDeepEqual(off.slice().sort(), ['item-3', 'item-4', 'item-5']);
+  const lane = await ids({ ...base, type: '', book: 'Roads', proven: true, limit: 12 });
+  assert.equal(lane.length, 12, 'book links are not limited to proven pieces');
 });
