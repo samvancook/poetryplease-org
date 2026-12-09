@@ -224,6 +224,12 @@ function chooseFilters() {
   filters = contestReading
     ? { type: 'QI', catalog: 'Contest', event: contestEvent, eventReading: true, author: '' }
     : { type: 'PROMO', author: ownAuthor };
+  // An author's own lane (and staff previewing one) is their book, not the
+  // public feed: the contest winners banner doesn't belong at its top.
+  if (!contestReading && (isAuthorOnly() || (isStaff() && initial.get('authorPreview') === '1'))) {
+    const promo = document.querySelector('.contest-winners-promo');
+    (promo?.closest('.contest-promo-wrap') || promo)?.remove();
+  }
   const chapbookLane = chapbookLaneFilters(location.search, { staff: isStaff(), authorOnly: isAuthorOnly() });
   if (!contestReading && chapbookLane) {
     filters = chapbookLane;
