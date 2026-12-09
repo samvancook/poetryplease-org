@@ -7,6 +7,16 @@ export const AUTHOR_MAIL_IDENTITY = Object.freeze({
   replyTo: "sam@buttonpoetry.com, support@buttonpoetry.com",
 });
 
+// Author invites come from Saff, and replies go to Saff and the support inbox (Saff and Sam, 9 Dec 2026).
+export const AUTHOR_INVITE_IDENTITY = Object.freeze({
+  fromEmail: "sdrayton@buttonpoetry.com",
+  fromName: "Saff Drayton, Button Poetry",
+  // Sam is copied on every invite and on every reply, for now (Sam, 9 Dec 2026).
+  replyTo: "sdrayton@buttonpoetry.com, sam@buttonpoetry.com, support@buttonpoetry.com",
+  bccAddress: "sam@buttonpoetry.com",
+  signer: "Saff",
+});
+
 const AUTHOR_INVITE_TEST_COOLDOWN_MS = 60 * 1000;
 
 // The Sam-only test invite can be re-sent, but not twice within a minute (double clicks, retries).
@@ -27,7 +37,7 @@ export function buildAuthorInviteMessage({ name, email, inviteUrl, expiresAt, bo
     name ? `Hi ${name},` : "Hello,",
     "",
     ...(testOnly ? [
-      `This is a test of the author invitation${intendedFor ? `, exactly as ${intendedFor} would get it` : ""}. Its link can't set up an author account.`,
+      `This is a test of the author invitation${intendedFor ? `, exactly as ${intendedFor} would get it` : ""}. Signed in with a staff account, its link opens ${intendedFor || "the author"}'s view as a staff preview. It can't set up an author account.`,
       "",
     ] : []),
     `We've built a tool called Poetry Please. In it you can see the quote graphics, photos and excerpts our team has made from ${book}, and tell us which ones you want us to use. Your votes count more than anyone else's. They shape what we post, promote and make next.`,
@@ -48,10 +58,10 @@ export function buildAuthorInviteMessage({ name, email, inviteUrl, expiresAt, bo
     `Sign in with this email address (${email}). If you're already signed in to Google with a different account, sign out first. The link works until ${expiresAt}. Please don't forward it.`,
     "",
     ...(helpUrl ? ["Your book's help page has a short walkthrough and a preview:", helpUrl, ""] : []),
-    "Something look wrong, like an early draft of a poem or formatting you'd change? Reply with the title and a note, and we'll fix or remake it. Replies come to Sam and to our support team.",
+    "Something look wrong, like an early draft of a poem or formatting you'd change? Tap Flag issue on that item and tell us what's wrong, and we'll fix or remake it. You can also reply to this email. Replies come to Saff, Sam and our support team.",
     "",
     "Thank you,",
-    "Sam",
+    AUTHOR_INVITE_IDENTITY.signer,
     "Button Poetry",
   ].join("\n");
   return { subject, text };
@@ -121,7 +131,7 @@ export function buildContestAssignmentMessage({ programName, view, reviewUrl, as
   };
 }
 
-export async function sendAuthorInviteWithMandrill({ apiKey, email, message, tag = "poetry-please-author-invite", fromEmail = AUTHOR_MAIL_IDENTITY.fromEmail, fromName = AUTHOR_MAIL_IDENTITY.fromName, replyTo = AUTHOR_MAIL_IDENTITY.replyTo, trackClicks = false, fetchImpl = fetch }) {
+export async function sendAuthorInviteWithMandrill({ apiKey, email, message, tag = "poetry-please-author-invite", fromEmail = AUTHOR_MAIL_IDENTITY.fromEmail, fromName = AUTHOR_MAIL_IDENTITY.fromName, replyTo = AUTHOR_MAIL_IDENTITY.replyTo, bccAddress = "", trackClicks = false, fetchImpl = fetch }) {
   if (!apiKey) throw new Error("mandrill_key_missing");
   const response = await fetchImpl(MANDRILL_SEND_URL, {
     method: "POST",
@@ -133,6 +143,7 @@ export async function sendAuthorInviteWithMandrill({ apiKey, email, message, tag
         from_name: fromName,
         headers: { "Reply-To": replyTo },
         to: [{ email, type: "to" }],
+        ...(bccAddress && bccAddress !== email ? { bcc_address: bccAddress } : {}),
         subject: message.subject,
         text: message.text,
         ...(message.html ? { html: message.html } : {}),
