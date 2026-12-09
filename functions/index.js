@@ -2285,7 +2285,7 @@ async function rebuildRatingsSnapshot(reason, { refreshStaffDemotions = false, p
   const payload = aggregateRatings(baseVotes, { authorVoteUserIds });
   const users = await db.collection(COLLECTIONS.users)
     .select("roles", "email", "status", "automaticTeamAccess").get();
-  const { staff } = staffReviewIdentities(users);
+  const { staff } = staffReviewIdentities(users, { includeFormer: true });
   const latest = latestStaffReviews(baseVotes, staff);
   let staffDemotedIds;
   if (refreshStaffDemotions) {
@@ -6615,14 +6615,19 @@ function staffReviewSeason(now = new Date()) {
     start: Date.parse(`${seasonYear}-${spring ? "02" : "08"}-01T06:00:00Z`) };
 }
 
-function staffReviewIdentities(users) {
+// includeFormer (Sam, 9 Dec 2026: "Why not use former staff to hide?"): a disabled
+// @buttonpoetry.com account still counts, so former staff votes keep hiding weak
+// pieces and deciding which excerpts go public. Read queues count current staff only.
+function staffReviewIdentities(users, { includeFormer = false } = {}) {
   const staff = new Map();
   const voteIds = new Set();
   for (const doc of users.docs) {
     const user = doc.data();
-    if (user.status === "disabled" || !resolveRoles(user.roles, user.email, {
+    const former = includeFormer && user.status === "disabled"
+      && normalizeKey(user.email).endsWith("@buttonpoetry.com");
+    if (!former && (user.status === "disabled" || !resolveRoles(user.roles, user.email, {
       automaticTeamAccess: user.automaticTeamAccess !== false,
-    }).some(role => role === "team" || role === "admin")) continue;
+    }).some(role => role === "team" || role === "admin"))) continue;
     for (const id of uniq([doc.id, user.email, normalizeKey(user.email)])) {
       staff.set(normalizeKey(id), doc.id);
       voteIds.add(id);
