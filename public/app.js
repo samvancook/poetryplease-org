@@ -372,6 +372,14 @@ async function redeemAuthorInviteIfPresent() {
     const result = await api('authorInvites/redeem', { body: { token } });
     authorInviteStatus.redeemed = true;
     clearAuthorInviteToken();
+    if (result?.testPreview && result.previewAuthor) {
+      // Staff opening a test invite: show the author's view as a staff preview. No account is claimed.
+      flashMessage(`Test invite: showing ${result.previewAuthor}'s view as a staff preview.`);
+      const params = new URLSearchParams({ author: result.previewAuthor, locked: '1', authorPreview: '1' });
+      if (result.previewBook) params.set('book', result.previewBook);
+      window.setTimeout(() => { window.location.href = `/app?${params.toString()}`; }, 500);
+      return;
+    }
     flashMessage('Author invite redeemed.');
     console.info('Author invite redeemed', result);
     const authorName = String(result?.profile?.displayName || '').trim();
@@ -413,7 +421,7 @@ function authorInviteProblemText(err, signedInAs = '') {
     return { text: "This invitation link has already been used or replaced. If you already set up your account, you're all set. Otherwise, reply to the invitation email and we'll help." };
   }
   if (code === 'test_invite_not_claimable') {
-    return { text: "This is a test invitation. It can't set up an author account." };
+    return { text: "This is a test invitation. Sign in with a Button Poetry staff account to see the author's view. It can't set up an author account." };
   }
   return { text: "We couldn't open your invitation just now. Try the link again in a minute, or reply to the invitation email and we'll help." };
 }

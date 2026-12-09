@@ -44,7 +44,7 @@ import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { staffPublicPassIds } from "./staff-public-pass.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
-import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds } from "./read-assignments.js";
 import { summarizeLaneCoverage } from "./staff-review-coverage.js";
 import { readerHabits, teamAverage, leaning, MIN_HABIT_VOTES } from "./reader-habits.js";
@@ -13567,6 +13567,12 @@ app.post(getBoth("/authorInvites/create"), async (req, res) => {
   });
 });
 
+// Sender, Reply-To and copy for author invites (real and test).
+function authorInviteMailIdentity() {
+  const { fromEmail, fromName, replyTo, bccAddress } = AUTHOR_INVITE_IDENTITY;
+  return { fromEmail, fromName, replyTo, bccAddress };
+}
+
 // The catalog book an invite is about: the requested one if it is this author's, else their only book.
 function resolveAuthorInviteBook(authorName, requestedTitle = "") {
   const authorBooks = BOOK_CATALOG_LOOKUP_ROWS.filter((record) =>
@@ -13614,6 +13620,8 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
     transaction.set(inviteRef, {
       email: testEmail,
       authorName: "",
+      previewAuthorName: preview.intendedFor,
+      previewBookTitle: preview.intendedFor ? preview.bookTitle : "",
       testOnly: true,
       status: "active",
       tokenHash: sha256(token),
@@ -13641,7 +13649,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
   });
   let delivery;
   try {
-    delivery = await sendAuthorInviteWithMandrill({ apiKey, email: testEmail, message, tag: "poetry-please-author-invite-test" });
+    delivery = await sendAuthorInviteWithMandrill({ apiKey, email: testEmail, message, tag: "poetry-please-author-invite-test", ...authorInviteMailIdentity() });
   } catch (error) {
     await inviteRef.set({ deliveryStatus: "uncertain", deliveryUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return res.status(502).json({ error: "author_invite_test_send_unconfirmed" });
@@ -13695,7 +13703,7 @@ app.post(getBoth("/admin/authorInvites/:inviteId/send"), async (req, res) => {
     expiresAt: new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "America/Chicago" }).format(expiresAt),
   });
   try {
-    const delivery = await sendAuthorInviteWithMandrill({ apiKey, email, message });
+    const delivery = await sendAuthorInviteWithMandrill({ apiKey, email, message, ...authorInviteMailIdentity() });
     await inviteRef.set({ deliveryStatus: "sent", deliveryMessageId: delivery.messageId,
       deliveryUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return res.json({ ok: true, inviteId: inviteRef.id, email, bookTitle, delivery });
@@ -13761,7 +13769,16 @@ app.post(getBoth("/authorInvites/redeem"), async (req, res) => {
 
   const inviteDoc = snap.docs[0];
   const invite = inviteDoc.data() || {};
-  if (invite.testOnly) return res.status(403).json({ error: "test_invite_not_claimable" });
+  if (invite.testOnly) {
+    // A test link never claims an account. For staff it opens the intended author's view as a staff preview
+    // (Sam, 9 Dec 2026: testers should be able to test-drive the author's account).
+    const roles = Array.isArray(ctx.userRecord?.roles) ? ctx.userRecord.roles : [];
+    const previewAuthor = normalizeText(invite.previewAuthorName || "");
+    if (previewAuthor && roles.some((role) => ["team", "admin"].includes(role))) {
+      return res.json({ ok: true, testPreview: true, previewAuthor, previewBook: normalizeText(invite.previewBookTitle || "") });
+    }
+    return res.status(403).json({ error: "test_invite_not_claimable" });
+  }
   const inviteEmail = normalizeKey(invite.email);
   if (inviteEmail !== normalizeKey(ctx.decoded.email)) {
     return res.status(403).json({ error: "email_mismatch", inviteEmail });

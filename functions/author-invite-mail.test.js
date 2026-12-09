@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY,authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 
 test("controlled invite explains review actions and cannot be mistaken for a claimable invitation", () => {
   const message = buildAuthorInviteMessage({
@@ -104,6 +104,26 @@ test("author mail comes from Sam and replies reach both Sam and support", async 
   assert.equal(payload.message.from_email, "sam@buttonpoetry.com");
   assert.equal(payload.message.from_name, AUTHOR_MAIL_IDENTITY.fromName);
   assert.equal(payload.message.headers["Reply-To"], "sam@buttonpoetry.com, support@buttonpoetry.com");
+});
+
+test("author invites come from Saff, copy Sam, and replies reach Saff, Sam and support", async () => {
+  let payload;
+  const { fromEmail, fromName, replyTo, bccAddress } = AUTHOR_INVITE_IDENTITY;
+  await sendAuthorInviteWithMandrill({
+    apiKey: "test-key", email: "author@example.com", message: { subject: "Invite", text: "Body" },
+    fromEmail, fromName, replyTo, bccAddress,
+    fetchImpl: async (_url, options) => {
+      payload = JSON.parse(options.body);
+      return { ok: true, json: async () => [{ email: "author@example.com", status: "sent", _id: "invite-2" }] };
+    },
+  });
+  assert.equal(payload.message.from_email, "sdrayton@buttonpoetry.com");
+  assert.equal(payload.message.bcc_address, "sam@buttonpoetry.com");
+  assert.match(payload.message.headers["Reply-To"], /sdrayton@buttonpoetry\.com, sam@buttonpoetry\.com, support@buttonpoetry\.com/);
+  const invite = buildAuthorInviteMessage({ name: "Aishatu", email: "author@example.com", bookTitle: "BLACK BOX FLIGHT RECORDER",
+    helpUrl: "https://buttonpoetry.com/poetryplease/author-help/", inviteUrl: "https://poetryplease.org/app?authorInvite=x", expiresAt: "December 23, 2026" });
+  assert.match(invite.text, /Flag issue/);
+  assert.match(invite.text, /Thank you,\nSaff\nButton Poetry$/);
 });
 
 test("the Sam-only test invite can be re-sent, but not twice within a minute", () => {
