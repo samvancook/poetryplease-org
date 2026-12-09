@@ -7,8 +7,8 @@
 //   database reads) and sent with feed requests, so the server can now and then
 //   work in another piece by one of them (functions/poet-discovery.js).
 //
-// While it is being tried out it is off unless this device opened
-// /posts-swipe?discover=1 once (?discover=0 turns it off again).
+// On for everyone on plain Swipe (switch POET_DISCOVERY_FOR_EVERYONE in scroll.js);
+// ?discover=0 turns it off on one device, ?discover=1 back on.
 
 const FLAG = 'pp_discover';
 const LOVED = 'pp_loved_poets';
@@ -23,8 +23,8 @@ const store = {
 export function discoveryOn(search = globalThis.location?.search || '') {
   const value = new URLSearchParams(search).get('discover');
   if (value === '1') store.set(FLAG, '1');
-  if (value === '0') store.remove(FLAG);
-  return store.get(FLAG) === '1';
+  if (value === '0') store.set(FLAG, '0');
+  return store.get(FLAG) !== '0';
 }
 
 export function lovedPoets() {

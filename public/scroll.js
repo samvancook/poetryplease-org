@@ -25,17 +25,27 @@ let automaticPages = true;
 let sessionVotes = 0;
 // Test link only (?classics=1): ask the server to mix public-domain classics in.
 const classicsTest = swipeVariant && classicsTestOn();
-// Poet discovery (swipe-discover.js): off unless this device opened
-// /posts-swipe?discover=1 once. Loaded only when on, so normal Swipe startup is unchanged.
+// Poet discovery (swipe-discover.js). On for everyone on plain Swipe since 9 Dec 2026
+// (Sam: "Just push it live"). OFF SWITCH: set POET_DISCOVERY_FOR_EVERYONE = false; then only
+// devices that opened /posts-swipe?discover=1 get it. ?discover=0 turns it off on one device.
+// Loaded in the background after startup, so Swipe never waits for it.
+const POET_DISCOVERY_FOR_EVERYONE = true;
 const discoverFlag = swipeVariant && !contestReading && (() => {
   const value = initial.get('discover');
   try {
     if (value === '1') localStorage.setItem('pp_discover', '1');
-    if (value === '0') localStorage.removeItem('pp_discover');
-    return localStorage.getItem('pp_discover') === '1';
-  } catch { return value === '1'; }
+    if (value === '0') localStorage.setItem('pp_discover', '0');
+    const stored = localStorage.getItem('pp_discover');
+    return stored === '1' || (POET_DISCOVERY_FOR_EVERYONE && stored !== '0');
+  } catch { return value === '1' || (POET_DISCOVERY_FOR_EVERYONE && value !== '0'); }
 })();
-const discover = discoverFlag ? await import(new URL('./swipe-discover.js', import.meta.url).href).catch(() => null) : null;
+let discover = null;
+if (discoverFlag) {
+  import(new URL('./swipe-discover.js', import.meta.url).href).then(module => {
+    discover = module;
+    onSwipeCardChange(() => discover.hideChips());
+  }).catch(() => {});
+}
 let wovenAt = 0;
 let linkedConsumed = false; // a lane or its x replaces the linked-poem start
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
@@ -245,7 +255,6 @@ function leaveLane() {
   chooseFilters();
   restartFeed().then(() => scrollTo({ top: 0, behavior: 'instant' }));
 }
-if (discover) onSwipeCardChange(() => discover.hideChips());
 
 function restartFeed() {
   automaticPages = true;
