@@ -43,13 +43,15 @@ export function shouldPlay({ variant, signedIn, lastShown, now, reducedMotion, c
 // One is picked at random each time an intro plays (Sam, Nov 28 2026: keep all seven).
 // Echoes the first Apps Script version, a page called "Poetry Dispenser" with a
 // "Poetry please" button. Keep slip lines to 24 characters so they fit every machine.
+// Dec 9 2026 (Sam OK'd): Swipe's card is Love, Share and Info now, so lines that asked
+// for a reaction ("tell us how it landed") point to Love and finding the poet instead.
 export const INTRO_COPY = [
-  { headline: 'A poetry dispenser.', lines: ['Swipe up for a poem.', 'Tap a reaction to tell', 'us how it landed.'] },
-  { headline: 'A poetry discovery toy.', lines: ['One turn, one poem.', 'Swipe up for the next.', 'Keep what lands.'] },
+  { headline: 'A poetry dispenser.', lines: ['Swipe up for a poem.', 'Love one, and get', 'more from that poet.'] },
+  { headline: 'A poetry discovery toy.', lines: ['One turn, one poem.', 'Swipe up for the next.', 'Love what lands.'] },
   { headline: 'Poetry, please.', lines: ['You asked nicely.', "Here's your first poem.", 'Swipe up for more.'] },
-  { headline: 'A poetry dispenser.', lines: ['Out comes a poem.', 'Swipe up for another.', 'Tell us how it landed.'] },
+  { headline: 'A poetry dispenser.', lines: ['Out comes a poem.', 'Swipe up for another.', 'Love the ones that land.'] },
   { headline: 'A poetry discovery toy.', lines: ['Every swipe, a new poem.', 'Find one you love,', 'then find the book.'] },
-  { headline: 'Insert curiosity.', lines: ['No coins needed.', 'Swipe up for a poem.', 'Tell us how it landed.'] },
+  { headline: 'Insert curiosity.', lines: ['No coins needed.', 'Swipe up for a poem.', 'Love one, meet the poet.'] },
   { headline: 'Poetry, please.', lines: ['Found a poet you like?', "There's more where", 'that came from.'] },
 ];
 
