@@ -46,6 +46,11 @@ if (discoverFlag) {
     onSwipeCardChange(() => discover.hideChips());
   }).catch(() => {});
 }
+// Author Toolkit (swipe-author-tools.js): Download image / Flag issue in Info for an
+// author's own posts, the author lane guide, and email sign-in in the Account menu.
+// Loaded like poet discovery, outside the startup imports.
+const authorKit = swipeVariant
+  ? import(new URL('./swipe-author-tools.js', import.meta.url).href).catch(() => null) : Promise.resolve(null);
 let wovenAt = 0;
 let linkedConsumed = false; // a lane or its x replaces the linked-poem start
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
@@ -391,16 +396,45 @@ const videoObserver = 'IntersectionObserver' in window ? new IntersectionObserve
   for (const entry of entries) if (!entry.isIntersecting) entry.target.pause();
 }, { threshold: 0.05 }) : null;
 
+// Author Toolkit: an author's own lane, or staff previewing one (?authorPreview=1).
+function authorLaneOpen() {
+  return !contestReading && !filters.lane && (isAuthorOnly() ? !!ownAuthor : (isStaff() && initial.get('authorPreview') === '1'));
+}
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const authorCardTools = authorKit.then((kit) => kit?.createAuthorCardTools({ auth, canUse: () => true }));
+function authorTools(item) {
+  if (!swipeVariant || !authorLaneOpen() || !sameName(item.author, isAuthorOnly() ? ownAuthor : filters.author)) return null;
+  const slot = node('div', 'post-author-tools-slot');
+  authorCardTools.then((make) => {
+    const tools = make?.(item);
+    if (tools) slot.replaceWith(tools); else slot.remove();
+  }).catch(() => slot.remove());
+  return slot;
+}
 function makePostCard(item) {
   return (swipeVariant ? renderSwipeCard : renderPostCard)(item, {
     createVotes: createVoteControls,
     openImage,
     viewerUrl: originalViewerUrl(item, routeFilters()),
     openRelated: swipeVariant ? item => reading.open(item) : undefined,
+    authorTools,
   });
+}
+// Author lane guide: shown once per device for authors, and from Account → How this works.
+let authorGuideOffered = false;
+function offerAuthorGuide() {
+  const button = $('author-guide-open');
+  if (!button) return;
+  const open = authorLaneOpen();
+  button.hidden = !open;
+  if (open && isAuthorOnly() && !authorGuideOffered) {
+    authorGuideOffered = true;
+    authorKit.then((kit) => kit?.maybeShowAuthorGuideOnce());
+  }
 }
 function renderCard(item) {
   if (postVariant) {
+    offerAuthorGuide();
     const card = makePostCard(item);
     // A page already in flight may finish while a related version is open.
     card.hidden = reading.active;
@@ -557,6 +591,17 @@ $('sign-in').addEventListener('click', async () => {
   try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
   catch (error) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error.code)) await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); else $('account-status').textContent = 'Sign-in did not complete. Please try again.'; }
 });
+// Author Toolkit: email sign-in and the author guide link, added to the Account menu here
+// so the page markup and script tags stay as they are.
+if (swipeVariant) {
+  authorKit.then((kit) => kit?.mountEmailSignIn({ auth, menu: $('account-menu'), googleButton: $('sign-in') }));
+  const guideOpen = node('button', '', 'How this works');
+  guideOpen.type = 'button';
+  guideOpen.id = 'author-guide-open';
+  guideOpen.hidden = true;
+  guideOpen.addEventListener('click', () => authorKit.then((kit) => kit?.showAuthorGuide({ preview: !isAuthorOnly() })));
+  $('sign-out').before(guideOpen);
+}
 $('sign-out').addEventListener('click', () => auth.signOut().catch(() => { $('account-status').textContent = 'Sign-out did not complete. Please retry.'; }));
 loader.watchAuth(auth, {
   identityFor: (user) => user?.email || anonymousId,
