@@ -1,0 +1,90 @@
+{
+  "tag": "fucaloro-author-2026-12-09",
+  "source": "Dec 9 catalog key batch (PR 583): the 4 Fucaloro excerpts keyed to BPP-09059 still carry the video title in the author field and sit under Dead Dad Jokes. Pending Sam's OK.",
+  "items": [
+    {
+      "collection": "excerpts",
+      "id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-1",
+      "reason": "Catalog BPP-09059: No book (Button), performer Thomas Fucaloro, filmed for Poetry Observed. Not from Dead Dad Jokes (Ollie Schminkey).",
+      "expect": {
+        "author": "Thomas Fucaloro // “When You Sew What You Reap” (Poetry Observed)",
+        "book": "Dead Dad Jokes",
+        "bookShortener": "DDJ",
+        "sourceEvent": null,
+        "sourceEventLabel": null,
+        "poem": "“When You Sew What You Reap” (Poetry Observed)"
+      },
+      "set": {
+        "author": "Thomas Fucaloro",
+        "book": "",
+        "bookShortener": "",
+        "sourceEvent": "Poetry Observed",
+        "sourceEventLabel": "Poetry Observed",
+        "poem": "When You Sew What You Reap"
+      }
+    },
+    {
+      "collection": "excerpts",
+      "id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-2",
+      "reason": "Catalog BPP-09059: No book (Button), performer Thomas Fucaloro, filmed for Poetry Observed. Not from Dead Dad Jokes (Ollie Schminkey).",
+      "expect": {
+        "author": "Thomas Fucaloro // “When You Sew What You Reap” (Poetry Observed)",
+        "book": "Dead Dad Jokes",
+        "bookShortener": "DDJ",
+        "sourceEvent": null,
+        "sourceEventLabel": null,
+        "poem": "“When You Sew What You Reap” (Poetry Observed)"
+      },
+      "set": {
+        "author": "Thomas Fucaloro",
+        "book": "",
+        "bookShortener": "",
+        "sourceEvent": "Poetry Observed",
+        "sourceEventLabel": "Poetry Observed",
+        "poem": "When You Sew What You Reap"
+      }
+    },
+    {
+      "collection": "excerpts",
+      "id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-3",
+      "reason": "Catalog BPP-09059: No book (Button), performer Thomas Fucaloro, filmed for Poetry Observed. Not from Dead Dad Jokes (Ollie Schminkey).",
+      "expect": {
+        "author": "Thomas Fucaloro // “When You Sew What You Reap” (Poetry Observed)",
+        "book": "Dead Dad Jokes",
+        "bookShortener": "DDJ",
+        "sourceEvent": null,
+        "sourceEventLabel": null,
+        "poem": "“When You Sew What You Reap” (Poetry Observed)"
+      },
+      "set": {
+        "author": "Thomas Fucaloro",
+        "book": "",
+        "bookShortener": "",
+        "sourceEvent": "Poetry Observed",
+        "sourceEventLabel": "Poetry Observed",
+        "poem": "When You Sew What You Reap"
+      }
+    },
+    {
+      "collection": "excerpts",
+      "id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-4",
+      "reason": "Catalog BPP-09059: No book (Button), performer Thomas Fucaloro, filmed for Poetry Observed. Not from Dead Dad Jokes (Ollie Schminkey).",
+      "expect": {
+        "author": "Thomas Fucaloro // “When You Sew What You Reap” (Poetry Observed)",
+        "book": "Dead Dad Jokes",
+        "bookShortener": "DDJ",
+        "sourceEvent": null,
+        "sourceEventLabel": null,
+        "poem": "“When You Sew What You Reap” (Poetry Observed)"
+      },
+      "set": {
+        "author": "Thomas Fucaloro",
+        "book": "",
+        "bookShortener": "",
+        "sourceEvent": "Poetry Observed",
+        "sourceEventLabel": "Poetry Observed",
+        "poem": "When You Sew What You Reap"
+      }
+    }
+  ]
+}
