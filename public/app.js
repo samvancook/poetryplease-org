@@ -1190,10 +1190,43 @@ async function signInWithGoogle() {
   }
 }
 
+// Email sign-in and sign-up problems show as a plain line on the screen,
+// not a browser pop-up with Firebase's own wording.
+function emailAuthProblemText(err, { registering = false } = {}) {
+  const code = String(err?.code || '');
+  if (['auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/user-not-found'].includes(code)) {
+    return "That email and password don't match. Try again, or use Reset password. If you usually sign in with Google, use Continue with Google instead.";
+  }
+  if (code === 'auth/invalid-email') return "That email address doesn't look right. Please check it and try again.";
+  if (code === 'auth/missing-password') return 'Please enter your password.';
+  if (code === 'auth/too-many-requests') return 'Too many tries in a row. Wait a few minutes, or use Reset password.';
+  if (code === 'auth/user-disabled') return 'This account is turned off. Reply to your invitation email or contact our support team for help.';
+  if (code === 'auth/email-already-in-use') return 'That email already has an account. Go back to Log in, or use Reset password there.';
+  if (code === 'auth/weak-password') return 'Please choose a password with at least 6 characters.';
+  if (code === 'auth/network-request-failed') return "We couldn't reach the server. Check your connection and try again.";
+  return `${registering ? 'Sign-up' : 'Sign-in'} didn't work${code ? ` (${code})` : ''}. Please try again.`;
+}
+
+function setRegistrationStatus(message = '') {
+  let status = $('#registration-status');
+  if (!status && message) {
+    status = document.createElement('div');
+    status.id = 'registration-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    $('#registration-form')?.insertAdjacentElement('afterend', status);
+  }
+  if (status) status.textContent = message;
+}
+
 async function handleEmailLogin(e) {
   e?.preventDefault();
+  setLoginStatus('');
   try { await firebase.auth().signInWithEmailAndPassword($('#email')?.value, $('#password')?.value); }
-  catch (e2) { alert('Login error: ' + e2.message); }
+  catch (e2) {
+    console.warn('Email sign-in failed', e2?.code || e2);
+    setLoginStatus(emailAuthProblemText(e2));
+  }
 }
 
 async function handlePasswordReset() {
@@ -1226,8 +1259,12 @@ async function handlePasswordReset() {
 
 async function handleRegistration(e) {
   e?.preventDefault();
+  setRegistrationStatus('');
   try { await firebase.auth().createUserWithEmailAndPassword($('#reg-email')?.value, $('#reg-password')?.value); }
-  catch (e2) { alert('Registration error: ' + e2.message); }
+  catch (e2) {
+    console.warn('Email sign-up failed', e2?.code || e2);
+    setRegistrationStatus(emailAuthProblemText(e2, { registering: true }));
+  }
 }
 
 // ===== API Mappings (to your Cloud Functions) =====
