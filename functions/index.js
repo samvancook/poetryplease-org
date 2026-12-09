@@ -43,7 +43,7 @@ import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { staffPublicPassIds } from "./staff-public-pass.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
-import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds } from "./read-assignments.js";
 import { summarizeLaneCoverage } from "./staff-review-coverage.js";
 import { readerHabits, teamAverage, leaning, MIN_HABIT_VOTES } from "./reader-habits.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
@@ -6849,7 +6849,8 @@ async function buildReadAssignmentPreview(body) {
   const target = normalizeText(body?.target) === ERA_TARGET || !body?.target ? ERA_TARGET
     : Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
   if (!group && !catalogs.length) return { error: "pick_a_catalog" };
-  const groupIds = group?.lane ? (await getStaffReviewQueue()).laneIds[group.lane] || [] : group?.itemIds || null;
+  const groupIds = group?.lane ? (await getStaffReviewQueue()).laneIds[group.lane] || []
+    : group?.excerptWords ? shortExcerptIds(await readAssignmentLiveItems(), group.excerptWords) : group?.itemIds || null;
   const groupNames = group ? (groupIds ? [group.label] : [...group.books]) : catalogs;
   const [items, ratingsRaw, accounts, assignments] = await Promise.all([
     readAssignmentLiveItems(), getRatingsSummaryCached(), staffAccountsByEmail(), loadReadAssignments(),
@@ -6884,8 +6885,9 @@ app.get(getBoth("/readAssignments/options"), async (req, res) => {
   res.set("Cache-Control", "private, no-store");
   res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
     bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description,
-      books: g.books || [], itemCount: g.lane ? (laneIds[g.lane] || []).length : g.itemIds ? g.itemIds.length : 0,
-      unit: id === "short-full-poems" ? "poems" : "pieces" })),
+      books: g.books || [], itemCount: g.lane ? (laneIds[g.lane] || []).length
+        : g.excerptWords ? shortExcerptIds(items, g.excerptWords).length : g.itemIds ? g.itemIds.length : 0,
+      unit: id === "short-full-poems" ? "poems" : g.excerptWords ? "excerpts" : "pieces" })),
     staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
 });
 
