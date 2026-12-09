@@ -43,6 +43,7 @@ import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, 
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
 import { summarizeLaneCoverage } from "./staff-review-coverage.js";
+import { readerHabits, teamAverage, leaning, MIN_HABIT_VOTES } from "./reader-habits.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 
 // Firebase Admin v12 (modular)
@@ -7002,12 +7003,27 @@ app.post(getBoth("/readAssignments/resend"), async (req, res) => {
 app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
-  const [assignments, accounts, ratingsRaw, items] = await Promise.all([
+  const [assignments, accounts, ratingsRaw, items, ledger, allItems] = await Promise.all([
     loadReadAssignments(), staffAccountsByEmail(), getRatingsSummaryCached(), readAssignmentLiveItems(),
+    readStoredVotesLedger().catch(err => { console.warn("reader_habits_ledger_read_failed", err?.message || err); return null; }),
+    getAllContentCached(),
   ]);
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
   const targets = readTargets(items);
+  // Each staff reader's usual vote and too-fast share over the last week, from the stored votes ledger
+  // (a Storage file, no Firestore reads; active votes as of its last sync).
+  const readerByVoteId = new Map();
+  for (const [email, account] of accounts) for (const id of [email, account.uid]) if (id) readerByVoteId.set(normalizeKey(id), email);
+  const habits = ledger ? readerHabits(ledger.votes.values(), { readerOf: id => readerByVoteId.get(normalizeKey(id)) || "",
+    itemsById: new Map(allItems.map(item => [normalizeKey(item.imageId), item])) }) : new Map();
+  const team = teamAverage(habits);
+  const habitFor = email => {
+    const h = habits.get(email);
+    if (!h || h.votes < MIN_HABIT_VOTES) return { weekVotes: h?.votes || 0 };
+    return { weekVotes: h.votes, usualVote: Math.round(h.average * 100) / 100, leaning: leaning(h, team),
+      tooFastShare: h.timed ? Math.round(h.tooFast / h.timed * 100) : 0, timedVotes: h.timed };
+  };
   const byEmail = new Map();
   for (const doc of assignments) {
     if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set(), docs: [] });
@@ -7020,11 +7036,11 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
     const account = accounts.get(email);
     const votedIds = account ? await votedIdsForReader(account) : new Set();
     const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets: shareTargets(targets, entry.docs) });
-    readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts });
+    readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts, ...habitFor(email) });
   }
   readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
   res.set("Cache-Control", "private, no-store");
-  res.json({ target: READ_ASSIGNMENT_TARGET, readers });
+  res.json({ target: READ_ASSIGNMENT_TARGET, readers, teamUsualVote: Math.round(team * 100) / 100, habitsFrom: ledger ? "last 7 days" : "" });
 });
 
 // Hand a reader's open reads to someone else (skipping ones they voted on or hold).

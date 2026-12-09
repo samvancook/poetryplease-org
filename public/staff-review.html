@@ -145,9 +145,12 @@
       const out = $('progress-out');
       if (!ok) { out.textContent = 'Could not load progress.'; return; }
       out.replaceChildren(data.readers.length
-        ? table(['Reader', 'Reads assigned', 'Done', 'Still open', 'Covered by others', 'Removed (flagged, retired or broken)'],
-          data.readers.map(r => [r.email, r.assigned, r.done, r.open, r.covered, r.gone]))
+        ? table(['Reader', 'Reads assigned', 'Done', 'Still open', 'Covered by others', 'Removed (flagged, retired or broken)', 'Usual vote', 'Too fast'],
+          data.readers.map(r => [r.email, r.assigned, r.done, r.open, r.covered, r.gone,
+            r.leaning ? r.usualVote.toFixed(2) + ' (' + r.leaning + ')' : '–',
+            r.leaning ? r.tooFastShare + '%' : '–']))
         : node('p', 'No reads assigned yet.'));
+      if (data.readers.length && data.habitsFrom) out.append(Object.assign(node('p', 'Usual vote and Too fast cover each reader\'s votes in the last 7 days (shown from 20 votes). Usual vote is their average (Moved Me 2, Like 1, Meh 0, Dislike −1); the team average is ' + data.teamUsualVote.toFixed(2) + ', and 0.2 above or below it counts as generous or tough. Too fast is the share of votes cast sooner after their previous vote than the piece takes to read: 900 words a minute for text of 40+ words, 2 seconds for anything else. The first vote of a sitting is not timed.'), { className: 'hint' }));
     }
     const emailWord = { sent: 'sent', queued: 'sent (queued)', not_sent: 'NOT sent', sending: 'sending…', unknown: 'unknown' };
     async function loadEmails() {
