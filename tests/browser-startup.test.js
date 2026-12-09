@@ -181,3 +181,20 @@ test("startup boundary catches module changes and script order changes", () => {
   assert.doesNotThrow(() => checkStartupBoundary({ "index.html": read("index.html").replace(
     "<title>", "<!-- unrelated presentation edit -->\n<title>") }));
 });
+
+// Decision, 9 December 2026 (Sam: "we lost the loading screen. Which is fine. But it should be
+// formal"): Swipe has no loading screen. Phones go straight from the device check (detect.html,
+// black on phones) to Swipe's black page, which shows only a short "Loading…" line until the first
+// card. The logo loading screen (#pp-loader, startup-loader.js) stays on Desktop and classic mobile.
+test("Swipe has no loading screen, and the phone hand-off page is black (Dec 9 2026 decision)", () => {
+  const fs = require("node:fs");
+  const read = file => fs.readFileSync(path.join(__dirname, "../public", file), "utf8");
+  for (const shell of ["posts-swipe.html", "posts-swipe-outline.html"]) {
+    const html = read(shell);
+    assert.ok(!/pp-loader"|class="pp-loader|startup-loader\.js/.test(html), shell + " has a loading screen");
+    assert.match(html, /id="feed-status"[^>]*>Loading…</, shell + " lost its plain Loading… line");
+  }
+  const detect = read("detect.html");
+  assert.match(detect, /html\.phone, html\.phone body \{ background:#000; \}/, "detect.html is not black on phones");
+  assert.match(read("index.html"), /id="pp-loader"/, "Desktop lost its logo loading screen");
+});
