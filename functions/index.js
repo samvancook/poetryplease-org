@@ -13559,13 +13559,20 @@ app.post(getBoth("/authorInvites/create"), async (req, res) => {
   res.json({
     ok: true,
     inviteId: inviteRef.id,
-    inviteUrl: `https://poetryplease.org/app?authorInvite=${token}`,
+    inviteUrl: authorInviteUrl(token),
     email,
     authorName,
     bookTitle,
     expiresAt: expiresAt.toISOString(),
   });
 });
+
+// Invite links open the full sign-in page even on phones (view=desktop): the classic phone page only offers
+// Google sign-in, and many authors need email + password or Create an Account (Sam, 9 Dec 2026).
+// After the invite is claimed the author is sent to /app?author=..., which phones route to the phone view as usual.
+function authorInviteUrl(token) {
+  return `https://poetryplease.org/app?authorInvite=${token}&view=desktop`;
+}
 
 // Sender, Reply-To and copy for author invites (real and test).
 function authorInviteMailIdentity() {
@@ -13612,7 +13619,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
   const inviteRef = db.collection(COLLECTIONS.authorInvites).doc("mandrill-test-sam-v2");
   const token = randomBytes(24).toString("hex");
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
-  const inviteUrl = `https://poetryplease.org/app?authorInvite=${token}`;
+  const inviteUrl = authorInviteUrl(token);
   const reserved = await db.runTransaction(async (transaction) => {
     const prior = (await transaction.get(inviteRef)).data() || {};
     const lastAttemptMs = prior.deliveryUpdatedAt?.toMillis?.() || 0;
@@ -13699,7 +13706,7 @@ app.post(getBoth("/admin/authorInvites/:inviteId/send"), async (req, res) => {
   const message = buildAuthorInviteMessage({
     name: authorName.split(/\s+/)[0], email, bookTitle,
     helpUrl: `https://buttonpoetry.com/poetryplease/author-help/?book=${encodeURIComponent(bookTitle)}`,
-    inviteUrl: `https://poetryplease.org/app?authorInvite=${token}`,
+    inviteUrl: authorInviteUrl(token),
     expiresAt: new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "America/Chicago" }).format(expiresAt),
   });
   try {
@@ -13748,7 +13755,7 @@ app.post(getBoth("/admin/authorInvites/:inviteId/regenerate"), async (req, res) 
     email: invite.email || "",
     authorName: invite.authorName || "",
     expiresAt: expiresAt.toISOString(),
-    inviteUrl: `https://poetryplease.org/app?authorInvite=${token}`,
+    inviteUrl: authorInviteUrl(token),
   });
 });
 
