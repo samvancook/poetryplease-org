@@ -124,7 +124,7 @@ export function startTypewriterMode() {
 
   // A vote stamps the sheet in red ribbon ink.
   document.addEventListener('click', event => {
-    const button = event.target.closest?.('.swipe-review-dock .vote-button');
+    const button = event.target.closest?.('.swipe-review-dock .vote-button[data-vote]');
     if (!button) return;
     const card = feed.querySelector('.post-card.swipe-current .post-frame');
     if (!card) return;

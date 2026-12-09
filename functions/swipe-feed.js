@@ -254,6 +254,8 @@ function orderByCommunityPreference(list, options = {}) {
 
 // Each page chooses from all eligible, not-yet-served IDs. Live score changes
 // and votes on earlier cards cannot shift an offset and skip unseen content.
+export const HIDE_STAFF_WEAK = true;
+
 export function paginateMobileFeed(items, { ratingsSummary = {}, servedIds = [], limit = 12, seed = '', welcomeItems = [], newcomer = false, authorReview = false, preferVisual = false, includeMuted = false, demoteStaffNegatives = false } = {}) {
   const seen = new Set((Array.isArray(servedIds) ? servedIds : []).filter(id => typeof id === 'string').map(keyOf));
   const unique = new Map();
@@ -262,6 +264,15 @@ export function paginateMobileFeed(items, { ratingsSummary = {}, servedIds = [],
     const rating = ratingsSummary[id] || ratingsSummary[item.imageId] || {};
     if (!id || seen.has(id) || unique.has(id) || (!authorReview && rating.authorExcluded)) continue;
     unique.set(id, item);
+  }
+  // Sam (9 Dec 2026): pieces staff marked weak (staffDiscoveryDemoted) are kept
+  // out of public discovery altogether. Set HIDE_STAFF_WEAK to false to go back
+  // to the earlier rule, which only moved them to the end of the feed.
+  if (HIDE_STAFF_WEAK && demoteStaffNegatives && !authorReview) {
+    for (const [id, item] of [...unique]) {
+      const rating = ratingsSummary[id] || ratingsSummary[item.imageId] || {};
+      if (rating.staffDiscoveryDemoted === true) unique.delete(id);
+    }
   }
   if (demoteStaffNegatives && !authorReview) {
     const preferred = [];
