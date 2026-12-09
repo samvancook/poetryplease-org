@@ -176,7 +176,6 @@
           <button type="submit">Create invite</button>
         </form>
         <div class="controls" style="margin-top:10px;">
-          <button id="send-invite-test" class="secondary" type="button">Send a test invite</button>
           <label id="invite-test-email-label">Tests go to
             <select id="invite-test-email" aria-label="Test address">
               <option value="sam@buttonpoetry.com">sam@buttonpoetry.com</option>
@@ -309,7 +308,6 @@
       document.getElementById("auth-note").textContent = user ? `Signed in as ${user.email}` : "Not signed in";
       document.getElementById("login-google").hidden = !!user;
       document.getElementById("logout").hidden = !user;
-      document.getElementById("send-invite-test").hidden = normalize(user?.email) !== "sam@buttonpoetry.com";
       document.getElementById("invite-test-email-label").hidden = normalize(user?.email) !== "sam@buttonpoetry.com";
     }
 
@@ -557,7 +555,8 @@
       }
     }
 
-    async function sendTestInvite(inviteId = "", authorName = "", button = document.getElementById("send-invite-test")) {
+    async function sendTestInvite(inviteId, authorName = "", button) {
+      if (!inviteId) return;
       const statusEl = inviteId ? document.getElementById("command-status-line") : document.getElementById("invite-status");
       button.disabled = true;
       statusEl.className = "status";
@@ -647,7 +646,6 @@
     document.getElementById("refresh-invites").addEventListener("click", loadInvites);
     document.getElementById("invite-form").addEventListener("submit", createInvite);
     document.getElementById("invite-author").addEventListener("change", updateInviteBooks);
-    document.getElementById("send-invite-test").addEventListener("click", () => sendTestInvite());
     document.getElementById("command-search").addEventListener("input", (event) => {
       state.query = normalize(event.target.value);
       renderCommandCenter();
