@@ -479,6 +479,13 @@ function currentUserIsAdmin() {
   return !!currentAccount?.roles?.includes('admin') || normalizedEmail === 'sam@buttonpoetry.com';
 }
 
+// Staff looking at an author's lane as that author (test invite or admin preview). Votes here are not saved,
+// so staff can try the buttons without adding their own votes to the author's items (Saff's test, 9 Dec 2026).
+function isStaffAuthorPreview() {
+  return !!getVisibleUser() && authorPreviewMode && !!selectedAuthor &&
+    (currentUserIsAdmin() || !!currentAccount?.roles?.includes('team'));
+}
+
 function currentUserIsTeamOrAdmin() {
   if (authorPreviewMode) return false;
   return currentUserIsAdmin() || !!currentAccount?.roles?.includes('team');
@@ -943,7 +950,7 @@ function renderAuthorReviewGuide() {
     <p style="margin:0 0 8px;"><strong>1. Pick your favorites.</strong> Start with <a href="${escapeHtml(laneHref('QI'))}">quote images</a> and <a href="${escapeHtml(laneHref('INT'))}">interior photos</a>. Choose <strong>Like</strong> for graphics you want us to use, <strong>Moved Me</strong> for favorites you want in prominent positions and more places, <strong>Meh</strong> if you have no strong preference, or <strong>Dislike</strong> for graphics you do not want us to run again.</p>
     <p style="margin:0 0 8px;"><strong>2. Then your excerpts.</strong> Vote on the <a href="${escapeHtml(laneHref('EXC'))}">excerpts</a> you would most like us to use when we promote your book. Your choices help us decide what to feature and what graphics to make next.</p>
     <p style="margin:0 0 8px;"><strong>3. Take them with you.</strong> ${downloadHow}</p>
-    <p style="margin:0 0 8px;"><strong>4. Make your page yours.</strong> In your <a href="/author/edit">author page editor</a>, add a photo, bio and links, choose your featured work, and turn on your public author page.</p>
+    <p style="margin:0 0 8px;"><strong>4. Make your page yours.</strong> In your <a href="${escapeHtml(isStaffPreview ? `/author/edit?reviewAuthor=${encodeURIComponent(selectedAuthor)}` : '/author/edit')}">author page editor</a>, add a photo, bio and links, choose your featured work, and turn on your public author page.</p>
     <p style="margin:0;"><strong>5. Something wrong?</strong> Use <strong>Flag issue with this content</strong> on that item and tell us what's wrong. Our team will fix it or make a new one.</p>
   </div>`;
   guide.querySelector('#author-review-guide-toggle').addEventListener('click', () => {
@@ -4404,6 +4411,7 @@ function flashMessage(text) {
 // === IMPORTANT: submitVote for email or anonId, with anon auth token ===
 async function submitVote(item, value){
   if (!item?.id) return;
+  if (isStaffAuthorPreview()) return;
 
   let user = firebase.auth().currentUser;
   // If not signed in, sign in anonymously so the API gets a valid ID token
@@ -4441,7 +4449,9 @@ async function onVoteAny(value /* 'like'|'dislike'|'meh'|'moved me' */){
   setVoteButtonsDisabled(true);
   const clickedId = (value === 'like') ? 'btn-like' : (value === 'dislike') ? 'btn-dislike' : (value === 'moved me') ? 'btn-moved' : 'btn-meh';
   const clicked = $('#'+clickedId); if (clicked){ clicked.classList.add('voted'); clicked.textContent = `Voted ${value}`; }
-  flashMessage(`Your ${value} vote has been recorded.`);
+  flashMessage(isStaffAuthorPreview()
+    ? `Staff preview: your ${value} vote is not saved. The author's own votes are.`
+    : `Your ${value} vote has been recorded.`);
 
   try {
     await submitVote(currentItem, value);
@@ -4518,7 +4528,7 @@ async function onSkip(){
   }
   isTransitioning = true;
   historyStack.push(currentItem);
-  const teamSkip = currentUserIsTeamOrAdmin();
+  const teamSkip = currentUserIsTeamOrAdmin() || isStaffAuthorPreview();
   setVoteButtonsDisabled(true);
   flashMessage(teamSkip ? 'Skipped without recording a vote.' : 'Skipped');
   try {
@@ -4688,18 +4698,23 @@ const AuthorQueueTour = (() => {
   const steps = [
     {
       title: 'Your book on Poetry Please',
-      copy: 'Start with the quote images and interior photos, then review excerpts for your book.',
+      copy: 'Start with the quote images (and photos of the book, if it has any), then review excerpts for your book.',
       target: () => document.getElementById('author-review-guide') || document.getElementById('author-content-badge') || document.getElementById('user-status') || document.getElementById('mobile-login-status') || document.getElementById('media-wrap'),
     },
     {
       title: 'Choose the graphics we use',
-      copy: 'Start with the quote images and interior photos. Like means you want us to use it; Moved Me marks a favorite for prominent positions and more places; Meh means no strong preference; Dislike means do not run it again.',
+      copy: 'Like means you want us to use it; Moved Me marks a favorite for prominent positions and more places; Meh means no strong preference; Dislike means do not run it again.',
       target: () => document.getElementById('author-qi-preset') || document.getElementById('media-wrap'),
     },
     {
       title: 'Choose excerpts for marketing',
       copy: 'Vote on the excerpts you would most like us to use when we promote your book. The guide also shows how to download your graphics and set up your public author page.',
       target: () => document.getElementById('mobile-side-votes') || document.getElementById('vote-row') || document.getElementById('media-wrap'),
+    },
+    {
+      title: 'Something wrong?',
+      copy: 'If a graphic uses an early draft or has a mistake, use Flag issue with this content on that item (on a phone, tap the i button first) and tell us what is wrong. Our team will fix it or make a new one.',
+      target: () => document.getElementById('media-wrap'),
     },
   ];
   let step = 0;
@@ -4714,12 +4729,12 @@ const AuthorQueueTour = (() => {
     if (!user || IS_EMBED_UI || !lockedLane || readAuthorInviteToken()) return null;
     if (authorPreviewMode) {
       if (!selectedAuthor || !(currentUserIsAdmin() || currentAccount?.roles?.includes('team'))) return null;
-      return 'pp_author_tour_v5_' + user.uid + '_preview_' + encodeURIComponent(String(selectedAuthor).toLowerCase());
+      return 'pp_author_tour_v6_' + user.uid + '_preview_' + encodeURIComponent(String(selectedAuthor).toLowerCase());
     }
     const roles = currentAccount?.roles || [];
     if (!roles.includes('author') || roles.includes('team') || roles.includes('admin') ||
         !ownAuthorName || !valuesMatch(selectedAuthor, ownAuthorName)) return null;
-    return 'pp_author_tour_v5_' + user.uid + '_own';
+    return 'pp_author_tour_v6_' + user.uid + '_own';
   }
 
   function ensureStyle() {
