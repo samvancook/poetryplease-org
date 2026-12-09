@@ -48,3 +48,10 @@ test('each review icon retains a black fill and its colored edge', () => {
     else globalThis.document = previous;
   }
 });
+
+test('Swipe shows only Love, Share and Info; other views keep all four responses', () => {
+  const source = readFileSync(new URL('../public/scroll.js', import.meta.url), 'utf8');
+  assert.match(source, /swipeVariant \? votes\.filter\(\(\[v\]\) => v === 'moved me'\) : votes/);
+  assert.match(source, /swipeAction\('Share'/);
+  assert.match(source, /swipeAction\('Info'/);
+});

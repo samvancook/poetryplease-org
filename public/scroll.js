@@ -1,5 +1,5 @@
 import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn } from './scroll-feed-core.js';
-import { renderPostCard, closePostDetails } from './post-cards.js';
+import { renderPostCard, closePostDetails, sharePost } from './post-cards.js';
 import { renderSwipeCard, resetSwipeReview, observeSwipeCards } from './posts-swipe.js';
 import { linkedItemPage, chapbookLaneFilters, workshopLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
 import { createReadingReturn } from './swipe-reading.js';
@@ -399,8 +399,11 @@ function createVoteControls(item, card) {
   controls.setAttribute('aria-label', 'Your response to ' + (item.title || 'this item'));
   const status = node('p', 'card-status');
   status.setAttribute('role', 'status');
-  for (const [value, emoji, label] of votes) {
+  // Swipe is for the public (Sam, 9 Dec 2026): only Love, Share and Info.
+  // Swiping past a card records nothing. Staff review on the desktop view.
+  for (const [value, emoji, label] of swipeVariant ? votes.filter(([v]) => v === 'moved me') : votes) {
     const button = node('button', 'vote-button');
+    button.dataset.vote = value;
     button.type = 'button';
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', 'false');
@@ -410,7 +413,8 @@ function createVoteControls(item, card) {
     button.firstChild.setAttribute('aria-hidden', 'true');
     button.addEventListener('click', async () => {
       const identity = readerIdentity();
-      for (const control of controls.children) control.disabled = true;
+      const voteButtons = controls.querySelectorAll('[data-vote]');
+      for (const control of voteButtons) control.disabled = true;
       status.textContent = 'Saving your response…';
       try {
         if (!auth.currentUser) await auth.signInAnonymously();
@@ -438,12 +442,39 @@ function createVoteControls(item, card) {
       } catch (error) {
         if (identity !== readerIdentity() || !card.isConnected) return;
         status.textContent = error.message || 'Response not saved. Please retry.';
-        for (const control of controls.children) control.disabled = false;
+        for (const control of voteButtons) control.disabled = false;
       }
     });
     controls.append(button);
   }
+  if (swipeVariant) {
+    // Classics have no link of their own yet, so they get no Share.
+    if (!item.classic) controls.append(swipeAction('Share', SHARE_ICON, async (button) => {
+      button.disabled = true;
+      try {
+        const result = await sharePost(item, { share: navigator.share?.bind(navigator), copy: navigator.clipboard?.writeText?.bind(navigator.clipboard) });
+        status.textContent = { shared: 'Shared.', copied: 'Link copied.', canceled: '', manual: 'Open Info to copy the link.' }[result] || '';
+        if (result === 'shared' || result === 'copied') window.ppTrack?.('share', { item_id: String(item.id), content_type: String(item.type || '').toUpperCase(), method: result });
+      } finally { button.disabled = false; }
+    }));
+    controls.append(swipeAction('Info', INFO_ICON, () => card.querySelector('.post-open')?.click()));
+    controls.style.gridTemplateColumns = `repeat(${controls.children.length},minmax(0,1fr))`;
+  }
   return [controls, status];
+}
+const ACTION_SVG = 'viewBox="0 0 24 24" class="review-icon" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const SHARE_ICON = `<svg ${ACTION_SVG}><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`;
+const INFO_ICON = `<svg ${ACTION_SVG}><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="0.9" fill="currentColor" stroke="none"/></svg>`;
+function swipeAction(label, icon, onClick) {
+  const button = node('button', 'vote-button swipe-action');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  const glyph = node('span', 'emoji');
+  glyph.setAttribute('aria-hidden', 'true');
+  glyph.innerHTML = icon;
+  button.append(glyph, node('span', '', label));
+  button.addEventListener('click', () => onClick(button));
+  return button;
 }
 
 if ('IntersectionObserver' in window) {

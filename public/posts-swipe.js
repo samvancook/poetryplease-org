@@ -38,7 +38,11 @@ function hidePromo(remember) {
 }
 function setupPromo() {
   const link = document.querySelector('.posts-swipe .site-header .contest-winners-promo');
-  if (!link || new URLSearchParams(location.search).get('reading') === '1') return;
+  // Linked-poem pages (?item=) drop the banner in scroll.js, and the winners
+  // reading view reuses the spot for its "Back" link: leave both alone, so no
+  // lone x is left behind.
+  const params = new URLSearchParams(location.search);
+  if (!link || params.get('reading') === '1' || params.get('item')) return;
   let hidden = false;
   try { hidden = localStorage.getItem(PROMO_HIDDEN_KEY) === '1'; } catch { /* storage blocked */ }
   if (hidden) { link.remove(); return; }
