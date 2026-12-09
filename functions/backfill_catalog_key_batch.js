@@ -1,4 +1,5 @@
-// Put Catalog-checked poem keys on PP videos and excerpts from the reviewed plan
+// Put Catalog-checked poem keys on PP videos and excerpts from the reviewed plan (2026-12-09: +34 rows,
+// catalog verdicts of 2026-12-08 and the newly minted BPP-09059, both OK'd by Sam)
 // docs/handoffs/catalog-key-batch-plan-2026-12-02.json:
 //   361 videos (catalog answer of 2026-12-02), 1,493 blank excerpt keys from excerpt master
 //   2026-11-24-a (title-checked), 14 excerpt keys switched per the catalog's use_file verdicts.

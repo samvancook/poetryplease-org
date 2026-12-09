@@ -2,6 +2,16 @@
 
 Completed work is recorded in `ROADMAP_ARCHIVE.md`.
 
+## Swipe loading screen, intros and typewriter — decisions (9 December 2026)
+
+Sam (9 Dec): "we lost the loading screen. Which is fine. But it should be formal and we should clean up. We should revisit the intros and the typewriter mode." Then OK'd the proposal: "Yep do your suggestions roadmap B & C".
+
+- **Swipe has no loading screen (decision).** Nothing removed one on 8–9 December: Swipe (`/m`, the phone default since 19 October) never had the logo loading screen. Phones go from the device check (`detect.html`) to Swipe's black page, which shows a short "Loading…" line until the first card (about 1.5 s on a fast phone). `detect.html` is black on phones from 9 December, so there is no white flash, and its "Detecting your device…" note only appears if the hand-off stalls for 1.5 s. Test: `tests/browser-startup.test.js` "Swipe has no loading screen". The logo loading screen (`#pp-loader`, `startup-loader.js`) stays on Desktop (`/app`) and classic mobile; Sam has not decided whether to drop it there too.
+- **Intro wording.** The card is Love, Share and Info now, so the lines that asked for a reaction ("tell us how it landed") point to Love and the poet instead (`INTRO_COPY` in `public/swipe-intro-rules.js`).
+- **Typewriter is a Look.** Look (beta) in Swipe's Account menu offers Today, Book page and Typewriter. Typewriter loads `public/swipe-typewriter.js`, and the feed leads with typewriter quote images from the first page. Only one look applies at a time: the typewriter intro replaces Book page for that visit rather than mixing the two.
+- **B. An intro as the official welcome (roadmap, not built).** Instead of a 1-in-5 test, play one intro on a visitor's first Swipe visit while the first card loads underneath, so the first thing a new visitor sees is the poetry dispenser rather than "Loading…". Open questions: which machine (or rotate), whether returning visitors ever see it again, and whether signed-in visitors skip it.
+- **C. End the 1-in-5 intro test (roadmap, not built).** The 3 December check found only about one real visitor saw a test intro in 9 days (most plays were our own probes), so the test cannot answer anything. Stop assigning `pp_intro_variant`, keep the intros reachable as links (`/intros`, `/posts-swipe?intro=…`), and keep the analytics events for links. Do this together with B or on its own.
+
 ## Swipe paper looks (9 December 2026)
 
 Sam asked for "very paper texture" looks for Swipe on 9 December, saw five mock-ups (pictures in the Claude project folder `swipe-paper/`), and chose: **Book page** goes into a beta as an alternate option in the Account menu; **testing the other four** goes on the roadmap.
@@ -11,7 +21,7 @@ Paper textures come from Button's own book-interior photos: Codex Drive, PIG > "
 1. **Book page (live as a beta option, 9 December).** Warm cream book paper, ink-black serif type (EB Garamond), soft page shading, buttons drawn in ink, photos and quote images sit on the page as printed plates. Everyone sees **Look (beta)** in Swipe's Account menu: **Today** (default) or **Book page**; the choice is remembered per device. Code: `public/swipe-looks.js`, started from `public/swipe-intro.js`. Undo: set `LOOKS_ON = false` in `public/swipe-looks.js`. Analytics event `look_switch`. Next: check on real phones, decide whether it becomes the default.
 2. **Sheet on charcoal (to test).** Charcoal backdrop paper behind each card; the poem on a white sheet, slightly crooked, taped down; photos as taped prints; paper-chip buttons. Needs real masking-tape and torn-edge photos.
 3. **Color stock (to test).** Each card is a full sheet of the blue, yellow or green backdrop paper from the book shoots, changing card to card, ink color flipping for contrast. Check contrast on every stock before testing; the blue is mottled.
-4. **Typewriter sheet (to test).** The live typewriter mode (`public/swipe-typewriter.js`) on real paper grain with ink bleed. Could become a paper option of that mode rather than a new look.
+4. **Typewriter sheet (to test).** The live typewriter mode (`public/swipe-typewriter.js`) on real paper grain with ink bleed. Could become a paper option of that mode rather than a new look. Since 9 December the typewriter mode itself is a third Look (beta) option.
 5. **Cut-paper collage (to test).** Each poem line on a torn white strip over colored stock, yellow credit scrap, torn-tab buttons. The loudest; check that long poems (about 12 lines) still fit and stay readable.
 
 Better source material for all of them: flat, evenly lit photos of real stock (cream book paper, kraft, newsprint, the backdrop colors), masking tape, and torn paper edges. The current white papers come from small page margins and are faint.
@@ -111,6 +121,8 @@ Sam liked the classics mix on the test link and asked for a plan: start with a s
 ## Typewriter Swipe mode — idea (26 November 2026)
 
 Sam's idea: a whole version of Swipe where you load in and everything is in typewriter fonts, with typewriter-style quote images (QI) shown first. Sam (27 Nov): the typewriter intro should lead into this mode eventually; for now it is fine that it leads into regular Swipe. Roadmap only; not approved for the live site yet.
+
+**Update:** built as typewriter mode (PR #495, live 3 December, started by the typewriter intro) and, from 9 December, a Look (beta) option anyone can pick. See "Swipe loading screen, intros and typewriter" above. The separate `/typewriter` page below was not needed.
 
 - **Entry.** The typewriter intro (PR #489) hands off to typewriter mode instead of regular Swipe. A link of its own (proposed `/typewriter`) also opens it. Regular Swipe at `/m` stays as it is.
 - **Look.** Typewriter faces throughout, red ribbon ink for credits, excerpts typed out on arrival, vote buttons as typewriter keys, optional key sound. Mock-up: [Typewriter Swipe preview](https://claude.ai/artifact/7UqnfNyuHvwi3WuHEbWXCm).

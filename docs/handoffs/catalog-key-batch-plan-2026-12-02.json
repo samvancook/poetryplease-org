@@ -1,7 +1,7 @@
 {
 "tag": "catalog-key-batch-2026-12-02",
-"note": "Catalog-checked poem keys: 361 videos (CATALOG ANSWER 2026-12-02), 1,493 blank excerpt keys from excerpt master 2026-11-24-a (title-checked), 14 catalog use_file corrections. Pending Sam's OK. 2026-12-03: +7 switches the catalog checked against the book text (needs_person -> use_file).",
-"count": 1875,
+"note": "Catalog-checked poem keys: 361 videos (CATALOG ANSWER 2026-12-02), 1,493 blank excerpt keys from excerpt master 2026-11-24-a (title-checked), 14 catalog use_file corrections. Pending Sam's OK. 2026-12-03: +7 switches the catalog checked against the book text (needs_person -> use_file). 2026-12-09: +34 rows Sam OK'd: 28 excerpts + 2 \"Your God\" videos from the catalog's 2026-12-08 verdicts on the needs-a-person sheet (Sam OK 2026-12-08), and 4 Thomas Fucaloro excerpts to newly minted BPP-09059 (Sam OK 2026-12-09).",
+"count": 1909,
 "items": [
 {
 "collection": "videos",
@@ -15267,6 +15267,281 @@
 "expectPoemKey": "BPP-03003",
 "excerptHash": "fcc87dbf84435c4f67ab08b7399d5df033553f17d1431fc6e076515ca0958535",
 "source": "excerpt_master_2026-11-24-a_catalog_verdict"
+},
+{
+"collection": "excerpts",
+"id": "WG-EXC-NOTHING-TASTES-AS-GOOD-AS-SKINNY-FEELS",
+"poemKey": "BPP-07554",
+"expectPoemKey": "",
+"excerptHash": "weaver:4bb61105-f8b2-475e-8cb5-d3f59b496595",
+"source": "catalog_verdict_2026-12-08",
+"allowBlankSource": "ambiguous_catalog_match"
+},
+{
+"collection": "excerpts",
+"id": "WTS-EXC-LET-THE-FIRRE-BIRTH",
+"poemKey": "BPP-01635",
+"expectPoemKey": "",
+"excerptHash": "82dda1ff5a6f759a6c08b992d51f402fffe0d212c6ae6036c7606d0bf18b80fc",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "MAJT-EXC-ASK-A-BLACK-DUDE-CUPSI-2015-1",
+"poemKey": "BPP-05771",
+"expectPoemKey": "",
+"excerptHash": "848ffeb40fafd993589c8c6c676beb8daa77cebb56a20ed12236d117ff39a6e0",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "MAJT-EXC-ASK-A-BLACK-DUDE-CUPSI-2015-2",
+"poemKey": "BPP-05771",
+"expectPoemKey": "",
+"excerptHash": "ae9e2990cf28568d1aee051816b7487381d1634ca1185184d13a932bf41f13fe",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "TCAW-EXC-AT-MY-FIRST-PUNK-ROCK-SHOW-EVER-1998-1",
+"poemKey": "BPP-04392",
+"expectPoemKey": "",
+"excerptHash": "8cd5d7c6dbdd113aa68ba9d1be6e2616e42ee5085343766d3b2486b936c2c58f",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "TCAW-EXC-AT-MY-FIRST-PUNK-ROCK-SHOW-EVER-1998-2",
+"poemKey": "BPP-04392",
+"expectPoemKey": "",
+"excerptHash": "d346b7d246a5cc66060e8314130650d63c46badb33ee0309190d0253963bcac6",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "WEAVER-EXC-5f9c4251fd34e49d61b9405862ffe6f6c3629affb94bb3eba72b264cae06d1fe",
+"poemKey": "BPP-07739",
+"expectPoemKey": "",
+"excerptHash": "5f9c4251fd34e49d61b9405862ffe6f6c3629affb94bb3eba72b264cae06d1fe",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "TG-EXC-CATASTROPHIZING-102-2",
+"poemKey": "BPP-02102",
+"expectPoemKey": "",
+"excerptHash": "c40e80f1bf958b4cb095f3aa5825f6845dc1ab7f7ba2c2f96282a3be82114864",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "OND-EXC-OUR-NUMBERED-DAYS-VII-1",
+"poemKey": "BPP-04542",
+"expectPoemKey": "",
+"excerptHash": "2709aaba9a3e3fe4190c8074bc33b03a50e340220037de8fda4c980c53307e21",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "OND-EXC-OUR-NUMBERED-DAYS-VII-2",
+"poemKey": "BPP-04542",
+"expectPoemKey": "",
+"excerptHash": "615b12835a80a75f89c5bfe34c68bb940b5c71e6bb9b6dd500378319c2c9509c",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-TWO-TWIN-BEDS-NPS-2014-3",
+"poemKey": "BPP-07892",
+"expectPoemKey": "",
+"excerptHash": "5c2d07ac8e54f41dfadb37e1a01e42c2dfbcb154fdc710a21a309f2a93eb594b",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-TWO-TWIN-BEDS-NPS-2014-6",
+"poemKey": "BPP-07892",
+"expectPoemKey": "",
+"excerptHash": "6e13c4da615f85e11c33ad4f0ea472b50d509f3fc60ea7be2f001dbe81d08929",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-TWO-TWIN-BEDS-NPS-2014-7",
+"poemKey": "BPP-07892",
+"expectPoemKey": "",
+"excerptHash": "a855a00fee103f0dd2f982a726b31543c971eeb3fcc582e17607907a54fe1d2e",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-TWO-TWIN-BEDS-NPS-2014-9",
+"poemKey": "BPP-07892",
+"expectPoemKey": "",
+"excerptHash": "c3a0b8c784bd921bae0669fd7b13064aa5f35e6f6e33a2c2dfabe33afb111e40",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "WIDT-EXC-A-WEEKA-GO",
+"poemKey": "BPP-01646",
+"expectPoemKey": "",
+"excerptHash": "2a8adc657f94fe5af22e5bece282b57ccd2799f325237131c8801eb20be045ed",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DT-EXC-REPETITION-POETRY-OBSERVED-3",
+"poemKey": "BPP-03938",
+"expectPoemKey": "",
+"excerptHash": "e878ecf3077d6d842de09c4cfaacf09dfbe53624a5a0ce85283b17fcdcb53f50",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "EMAI-EXC-ODE-TO-SELFIES-2",
+"poemKey": "BPP-03189",
+"expectPoemKey": "",
+"excerptHash": "abc21c2122bf7fab89e47c0332107dc7476c1919e9c8768f0dfae920e547ebb1",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "EMAI-EXC-OBIT-FOR-MY-HOOP-DREAMS-1",
+"poemKey": "BPP-01964",
+"expectPoemKey": "",
+"excerptHash": "2d2db7a23596ebccc69a44dc3b2aca06fb1682b37a753894e3bdf701835a2cd1",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "IFA-EXC-MAMA-SABE-ASKS-2",
+"poemKey": "BPP-03205",
+"expectPoemKey": "",
+"excerptHash": "7f74fbaaaca83e2773fee01dd8780e8a06195f6d1adc2c7884d644e1594d07e7",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "HELI-EXC-TO-THE-GIRL-WHO-WORKS-AT-STARBUCKS-DOWN-THE-STREET-FROM-MY-HOUSE-ON-DEL-MAR-HEIG-1",
+"poemKey": "BPP-04209",
+"expectPoemKey": "",
+"excerptHash": "097022cb1c27ca5efb1aa94e87fea0ca7687924bace300f4ed0b8591afe4abe4",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DOMT-EXC-UNREQUITED-LOVE-IN-NINE-ACTS-10",
+"poemKey": "BPP-04331",
+"expectPoemKey": "",
+"excerptHash": "f285baeb0281cef42071cb686e53698f0b0c1a261613a2f79581e18028559ce5",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DOMT-EXC-HURDLES-DREAMS-3",
+"poemKey": "BPP-04300",
+"expectPoemKey": "",
+"excerptHash": "af110aa17ce21b7fd74cfd855c81e19f99345d1bc02a20402360338f7c1d7b58",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DOMT-EXC-UNREQUITED-LOVE-IN-NINE-ACTS-4",
+"poemKey": "BPP-04331",
+"expectPoemKey": "",
+"excerptHash": "2a218bf53ab512f10e2d09246ec3e3b7bdd43dd91f9333b0557fd8fe3ff9e520",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "HFTG-EXC-THE-EVIDENCE-SPEAKS-FOR-ITSELF-PRE-COLUMBIAN-MOCHE-CERAMIC-C-700-CE-2",
+"poemKey": "BPP-02039",
+"expectPoemKey": "",
+"excerptHash": "6b8ee137cb708d3ff568f6b1b56f9d8952155daa5a302253c4927c072b57fd91",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "SS-EXC-THAT-SUMMER-I-WROTE-THE-SAME-POEM-OVER-AND-OVER-1",
+"poemKey": "BPP-02601",
+"expectPoemKey": "",
+"excerptHash": "055d1dd6ee9f72a9c1083e102e5a5f5ff016e333ae45991c39427d53cf97857b",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "SS-EXC-THAT-SUMMER-I-WROTE-THE-SAME-POEM-OVER-AND-OVER-5",
+"poemKey": "BPP-02601",
+"expectPoemKey": "",
+"excerptHash": "59894530262cde03df92a9fc9a2b325773095f52c6d35ec8de6b5fe988b1658a",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "MAJT-EXC-URSULA-NPS-2014-1",
+"poemKey": "BPP-07421",
+"expectPoemKey": "",
+"excerptHash": "9b3389b64c9194c2547d8e6df6a8f41a6d037a2bb491d22f94e63d9e7952f65c",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "MAJT-EXC-URSULA-NPS-2014-2",
+"poemKey": "BPP-07421",
+"expectPoemKey": "",
+"excerptHash": "dff146a726c5cd1fe0a530b7dae4df48fbe1166ddca7080fc3d823ea427cf6fb",
+"source": "catalog_verdict_2026-12-08"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-1",
+"poemKey": "BPP-09059",
+"expectPoemKey": "",
+"excerptHash": "2d1b944088996c368e3c3e786636a36d9eb5efc5b9e0b02b07f8e09c5c02ab3f",
+"source": "catalog_minted_2026-12-09"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-2",
+"poemKey": "BPP-09059",
+"expectPoemKey": "",
+"excerptHash": "65aaf98b55137a947fcaaf2b23d368e84a2d440803a503dc71e85cebb41a831a",
+"source": "catalog_minted_2026-12-09"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-3",
+"poemKey": "BPP-09059",
+"expectPoemKey": "",
+"excerptHash": "69841ef1d5a81fc1965d411278f2cc8be5a1bb8a55a596e325c5e174e1d3a267",
+"source": "catalog_minted_2026-12-09"
+},
+{
+"collection": "excerpts",
+"id": "DDJ-EXC-WHEN-YOU-SEW-WHAT-YOU-REAP-POETRY-OBSERVED-4",
+"poemKey": "BPP-09059",
+"expectPoemKey": "",
+"excerptHash": "a622a1e57c2739641be872e1ac6880c57a969fdd763df3b3514eb212e4fcc8c0",
+"source": "catalog_minted_2026-12-09"
+},
+{
+"collection": "videos",
+"id": "YT-hKiOF7JM9A",
+"poemKey": "BPP-04210",
+"expectPoemKey": "",
+"imageType": "YT",
+"source": "catalog_verdict_2026-12-08_your_god",
+"youtubeId": "-hKiOF7JM9A"
+},
+{
+"collection": "videos",
+"id": "YT-jGGsKgARy2Q",
+"poemKey": "BPP-04210",
+"expectPoemKey": "",
+"imageType": "YT",
+"source": "catalog_verdict_2026-12-08_your_god",
+"youtubeId": "jGGsKgARy2Q"
 }
 ]
 }

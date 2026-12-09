@@ -30,7 +30,8 @@ import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
-import { PLANNING_SHEETS, classesFromSheet, nextClassByInstructor, checkUniversityPages } from "./workshop-schedule-sheet.js";
+import { WORKSHOPS_STORE_API, classesFromProducts, nextClassByInstructor } from "./workshop-schedule-site.js";
+import { PP_EXPORT_COLLECTIONS, PP_EXPORT_SELECT, PP_EXPORT_PROJECT, exportRow, countRows, loadJobConfig, toNdjson } from "./pp-export.js";
 import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
@@ -7296,6 +7297,59 @@ app.get(getBoth("/explorer/socialTopPosts"), async (req, res) => {
   }
 });
 
+// ---- Nightly read-only export of content metadata to the Social Warehouse (pp_export.content).
+// About 30k document reads a night; no poem text, votes or user data. The runtime account needs
+// BigQuery Data Editor on pp_export and Job User in the warehouse project (it already has Job User).
+async function runPpExport({ dryRun = true } = {}) {
+  const exportedAt = new Date().toISOString();
+  const rows = [];
+  for (const name of PP_EXPORT_COLLECTIONS) {
+    const snap = await db.collection(COLLECTIONS[name] || name).select(...PP_EXPORT_SELECT).get();
+    for (const doc of snap.docs) rows.push(exportRow(name, doc.id, doc.data(), exportedAt));
+  }
+  const counts = countRows(rows);
+  console.log(JSON.stringify({ event: "pp_export_read", rows: rows.length }));
+  if (dryRun) return { ok: true, dryRun, rows: rows.length, counts };
+  const client = await runtimeCloudAuth.getClient();
+  const tokenResult = await client.getAccessToken();
+  const token = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
+  // Resumable upload: the file is ~20 MB, over the multipart limit.
+  const start = await fetch(`https://bigquery.googleapis.com/upload/bigquery/v2/projects/${PP_EXPORT_PROJECT}/jobs?uploadType=resumable`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify(loadJobConfig()), signal: AbortSignal.timeout(60000) });
+  const uploadUrl = start.headers.get("location");
+  if (!start.ok || !uploadUrl) {
+    const err = await start.json().catch(() => ({}));
+    throw new Error(`pp_export_start_${start.status}:${err?.error?.message || ""}`.slice(0, 300));
+  }
+  const res = await fetch(uploadUrl, { method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/octet-stream" },
+    body: toNdjson(rows), signal: AbortSignal.timeout(180000) });
+  const job = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`pp_export_load_${res.status}:${job?.error?.message || ""}`.slice(0, 300));
+  const jobId = job?.jobReference?.jobId;
+  let state = job?.status?.state || "";
+  let error = job?.status?.errorResult?.message || "";
+  for (let i = 0; i < 30 && jobId && state !== "DONE"; i += 1) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const poll = await fetch(`https://bigquery.googleapis.com/bigquery/v2/projects/${PP_EXPORT_PROJECT}/jobs/${jobId}?location=${encodeURIComponent(job?.jobReference?.location || "US")}`,
+      { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).catch(() => ({}));
+    state = poll?.status?.state || state;
+    error = poll?.status?.errorResult?.message || error;
+  }
+  const out = { ok: state === "DONE" && !error, dryRun, rows: rows.length, counts, jobState: state, error: error.slice(0, 300) };
+  console.log(JSON.stringify({ event: "pp_export_load", ok: out.ok, rows: out.rows, jobState: state, error: out.error }));
+  return out;
+}
+
+app.post(getBoth("/internal/ppExport"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    res.json(await runPpExport({ dryRun: req.body?.dryRun !== false }));
+  } catch (err) {
+    res.status(502).json({ error: String(err.message || "pp_export_failed").slice(0, 300) });
+  }
+});
+
 app.post(getBoth("/admin/explorer/refreshSocialTopPosts"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
@@ -10781,42 +10835,31 @@ app.post(getBoth("/internal/workshopClips/schedule"), async (req, res) => {
   res.json({ ok: true, dryRun, instructorCount: Object.keys(instructors).length, instructors });
 });
 
-// Each instructor's next class, read from the Workshop Planning sheet(s). The runtime service account
-// needs view access to each sheet. Writes systemState/workshopSchedule only when it changed.
-const workshopSheetsAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"] });
-async function refreshWorkshopScheduleFromSheets({ dryRun = true, reason = "" } = {}) {
-  const client = await workshopSheetsAuth.getClient();
-  const tokenResult = await client.getAccessToken();
-  const token = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
-  const classes = [];
-  for (const sheet of PLANNING_SHEETS) {
-    const ranges = ["'Button 101 Confirmed Course Info'!A1:Z300", "'Multi-Week Confirmed Course Info'!A1:Z300"]
-      .map((r) => `ranges=${encodeURIComponent(r)}`).join("&");
-    const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${sheet.id}/values:batchGet?${ranges}`, {
-      headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
-    if (!res.ok) throw new Error(`workshop_sheet_${res.status}`);
-    const body = await res.json();
-    const [rows101, rowsMulti] = (body.valueRanges || []).map((v) => v.values || []);
-    classes.push(...classesFromSheet({ rows101, rowsMulti, year: sheet.year }));
-  }
-  const entries = await checkUniversityPages(nextClassByInstructor(classes, centralDate()));
-  const instructors = normalizeWorkshopSchedule(entries);
+// Each instructor's next class, read from the public Writing Workshops category on buttonpoetry.com
+// (one Store API request, no sign-in). Writes systemState/workshopSchedule only when it changed.
+async function refreshWorkshopScheduleFromSite({ dryRun = true, reason = "" } = {}) {
+  const res = await fetch(WORKSHOPS_STORE_API, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`workshop_site_${res.status}`);
+  const products = await res.json();
+  if (!Array.isArray(products)) throw new Error("workshop_site_bad_response");
+  const classes = classesFromProducts(products);
+  const instructors = normalizeWorkshopSchedule(nextClassByInstructor(classes, centralDate()));
   const ref = db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID);
   const current = (await ref.get()).data()?.instructors || {};
   const changed = JSON.stringify(normalizeWorkshopSchedule(current)) !== JSON.stringify(instructors);
   if (!dryRun && changed && Object.keys(instructors).length) {
-    await ref.set({ instructors, source: `Workshop Planning sheet, refreshed ${new Date().toISOString()} (${reason})`.slice(0, 300),
+    await ref.set({ instructors, source: `buttonpoetry.com Writing Workshops, refreshed ${new Date().toISOString()} (${reason})`.slice(0, 300),
       updatedAt: FieldValue.serverTimestamp() });
     workshopScheduleCache.loadedAt = 0;
   }
-  return { ok: true, dryRun, changed, classCount: classes.length, instructorCount: Object.keys(instructors).length,
-    instructors, pageMissing: entries.filter((e) => e.pageMissing).map((e) => ({ instructor: e.instructor, tried: e.pageMissing })) };
+  return { ok: true, dryRun, changed, productCount: products.length, classCount: classes.length,
+    instructorCount: Object.keys(instructors).length, instructors };
 }
 
 app.post(getBoth("/internal/workshopClips/refreshSchedule"), async (req, res) => {
   if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
   try {
-    res.json(await refreshWorkshopScheduleFromSheets({ dryRun: req.body?.dryRun !== false, reason: "manual" }));
+    res.json(await refreshWorkshopScheduleFromSite({ dryRun: req.body?.dryRun !== false, reason: "manual" }));
   } catch (err) {
     res.status(502).json({ error: err.message || "workshop_schedule_refresh_failed" });
   }
@@ -17012,9 +17055,19 @@ export const workshopschedulerefresh = onSchedule({
   region: "us-central1",
   timeoutSeconds: 120,
 }, async () => {
-  const out = await refreshWorkshopScheduleFromSheets({ dryRun: false, reason: "daily" });
+  const out = await refreshWorkshopScheduleFromSite({ dryRun: false, reason: "daily" });
   console.log(JSON.stringify({ event: "workshop_schedule_refresh", changed: out.changed,
-    instructorCount: out.instructorCount, pageMissing: out.pageMissing.length }));
+    instructorCount: out.instructorCount, classCount: out.classCount }));
+});
+
+export const ppexportnightly = onSchedule({
+  schedule: "40 3 * * *",
+  timeZone: "America/Chicago",
+  region: "us-central1",
+  memory: "1GiB",
+  timeoutSeconds: 540,
+}, async () => {
+  await runPpExport({ dryRun: false });
 });
 
 // Keep this LAST
