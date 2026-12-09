@@ -868,9 +868,7 @@ jobs:
   # ------------------------------------------------------------
   # Preview channels are paused; branch tests and main deployment still run.
   deploy_preview:
-    # Test link for the Book page look beta (Sam, 9 Dec 2026). Preview channels
-    # never touch the live site and expire after 7 days. Set back to false before merging.
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/claude/project-thread-bdvrhg' }}
+    if: ${{ false }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

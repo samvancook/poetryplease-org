@@ -1,20 +1,18 @@
-// Swipe looks beta (Sam, Dec 9 2026: "beta test a version of swipe that does the
-// book page look", with a switcher for the looks in the Account menu).
-// - Today's Swipe is unchanged unless a look is chosen.
-// - The switcher shows on test links, or on any site after opening Swipe once
-//   at /posts-swipe?looks=beta (remembered on that device; not /m, where unknown
-//   settings send phones to the classic view). ?looks=off forgets it.
-// - The chosen look is remembered on the device; switching reloads the page so
-//   each look starts clean.
-// - Sam (Dec 9): Book page is an alternate option next to today's look; the other
-//   four paper looks are roadmapped for testing later.
+// Swipe looks (Sam, Dec 9 2026: "beta test a version of swipe that does the
+// book page look", as an alternate option in the Account menu; Sam OK'd it live
+// for everyone the same night).
+// - Everyone sees "Look (beta)" in the Account menu: Today (default) or Book page.
+//   Today's Swipe is unchanged unless a visitor picks Book page.
+// - The choice is remembered on the device; switching reloads so each look starts clean.
+// - Undo: set LOOKS_ON to false below; Swipe goes back to today's look for everyone.
+// - Sam (Dec 9): the other four paper looks are roadmapped for testing later.
 // - Book page: cream heavy-tooth book paper (texture BP-PAPER-0013, cut from the
-//   Andrea Gibson Lord of the Butterflies interior photo; PIG "Paper textures" catalog,
-//   batch-02), lightened to a page tone, ink-black serif type.
-// Roadmap for the other paper looks: ROADMAP.md "Swipe paper looks".
+//   Andrea Gibson Lord of the Butterflies interior photo; PIG "Paper textures"
+//   catalog, batch-02), lightened to a page tone, ink-black serif type.
+// Roadmap: ROADMAP.md "Swipe paper looks".
 
+export const LOOKS_ON = true;
 const LOOK_KEY = 'pp_swipe_look';
-const BETA_KEY = 'pp_swipe_looks_beta';
 export const LOOKS = [
   { id: 'today', label: 'Today' },
   { id: 'book', label: 'Book page' },
@@ -24,23 +22,14 @@ const FONTS = 'https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,
 const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
 const write = (key, value) => { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch (_) {} };
 
-// Firebase test links (poetryplease-org--<channel>.web.app) always show the switcher.
-export function isTestHost(host) {
-  return /--[a-z0-9-]+\.web\.app$/i.test(host || '') || host === 'localhost' || host === '127.0.0.1';
-}
-
-// Which look to use and whether to show the switcher, from the opened URL and what the device remembers.
-export function lookState(search, host, stored) {
-  const params = new URLSearchParams(search || '');
-  let beta = stored.beta === '1' || isTestHost(host);
-  const asked = params.get('looks');
-  if (asked === 'beta') beta = true;
-  if (asked === 'off') beta = false;
-  const urlLook = params.get('look');
-  let look = LOOKS.some(l => l.id === urlLook) ? urlLook : stored.look;
-  if (!LOOKS.some(l => l.id === look)) look = 'today';
-  if (!beta) look = 'today';
-  return { beta, look, remember: { beta: asked === 'beta' ? '1' : asked === 'off' ? null : undefined, look: urlLook && LOOKS.some(l => l.id === urlLook) ? urlLook : undefined } };
+// Which look to use, from the opened URL (/posts-swipe?look=book|today; not /m,
+// where unknown settings send phones to the classic view) and what the device remembers.
+export function lookState(search, stored, on = LOOKS_ON) {
+  if (!on) return { on: false, look: 'today', remember: undefined };
+  const urlLook = new URLSearchParams(search || '').get('look');
+  const known = id => LOOKS.some(l => l.id === id);
+  const look = known(urlLook) ? urlLook : known(stored) ? stored : 'today';
+  return { on: true, look, remember: known(urlLook) ? urlLook : undefined };
 }
 
 const PAPER = '/swipe-looks/paper-cream.jpg';
@@ -129,10 +118,9 @@ function addSwitcher(current) {
 }
 
 export function startLooks(search) {
-  const state = lookState(search, location.hostname, { beta: read(BETA_KEY), look: read(LOOK_KEY) });
-  if (state.remember.beta !== undefined) write(BETA_KEY, state.remember.beta);
-  if (state.remember.look) write(LOOK_KEY, state.remember.look);
-  if (!state.beta) return state;
+  const state = lookState(search, read(LOOK_KEY));
+  if (!state.on) return state;
+  if (state.remember) write(LOOK_KEY, state.remember);
   addSwitcher(state.look);
   document.body.dataset.look = state.look;
   if (state.look === 'book') startBookLook();
