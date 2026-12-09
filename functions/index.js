@@ -30,6 +30,7 @@ import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
+import { WORKSHOPS_STORE_API, classesFromProducts, nextClassByInstructor } from "./workshop-schedule-site.js";
 import { PP_EXPORT_COLLECTIONS, PP_EXPORT_SELECT, PP_EXPORT_PROJECT, exportRow, countRows, loadJobConfig, toNdjson } from "./pp-export.js";
 import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
@@ -10834,6 +10835,36 @@ app.post(getBoth("/internal/workshopClips/schedule"), async (req, res) => {
   res.json({ ok: true, dryRun, instructorCount: Object.keys(instructors).length, instructors });
 });
 
+// Each instructor's next class, read from the public Writing Workshops category on buttonpoetry.com
+// (one Store API request, no sign-in). Writes systemState/workshopSchedule only when it changed.
+async function refreshWorkshopScheduleFromSite({ dryRun = true, reason = "" } = {}) {
+  const res = await fetch(WORKSHOPS_STORE_API, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`workshop_site_${res.status}`);
+  const products = await res.json();
+  if (!Array.isArray(products)) throw new Error("workshop_site_bad_response");
+  const classes = classesFromProducts(products);
+  const instructors = normalizeWorkshopSchedule(nextClassByInstructor(classes, centralDate()));
+  const ref = db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID);
+  const current = (await ref.get()).data()?.instructors || {};
+  const changed = JSON.stringify(normalizeWorkshopSchedule(current)) !== JSON.stringify(instructors);
+  if (!dryRun && changed && Object.keys(instructors).length) {
+    await ref.set({ instructors, source: `buttonpoetry.com Writing Workshops, refreshed ${new Date().toISOString()} (${reason})`.slice(0, 300),
+      updatedAt: FieldValue.serverTimestamp() });
+    workshopScheduleCache.loadedAt = 0;
+  }
+  return { ok: true, dryRun, changed, productCount: products.length, classCount: classes.length,
+    instructorCount: Object.keys(instructors).length, instructors };
+}
+
+app.post(getBoth("/internal/workshopClips/refreshSchedule"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    res.json(await refreshWorkshopScheduleFromSite({ dryRun: req.body?.dryRun !== false, reason: "manual" }));
+  } catch (err) {
+    res.status(502).json({ error: err.message || "workshop_schedule_refresh_failed" });
+  }
+});
+
 // importJob: new clips go through the ordinary content import job, which
 // copies each video from Drive into storage. process handles one clip per call
 // so each request stays inside the hosting timeout; the workflow repeats it.
@@ -17016,6 +17047,17 @@ export const socialtoppostsrefresh = onSchedule({
   timeoutSeconds: 540,
 }, async () => {
   await refreshSocialTopPosts("scheduled");
+});
+
+export const workshopschedulerefresh = onSchedule({
+  schedule: "15 6 * * *",
+  timeZone: "America/Chicago",
+  region: "us-central1",
+  timeoutSeconds: 120,
+}, async () => {
+  const out = await refreshWorkshopScheduleFromSite({ dryRun: false, reason: "daily" });
+  console.log(JSON.stringify({ event: "workshop_schedule_refresh", changed: out.changed,
+    instructorCount: out.instructorCount, classCount: out.classCount }));
 });
 
 export const ppexportnightly = onSchedule({
