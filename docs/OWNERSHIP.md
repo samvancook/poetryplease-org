@@ -80,7 +80,7 @@ Status words used below:
 | Weaver (video and excerpts) | `samvancook/weaver` | Receiver routes, receipts, readiness certificates | 31-source readiness cohort ([handoff](https://docs.google.com/document/d/18o6rl19r2Ra3_Au_HnWXIPI_DDuk1CQm1sNU_1SAlJA/edit)) |
 | P.I.G. (graphics) | its own workstream | Receiving finished graphics, repair returns | Intern guide panel and example links ([handoff](https://docs.google.com/document/d/1EBZxnxDH-RIBmco-3UhjPuo1u7HcCyQWyvQ_jvhMgf4/edit)) |
 | Calendar and Social Publishing Automation | Calendar workbooks, publishing workers | Nothing on their side; they link to bucket images | Fix 12 misspelled DON'T BE AFRAID TO BE BAD INT titles without breaking calendar image links ([handoff](https://drive.google.com/file/d/1Yv0-tTi9WssplHt4Dx98J3QL3d8ojzSE/view)) |
-| Warehouse | BigQuery `button-social-warehouse` | Nothing | none |
+| Warehouse | BigQuery `button-social-warehouse` | Writes `pp_export.content` nightly (`ppexportnightly`, `functions/pp-export.js`, handoff 2026-12-09); reads `social_warehouse` for Explorer | Warehouse must create `pp_export` and give the runtime account write access there |
 | Paper Submarine | its own project | Nothing | Explorer integration (theirs) |
 | Master Excerpt Database (planned) | Catalog's Cloud SQL (Sam chose it on 23 Nov), loaded from the SQLite master on the buttonpublishingone Mac | Excerpts become a display and review copy synced from the master by excerpt ID and `poem_key`; PP keeps its own votes, flags and repairs and sends text corrections back | Not yet. A separate PP handoff will follow the load ([plan](https://docs.google.com/document/d/1ar1HzWXFx7QvieJaQLdE6h55o5JwOOZtNUxu4V0JaQo/edit)). Until then PP's 15,015 excerpts stay as they are. |
 

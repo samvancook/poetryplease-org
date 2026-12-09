@@ -30,6 +30,7 @@ import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
+import { PP_EXPORT_COLLECTIONS, PP_EXPORT_SELECT, PP_EXPORT_PROJECT, exportRow, countRows, loadJobConfig, toNdjson } from "./pp-export.js";
 import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
@@ -7292,6 +7293,59 @@ app.get(getBoth("/explorer/socialTopPosts"), async (req, res) => {
     if (err?.code === 404) return res.json({ status: "not_built", posts: [] });
     console.error("social_top_posts_read_failed", err);
     res.status(500).json({ error: "social_top_posts_read_failed" });
+  }
+});
+
+// ---- Nightly read-only export of content metadata to the Social Warehouse (pp_export.content).
+// About 30k document reads a night; no poem text, votes or user data. The runtime account needs
+// BigQuery Data Editor on pp_export and Job User in the warehouse project (it already has Job User).
+async function runPpExport({ dryRun = true } = {}) {
+  const exportedAt = new Date().toISOString();
+  const rows = [];
+  for (const name of PP_EXPORT_COLLECTIONS) {
+    const snap = await db.collection(COLLECTIONS[name] || name).select(...PP_EXPORT_SELECT).get();
+    for (const doc of snap.docs) rows.push(exportRow(name, doc.id, doc.data(), exportedAt));
+  }
+  const counts = countRows(rows);
+  console.log(JSON.stringify({ event: "pp_export_read", rows: rows.length }));
+  if (dryRun) return { ok: true, dryRun, rows: rows.length, counts };
+  const client = await runtimeCloudAuth.getClient();
+  const tokenResult = await client.getAccessToken();
+  const token = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
+  // Resumable upload: the file is ~20 MB, over the multipart limit.
+  const start = await fetch(`https://bigquery.googleapis.com/upload/bigquery/v2/projects/${PP_EXPORT_PROJECT}/jobs?uploadType=resumable`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify(loadJobConfig()), signal: AbortSignal.timeout(60000) });
+  const uploadUrl = start.headers.get("location");
+  if (!start.ok || !uploadUrl) {
+    const err = await start.json().catch(() => ({}));
+    throw new Error(`pp_export_start_${start.status}:${err?.error?.message || ""}`.slice(0, 300));
+  }
+  const res = await fetch(uploadUrl, { method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/octet-stream" },
+    body: toNdjson(rows), signal: AbortSignal.timeout(180000) });
+  const job = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`pp_export_load_${res.status}:${job?.error?.message || ""}`.slice(0, 300));
+  const jobId = job?.jobReference?.jobId;
+  let state = job?.status?.state || "";
+  let error = job?.status?.errorResult?.message || "";
+  for (let i = 0; i < 30 && jobId && state !== "DONE"; i += 1) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const poll = await fetch(`https://bigquery.googleapis.com/bigquery/v2/projects/${PP_EXPORT_PROJECT}/jobs/${jobId}?location=${encodeURIComponent(job?.jobReference?.location || "US")}`,
+      { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).catch(() => ({}));
+    state = poll?.status?.state || state;
+    error = poll?.status?.errorResult?.message || error;
+  }
+  const out = { ok: state === "DONE" && !error, dryRun, rows: rows.length, counts, jobState: state, error: error.slice(0, 300) };
+  console.log(JSON.stringify({ event: "pp_export_load", ok: out.ok, rows: out.rows, jobState: state, error: out.error }));
+  return out;
+}
+
+app.post(getBoth("/internal/ppExport"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    res.json(await runPpExport({ dryRun: req.body?.dryRun !== false }));
+  } catch (err) {
+    res.status(502).json({ error: String(err.message || "pp_export_failed").slice(0, 300) });
   }
 });
 
@@ -16962,6 +17016,16 @@ export const socialtoppostsrefresh = onSchedule({
   timeoutSeconds: 540,
 }, async () => {
   await refreshSocialTopPosts("scheduled");
+});
+
+export const ppexportnightly = onSchedule({
+  schedule: "40 3 * * *",
+  timeZone: "America/Chicago",
+  region: "us-central1",
+  memory: "1GiB",
+  timeoutSeconds: 540,
+}, async () => {
+  await runPpExport({ dryRun: false });
 });
 
 // Keep this LAST
