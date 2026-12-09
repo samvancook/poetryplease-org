@@ -41,12 +41,13 @@ export function buildAuthorRepairNoticePlan({ requestId, request, content, profi
   if (!imageId) throw new Error("repair_content_id_missing");
   const revision = hash([requestId, imageId, asset, acceptedAt]);
   const reviewUrl = `https://poetryplease.org/app?item=${encodeURIComponent(imageId)}`;
-  const message = buildAuthorRepairMessage({ name: recipient.name.split(/\s+/)[0],
+  const item = {
     title: clean(content.title || request.acceptedCorrectedTitle || request.title),
-    book: clean(content.book || request.book), reviewUrl,
+    book: clean(content.book || request.book),
     hadEarlierVote: ownVotes.some((vote) => vote.supersededByRepairRequestId === requestId),
-  });
-  return { revision, imageId, recipient, message, reviewUrl, previewHash: hash([revision, recipient, message]) };
+  };
+  const message = buildAuthorRepairMessage({ name: recipient.name.split(/\s+/)[0], ...item, reviewUrl });
+  return { revision, imageId, recipient, item, message, reviewUrl, previewHash: hash([revision, recipient, message]) };
 }
 
 export function repairNoticeDeliveryKey(plan, testOnly) {
