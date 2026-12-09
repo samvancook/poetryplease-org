@@ -46,3 +46,25 @@ export function staffPublicPassIds(latest) {
 export function heldForStaffRead(item, rating = {}) {
   return String(item?.imageType || "").toUpperCase() === "EXC" && rating.staffPublicPass !== true;
 }
+
+// Staff vote shapes used by proven-first Swipe (proven-feed.js), per item id:
+// movedMeh = at least one Moved Me and one Meh, no Dislike (Sam's "some Moved Me,
+// some disagreement" hypothesis); moved = at least one Moved Me, no Dislike.
+export function staffVoteShapes(latest) {
+  const movedMeh = new Set();
+  const moved = new Set();
+  for (const [id, reviews] of latest) {
+    let lovedBy = 0;
+    let mehBy = 0;
+    let disliked = false;
+    for (const { value } of reviews.values()) {
+      if (VALUE[value] === 2) lovedBy += 1;
+      else if (VALUE[value] === 0) mehBy += 1;
+      else if (VALUE[value] === -1) disliked = true;
+    }
+    if (disliked || !lovedBy) continue;
+    moved.add(id);
+    if (mehBy) movedMeh.add(id);
+  }
+  return { movedMeh, moved };
+}

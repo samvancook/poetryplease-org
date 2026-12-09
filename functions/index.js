@@ -43,7 +43,8 @@ import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graph
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
-import { staffPublicPassIds } from "./staff-public-pass.js";
+import { staffPublicPassIds, staffVoteShapes } from "./staff-public-pass.js";
+import { paginateProvenFeed, provenRequest, socialProvenPoemKeys } from "./proven-feed.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds } from "./read-assignments.js";
@@ -230,7 +231,8 @@ const AUTHOR_VOTER_IDS_CACHE_TTL_MS = 10 * 60 * 1000;
 const RATINGS_SNAPSHOT_DOC_ID = "ratings-summary";
 const RATINGS_SNAPSHOT_PATH = "system/ratings-summary";
 // 3 (Dec 9 2026): ratings carry staffPublicPass (staff-read excerpts that may go public).
-const RATINGS_SNAPSHOT_VERSION = 3;
+// 4 (Dec 9 2026): ratings carry staffMoved / staffMovedMeh (proven-first Swipe).
+const RATINGS_SNAPSHOT_VERSION = 4;
 const SCOREBOARD_CACHE_TTL_MS = 5 * 60 * 1000;
 const SCOREBOARD_SNAPSHOT_TTL_MS = 30 * 60 * 1000;
 const SCOREBOARD_SNAPSHOT_DOC_ID = "scoreboard";
@@ -2306,6 +2308,12 @@ async function rebuildRatingsSnapshot(reason, { refreshStaffDemotions = false, p
   for (const [id, rating] of Object.entries(payload)) {
     if (passing.has(normalizeKey(id))) rating.staffPublicPass = true;
   }
+  const shapes = staffVoteShapes(latest);
+  for (const [id, rating] of Object.entries(payload)) {
+    const key = normalizeKey(id);
+    if (shapes.moved.has(key)) rating.staffMoved = true;
+    if (shapes.movedMeh.has(key)) rating.staffMovedMeh = true;
+  }
   const demoted = new Set(staffDemotedIds || priorStaffDemotedIds);
   if (demoted.size) {
     for (const [id, rating] of Object.entries(payload)) {
@@ -2350,6 +2358,8 @@ function mergeRatingsSummaries(base, delta) {
     combined.authorExcluded = combined.authorDislikes > 0;
     if (existing.staffDiscoveryDemoted === true) combined.staffDiscoveryDemoted = true;
     if (existing.staffPublicPass === true) combined.staffPublicPass = true;
+    if (existing.staffMoved === true) combined.staffMoved = true;
+    if (existing.staffMovedMeh === true) combined.staffMovedMeh = true;
     out[id] = combined;
   }
   return out;
@@ -6228,12 +6238,18 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
   // Poet discovery (Sam, 9 Dec 2026): a reader who taps "More from this poet" or
   // "More from this book" in Swipe gets a public lane, not the author-review queue.
   const discoveryLane = mobileFeed && ["poet", "book"].includes(req.body?.lane) && (!!filters.author || !!filters.book);
-  const regularPage = mobileFeed ? paginateMobileFeed(filteredNew, {
+  // Proven-first Swipe (proven-feed.js): plain Swipe only, never a lane or filtered link.
+  const provenDefinition = mobileFeed && defaultDiscovery && !discoveryLane ? provenRequest(req.body?.proven) : null;
+  const mobileOptions = {
     ratingsSummary, servedIds, authorReview: !!filters.author && !discoveryLane, demoteStaffNegatives: defaultDiscovery || discoveryLane,
     newcomer: !decoded?.email || votedIds.size < 8,
     preferVisual: !decoded?.email, includeMuted: Number(req.body?.sessionVotes || 0) >= 5,
     seed: normalizeText(req.body?.scrollSeed), limit: req.body?.limit || 12,
-  }) : req.body?.scroll === true ? paginateScrollFeed(filteredNew, {
+  };
+  const regularPage = provenDefinition ? paginateProvenFeed(filteredNew, {
+    ...mobileOptions, ratingsSummary: ratingsSummary || {}, definition: provenDefinition,
+    socialKeys: await getSocialProvenKeys(allContent),
+  }) : mobileFeed ? paginateMobileFeed(filteredNew, mobileOptions) : req.body?.scroll === true ? paginateScrollFeed(filteredNew, {
     seed: normalizeText(req.body?.scrollSeed), after: normalizeText(req.body?.cursor), limit: req.body?.limit || 12,
   }) : null;
   // Typewriter mode (after the typewriter intro) leads each page with typewriter quote images.
@@ -7227,6 +7243,43 @@ app.get(getBoth("/explorer/youtubeVideos"), async (req, res) => {
 const SOCIAL_WAREHOUSE_JOB_PROJECT = "button-social-warehouse";
 const socialTopPostsCache = { payload: null, loadedAt: 0 };
 
+// Proven-first Swipe: poem keys whose social posts did at least typical, from the
+// same daily snapshot Explorer reads. Built once per snapshot load; a stale copy
+// keeps serving while the next one loads in the background.
+const socialProvenCache = { keys: null, payload: null, content: null, loading: null };
+async function loadSocialTopPostsPayload() {
+  if (!socialTopPostsCache.payload || Date.now() - socialTopPostsCache.loadedAt > 10 * 60 * 1000) {
+    const [buffer] = await storage.bucket().file(SOCIAL_TOP_POSTS_PATH).download();
+    socialTopPostsCache.payload = JSON.parse(buffer.toString("utf8"));
+    socialTopPostsCache.loadedAt = Date.now();
+  }
+  return socialTopPostsCache.payload;
+}
+async function getSocialProvenKeys(content) {
+  const build = async () => {
+    const payload = await loadSocialTopPostsPayload();
+    if (socialProvenCache.payload !== payload || socialProvenCache.content !== content) {
+      socialProvenCache.keys = socialProvenPoemKeys(payload?.posts || [], content || []);
+      socialProvenCache.payload = payload;
+      socialProvenCache.content = content;
+    }
+    return socialProvenCache.keys;
+  };
+  const fresh = socialTopPostsCache.payload && Date.now() - socialTopPostsCache.loadedAt <= 10 * 60 * 1000;
+  if (socialProvenCache.keys && fresh && socialProvenCache.content === content) return socialProvenCache.keys;
+  socialProvenCache.loading ||= build().finally(() => { socialProvenCache.loading = null; });
+  if (socialProvenCache.keys) {
+    socialProvenCache.loading.catch((err) => console.warn("social_proven_refresh_failed", err?.message || err));
+    return socialProvenCache.keys;
+  }
+  try {
+    return await socialProvenCache.loading;
+  } catch (err) {
+    console.warn("social_proven_load_failed", err?.message || err);
+    return new Set();
+  }
+}
+
 async function runWarehouseQuery(sql) {
   const client = await runtimeCloudAuth.getClient();
   const base = `https://bigquery.googleapis.com/bigquery/v2/projects/${SOCIAL_WAREHOUSE_JOB_PROJECT}`;
@@ -7298,12 +7351,7 @@ app.get(getBoth("/explorer/socialTopPosts"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
   if (!ctx) return;
   try {
-    if (!socialTopPostsCache.payload || Date.now() - socialTopPostsCache.loadedAt > 10 * 60 * 1000) {
-      const [buffer] = await storage.bucket().file(SOCIAL_TOP_POSTS_PATH).download();
-      socialTopPostsCache.payload = JSON.parse(buffer.toString("utf8"));
-      socialTopPostsCache.loadedAt = Date.now();
-    }
-    res.json(socialTopPostsCache.payload);
+    res.json(await loadSocialTopPostsPayload());
   } catch (err) {
     if (err?.code === 404) return res.json({ status: "not_built", posts: [] });
     console.error("social_top_posts_read_failed", err);

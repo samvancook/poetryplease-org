@@ -1,4 +1,4 @@
-import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn } from './scroll-feed-core.js';
+import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn, provenTestValue } from './scroll-feed-core.js';
 import { renderPostCard, closePostDetails, sharePost } from './post-cards.js';
 import { renderSwipeCard, resetSwipeReview, observeSwipeCards, onSwipeCardChange } from './posts-swipe.js';
 import { linkedItemPage, chapbookLaneFilters, workshopLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
@@ -25,6 +25,8 @@ let automaticPages = true;
 let sessionVotes = 0;
 // Test link only (?classics=1): ask the server to mix public-domain classics in.
 const classicsTest = swipeVariant && classicsTestOn();
+// Test link only (?proven=1 or ?proven=broad): plain Swipe shows proven pieces first.
+const provenTest = swipeVariant ? provenTestValue() : null;
 // Poet discovery (swipe-discover.js). On for everyone on plain Swipe since 9 Dec 2026
 // (Sam: "Just push it live"). OFF SWITCH: set POET_DISCOVERY_FOR_EVERYONE = false; then only
 // devices that opened /posts-swipe?discover=1 get it. ?discover=0 turns it off on one device.
@@ -169,7 +171,7 @@ const pager = new ScrollFeedPager({
     }
     if (feedContext.cursor === AFTER_LINKED_ITEM) feedContext.cursor = null;
     return api('fetchFiltered', { ...feedContext, anonId: anonymousId, scroll: !contestReading, limit: swipeVariant && !contestReading ? 3 : 12,
-    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}), ...(discover && discoveryFeed() ? { lovedPoets: discover.lovedPoets(), wovenAt } : {}) } : {}),
+    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}), ...(provenTest ? { proven: provenTest === '0' ? false : provenTest === 'broad' ? 'broad' : true } : {}), ...(discover && discoveryFeed() ? { lovedPoets: discover.lovedPoets(), wovenAt } : {}) } : {}),
     }, signal);
   },
   // On Swipe the footer fills the screen. A reader who reaches it before the next
