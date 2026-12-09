@@ -2,7 +2,8 @@
 // book page look", with a switcher for the looks in the Account menu).
 // - Today's Swipe is unchanged unless a look is chosen.
 // - The switcher shows on test links, or on any site after opening Swipe once
-//   with ?looks=beta (remembered on that device). ?looks=off forgets it.
+//   at /posts-swipe?looks=beta (remembered on that device; not /m, where unknown
+//   settings send phones to the classic view). ?looks=off forgets it.
 // - The chosen look is remembered on the device; switching reloads the page so
 //   each look starts clean.
 // - Sam (Dec 9): Book page is an alternate option next to today's look; the other
