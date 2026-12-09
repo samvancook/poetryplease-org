@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isStaffAuthorPreviewRequest } from "./index.js";
+import { isStaffAuthorPreviewRequest } from "./staff-author-preview.js";
 
 test("staff author preview ignores the staff member's own votes", () => {
   assert.equal(isStaffAuthorPreviewRequest({ authorPreview: "1" }, { author: "Aishatu Ado" }, true), true);

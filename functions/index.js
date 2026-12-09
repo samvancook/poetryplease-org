@@ -1,4 +1,5 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
+import { isStaffAuthorPreviewRequest } from "./staff-author-preview.js";
 import { createQiStatusHandler } from './pig-qi-status.js';
 import { CARD_EXPORT_HEADERS, enrichExportRow } from "./scoreboard-export.js";
 import { releaseDecision, releaseFields, worthChecking } from "./weaver-video-release.js";
@@ -5923,10 +5924,6 @@ async function canSeeFullPoemsInReview(decoded) {
 
 export function authorInviteTestDocId(inviteId) {
   return `mandrill-test-${String(inviteId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80)}`;
-}
-
-export function isStaffAuthorPreviewRequest(body, filters, isStaff) {
-  return !!isStaff && !!filters?.author && ["1", "true", true].includes(body?.authorPreview);
 }
 
 function reviewVisibleContent(items, canSeeFullPoems) {
