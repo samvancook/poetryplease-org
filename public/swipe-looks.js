@@ -9,6 +9,9 @@
 // - Book page: cream heavy-tooth book paper (texture BP-PAPER-0013, cut from the
 //   Andrea Gibson Lord of the Butterflies interior photo; PIG "Paper textures"
 //   catalog, batch-02), lightened to a page tone, ink-black serif type.
+// - Typewriter (Sam OK'd Dec 9 2026, "do your suggestions"): the typewriter mode that
+//   the typewriter intro starts (swipe-typewriter.js) is also a look anyone can pick.
+//   Only one look applies at a time: typewriter wins over Book page (no mixing).
 // Roadmap: ROADMAP.md "Swipe paper looks".
 
 export const LOOKS_ON = true;
@@ -16,6 +19,7 @@ const LOOK_KEY = 'pp_swipe_look';
 export const LOOKS = [
   { id: 'today', label: 'Today' },
   { id: 'book', label: 'Book page' },
+  { id: 'typewriter', label: 'Typewriter' },
 ];
 const FONTS = 'https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap';
 
@@ -85,6 +89,7 @@ function addStyle(css, id) {
 }
 
 function startBookLook() {
+  if (document.body.classList.contains('pp-typewriter')) return; // the typewriter intro already took over
   const fonts = document.createElement('link');
   fonts.rel = 'stylesheet';
   fonts.href = FONTS;
@@ -105,6 +110,7 @@ function addSwitcher(current) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = look.label;
+    button.dataset.look = look.id;
     button.setAttribute('aria-pressed', String(look.id === current));
     button.addEventListener('click', () => {
       if (look.id === current) return;
@@ -121,8 +127,13 @@ export function startLooks(search) {
   const state = lookState(search, read(LOOK_KEY));
   if (!state.on) return state;
   if (state.remember) write(LOOK_KEY, state.remember);
-  addSwitcher(state.look);
-  document.body.dataset.look = state.look;
-  if (state.look === 'book') startBookLook();
+  const look = document.body.classList.contains('pp-typewriter') ? 'typewriter' : state.look;
+  addSwitcher(look);
+  document.body.dataset.look = look;
+  if (look === 'book') startBookLook();
+  if (look === 'typewriter') {
+    import(new URL('./swipe-typewriter.js', import.meta.url).href)
+      .then(mode => mode.startTypewriterMode()).catch(() => {});
+  }
   return state;
 }

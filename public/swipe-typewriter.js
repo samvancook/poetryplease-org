@@ -1,6 +1,7 @@
 // Typewriter mode of Swipe (Sam, Nov 27 2026: the typewriter intro should switch
 // the whole thing into typewriter mode). Started by swipe-intro.js when the
-// typewriter intro plays; regular Swipe never loads this file.
+// typewriter intro plays, or by swipe-looks.js when a visitor picks Typewriter under
+// Look (beta) in the Account menu (Sam, Dec 9 2026). Today's Swipe never loads this file.
 // - Paper cards, typewriter faces, red ribbon ink for credits, keys for votes.
 // - Excerpts type themselves out the first time they are on screen.
 // - Later feed pages lead with typewriter quote images (scroll.js sends look=typewriter).
@@ -103,7 +104,13 @@ export function startTypewriterMode() {
   const style = document.createElement('style');
   style.textContent = STYLE;
   document.head.append(fonts, style);
+  // One look at a time: typewriter replaces Book page rather than mixing with it.
+  document.body.classList.remove('pp-book');
   document.body.classList.add('pp-typewriter');
+  document.body.dataset.look = 'typewriter';
+  for (const button of document.querySelectorAll('.pp-looks button[data-look]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.look === 'typewriter'));
+  }
   const variant = document.querySelector('.site-header .variant');
   if (variant) variant.textContent = 'Typewriter';
 

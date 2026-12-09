@@ -67,3 +67,11 @@ test("intro wording rotates through seven versions that fit the slip", async () 
   assert.equal(pickCopy("?intro=claw&copy=5", 0).number, 5);
   assert.equal(pickCopy("?copy=9", 0.5).number, 4); // out of range falls back to random
 });
+
+test("intro wording matches the Love/Share/Info card: no reactions to tap (Dec 9 2026)", async () => {
+  const { INTRO_COPY } = await rules();
+  for (const copy of INTRO_COPY) {
+    const text = [copy.headline, ...copy.lines].join(" ").toLowerCase();
+    assert.ok(!/reaction|how it landed/.test(text), text);
+  }
+});

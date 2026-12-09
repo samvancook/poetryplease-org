@@ -31,3 +31,10 @@ test("the off switch returns everyone to today's look", async () => {
   const { lookState } = await looks();
   assert.deepEqual(lookState("?look=book", "book", false), { on: false, look: "today", remember: undefined });
 });
+
+test("Typewriter is a look anyone can pick (Sam, Dec 9 2026)", async () => {
+  const { lookState, LOOKS } = await looks();
+  assert.deepEqual(LOOKS.map(l => l.id), ["today", "book", "typewriter"]);
+  assert.equal(lookState("", "typewriter").look, "typewriter");
+  assert.equal(lookState("?look=typewriter", "book").remember, "typewriter");
+});

@@ -89,7 +89,11 @@ function node(tag, className, text) {
 }
 // Typewriter mode (swipe-typewriter.js) asks the server to lead with typewriter quote images.
 // A link that opens the typewriter intro asks for it from the first page.
-function feedLook() { return window.ppFeedLook || (initial.get('intro') === 'typewriter' ? 'typewriter' : undefined); }
+// A device that picked Typewriter under Look (beta) (swipe-looks.js) asks for it from the first page too.
+function savedLook() { try { return localStorage.getItem('pp_swipe_look'); } catch (_) { return null; } }
+function feedLook() {
+  return window.ppFeedLook || (initial.get('intro') === 'typewriter' || savedLook() === 'typewriter' ? 'typewriter' : undefined);
+}
 function isStaff() { return account?.roles?.some((role) => role === 'team' || role === 'admin'); }
 function isAuthorOnly() { return account?.roles?.includes('author') && !isStaff(); }
 function routeFilters() {
