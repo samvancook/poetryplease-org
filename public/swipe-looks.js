@@ -69,6 +69,7 @@ body.pp-book::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 .pp-book .swipe-review-dock{background:linear-gradient(rgba(239,230,211,0),var(--bk-paper) 22%);color:var(--bk-ink)}
 .pp-book .swipe-review .vote-button{background:rgba(255,248,232,.35);border:1.4px solid #3b3226;color:#2b241b}
 .pp-book .swipe-review .vote-button[aria-pressed="true"]{border:2px solid var(--bk-ink);background:rgba(120,90,40,.12)}
+.pp-book .swipe-review svg[fill="#000"]{fill:#f6efe0}
 .pp-book .swipe-review .card-status{color:var(--bk-soft)}
 .pp-book .swipe-zoom-tools button{background:#f7f0e2;color:var(--bk-ink);border-color:rgba(42,34,23,.35)}
 .pp-book .swipe-zoom-status{background:transparent;color:var(--bk-soft)}
@@ -80,8 +81,10 @@ const MENU_STYLE = `
 .pp-looks{border-top:1px solid rgba(128,128,128,.35);margin-top:6px;padding-top:8px}
 .pp-looks p{margin:0 0 6px;font-size:12px;opacity:.75;letter-spacing:.04em;text-transform:uppercase}
 .pp-looks div{display:flex;flex-wrap:wrap;gap:6px}
-.pp-looks button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid #777;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
-.pp-looks button[aria-pressed="true"]{border:2px solid currentColor;font-weight:600}`;
+.account-menu .pp-looks button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #888;background:transparent;color:#fff;opacity:1;font:inherit;font-size:14px;cursor:pointer}
+.account-menu .pp-looks button[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.pp-book .account-menu .pp-looks button{color:#211d18;border-color:rgba(42,34,23,.45)}
+.pp-book .account-menu .pp-looks button[aria-pressed="true"]{background:#211d18;color:#f6efe0;border-color:#211d18}`;
 
 function addStyle(css, id) {
   if (document.getElementById(id)) return;
