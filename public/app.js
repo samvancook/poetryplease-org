@@ -924,7 +924,6 @@ function renderAuthorReviewGuide() {
     return;
   }
   const laneHref = (type) => `${IS_MOBILE_UI ? '/m' : '/app'}?author=${encodeURIComponent(selectedAuthor)}&locked=1${filterByBook && selectedBook ? `&book=${encodeURIComponent(selectedBook)}` : ''}${authorPreviewMode ? '&authorPreview=1' : ''}&type=${encodeURIComponent(type)}`;
-  const feedbackHref = 'mailto:support@buttonpoetry.com?subject=Poetry%20Please%20author%20feedback';
   const savedCollapse = safeLocalStorageGet('pp_author_review_guide_collapsed');
   // Desktop opens on an author's first visit so the button meanings are visible.
   // Phones start folded so the poem stays in view (the tour explains the buttons there).
@@ -945,7 +944,7 @@ function renderAuthorReviewGuide() {
     <p style="margin:0 0 8px;"><strong>2. Then your excerpts.</strong> Vote on the <a href="${escapeHtml(laneHref('EXC'))}">excerpts</a> you would most like us to use when we promote your book. Your choices help us decide what to feature and what graphics to make next.</p>
     <p style="margin:0 0 8px;"><strong>3. Take them with you.</strong> ${downloadHow}</p>
     <p style="margin:0 0 8px;"><strong>4. Make your page yours.</strong> In your <a href="/author/edit">author page editor</a>, add a photo, bio and links, choose your featured work, and turn on your public author page.</p>
-    <p style="margin:0;"><strong>5. Something wrong?</strong> Use <strong>Flag issue with this content</strong>, or <a href="${feedbackHref}">email our support team</a> with the title and a note.</p>
+    <p style="margin:0;"><strong>5. Something wrong?</strong> Use <strong>Flag issue with this content</strong> on that item and tell us what's wrong. Our team will fix it or make a new one.</p>
   </div>`;
   guide.querySelector('#author-review-guide-toggle').addEventListener('click', () => {
     const body = guide.querySelector('#author-review-guide-body');

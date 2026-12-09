@@ -1,18 +1,18 @@
 const MANDRILL_SEND_URL = "https://mandrillapp.com/api/1.0/messages/send";
 
-// Author mail comes from Sam; a reply goes to both Sam and the support inbox.
+// Author mail (repair notices) comes from Sam; a reply goes to Sam and Saff only, not support (Sam, 9 Dec 2026).
 export const AUTHOR_MAIL_IDENTITY = Object.freeze({
   fromEmail: "sam@buttonpoetry.com",
   fromName: "Button Poetry",
-  replyTo: "sam@buttonpoetry.com, support@buttonpoetry.com",
+  replyTo: "sam@buttonpoetry.com, sdrayton@buttonpoetry.com",
 });
 
-// Author invites come from Saff, and replies go to Saff and the support inbox (Saff and Sam, 9 Dec 2026).
+// Author invites come from Saff (Saff and Sam, 9 Dec 2026).
 export const AUTHOR_INVITE_IDENTITY = Object.freeze({
   fromEmail: "sdrayton@buttonpoetry.com",
   fromName: "Saff Drayton, Button Poetry",
-  // Sam is copied on every invite and on every reply, for now (Sam, 9 Dec 2026).
-  replyTo: "sdrayton@buttonpoetry.com, sam@buttonpoetry.com, support@buttonpoetry.com",
+  // Sam is copied on every invite, and replies go to Saff and Sam only, not support (Sam, 9 Dec 2026).
+  replyTo: "sdrayton@buttonpoetry.com, sam@buttonpoetry.com",
   bccAddress: "sam@buttonpoetry.com",
   signer: "Saff",
 });
@@ -58,7 +58,7 @@ export function buildAuthorInviteMessage({ name, email, inviteUrl, expiresAt, bo
     `Sign in with this email address (${email}). If you're already signed in to Google with a different account, sign out first. The link works until ${expiresAt}. Please don't forward it.`,
     "",
     ...(helpUrl ? ["Your book's help page has a short walkthrough and a preview:", helpUrl, ""] : []),
-    "Something look wrong, like an early draft of a poem or formatting you'd change? Tap Flag issue on that item and tell us what's wrong, and we'll fix or remake it. You can also reply to this email. Replies come to Saff, Sam and our support team.",
+    "Something look wrong, like an early draft of a poem or formatting you'd change? Tap Flag issue on that item and tell us what's wrong, and we'll fix or remake it.",
     "",
     "Thank you,",
     AUTHOR_INVITE_IDENTITY.signer,
@@ -80,7 +80,7 @@ export function buildAuthorRepairMessage({ name, title, book, reviewUrl, hadEarl
         : "You can give the updated version a vote in Poetry Please.", "",
       "Review the updated item:", reviewUrl, "",
       "Sign in with the email address that received this message.", "",
-      "If you'd like another adjustment, reply with the item and your notes. Sam will personally respond.", "",
+      "If you'd like another adjustment, tap Flag issue on it and tell us what to change.", "",
       "Button Poetry Team",
     ].join("\n"),
   };

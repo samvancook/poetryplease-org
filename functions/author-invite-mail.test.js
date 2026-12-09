@@ -103,7 +103,7 @@ test("author mail comes from Sam and replies reach both Sam and support", async 
   });
   assert.equal(payload.message.from_email, "sam@buttonpoetry.com");
   assert.equal(payload.message.from_name, AUTHOR_MAIL_IDENTITY.fromName);
-  assert.equal(payload.message.headers["Reply-To"], "sam@buttonpoetry.com, support@buttonpoetry.com");
+  assert.equal(payload.message.headers["Reply-To"], "sam@buttonpoetry.com, sdrayton@buttonpoetry.com");
 });
 
 test("author invites come from Saff, copy Sam, and replies reach Saff, Sam and support", async () => {
@@ -119,10 +119,11 @@ test("author invites come from Saff, copy Sam, and replies reach Saff, Sam and s
   });
   assert.equal(payload.message.from_email, "sdrayton@buttonpoetry.com");
   assert.equal(payload.message.bcc_address, "sam@buttonpoetry.com");
-  assert.match(payload.message.headers["Reply-To"], /sdrayton@buttonpoetry\.com, sam@buttonpoetry\.com, support@buttonpoetry\.com/);
+  assert.equal(payload.message.headers["Reply-To"], "sdrayton@buttonpoetry.com, sam@buttonpoetry.com");
   const invite = buildAuthorInviteMessage({ name: "Aishatu", email: "author@example.com", bookTitle: "BLACK BOX FLIGHT RECORDER",
     helpUrl: "https://buttonpoetry.com/poetryplease/author-help/", inviteUrl: "https://poetryplease.org/app?authorInvite=x", expiresAt: "December 23, 2026" });
   assert.match(invite.text, /Flag issue/);
+  assert.doesNotMatch(invite.text, /reply to this email|support team/i);
   assert.match(invite.text, /Thank you,\nSaff\nButton Poetry$/);
 });
 
