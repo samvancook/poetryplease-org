@@ -809,7 +809,8 @@ function updateUserStatusUI() {
         ? ' <a id="team-admin-badge" href="/admin.html" title="Open team and admin tools" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#efe3ff;color:#5f3b88;font-size:12px;font-weight:600;text-decoration:none;">Team tools</a>'
         : '';
       const profileHref = authorPreviewMode && selectedAuthor ? `/author/edit?reviewAuthor=${encodeURIComponent(selectedAuthor)}` : '/author/edit';
-      const profileBadge = canEditAuthorProfile
+      // The author page editor is hidden from authors for now (Sam, 9 Dec 2026); staff previews keep the link.
+      const profileBadge = canEditAuthorProfile && authorPreviewMode
         ? ` <a id="author-profile-badge" href="${profileHref}" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#f0e3d2;color:#7a4d20;font-size:12px;font-weight:600;text-decoration:none;">Edit profile</a>`
         : '';
       const ownContentBadge = ownAuthorName && !authorPreviewMode && !isAuthorOnlyAccount()
@@ -950,8 +951,7 @@ function renderAuthorReviewGuide() {
     <p style="margin:0 0 8px;"><strong>1. Pick your favorites.</strong> Start with <a href="${escapeHtml(laneHref('QI'))}">quote images</a> and <a href="${escapeHtml(laneHref('INT'))}">interior photos</a>. Choose <strong>Like</strong> for graphics you want us to use, <strong>Moved Me</strong> for favorites you want in prominent positions and more places, <strong>Meh</strong> if you have no strong preference, or <strong>Dislike</strong> for graphics you do not want us to run again.</p>
     <p style="margin:0 0 8px;"><strong>2. Then your excerpts.</strong> Vote on the <a href="${escapeHtml(laneHref('EXC'))}">excerpts</a> you would most like us to use when we promote your book. Your choices help us decide what to feature and what graphics to make next.</p>
     <p style="margin:0 0 8px;"><strong>3. Take them with you.</strong> ${downloadHow}</p>
-    <p style="margin:0 0 8px;"><strong>4. Make your page yours.</strong> In your <a href="${escapeHtml(isStaffPreview ? `/author/edit?reviewAuthor=${encodeURIComponent(selectedAuthor)}` : '/author/edit')}">author page editor</a>, add a photo, bio and links, choose your featured work, and turn on your public author page.</p>
-    <p style="margin:0;"><strong>5. Something wrong?</strong> Use <strong>Flag issue with this content</strong> on that item and tell us what's wrong. Our team will fix it or make a new one.</p>
+    <p style="margin:0;"><strong>4. Something wrong?</strong> Use <strong>Flag issue with this content</strong> on that item and tell us what's wrong. Our team will fix it or make a new one.</p>
   </div>`;
   guide.querySelector('#author-review-guide-toggle').addEventListener('click', () => {
     const body = guide.querySelector('#author-review-guide-body');
@@ -4708,7 +4708,7 @@ const AuthorQueueTour = (() => {
     },
     {
       title: 'Choose excerpts for marketing',
-      copy: 'Vote on the excerpts you would most like us to use when we promote your book. The guide also shows how to download your graphics and set up your public author page.',
+      copy: 'Vote on the excerpts you would most like us to use when we promote your book. The guide also shows how to download your graphics.',
       target: () => document.getElementById('mobile-side-votes') || document.getElementById('vote-row') || document.getElementById('media-wrap'),
     },
     {
