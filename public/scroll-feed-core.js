@@ -127,6 +127,22 @@ export class ScrollFeedPager {
   }
 }
 
+// ---------- Proven-first Swipe (test link: ?proven=1 or ?proven=broad) ----------
+// The server decides what is proven (functions/proven-feed.js); this only
+// remembers, for the tab, which test the link asked for. ?proven=0 opts the tab out.
+const PROVEN_FLAG = 'pp_proven_test';
+
+export function provenTestValue(search = globalThis.location?.search || '', store) {
+  const value = new URLSearchParams(search).get('proven');
+  try {
+    const storage = store ?? globalThis.sessionStorage;
+    if (value === '1' || value === 'broad' || value === '0') storage?.setItem(PROVEN_FLAG, value);
+    return storage?.getItem(PROVEN_FLAG) || null;
+  } catch {
+    return ['1', 'broad', '0'].includes(value) ? value : null;
+  }
+}
+
 // ---------- Public-domain classics in Swipe (test link: ?classics=1) ----------
 // The server mixes the classics in (functions/classics-feed.js); this only
 // remembers, for the tab, that the test link asked for them.

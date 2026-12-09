@@ -185,7 +185,10 @@
         </div>
         <div id="invite-status" class="status">No invite created yet.</div>
         <div id="invite-result" class="empty">New invite links will appear here.</div>
-        <div id="invite-list-status" class="status" style="margin-top:14px;">Loading invites...</div>
+        <div class="controls" style="margin-top:14px;">
+          <label><input id="invite-show-tests" type="checkbox" /> Show test emails</label>
+        </div>
+        <div id="invite-list-status" class="status" style="margin-top:6px;">Loading invites...</div>
         <div id="invite-list" class="table-wrap"></div>
       </section>
     </div>
@@ -219,6 +222,7 @@
       invites: [],
       query: "",
       status: "all",
+      showTests: false,
     };
 
     function escapeHtml(value) {
@@ -243,14 +247,16 @@
     }
 
     function inviteStatusLabel(invite = {}) {
-      if (invite.testOnly) return `Controlled email test${invite.deliveryStatus ? ` — ${invite.deliveryStatus}` : ""}`;
+      if (invite.testOnly) return `Test email${invite.previewAuthorName ? ` of ${invite.previewAuthorName}'s invite` : ""}${invite.deliveryStatus ? ` — ${invite.deliveryStatus}` : ""}`;
       const status = normalize(invite.status || "active");
       if (status === "claimed") return invite.claimedAt ? `Claimed ${formatDate(invite.claimedAt)}` : "Claimed";
-      if (invite.deliveryStatus === "sent") return "Invite sent via Mandrill";
-      if (invite.deliveryStatus === "sending") return "Invite send in progress";
-      if (invite.deliveryStatus === "uncertain") return "Invite delivery unconfirmed — check Mandrill";
+      if (status === "retired") return "Retired (link no longer works)";
       if (status === "expired") return "Invite expired";
-      return invite.expiresAt ? `Invite open - expires ${formatDate(invite.expiresAt)}` : "Invite open";
+      const expires = invite.expiresAt ? ` · link works until ${formatDate(invite.expiresAt)}` : "";
+      if (invite.deliveryStatus === "sent") return `Sent ${formatDate(invite.deliveryUpdatedAt)}${expires}`;
+      if (invite.deliveryStatus === "sending") return "Send in progress";
+      if (invite.deliveryStatus === "uncertain") return "Send unconfirmed — check Mandrill before resending";
+      return `Created, not sent${expires}`;
     }
 
     function bookChoices(authorName) {
@@ -295,7 +301,9 @@
       });
       if (!res.ok) {
         const text = await res.text().catch(() => "");
-        throw new Error(`API ${method} /api/${path} failed: ${res.status} ${text}`);
+        const error = new Error(`API ${method} /api/${path} failed: ${res.status} ${text}`);
+        try { error.data = JSON.parse(text); } catch {}
+        throw error;
       }
       return res.json();
     }
@@ -368,7 +376,7 @@
                   <button type="button" class="secondary detail-button" data-row="${rowIndex}">Details</button>
                   ${reviewAuthor ? `<a class="button secondary" href="/author/edit?reviewAuthor=${encodeURIComponent(reviewAuthor)}" target="_blank" rel="noopener">Review</a>` : ""}
                   ${profile.slug ? `<a class="button secondary" href="/author/${encodeURIComponent(profile.slug)}" target="_blank" rel="noopener">Public</a>` : ""}
-                  ${canGenerateInvite ? `<button type="button" class="secondary generate-button" data-invite-id="${escapeHtml(invite.id)}">Copy invite link</button><button type="button" class="email-button" hidden data-invite-id="${escapeHtml(invite.id)}" data-email="${escapeHtml(invite.email || profile.email || "")}" data-author="${escapeHtml(invite.authorName || reviewAuthor)}">Send via Mandrill</button>` : ""}
+                  ${canGenerateInvite ? `<button type="button" class="email-button" data-invite-id="${escapeHtml(invite.id)}" data-email="${escapeHtml(invite.email || profile.email || "")}" data-author="${escapeHtml(invite.authorName || reviewAuthor)}" data-book="${escapeHtml(invite.bookTitle || "")}">Send via Mandrill</button><button type="button" class="secondary generate-button" data-invite-id="${escapeHtml(invite.id)}" data-author="${escapeHtml(invite.authorName || reviewAuthor)}">Make new link</button>` : ""}
                   ${invite.id && invite.status !== "claimed" ? `<button type="button" class="secondary preview-invite-button" data-invite-id="${escapeHtml(invite.id)}" data-author="${escapeHtml(invite.authorName || reviewAuthor)}">Send this invite as a test</button>` : ""}
                 </td>
               </tr>
@@ -380,14 +388,22 @@
       container.querySelectorAll(".detail-button").forEach((button) => {
         button.addEventListener("click", () => openDetail(Number(button.dataset.row)));
       });
+      wireInviteActions(container);
+    }
+
+    // Same buttons in the Author Lanes table and the Invites table.
+    function wireInviteActions(container) {
       container.querySelectorAll(".generate-button").forEach((button) => {
-        button.addEventListener("click", () => regenerateInvite(button.dataset.inviteId));
+        button.addEventListener("click", () => regenerateInvite(button.dataset.inviteId, button.dataset.author));
       });
       container.querySelectorAll(".preview-invite-button").forEach((button) => {
         button.addEventListener("click", () => sendTestInvite(button.dataset.inviteId, button.dataset.author, button));
       });
       container.querySelectorAll(".email-button").forEach((button) => {
-        button.addEventListener("click", () => emailInvite(button.dataset.inviteId, button.dataset.email, button.dataset.author, button));
+        button.addEventListener("click", () => emailInvite(button.dataset.inviteId, button.dataset.email, button.dataset.author, button, button.dataset.book || ""));
+      });
+      container.querySelectorAll(".retire-button").forEach((button) => {
+        button.addEventListener("click", () => retireInvite(button.dataset.inviteId, button.dataset.author, button));
       });
     }
 
@@ -473,17 +489,19 @@
       const container = document.getElementById("invite-list");
       const statusEl = document.getElementById("invite-list-status");
       const openInvites = state.invites.filter((invite) => !invite.testOnly && normalize(invite.status || "active") === "active");
+      const testCount = state.invites.filter((invite) => invite.testOnly).length;
+      const shown = state.showTests ? state.invites : state.invites.filter((invite) => !invite.testOnly);
       const claimedInvites = state.invites.filter((invite) => normalize(invite.status) === "claimed");
       const expiredInvites = state.invites.filter((invite) => normalize(invite.status) === "expired");
-      statusEl.textContent = `${openInvites.length} invite open, ${claimedInvites.length} claimed, ${expiredInvites.length} expired.`;
-      if (!state.invites.length) {
+      statusEl.textContent = `${openInvites.length} open, ${claimedInvites.length} claimed, ${expiredInvites.length} expired.${!state.showTests && testCount ? ` ${testCount} test email${testCount === 1 ? "" : "s"} hidden.` : ""}`;
+      if (!shown.length) {
         container.innerHTML = '<div class="empty">No invites yet.</div>';
         return;
       }
       container.innerHTML = `
         <table>
-          <thead><tr><th>Email</th><th>Invite Status</th><th>Created</th><th>Expires</th><th>Claimed</th><th>Profile</th></tr></thead>
-          <tbody>${state.invites.map((invite) => `
+          <thead><tr><th>Email</th><th>Invite Status</th><th>Created</th><th>Expires</th><th>Claimed</th><th>Profile</th><th>Actions</th></tr></thead>
+          <tbody>${shown.map((invite) => `
             <tr>
               <td>${escapeHtml(invite.email || "-")}${invite.authorName ? `<div class="meta">${escapeHtml(invite.authorName)}</div>` : ""}</td>
               <td>${escapeHtml(inviteStatusLabel(invite))}</td>
@@ -493,10 +511,26 @@
               <td>${invite.profileSlug
                 ? `<a href="/author/edit?reviewAuthor=${encodeURIComponent(invite.profileName || invite.profileSlug)}" target="_blank" rel="noopener">${escapeHtml(invite.profileName || invite.claimedByEmail || "Open profile")}</a>`
                 : escapeHtml(invite.claimedByEmail || "-")}</td>
+              <td>${inviteActionButtons(invite)}</td>
             </tr>
           `).join("")}</tbody>
         </table>
       `;
+      wireInviteActions(container);
+    }
+
+    function inviteActionButtons(invite) {
+      const status = normalize(invite.status || "active");
+      if (invite.testOnly || status !== "active" || invite.claimedByUserId) return "";
+      const id = escapeHtml(invite.id);
+      const author = escapeHtml(invite.authorName || "");
+      const unsent = !["sending", "sent", "uncertain"].includes(invite.deliveryStatus);
+      return [
+        unsent ? `<button type="button" class="email-button" data-invite-id="${id}" data-email="${escapeHtml(invite.email || "")}" data-author="${author}" data-book="${escapeHtml(invite.bookTitle || "")}">Send via Mandrill</button>` : "",
+        `<button type="button" class="secondary preview-invite-button" data-invite-id="${id}" data-author="${author}">Send as a test</button>`,
+        unsent ? `<button type="button" class="secondary generate-button" data-invite-id="${id}" data-author="${author}">Make new link</button>` : "",
+        unsent ? `<button type="button" class="secondary retire-button" data-invite-id="${id}" data-author="${author}">Retire</button>` : "",
+      ].join("");
     }
 
     async function loadCommandCenter() {
@@ -520,8 +554,8 @@
       renderInvites();
     }
 
-    async function createInvite(event) {
-      event.preventDefault();
+    async function createInvite(event, allowDuplicate = false) {
+      event?.preventDefault?.();
       const email = document.getElementById("invite-email").value.trim();
       const authorName = document.getElementById("invite-author").value;
       const bookTitle = document.getElementById("invite-book").value;
@@ -530,14 +564,24 @@
       const resultEl = document.getElementById("invite-result");
       statusEl.textContent = "Creating invite...";
       try {
-        const payload = await api("authorInvites/create", { method: "POST", body: { email, authorName, bookTitle, expiresInDays } });
+        let payload;
+        try {
+          payload = await api("authorInvites/create", { method: "POST", body: { email, authorName, bookTitle, expiresInDays, allowDuplicate } });
+        } catch (err) {
+          if (err.data?.error !== "author_has_open_invite") throw err;
+          const existing = err.data.existing || {};
+          const sentNote = existing.deliveryStatus === "sent" ? "has already been sent" : "has not been sent yet";
+          statusEl.textContent = `${authorName} already has an open invite (${existing.email || "no email"}, created ${formatDate(existing.createdAt)}), which ${sentNote}. Use that one, or retire it first.`;
+          if (!window.confirm(`${authorName} already has an open invite that ${sentNote}. Make a second one anyway?`)) return;
+          return createInvite(null, true);
+        }
         resultEl.innerHTML = `
           <div><strong>Invite for ${escapeHtml(payload.authorName || authorName)}</strong></div>
           <div><strong>Invite link</strong></div>
           <code id="latest-invite-link">${escapeHtml(payload.inviteUrl || "")}</code>
           <div style="margin-top:10px;" class="controls">
             <button id="copy-invite-link" type="button" class="secondary">Copy link</button>
-            <button id="email-latest-invite" type="button" hidden>Send via Mandrill</button>
+            <button id="email-latest-invite" type="button">Send via Mandrill</button>
           </div>
         `;
         document.getElementById("copy-invite-link").addEventListener("click", async () => {
@@ -600,12 +644,28 @@
       }
     }
 
-    async function regenerateInvite(inviteId) {
+    async function regenerateInvite(inviteId, authorName = "") {
       if (!inviteId) return;
+      if (!window.confirm(`Make a new link for ${authorName || "this author"}? Any earlier link for this invite stops working. Only do this for an invite that has not been emailed.`)) return;
       const payload = await api(`admin/authorInvites/${encodeURIComponent(inviteId)}/regenerate`, { method: "POST", body: { expiresInDays: 14 } });
       await navigator.clipboard.writeText(payload.inviteUrl || "");
-      document.getElementById("command-status-line").textContent = "Invite link generated and copied.";
+      document.getElementById("command-status-line").textContent = "New invite link made and copied. Earlier links for this invite no longer work.";
       await Promise.all([loadInvites(), loadCommandCenter()]);
+    }
+
+    async function retireInvite(inviteId, authorName = "", button) {
+      if (!inviteId) return;
+      if (!window.confirm(`Retire this unsent invite for ${authorName || "this author"}? Its link stops working.`)) return;
+      button.disabled = true;
+      const statusEl = document.getElementById("invite-list-status");
+      try {
+        await api(`admin/authorInvites/${encodeURIComponent(inviteId)}/retire`, { method: "POST", body: {} });
+        await Promise.all([loadInvites(), loadCommandCenter()]);
+      } catch (err) {
+        statusEl.textContent = err.message || "Could not retire the invite.";
+        statusEl.className = "status error";
+        button.disabled = false;
+      }
     }
 
     async function loadAll() {
@@ -644,6 +704,10 @@
     });
     document.getElementById("refresh-command").addEventListener("click", loadCommandCenter);
     document.getElementById("refresh-invites").addEventListener("click", loadInvites);
+    document.getElementById("invite-show-tests").addEventListener("change", (event) => {
+      state.showTests = event.target.checked;
+      renderInvites();
+    });
     document.getElementById("invite-form").addEventListener("submit", createInvite);
     document.getElementById("invite-author").addEventListener("change", updateInviteBooks);
     document.getElementById("command-search").addEventListener("input", (event) => {
