@@ -38,3 +38,14 @@ test("Typewriter is a look anyone can pick (Sam, Dec 9 2026)", async () => {
   assert.equal(lookState("", "typewriter").look, "typewriter");
   assert.equal(lookState("?look=typewriter", "book").remember, "typewriter");
 });
+
+test("Book page excerpts: fill size picks the largest size that fits, within 17-30px", async () => {
+  const { fitFontSize, FIT, EXCERPT_SIZE, EXCERPT_STYLE } = await looks();
+  assert.equal(fitFontSize(size => size <= 24.3), 24);
+  assert.equal(fitFontSize(() => true), FIT.max);
+  assert.equal(fitFontSize(() => false), FIT.floor);
+  assert.ok(["fill", "fill-dark", "up", "today"].includes(EXCERPT_SIZE));
+  assert.ok(EXCERPT_SIZE === "today" || EXCERPT_STYLE[EXCERPT_SIZE]);
+  // Only excerpts change: full poems keep their scrolling layout.
+  for (const css of Object.values(EXCERPT_STYLE)) assert.match(css, /:not\(\.post-full-poem\)/);
+});
