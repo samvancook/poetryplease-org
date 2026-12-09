@@ -12,6 +12,39 @@ const NOT_DOWNLOADABLE = ['EXC', 'FP', 'YT', 'VV', 'VIDEO', 'HV'];
 const LIBRARY_PREFIX = '/v0/b/poetry-please.firebasestorage.app/o/';
 const GUIDE_SEEN_KEY = 'pp_swipe_author_guide_seen';
 
+// The styles live here, not in posts-swipe.css: that file is cached for a year under the
+// version its <link> names, so new rules there would not reach phones that already have it.
+const STYLES = ''
+  + '.post-author-tools { margin-top:14px; padding-top:14px; border-top:1px solid #333; }'
+  + '.post-author-tools-label { margin:0 0 8px; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:#a8a8a8; }'
+  + '.post-author-tools-row { display:flex; flex-wrap:wrap; gap:10px; }'
+  + '.post-author-tools button { min-height:44px; padding:10px 14px; border:1px solid #555; border-radius:6px; background:transparent; color:inherit; font-size:13px; }'
+  + '.post-author-flag-form { margin-top:10px; }'
+  + '.post-author-flag-form label { display:block; font-size:13px; margin-bottom:8px; }'
+  + '.post-author-flag-form textarea { display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:8px; border:1px solid #555; border-radius:6px; background:#151515; color:inherit; font:inherit; font-size:15px; }'
+  + '.post-author-tools-status { margin:8px 0 0; font-size:13px; color:#cfcfcf; }'
+  + '.post-author-tools-status:empty { display:none; }'
+  + '.swipe-author-guide { max-width:440px; width:calc(100% - 32px); box-sizing:border-box; padding:20px; border:1px solid #454545; border-radius:16px; background:#0d0d0d; color:#f2f2f2; font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }'
+  + '.swipe-author-guide::backdrop { background:#000a; }'
+  + '.swipe-author-guide h2 { margin:0 0 4px; font-size:19px; }'
+  + '.swipe-author-guide-note { margin:0 0 10px; color:#a8a8a8; font-size:13px; }'
+  + '.swipe-author-guide ol { margin:0 0 16px; padding-left:20px; }'
+  + '.swipe-author-guide li { margin-bottom:10px; }'
+  + '.swipe-author-guide a { color:#9fd3da; }'
+  + '.swipe-author-guide-close { width:100%; min-height:44px; border-radius:10px; background:#fffdf8; color:#111; font-weight:600; }'
+  + '.posts-swipe .swipe-email-sign-in { display:grid; gap:8px; margin:8px 0; }'
+  + '.posts-swipe .swipe-email-sign-in input { width:100%; box-sizing:border-box; font-size:16px; }'
+  + '.posts-swipe .account-menu .swipe-email-forgot { background:transparent; border-color:transparent; color:#9fd3da; justify-self:start; padding-left:0; }'
+  + '.swipe-email-status { margin:0; font-size:13px; }'
+  + '.swipe-email-status:empty { display:none; }';
+(function addStyles() {
+  if (typeof document === 'undefined' || document.getElementById('swipe-author-tools-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'swipe-author-tools-styles';
+  style.textContent = STYLES;
+  document.head.append(style);
+})();
+
 function make(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
