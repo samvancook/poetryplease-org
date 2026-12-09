@@ -195,8 +195,8 @@ export function showAuthorGuide({ preview = false } = {}) {
     const title = make('h2', '', 'Your book on Poetry Please');
     title.id = 'swipe-author-guide-title';
     const steps = [
-      ['Love your favorites.', 'Swipe up through your quote images, interior photos and excerpts. Tap Love on the ones you most want us to use when we promote your book.'],
-      ['Something wrong?', 'In the same Info, tap Flag issue and tell us what is wrong. Our team will review it.'],
+      ['Vote on your posts.', 'Swipe up through your quote images, interior photos and excerpts. Tap Love for favorites you want in prominent positions and more places, Like for posts you want us to use, Meh if you have no strong preference, or Dislike for posts you do not want us to run again.'],
+      ['Something wrong?', 'Tap Info on that post, then Flag issue, and tell us what is wrong. Our team will review it.'],
     ];
     const list = make('ol');
     for (const [head, body] of steps) {
