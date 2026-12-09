@@ -498,7 +498,10 @@ function createVoteControls(item, card) {
   status.setAttribute('role', 'status');
   // Swipe is for the public (Sam, 9 Dec 2026): only Love, Share and Info.
   // Swiping past a card records nothing. Staff review on the desktop view.
-  for (const [value, emoji, label] of swipeVariant ? votes.filter(([v]) => v === 'moved me') : votes) {
+  // An author's own lane (and staff previewing one) keeps all four choices, and Share
+  // moves into Info (Sam, 9 Dec 2026: "Authors want to keep the four choices").
+  const authorLane = swipeVariant && authorLaneOpen();
+  for (const [value, emoji, label] of swipeVariant && !authorLane ? votes.filter(([v]) => v === 'moved me') : votes) {
     const button = node('button', 'vote-button');
     button.dataset.vote = value;
     button.type = 'button';
@@ -550,7 +553,7 @@ function createVoteControls(item, card) {
   }
   if (swipeVariant) {
     // Classics have no link of their own yet, so they get no Share.
-    if (!item.classic) controls.append(swipeAction('Share', SHARE_ICON, async (button) => {
+    if (!item.classic && !authorLane) controls.append(swipeAction('Share', SHARE_ICON, async (button) => {
       button.disabled = true;
       try {
         const result = await sharePost(item, { share: navigator.share?.bind(navigator), copy: navigator.clipboard?.writeText?.bind(navigator.clipboard) });
