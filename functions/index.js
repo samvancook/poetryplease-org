@@ -1,5 +1,6 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
 import { isStaffAuthorPreviewRequest } from "./staff-author-preview.js";
+import { inviteTimeIso, isOpenAuthorInvite, preferLaneInvite, canRetireAuthorInvite } from "./author-invite-admin.js";
 import { createQiStatusHandler } from './pig-qi-status.js';
 import { CARD_EXPORT_HEADERS, enrichExportRow } from "./scoreboard-export.js";
 import { releaseDecision, releaseFields, worthChecking } from "./weaver-video-release.js";
@@ -13595,6 +13596,18 @@ app.post(getBoth("/authorInvites/create"), async (req, res) => {
   const requestedBookTitle = normalizeText(req.body?.bookTitle || "");
   const bookTitle = authorBooks.find((record) => normalizeKey(record.title) === normalizeKey(requestedBookTitle))?.title || "";
   if (requestedBookTitle && !bookTitle) return res.status(400).json({ error: "choose_catalog_book" });
+  // One open invite per author unless the admin confirms another (a duplicate Aishatu invite, 9 Dec 2026).
+  if (authorName && req.body?.allowDuplicate !== true) {
+    const existingSnap = await db.collection(COLLECTIONS.authorInvites).where("authorName", "==", authorName).limit(25).get();
+    const open = existingSnap.docs.map((doc) => ({ id: doc.id, ...(doc.data() || {}) })).filter((invite) => isOpenAuthorInvite(invite));
+    if (open.length) {
+      const existing = open.reduce((best, invite) => preferLaneInvite(best, invite), null);
+      return res.status(409).json({
+        error: "author_has_open_invite",
+        existing: { id: existing.id, email: existing.email || "", deliveryStatus: existing.deliveryStatus || "", createdAt: inviteTimeIso(existing.createdAt) },
+      });
+    }
+  }
   const token = randomBytes(24).toString("hex");
   const inviteRef = db.collection(COLLECTIONS.authorInvites).doc();
   const expiresInDays = Math.max(1, Number(req.body?.expiresInDays || 14));
@@ -13779,6 +13792,18 @@ app.post(getBoth("/admin/authorInvites/:inviteId/send"), async (req, res) => {
   }
 });
 
+// Retire an unsent invite (for example a duplicate): its link stops working. Sent or claimed invites stay.
+app.post(getBoth("/admin/authorInvites/:inviteId/retire"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const inviteRef = db.collection(COLLECTIONS.authorInvites).doc(normalizeText(req.params.inviteId));
+  const snap = await inviteRef.get();
+  if (!snap.exists) return res.status(404).json({ error: "invite_not_found" });
+  if (!canRetireAuthorInvite(snap.data() || {})) return res.status(409).json({ error: "invite_not_retirable" });
+  await inviteRef.set({ status: "retired", retiredAt: FieldValue.serverTimestamp(), retiredBy: ctx.decoded.uid }, { merge: true });
+  res.json({ ok: true, inviteId: inviteRef.id });
+});
+
 app.post(getBoth("/admin/authorInvites/:inviteId/regenerate"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
@@ -13958,7 +13983,7 @@ app.get(getBoth("/admin/authorCommandCenter"), async (req, res) => {
   ]);
 
   const profiles = profileSnap.docs.map((doc) => mapProfileDoc(doc.id, doc.data()));
-  const invites = inviteSnap.docs.filter((doc) => doc.data()?.testOnly !== true).map((doc) => {
+  const invites = inviteSnap.docs.filter((doc) => doc.data()?.testOnly !== true && doc.data()?.status !== "retired").map((doc) => {
     const data = doc.data() || {};
     const expiresAt = data.expiresAt?.toDate ? data.expiresAt.toDate() : (data.expiresAt || null);
     const claimedAt = data.claimedAt?.toDate ? data.claimedAt.toDate() : (data.claimedAt || null);
@@ -13967,7 +13992,10 @@ app.get(getBoth("/admin/authorCommandCenter"), async (req, res) => {
       id: doc.id,
       email: data.email || "",
       status,
-      createdAt: data.createdAt || null,
+      deliveryStatus: data.deliveryStatus || "",
+      deliveryUpdatedAt: inviteTimeIso(data.deliveryUpdatedAt),
+      bookTitle: data.bookTitle || "",
+      createdAt: inviteTimeIso(data.createdAt),
       expiresAt: expiresAt ? expiresAt.toISOString() : null,
       claimedAt: claimedAt ? claimedAt.toISOString() : null,
       claimedByUserId: data.claimedByUserId || "",
@@ -14066,9 +14094,9 @@ app.get(getBoth("/admin/authorCommandCenter"), async (req, res) => {
     const user = claimedUsers.get(invite.claimedByUserId) || {};
     const profileId = user.authorProfileId || invite.authorProfileId || invite.claimedByUserId || "";
     const enriched = { ...invite, claimedByEmail: user.email || "" };
-    if (profileId) inviteByProfileId.set(profileId, enriched);
+    if (profileId) inviteByProfileId.set(profileId, preferLaneInvite(inviteByProfileId.get(profileId), enriched));
     const key = inviteAuthorKey.get(invite.id);
-    if (key) inviteByAuthorKey.set(key, enriched);
+    if (key) inviteByAuthorKey.set(key, preferLaneInvite(inviteByAuthorKey.get(key), enriched));
   });
 
   const feedbackByAuthor = new Map();
@@ -16612,9 +16640,12 @@ app.get(getBoth("/admin/authorInvites"), async (req, res) => {
         authorName: invite.authorName || '',
         testOnly: invite.testOnly === true,
         deliveryStatus: invite.deliveryStatus || '',
+        deliveryUpdatedAt: inviteTimeIso(invite.deliveryUpdatedAt),
+        bookTitle: invite.bookTitle || '',
+        previewAuthorName: invite.previewAuthorName || '',
         status,
         createdBy: invite.createdBy || '',
-        createdAt: invite.createdAt || null,
+        createdAt: inviteTimeIso(invite.createdAt),
         expiresAt: expiresAt ? expiresAt.toISOString() : null,
         claimedAt: claimedAt ? claimedAt.toISOString() : null,
         claimedByUserId: invite.claimedByUserId || '',
@@ -16646,11 +16677,7 @@ app.get(getBoth("/admin/authorInvites"), async (req, res) => {
         profileSlug: profile?.slug || '',
       };
     })
-    .sort((a, b) => {
-      const aTime = a.createdAt?._seconds || 0;
-      const bTime = b.createdAt?._seconds || 0;
-      return bTime - aTime;
-    });
+    .sort((a, b) => (Date.parse(b.createdAt || 0) || 0) - (Date.parse(a.createdAt || 0) || 0));
 
   res.json({ invites });
 });
