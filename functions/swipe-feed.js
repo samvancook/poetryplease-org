@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { heldForStaffRead } from './staff-public-pass.js';
 
 const keyOf = value => String(value || '').trim().toLowerCase();
 // One shared collator orders ids exactly as String.prototype.localeCompare
@@ -255,6 +256,9 @@ function orderByCommunityPreference(list, options = {}) {
 // Each page chooses from all eligible, not-yet-served IDs. Live score changes
 // and votes on earlier cards cannot shift an offset and skip unseen content.
 export const HIDE_STAFF_WEAK = true;
+// Sam (9 Dec 2026): excerpts appear in public discovery only after staff have read
+// them and they passed (see staff-public-pass.js). Set to false to show every excerpt again.
+export const EXCERPTS_NEED_STAFF_PASS = true;
 
 export function paginateMobileFeed(items, { ratingsSummary = {}, servedIds = [], limit = 12, seed = '', welcomeItems = [], newcomer = false, authorReview = false, preferVisual = false, includeMuted = false, demoteStaffNegatives = false } = {}) {
   const seen = new Set((Array.isArray(servedIds) ? servedIds : []).filter(id => typeof id === 'string').map(keyOf));
@@ -272,6 +276,12 @@ export function paginateMobileFeed(items, { ratingsSummary = {}, servedIds = [],
     for (const [id, item] of [...unique]) {
       const rating = ratingsSummary[id] || ratingsSummary[item.imageId] || {};
       if (rating.staffDiscoveryDemoted === true) unique.delete(id);
+    }
+  }
+  if (EXCERPTS_NEED_STAFF_PASS && demoteStaffNegatives && !authorReview) {
+    for (const [id, item] of [...unique]) {
+      const rating = ratingsSummary[id] || ratingsSummary[item.imageId] || {};
+      if (heldForStaffRead(item, rating)) unique.delete(id);
     }
   }
   if (demoteStaffNegatives && !authorReview) {
