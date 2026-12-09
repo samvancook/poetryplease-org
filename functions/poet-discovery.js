@@ -5,6 +5,9 @@
 // coming back to poets they like without them asking. Pure; tested in
 // poet-discovery.test.js.
 
+import { heldForStaffRead } from './staff-public-pass.js';
+import { EXCERPTS_NEED_STAFF_PASS } from './swipe-feed.js';
+
 export const WEAVE_EVERY = 6;
 const keyOf = (value) => String(value || '').trim().toLowerCase();
 
@@ -19,7 +22,8 @@ export function weaveLovedPoet(items, { pool = [], lovedPoets = [], servedIds = 
     const id = keyOf(item.imageId);
     const rating = ratingsSummary[id] || ratingsSummary[item.imageId] || {};
     return wanted.has(keyOf(item.author)) && !skip.has(id) && !votedIds.has(id)
-      && !rating.authorExcluded && rating.staffDiscoveryDemoted !== true;
+      && !rating.authorExcluded && rating.staffDiscoveryDemoted !== true
+      && !(EXCERPTS_NEED_STAFF_PASS && heldForStaffRead(item, rating));
   });
   if (!candidates.length) return { items, woven: [] };
   // Prefer the most recently loved poet, then well-liked pieces; a small

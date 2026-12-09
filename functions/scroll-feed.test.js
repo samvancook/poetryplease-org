@@ -10,6 +10,8 @@ import { classicsFromJson, mixClassics } from './classics-feed.js';
 import { ScrollFeedPager, safeMediaUrl, normalizeScrollItem, originalViewerUrl, arrivalCampaign, campaignBookUrl } from '../public/scroll-feed-core.js';
 
 const content = (count) => Array.from({ length: count }, (_, i) => ({ imageId: 'item-' + i, imageType: 'EXC', title: 'Poem ' + i, book: 'Roads', excerpt: 'line one\nline two' }));
+// Excerpts in public Swipe discovery need a staff pass (Dec 9 2026); these fixtures have one.
+const passed = Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['item-' + i, { staffPublicPass: true }]));
 const row = (id) => ['Author', 'Title', 'Book', id, '', '', '', 'EXC', 'one\ntwo'];
 
 test('keyset pages visit every item once even when earlier voted items disappear', () => {
@@ -211,7 +213,7 @@ test('Swipe ranking keeps existing exclusions and author graphics-first review s
 });
 
 test('classics join the default Swipe feed only when asked for (test link), at the tenth card', async () => {
-  const call = routeHarness();
+  const call = routeHarness(undefined, passed);
   const served = Array.from({ length: 9 }, (_, i) => 'seen-' + i);
   const body = { scroll: true, feedPolicy: 'mobile', anonId: 'reader', type: 'PROMO', limit: 3, servedIds: served, scrollSeed: 's' };
   const off = (await call(body)).data.newGraphics.map(r => r[3]);
@@ -416,7 +418,7 @@ test('campaign capture survives storage that throws', () => {
 });
 
 test('typewriter mode leads Swipe pages with typewriter quote images; other readers are unchanged', async () => {
-  const call = routeHarness();
+  const call = routeHarness(undefined, passed);
   const request = { scroll: true, feedPolicy: 'mobile', anonId: 'reader', type: 'PROMO', limit: 3, scrollSeed: 'seed' };
   const plain = (await call(request)).data.newGraphics.map(r => r[3]);
   const first = (await call({ ...request, look: 'typewriter' })).data;
@@ -437,4 +439,12 @@ test('Swipe asks for typewriter mode only when it is on', async () => {
   const client = readFileSync(new URL('../public/scroll.js', import.meta.url), 'utf8');
   assert.match(client, /look: feedLook\(\)/);
   assert.match(client, /window\.ppFeedLook \|\| \(initial\.get\('intro'\) === 'typewriter'/);
+});
+
+test('public Swipe discovery leaves out excerpts staff have not passed', async () => {
+  const call = routeHarness(undefined, { 'item-3': { staffPublicPass: true } });
+  const ids = (await call({ scroll: true, feedPolicy: 'mobile', anonId: 'reader', type: 'PROMO', limit: 12, scrollSeed: 's' })).data.newGraphics.map(r => r[3]);
+  assert.deepEqual(ids, ['item-3']);
+  const lane = (await call({ scroll: true, feedPolicy: 'mobile', anonId: 'reader', type: '', book: 'Roads', limit: 12, scrollSeed: 's' })).data.newGraphics.map(r => r[3]);
+  assert.ok(lane.length > 1, 'filtered lanes keep every excerpt');
 });

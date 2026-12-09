@@ -40,6 +40,7 @@ import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graph
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
+import { staffPublicPassIds } from "./staff-public-pass.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
@@ -220,7 +221,8 @@ const FLAGGED_CONTENT_SNAPSHOT_TTL_MS = 6 * 60 * 60 * 1000;
 const AUTHOR_VOTER_IDS_CACHE_TTL_MS = 10 * 60 * 1000;
 const RATINGS_SNAPSHOT_DOC_ID = "ratings-summary";
 const RATINGS_SNAPSHOT_PATH = "system/ratings-summary";
-const RATINGS_SNAPSHOT_VERSION = 2;
+// 3 (Dec 9 2026): ratings carry staffPublicPass (staff-read excerpts that may go public).
+const RATINGS_SNAPSHOT_VERSION = 3;
 const SCOREBOARD_CACHE_TTL_MS = 5 * 60 * 1000;
 const SCOREBOARD_SNAPSHOT_TTL_MS = 30 * 60 * 1000;
 const SCOREBOARD_SNAPSHOT_DOC_ID = "scoreboard";
@@ -2218,7 +2220,9 @@ async function readRatingsSnapshot() {
   if (!metaSnap.exists) return null;
   const meta = metaSnap.data() || {};
   const builtAtMs = timestampToMs(meta.builtAt);
-  if (!builtAtMs || Number(meta.version || 0) !== RATINGS_SNAPSHOT_VERSION) return null;
+  if (!builtAtMs) return null;
+  // An older snapshot format is rebuilt, keeping the staff demotions it recorded.
+  if (Number(meta.version || 0) !== RATINGS_SNAPSHOT_VERSION) return { invalidated: true, staffDemotedIds: meta.staffDemotedIds };
   if (timestampToMs(meta.invalidatedAt) >= builtAtMs) return { invalidated: true, staffDemotedIds: meta.staffDemotedIds };
   const storagePath = normalizeText(meta.storagePath);
   if (!storagePath) return null;
@@ -2279,14 +2283,20 @@ async function rebuildRatingsSnapshot(reason, { refreshStaffDemotions = false, p
     return !time || time <= builtAtMs;
   });
   const payload = aggregateRatings(baseVotes, { authorVoteUserIds });
+  const users = await db.collection(COLLECTIONS.users)
+    .select("roles", "email", "status", "automaticTeamAccess").get();
+  const { staff } = staffReviewIdentities(users);
+  const latest = latestStaffReviews(baseVotes, staff);
   let staffDemotedIds;
   if (refreshStaffDemotions) {
-    const users = await db.collection(COLLECTIONS.users)
-      .select("roles", "email", "status", "automaticTeamAccess").get();
-    const { staff } = staffReviewIdentities(users);
-    const latest = latestStaffReviews(baseVotes, staff);
     staffDemotedIds = [...latest].filter(([, reviews]) =>
       crossesStaffNegativityThreshold(reviews.values())).map(([id]) => id);
+  }
+  // Sam (9 Dec 2026): an excerpt joins public discovery only once staff have read it,
+  // nobody on staff disliked it, and it sits at or above its readers' usual vote.
+  const passing = staffPublicPassIds(latest);
+  for (const [id, rating] of Object.entries(payload)) {
+    if (passing.has(normalizeKey(id))) rating.staffPublicPass = true;
   }
   const demoted = new Set(staffDemotedIds || priorStaffDemotedIds);
   if (demoted.size) {
@@ -2331,6 +2341,7 @@ function mergeRatingsSummaries(base, delta) {
     combined.rating = combined.total ? combined.score / combined.total : 0;
     combined.authorExcluded = combined.authorDislikes > 0;
     if (existing.staffDiscoveryDemoted === true) combined.staffDiscoveryDemoted = true;
+    if (existing.staffPublicPass === true) combined.staffPublicPass = true;
     out[id] = combined;
   }
   return out;
