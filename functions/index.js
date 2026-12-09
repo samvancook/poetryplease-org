@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { GoogleAuth, Impersonated } from "google-auth-library";
 import { paginateScrollFeed } from "./scroll-feed.js";
 import { paginateMobileFeed } from "./swipe-feed.js";
+import { weaveLovedPoet } from "./poet-discovery.js";
 import { preferTypewriter, typewriterIdSet } from "./typewriter-feed.js";
 import { classicsFromJson, mixClassics } from "./classics-feed.js";
 import { relatedExcerptIds, resolvePoemRelations } from "./poem-relations.js";
@@ -6197,8 +6198,11 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
     && !filters.bookGroup && !filters.contestYear && !filters.book && !filters.author
     && !filters.catalog && !filters.event;
   const pageStartedAt = Date.now();
+  // Poet discovery (Sam, 9 Dec 2026): a reader who taps "More from this poet" or
+  // "More from this book" in Swipe gets a public lane, not the author-review queue.
+  const discoveryLane = mobileFeed && ["poet", "book"].includes(req.body?.lane) && (!!filters.author || !!filters.book);
   const regularPage = mobileFeed ? paginateMobileFeed(filteredNew, {
-    ratingsSummary, servedIds, authorReview: !!filters.author, demoteStaffNegatives: defaultDiscovery,
+    ratingsSummary, servedIds, authorReview: !!filters.author && !discoveryLane, demoteStaffNegatives: defaultDiscovery || discoveryLane,
     newcomer: !decoded?.email || votedIds.size < 8,
     preferVisual: !decoded?.email, includeMuted: Number(req.body?.sessionVotes || 0) >= 5,
     seed: normalizeText(req.body?.scrollSeed), limit: req.body?.limit || 12,
@@ -6224,8 +6228,16 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
       console.warn("Classics mix failed", err);
     }
   }
+  // Poet discovery: now and then, a piece by a poet this reader loved earlier.
+  let woven = [];
+  if (scrollPage && mobileFeed && defaultDiscovery && Array.isArray(req.body?.lovedPoets) && req.body.lovedPoets.length) {
+    const weave = weaveLovedPoet(scrollPage.items, { pool: filteredNew, lovedPoets: req.body.lovedPoets, servedIds,
+      wovenAt: Number(req.body?.wovenAt) || 0, votedIds, ratingsSummary: ratingsSummary || {}, seed: normalizeText(req.body?.scrollSeed) });
+    if (weave.woven.length) { scrollPage = { ...scrollPage, items: weave.items }; woven = weave.woven; }
+  }
   timings.page = Date.now() - pageStartedAt;
   const fetchFilteredPayload = {
+    ...(woven.length ? { woven } : {}),
     allGraphics: scrollPage ? [] : filteredAll.map(mapToCounterArr),
     newGraphics: (scrollPage?.items || eventReadingPool || rankedEmbedPool || sampleItems(filteredNew, limit)).map(mapToArr),
     ...(scrollPage ? { hasMore: scrollPage.hasMore, nextCursor: scrollPage.nextCursor, feedMode: scrollPage.feedMode || "scroll" } : {}),
