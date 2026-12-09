@@ -176,7 +176,13 @@
           <button type="submit">Create invite</button>
         </form>
         <div class="controls" style="margin-top:10px;">
-          <button id="send-invite-test" class="secondary" type="button">Send a test invite to Sam</button>
+          <button id="send-invite-test" class="secondary" type="button">Send a test invite</button>
+          <label id="invite-test-email-label">Tests go to
+            <select id="invite-test-email" aria-label="Test address">
+              <option value="sam@buttonpoetry.com">sam@buttonpoetry.com</option>
+              <option value="sdrayton@buttonpoetry.com">sdrayton@buttonpoetry.com</option>
+            </select>
+          </label>
         </div>
         <div id="invite-status" class="status">No invite created yet.</div>
         <div id="invite-result" class="empty">New invite links will appear here.</div>
@@ -304,6 +310,7 @@
       document.getElementById("login-google").hidden = !!user;
       document.getElementById("logout").hidden = !user;
       document.getElementById("send-invite-test").hidden = normalize(user?.email) !== "sam@buttonpoetry.com";
+      document.getElementById("invite-test-email-label").hidden = normalize(user?.email) !== "sam@buttonpoetry.com";
     }
 
     function renderCommandCenter() {
@@ -364,7 +371,7 @@
                   ${reviewAuthor ? `<a class="button secondary" href="/author/edit?reviewAuthor=${encodeURIComponent(reviewAuthor)}" target="_blank" rel="noopener">Review</a>` : ""}
                   ${profile.slug ? `<a class="button secondary" href="/author/${encodeURIComponent(profile.slug)}" target="_blank" rel="noopener">Public</a>` : ""}
                   ${canGenerateInvite ? `<button type="button" class="secondary generate-button" data-invite-id="${escapeHtml(invite.id)}">Copy invite link</button><button type="button" class="email-button" hidden data-invite-id="${escapeHtml(invite.id)}" data-email="${escapeHtml(invite.email || profile.email || "")}" data-author="${escapeHtml(invite.authorName || reviewAuthor)}">Send via Mandrill</button>` : ""}
-                  ${invite.id && invite.status !== "claimed" ? `<button type="button" class="secondary preview-invite-button" data-invite-id="${escapeHtml(invite.id)}" data-author="${escapeHtml(invite.authorName || reviewAuthor)}">Test this invite to Sam</button>` : ""}
+                  ${invite.id && invite.status !== "claimed" ? `<button type="button" class="secondary preview-invite-button" data-invite-id="${escapeHtml(invite.id)}" data-author="${escapeHtml(invite.authorName || reviewAuthor)}">Send this invite as a test</button>` : ""}
                 </td>
               </tr>
             `;
@@ -554,13 +561,14 @@
       const statusEl = inviteId ? document.getElementById("command-status-line") : document.getElementById("invite-status");
       button.disabled = true;
       statusEl.className = "status";
+      const testEmail = document.getElementById("invite-test-email").value || "sam@buttonpoetry.com";
       statusEl.textContent = inviteId
-        ? `Sending ${authorName || "this author"}'s invite to sam@buttonpoetry.com as a test...`
-        : "Sending the test invite to sam@buttonpoetry.com...";
+        ? `Sending ${authorName || "this author"}'s invite to ${testEmail} as a test...`
+        : `Sending the test invite to ${testEmail}...`;
       try {
-        const result = await api("admin/authorInvites/sendTest", { method: "POST", body: inviteId ? { inviteId } : {} });
+        const result = await api("admin/authorInvites/sendTest", { method: "POST", body: inviteId ? { inviteId, testEmail } : { testEmail } });
         const what = result.previewOf ? `${result.previewOf}'s invite (${result.bookTitle})` : "the test invite";
-        statusEl.textContent = `Mandrill accepted ${what} for ${result.email} (${result.delivery.status}). Nothing went to the author. Replying to it should reach both sam@ and support@.`;
+        statusEl.textContent = `Mandrill accepted ${what} for ${result.email} (${result.delivery.status}). Nothing went to the author. It comes from Saff, Sam gets a copy, and replies reach Saff and Sam.`;
         await loadInvites();
       } catch (err) {
         statusEl.textContent = err.message || "The test send could not be confirmed.";

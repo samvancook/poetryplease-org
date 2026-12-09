@@ -12,6 +12,8 @@
 // - Typewriter (Sam OK'd Dec 9 2026, "do your suggestions"): the typewriter mode that
 //   the typewriter intro starts (swipe-typewriter.js) is also a look anyone can pick.
 //   Only one look applies at a time: typewriter wins over Book page (no mixing).
+// - Excerpt size on Book page (Sam, Dec 9 2026: "could it be taller without looking too
+//   goofy for the excerpts"): see EXCERPT_SIZE below. Full poems keep scrolling as today.
 // Roadmap: ROADMAP.md "Swipe paper looks".
 
 export const LOOKS_ON = true;
@@ -35,6 +37,69 @@ export function lookState(search, stored, on = LOOKS_ON) {
   const look = known(urlLook) ? urlLook : known(stored) ? stored : 'today';
   return { on: true, look, remember: known(urlLook) ? urlLook : undefined };
 }
+
+// How excerpts are sized on the Book page (options shown to Sam Dec 9 2026):
+// 'fill'      B: each excerpt grows to fill the page (21-30px), centered top to bottom,
+//                without new line breaks the poet didn't make (long ones may wrap from 21px)
+// 'fill-dark' C: same as fill, in a heavier weight
+// 'up'        A: every excerpt one size up, 21px
+// 'today'        unchanged (about 17px on a phone)
+export const EXCERPT_SIZE = 'fill';
+export const FIT = { floor: 17, wrapFree: 21, max: 30, fill: 0.92 };
+
+// Largest size in [floor, max] that passes fits(size); floor when nothing does.
+export function fitFontSize(fits, { floor = FIT.floor, max = FIT.max } = {}) {
+  if (!fits(floor)) return floor;
+  let lo = floor, hi = max;
+  if (fits(hi)) return hi;
+  while (hi - lo > 0.25) {
+    const mid = (lo + hi) / 2;
+    if (fits(mid)) lo = mid; else hi = mid;
+  }
+  return Math.floor(lo * 4) / 4;
+}
+
+const EXCERPTS = '.post-text-preview:not(.post-full-poem) .poem-lines';
+const LINE = 1.45;
+function fitExcerpt(lines) {
+  const box = lines.closest('.post-poem');
+  if (!box || !box.clientHeight) return;
+  const cs = getComputedStyle(box);
+  const room = (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * FIT.fill;
+  const wraps = () => {
+    const lh = parseFloat(lines.style.fontSize) * LINE;
+    let n = 0;
+    for (const line of lines.children) if (line.getBoundingClientRect().height > lh * 1.4) n++;
+    return n;
+  };
+  lines.style.fontSize = '18px';
+  const poetWraps = wraps();
+  const size = fitFontSize(size => {
+    lines.style.fontSize = size + 'px';
+    return lines.scrollHeight <= room && (size <= FIT.wrapFree || wraps() <= poetWraps);
+  });
+  lines.style.fontSize = size + 'px';
+  lines.dataset.fit = String(size);
+}
+function startExcerptFit() {
+  const feed = document.getElementById('feed') || document.body;
+  const fitAll = root => root.querySelectorAll?.(EXCERPTS).forEach(fitExcerpt);
+  // Cards arrive in batches; fit each once it is in the page (fonts can change widths).
+  new MutationObserver(records => records.forEach(r => r.addedNodes.forEach(node => {
+    if (node.nodeType !== 1) return;
+    if (node.matches(EXCERPTS)) fitExcerpt(node); else fitAll(node);
+  }))).observe(feed, { childList: true, subtree: true });
+  fitAll(document);
+  document.fonts?.ready.then(() => fitAll(document));
+  let timer;
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => fitAll(document), 150); });
+}
+export const EXCERPT_STYLE = {
+  up: `.pp-book ${EXCERPTS}{font-size:21px;line-height:1.55}`,
+  fill: `.pp-book .post-text-preview:not(.post-full-poem) .post-poem{align-self:stretch;height:100%;max-height:none;display:flex;flex-direction:column;justify-content:center;padding:20px 24px}
+.pp-book ${EXCERPTS}{line-height:${LINE}}`,
+};
+EXCERPT_STYLE['fill-dark'] = EXCERPT_STYLE.fill + `\n.pp-book ${EXCERPTS}{font-weight:500}`;
 
 const PAPER = '/swipe-looks/paper-cream.jpg';
 export const BOOK_STYLE = `
@@ -96,6 +161,8 @@ function startBookLook() {
   document.head.append(fonts);
   addStyle(BOOK_STYLE, 'pp-book-style');
   document.body.classList.add('pp-book');
+  if (EXCERPT_STYLE[EXCERPT_SIZE]) addStyle(EXCERPT_STYLE[EXCERPT_SIZE], 'pp-book-excerpts');
+  if (EXCERPT_SIZE.startsWith('fill')) startExcerptFit();
 }
 
 function addSwitcher(current) {

@@ -130,7 +130,7 @@ function getDialog() {
   return dialog;
 }
 
-export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRelated, deferGraphicLoad }) {
+export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRelated, deferGraphicLoad, authorTools }) {
   const cards = graphicCards(item.assetSet);
   if (cards.some(card => card.role === 'prompt') && cards.some(card => card.role === 'poem')) {
     item = { ...item, title: 'Prompt and poem', author: '' };
@@ -248,7 +248,9 @@ export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRe
   // Classics have no permalink or related links yet (functions/classics-feed.js).
   if (!item.classic) actions.append(share);
   const related = item.classic ? { element: make('div'), load() {} } : createPoemLinks(item.id, openRelated);
-  info.append(actions, related.element, shareStatus, link);
+  // Author Toolkit: Download image / Flag issue for an author's own post (swipe-author-tools.js).
+  const tools = authorTools?.(item);
+  info.append(actions, ...(tools ? [tools] : []), related.element, shareStatus, link);
   card.append(info);
 
   trigger.addEventListener('click', () => {
