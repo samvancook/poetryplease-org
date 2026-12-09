@@ -22,6 +22,49 @@ function trackHeaderHeight() {
 }
 if (typeof document !== 'undefined') trackHeaderHeight();
 
+// The short-form winners banner (Sam, 8 Dec 2026): an x closes it, and it also
+// goes away once the visitor has swiped past 3 poems. Either way this device
+// remembers and doesn't show it again. The winners reading view reuses the
+// same spot as a "Back to Swipe" link, so leave that alone.
+const PROMO_HIDDEN_KEY = 'pp_winners_promo_hidden';
+const PROMO_CARDS = 3;
+const promoCardsSeen = new Set();
+let promo = null;
+function hidePromo(remember) {
+  if (!promo) return;
+  promo.closest('.contest-promo-wrap')?.remove();
+  promo = null;
+  if (remember) try { localStorage.setItem(PROMO_HIDDEN_KEY, '1'); } catch { /* storage blocked */ }
+}
+function setupPromo() {
+  const link = document.querySelector('.posts-swipe .site-header .contest-winners-promo');
+  if (!link || new URLSearchParams(location.search).get('reading') === '1') return;
+  let hidden = false;
+  try { hidden = localStorage.getItem(PROMO_HIDDEN_KEY) === '1'; } catch { /* storage blocked */ }
+  if (hidden) { link.remove(); return; }
+  const wrap = document.createElement('div');
+  wrap.className = 'contest-promo-wrap';
+  link.replaceWith(wrap);
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'contest-promo-close';
+  close.setAttribute('aria-label', 'Hide the contest winners banner');
+  close.textContent = '×';
+  close.addEventListener('click', () => hidePromo(true));
+  wrap.append(link, close);
+  promo = link;
+  if (!document.getElementById('contest-promo-style')) {
+    const style = document.createElement('style');
+    style.id = 'contest-promo-style';
+    style.textContent = '.contest-promo-wrap{position:relative}.contest-promo-wrap .contest-winners-promo{padding-right:44px}'
+      + '.contest-promo-close{position:absolute;top:50%;right:18px;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#234c52;font:22px/1 system-ui,sans-serif;cursor:pointer}'
+      + '.contest-promo-close:focus-visible{outline:2px solid #234c52}'
+      + '.contest-promo-wrap .contest-winners-promo .arrow{margin-right:4px}';
+    document.head.append(style);
+  }
+}
+if (typeof document !== 'undefined' && typeof location !== 'undefined') setupPromo();
+
 function loadNearbyGraphics(card) {
   for (const nearby of [card, card?.nextElementSibling]) {
     if (nearby && !nearby.hidden) graphicStarts.get(nearby)?.();
@@ -46,6 +89,10 @@ function activate(card) {
   current = card;
   loadNearbyGraphics(card);
   current.classList.add('swipe-current');
+  if (promo && card.dataset.itemId) {
+    promoCardsSeen.add(card.dataset.itemId);
+    if (promoCardsSeen.size > PROMO_CARDS) hidePromo(true);
+  }
   const response = card.querySelector('.swipe-review');
   response.hidden = false;
   dock.append(response);
