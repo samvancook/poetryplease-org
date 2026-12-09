@@ -43,6 +43,9 @@ test("fixes bundle into one email per author, unmatched authors are listed as sk
   assert.equal(pages.message.subject, "Poetry Please: 4 updated pieces from Living at Baggage Claim for your review");
   for (const item of pages.items) assert.ok(pages.message.text.includes(item.reviewUrl));
   assert.match(pages.message.text, /^Hi PAGES,/);
+  // Problems go through Flag issue, never by replying (Sam, 9 Dec 2026).
+  assert.match(pages.message.text, /tap Flag issue on that item/);
+  assert.doesNotMatch(pages.message.text, /\breply\b/i);
   // One fix keeps the original single-item wording.
   assert.equal(drafts[0].message.subject, "Poetry Please: an updated graphic for your review");
 });

@@ -118,7 +118,7 @@ export function buildAuthorUpdateMessage({ name, items }) {
         ? "Where you voted before, your earlier vote stays in the history. Each updated version is open for a fresh vote."
         : "Each updated version is open for your vote in Poetry Please.", "",
       "Sign in with the email address that received this message.", "",
-      "If you'd like another adjustment, reply with the item and your notes. Sam will personally respond.", "",
+      "If you'd like another adjustment to any of them, tap Flag issue on that item and tell us what to change.", "",
       "Button Poetry Team",
     ].join("\n"),
   };
