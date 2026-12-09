@@ -43,7 +43,7 @@ Routing below was read in code (`public/detect.html`, the mobile guard near the 
 
 - `/` sends phones to `/m` and desktops to `/app`, keeping the query.
 - `/app` on a phone moves to `/m?…&view=mobile`.
-- `/m` is primary Swipe. Only these links stay in Swipe: `item` on its own; the chapbook-winners group (`bookGroup=chapbook-winners`, optional `contestYear`, `book`, `type`); contest winner reading (`catalog=Contest&event=…&type=QI&locked=1&reading=1`); staff author preview (`author=…&authorPreview=1`). UTM and ad-click tags don't affect this.
+- `/m` is primary Swipe. Only these links stay in Swipe: `item` on its own; the chapbook-winners group (`bookGroup=chapbook-winners`, optional `contestYear`, `book`, `type`); contest winner reading (`catalog=Contest&event=…&type=QI&locked=1&reading=1`); staff author preview (`author=…&authorPreview=1`); the workshop clips lane (`event=Workshop Clips`, added 4 December 2026). UTM and ad-click tags don't affect this.
 - Any other lane parameter on `/m` (`book`, `author`, `type`, `catalog`, or `item` combined with one of them) sends the phone to classic mobile, `/m-classic`, which applies the lane as described above.
 
 | Link | Phone | Desktop |
@@ -56,6 +56,7 @@ Routing below was read in code (`public/detect.html`, the mobile guard near the 
 | `/app?catalog=Contest&book=Short%20Form%202026&locked=1` | Classic mobile, locked contest lane | `/app`, locked contest lane |
 | `/?bookGroup=chapbook-winners&type=QI` | Swipe, chapbook-winners lane | `/app`, chapbook-winners lane |
 | `/m?catalog=Contest&event=…&type=QI&locked=1&reading=1` | Swipe, contest winners reading | not rechecked |
+| `/m?event=Workshop%20Clips` (workshop clips lane) | Swipe, workshop teaching clips only | `/app?event=Workshop%20Clips`, workshop clips lane |
 
 With `locked=1` the reader stays in the lane until it runs out. The app then offers **Show me more poems!** and returns them to the normal feed.
 

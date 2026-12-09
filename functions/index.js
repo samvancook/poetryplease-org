@@ -1,4 +1,9 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
+import { isStaffAuthorPreviewRequest } from "./staff-author-preview.js";
+import { createQiStatusHandler } from './pig-qi-status.js';
+import { CARD_EXPORT_HEADERS, enrichExportRow } from "./scoreboard-export.js";
+import { releaseDecision, releaseFields, worthChecking } from "./weaver-video-release.js";
+import { readContentRecords, hiddenDuplicateLookup, survivorExtras, validLookupId } from "./maintenance-lookup.js";
 import { normalizeFootageConnections, mergeFootageConnections } from './footage-provenance.js';
 import { bookReviewAttributes, matchesBookReviewGroup, bookReviewGroups } from './book-review-groups.js';
 import { normalizeGraphicAssetSet, validateAffectedCardIndex, repairAssetSetUpdate, repairReplacementCard } from "./graphic-asset-set.js";
@@ -17,11 +22,18 @@ import { fileURLToPath } from "node:url";
 import { GoogleAuth, Impersonated } from "google-auth-library";
 import { paginateScrollFeed } from "./scroll-feed.js";
 import { paginateMobileFeed } from "./swipe-feed.js";
+import { weaveLovedPoet } from "./poet-discovery.js";
+import { preferTypewriter, typewriterIdSet } from "./typewriter-feed.js";
+import { classicsFromJson, mixClassics } from "./classics-feed.js";
 import { relatedExcerptIds, resolvePoemRelations } from "./poem-relations.js";
 import { registerImportJobRoutes } from "./import-jobs.js";
+import { duplicateMatchKey, findExistingCopy } from "./duplicate-guard.js";
 import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseApi } from "./manuscript-reconciliation-phase2.js";
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
+import { WORKSHOPS_STORE_API, classesFromProducts, nextClassByInstructor } from "./workshop-schedule-site.js";
+import { PP_EXPORT_COLLECTIONS, PP_EXPORT_SELECT, PP_EXPORT_PROJECT, exportRow, countRows, loadJobConfig, toNdjson } from "./pp-export.js";
+import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
 import { shouldRefreshFeedAfterPreview, ensureDisplayPreview, graphicImageUrl, needsDisplayPreview, summarizeDisplayPreviews, DISPLAY_PREVIEW_STATUS_FIELDS } from "./display-preview.js";
@@ -31,9 +43,12 @@ import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graph
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
+import { staffPublicPassIds } from "./staff-public-pass.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
-import { AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
-import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds } from "./read-assignments.js";
+import { summarizeLaneCoverage } from "./staff-review-coverage.js";
+import { readerHabits, teamAverage, leaning, MIN_HABIT_VOTES } from "./reader-habits.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 import { AUTHOR_UPDATE_SENDS_ENABLED, authorUpdateDeliveryId, authorUpdateSendBlocker, authorUpdateTestMessage,
   buildAuthorUpdateQueue, canApproveAuthorUpdates, repairAlreadyAnnounced } from "./author-updates.js";
@@ -53,6 +68,9 @@ const PIG_POETRY_PLEASE_API_KEY_SECRET = defineSecret("PIG_POETRY_PLEASE_API_KEY
 const CATALOG_RECONCILIATION_API_KEY_SECRET = defineSecret("CATALOG_RECONCILIATION_API_KEY");
 const MANDRILL_AUTHOR_INVITE_API_KEY_SECRET = defineSecret("MANDRILL_AUTHOR_INVITE_API_KEY");
 const BROADER_EMAIL_SENDS_ENABLED = false; // Enable only after final copy and recipient approval.
+// Author invites only (Sam chose the in-app Send button, 9 Dec 2026). Each invite still needs an admin to click Send.
+// Repair notices and other broader sends stay behind BROADER_EMAIL_SENDS_ENABLED.
+const AUTHOR_INVITE_SENDS_ENABLED = true;
 const CONTEST_ASSIGNMENT_EMAILS_ENABLED = true; // One-at-a-time notices for committed contest assignments.
 const CONTEST_MAIL_IDENTITY = { fromEmail: "no-reply@buttonpoetry.com", fromName: "Button Poetry Contests", replyTo: "support@buttonpoetry.com" };
 
@@ -96,6 +114,8 @@ function contestMailAddressOptions(program = {}, nextIdentity = contestMailIdent
   };
 }
 const AUTHOR_INVITE_TEST_EMAIL = "sam@buttonpoetry.com";
+// Addresses Sam named for author invite tests (9 Dec 2026: sdrayton@). Tests never go anywhere else.
+const AUTHOR_INVITE_TEST_RECIPIENTS = Object.freeze([AUTHOR_INVITE_TEST_EMAIL, "sdrayton@buttonpoetry.com"]);
 const COLLECTIONS = {
   graphics: "graphics",
   excerpts: "excerpts",
@@ -211,7 +231,8 @@ const FLAGGED_CONTENT_SNAPSHOT_TTL_MS = 6 * 60 * 60 * 1000;
 const AUTHOR_VOTER_IDS_CACHE_TTL_MS = 10 * 60 * 1000;
 const RATINGS_SNAPSHOT_DOC_ID = "ratings-summary";
 const RATINGS_SNAPSHOT_PATH = "system/ratings-summary";
-const RATINGS_SNAPSHOT_VERSION = 2;
+// 3 (Dec 9 2026): ratings carry staffPublicPass (staff-read excerpts that may go public).
+const RATINGS_SNAPSHOT_VERSION = 3;
 const SCOREBOARD_CACHE_TTL_MS = 5 * 60 * 1000;
 const SCOREBOARD_SNAPSHOT_TTL_MS = 30 * 60 * 1000;
 const SCOREBOARD_SNAPSHOT_DOC_ID = "scoreboard";
@@ -331,6 +352,47 @@ const __dirname = path.dirname(__filename);
 const BOOK_CATALOG_LOOKUP_ROWS = JSON.parse(
   readFileSync(path.join(__dirname, "book-catalog-lookup.json"), "utf8")
 );
+const TYPEWRITER_QI_IDS = typewriterIdSet(JSON.parse(
+  readFileSync(path.join(__dirname, "typewriter-qi-ids.json"), "utf8")
+));
+// Public-domain classics mixed into Swipe (functions/classics-feed.js). Until
+// Sam approves them for everyone, only requests sending `classics: true` (the
+// test link, /posts-swipe?classics=1) get them.
+const CLASSICS = classicsFromJson(JSON.parse(
+  readFileSync(path.join(__dirname, "classics.json"), "utf8")
+));
+const CLASSICS_FOR_EVERYONE = false;
+const CLASSICS_REST_DOC_ID = "classicsRest";
+const CLASSICS_REST_TTL_MS = 10 * 60 * 1000;
+const classicsRestCache = { atMs: 0, state: null, inFlight: null };
+
+// One small systemState document holds each classic's rest record. It is read
+// at most once per 10 minutes per instance and written only when a classic
+// starts a rest, so it adds almost nothing to Firestore use.
+async function getClassicsRestState() {
+  if (classicsRestCache.state && Date.now() - classicsRestCache.atMs < CLASSICS_REST_TTL_MS) return classicsRestCache.state;
+  if (!classicsRestCache.inFlight) {
+    classicsRestCache.inFlight = db.collection(COLLECTIONS.systemState).doc(CLASSICS_REST_DOC_ID).get()
+      .then((snap) => {
+        classicsRestCache.state = (snap.exists ? snap.data()?.poems : null) || {};
+        classicsRestCache.atMs = Date.now();
+        return classicsRestCache.state;
+      })
+      .finally(() => { classicsRestCache.inFlight = null; });
+  }
+  return classicsRestCache.inFlight;
+}
+
+function saveClassicsRestUpdates(updates) {
+  const ids = Object.keys(updates || {});
+  if (!ids.length) return;
+  classicsRestCache.state = { ...(classicsRestCache.state || {}), ...updates };
+  console.info("classics_rest", { ids, retired: ids.filter((id) => updates[id].retired) });
+  db.collection(COLLECTIONS.systemState).doc(CLASSICS_REST_DOC_ID)
+    .set({ poems: updates, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+    .catch((err) => console.warn("Classics rest write failed", err));
+}
+
 const BROKEN_QI_MANIFEST = JSON.parse(
   readFileSync(path.join(__dirname, "broken-qi-ids.json"), "utf8")
 );
@@ -544,6 +606,9 @@ export function parseDoc(snap) {
     socialDislikes: Number(d.socialDislikes || 0) || 0,
     socialSyncSource: d.socialSyncSource || "",
     socialLastSyncedAt: d.socialLastSyncedAt || null,
+    // Workshop clips (workshop-clips.js): teaching notes shown in Info.
+    ...(d.contentType ? { contentType: String(d.contentType) } : {}),
+    ...(d.workshop && typeof d.workshop === "object" ? { workshop: d.workshop } : {}),
   };
 }
 
@@ -2165,7 +2230,9 @@ async function readRatingsSnapshot() {
   if (!metaSnap.exists) return null;
   const meta = metaSnap.data() || {};
   const builtAtMs = timestampToMs(meta.builtAt);
-  if (!builtAtMs || Number(meta.version || 0) !== RATINGS_SNAPSHOT_VERSION) return null;
+  if (!builtAtMs) return null;
+  // An older snapshot format is rebuilt, keeping the staff demotions it recorded.
+  if (Number(meta.version || 0) !== RATINGS_SNAPSHOT_VERSION) return { invalidated: true, staffDemotedIds: meta.staffDemotedIds };
   if (timestampToMs(meta.invalidatedAt) >= builtAtMs) return { invalidated: true, staffDemotedIds: meta.staffDemotedIds };
   const storagePath = normalizeText(meta.storagePath);
   if (!storagePath) return null;
@@ -2226,14 +2293,20 @@ async function rebuildRatingsSnapshot(reason, { refreshStaffDemotions = false, p
     return !time || time <= builtAtMs;
   });
   const payload = aggregateRatings(baseVotes, { authorVoteUserIds });
+  const users = await db.collection(COLLECTIONS.users)
+    .select("roles", "email", "status", "automaticTeamAccess").get();
+  const { staff } = staffReviewIdentities(users, { includeFormer: true });
+  const latest = latestStaffReviews(baseVotes, staff);
   let staffDemotedIds;
   if (refreshStaffDemotions) {
-    const users = await db.collection(COLLECTIONS.users)
-      .select("roles", "email", "status", "automaticTeamAccess").get();
-    const { staff } = staffReviewIdentities(users);
-    const latest = latestStaffReviews(baseVotes, staff);
     staffDemotedIds = [...latest].filter(([, reviews]) =>
       crossesStaffNegativityThreshold(reviews.values())).map(([id]) => id);
+  }
+  // Sam (9 Dec 2026): an excerpt joins public discovery only once staff have read it,
+  // nobody on staff disliked it, and it sits at or above its readers' usual vote.
+  const passing = staffPublicPassIds(latest);
+  for (const [id, rating] of Object.entries(payload)) {
+    if (passing.has(normalizeKey(id))) rating.staffPublicPass = true;
   }
   const demoted = new Set(staffDemotedIds || priorStaffDemotedIds);
   if (demoted.size) {
@@ -2278,6 +2351,7 @@ function mergeRatingsSummaries(base, delta) {
     combined.rating = combined.total ? combined.score / combined.total : 0;
     combined.authorExcluded = combined.authorDislikes > 0;
     if (existing.staffDiscoveryDemoted === true) combined.staffDiscoveryDemoted = true;
+    if (existing.staffPublicPass === true) combined.staffPublicPass = true;
     out[id] = combined;
   }
   return out;
@@ -5105,6 +5179,27 @@ async function contestReturnIsNewerThanHostedCopy(body, docId) {
   return copiedAt > 0 && completedAt > copiedAt;
 }
 
+// A new record must not repeat one Poetry Please already has (same Drive image, or same text); see
+// duplicate-guard.js. The refused item is logged to the Duplicate Review ledger and the import reports it.
+async function refuseDuplicateCopy(collection, body, docId, actor) {
+  if (![COLLECTIONS.graphics, COLLECTIONS.excerpts, COLLECTIONS.fullPoems].includes(collection)) return;
+  if (!duplicateMatchKey(collection, body, extractGoogleDriveFileId)) return;
+  const items = await getAllContentCached();
+  const match = findExistingCopy({ collection, item: body, docId, items, extractDriveFileId: extractGoogleDriveFileId });
+  if (!match) return;
+  await createContentDuplicateForItem({ ...body, imageId: docId }, { imageId: match.id, title: match.title,
+    author: match.author, book: match.book, driveLink: match.driveLink }, actor, {
+    source: "import_guard", duplicateMatchType: match.matchType,
+    note: "Not created: this import repeats a record Poetry Please already has.",
+  }).catch((err) => console.warn("Duplicate ledger write failed", err));
+  console.info(JSON.stringify({ event: "import_duplicate_refused", collection, docId, duplicateOf: match.id,
+    matchType: match.matchType }));
+  const err = new Error("duplicate_of_existing");
+  err.status = 409;
+  err.duplicateOf = match.id;
+  throw err;
+}
+
 async function upsertContentLibraryItem(type, body = {}, actor = {}) {
   const collection = collectionForContentType(type);
   if (!collection) {
@@ -5138,6 +5233,8 @@ async function upsertContentLibraryItem(type, body = {}, actor = {}) {
     err.status = 409;
     throw err;
   }
+
+  if (!sourceSnap.exists) await refuseDuplicateCopy(collection, body, pendingDocId, actor);
 
   const incomingAssetSet = normalizeKey(type) === "graphics" ? normalizeGraphicAssetSet(body.assetSet) : null;
   if (!incomingAssetSet && existing.assetSet?.length > 1 && body.sourceSystem === "weaver") {
@@ -5273,6 +5370,14 @@ async function upsertContentLibraryItem(type, body = {}, actor = {}) {
     mediaUrl: uploadMediaUrl,
     updatedBy: actor.uid || "",
   });
+  // Workshop clips (workshop-clips.js): optional, so an ordinary edit keeps
+  // stored teaching notes.
+  if (normalizeKey(type) === "videos") {
+    if (normalizeText(body.contentType) === WORKSHOP_CONTENT_TYPE) built.payload.contentType = WORKSHOP_CONTENT_TYPE;
+    const workshop = Object.prototype.hasOwnProperty.call(body, "workshop") ? normalizeWorkshopMeta(body.workshop) : null;
+    if (workshop) built.payload.workshop = workshop;
+    if (["related", "none"].includes(normalizeKey(body.bookRelation))) built.payload.bookRelation = normalizeKey(body.bookRelation);
+  }
   // A repeat of the same Weaver handoff must not replace a verified durable
   // copy with the review-only Drive URL. A changed final Drive URL is a new
   // asset and intentionally starts the durable-copy lifecycle again.
@@ -5488,6 +5593,18 @@ async function assignImportAssistantGraphicDocId(row = {}, usedIds = new Set()) 
   }
 
   return { row, action: "error", error: "suffix_exhausted" };
+}
+
+// Author pages (public page, editor, staff preview) read the shared content
+// cache the feed already keeps, not the four content collections. Reading
+// every collection on each visit took 10-30 s and billed ~30k reads per view.
+async function loadAuthorProfileContent() {
+  const [items, ratings, flaggedIds] = await Promise.all([
+    getAllContentCached(),
+    getRatingsSummaryCached(),
+    getFlaggedContentIds(),
+  ]);
+  return [excludeFlaggedContent(items, flaggedIds), ratings];
 }
 
 function pickProfileContent(profile, allContent, ratings) {
@@ -5807,6 +5924,10 @@ async function canSeeFullPoemsInReview(decoded) {
   return roles.includes("team") || roles.includes("admin");
 }
 
+export function authorInviteTestDocId(inviteId) {
+  return `mandrill-test-${String(inviteId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80)}`;
+}
+
 function reviewVisibleContent(items, canSeeFullPoems) {
   return canSeeFullPoems
     ? items
@@ -6059,8 +6180,12 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
   ];
   if (embedBook || mobileFeed) tasks.push(timed("ratings", getRatingsSummaryCached()));
 
-  const [allContent, flaggedIds, votedIds, canSeeFullPoems, ratingsSummary = null] = await Promise.all(tasks);
+  const [allContent, flaggedIds, ownVotedIds, canSeeFullPoems, ratingsSummary = null] = await Promise.all(tasks);
   const buildStartedAt = Date.now();
+  // Staff author preview (Author Toolkit, 9 Dec 2026): show the author's whole queue,
+  // not one filtered by the staff member's own earlier votes. canSeeFullPoems is the
+  // team/admin check; preview votes are not saved, so nothing drops out as they go.
+  const votedIds = isStaffAuthorPreviewRequest(req.body, filters, canSeeFullPoems) ? new Set() : ownVotedIds;
 
   const all = reviewVisibleContent(excludeBrokenContent(excludeFlaggedContent(allContent, flaggedIds)), canSeeFullPoems);
   timings.visible = Date.now() - buildStartedAt;
@@ -6102,16 +6227,46 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
     && !filters.bookGroup && !filters.contestYear && !filters.book && !filters.author
     && !filters.catalog && !filters.event;
   const pageStartedAt = Date.now();
-  const scrollPage = mobileFeed ? paginateMobileFeed(filteredNew, {
-    ratingsSummary, servedIds, authorReview: !!filters.author, demoteStaffNegatives: defaultDiscovery,
+  // Poet discovery (Sam, 9 Dec 2026): a reader who taps "More from this poet" or
+  // "More from this book" in Swipe gets a public lane, not the author-review queue.
+  const discoveryLane = mobileFeed && ["poet", "book"].includes(req.body?.lane) && (!!filters.author || !!filters.book);
+  const regularPage = mobileFeed ? paginateMobileFeed(filteredNew, {
+    ratingsSummary, servedIds, authorReview: !!filters.author && !discoveryLane, demoteStaffNegatives: defaultDiscovery || discoveryLane,
     newcomer: !decoded?.email || votedIds.size < 8,
     preferVisual: !decoded?.email, includeMuted: Number(req.body?.sessionVotes || 0) >= 5,
     seed: normalizeText(req.body?.scrollSeed), limit: req.body?.limit || 12,
   }) : req.body?.scroll === true ? paginateScrollFeed(filteredNew, {
     seed: normalizeText(req.body?.scrollSeed), after: normalizeText(req.body?.cursor), limit: req.body?.limit || 12,
   }) : null;
+  // Typewriter mode (after the typewriter intro) leads each page with typewriter quote images.
+  let scrollPage = mobileFeed && req.body?.look === "typewriter" && defaultDiscovery
+    ? preferTypewriter(regularPage, filteredNew, { typewriterIds: TYPEWRITER_QI_IDS, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId })
+    : regularPage;
+  const withClassics = mobileFeed && defaultDiscovery && scrollPage && req.body?.look !== "typewriter"
+    && (CLASSICS_FOR_EVERYONE || req.body?.classics === true);
+  if (withClassics) {
+    try {
+      const mixed = mixClassics(scrollPage, {
+        classics: CLASSICS, ratingsSummary: ratingsSummary || {}, restState: await getClassicsRestState(),
+        votedIds, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId,
+      });
+      scrollPage = mixed.page;
+      saveClassicsRestUpdates(mixed.updates);
+    } catch (err) {
+      // Classics are optional; the regular page still goes out.
+      console.warn("Classics mix failed", err);
+    }
+  }
+  // Poet discovery: now and then, a piece by a poet this reader loved earlier.
+  let woven = [];
+  if (scrollPage && mobileFeed && defaultDiscovery && Array.isArray(req.body?.lovedPoets) && req.body.lovedPoets.length) {
+    const weave = weaveLovedPoet(scrollPage.items, { pool: filteredNew, lovedPoets: req.body.lovedPoets, servedIds,
+      wovenAt: Number(req.body?.wovenAt) || 0, votedIds, ratingsSummary: ratingsSummary || {}, seed: normalizeText(req.body?.scrollSeed) });
+    if (weave.woven.length) { scrollPage = { ...scrollPage, items: weave.items }; woven = weave.woven; }
+  }
   timings.page = Date.now() - pageStartedAt;
   const fetchFilteredPayload = {
+    ...(woven.length ? { woven } : {}),
     allGraphics: scrollPage ? [] : filteredAll.map(mapToCounterArr),
     newGraphics: (scrollPage?.items || eventReadingPool || rankedEmbedPool || sampleItems(filteredNew, limit)).map(mapToArr),
     ...(scrollPage ? { hasMore: scrollPage.hasMore, nextCursor: scrollPage.nextCursor, feedMode: scrollPage.feedMode || "scroll" } : {}),
@@ -6232,6 +6387,23 @@ app.get(getBoth("/embedBookLead"), async (req, res) => {
 
 // Reading a related poem is separate from rating full poems in the review feed.
 // This read-only route retains flag/quarantine exclusions and never writes votes.
+// One small doc holds every instructor's next class; read it at most every 10 minutes.
+const workshopScheduleCache = { value: null, loadedAt: 0 };
+async function getWorkshopScheduleCached() {
+  if (workshopScheduleCache.value && Date.now() - workshopScheduleCache.loadedAt < 10 * 60 * 1000) {
+    return workshopScheduleCache.value;
+  }
+  try {
+    const snap = await db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID).get();
+    workshopScheduleCache.value = normalizeWorkshopSchedule(snap.data()?.instructors || {});
+  } catch (error) {
+    console.error("Workshop schedule read failed", error);
+    workshopScheduleCache.value ||= {};
+  }
+  workshopScheduleCache.loadedAt = Date.now();
+  return workshopScheduleCache.value;
+}
+
 app.get(getBoth("/poemContent"), async (req, res) => {
   const targetId = normalizeText(req.query?.id);
   if (!targetId || targetId.length > 300) return res.status(400).json({ error: "invalid_id" });
@@ -6259,8 +6431,12 @@ app.get(getBoth("/poemContent"), async (req, res) => {
       snap.forEach(doc => occurrences.push(doc.data()));
     }
     const related = resolvePoemRelations(item, all, occurrences);
+    const workshop = isWorkshopClip(item)
+      ? publicWorkshopInfo(item, { schedule: await getWorkshopScheduleCached(), today: centralDate() })
+      : null;
     res.json({ item: mapToArr(item), fullPoem: related.fullPoem ? mapToArr(related.fullPoem) : null,
-      videos: related.videos.map(mapToArr) });
+      videos: related.videos.map(mapToArr),
+      ...(workshop ? { workshop, performances: instructorPerformances(item, all).map(mapToArr) } : {}) });
   } catch (error) {
     console.error("Related poem reading failed", error);
     res.status(503).json({ error: "related_content_unavailable" });
@@ -6300,7 +6476,22 @@ app.get(getBoth("/contentById"), async (req, res) => {
   const item = canonicalReadingMatch(matches);
   if (matches.length > 1 && !item) return res.status(409).json({ error: "ambiguous_content_id" });
 
-  if (!item) return res.status(404).json({ error: "not_found" });
+  // With a valid Poetry Please API key (Weaver), a hidden duplicate answers
+  // with its stored maintenanceDuplicateOf pointer instead of a bare 404, and
+  // a visible record adds its visibility markers and video parent. Anonymous
+  // requests are unchanged. See maintenance-lookup.js.
+  const keyed = hasValidPoetryPleaseApiKey(req) && validLookupId(targetId);
+  if (keyed) res.set("Cache-Control", "private, no-store");
+  if (!item) {
+    if (keyed) {
+      const records = await readContentRecords(db, targetId);
+      if (records.length > 1) return res.status(409).json({ error: "ambiguous_content_id" });
+      const hidden = hiddenDuplicateLookup(targetId, records);
+      if (hidden) return res.json(hidden);
+    }
+    return res.status(404).json({ error: "not_found" });
+  }
+  const extras = keyed ? survivorExtras(await readContentRecords(db, item.imageId || targetId), item) : {};
   res.json({
     item: mapToArr(item),
     imageId: item.imageId || "",
@@ -6308,6 +6499,7 @@ app.get(getBoth("/contentById"), async (req, res) => {
     poemKey: item.poemKey || "",
     poemKeySource: item.poemKeySource || "",
     poemKeyConfidence: item.poemKeyConfidence ?? null,
+    ...extras,
   });
 });
 
@@ -6422,7 +6614,6 @@ app.get(getBoth("/scoreboard/textPreview"), async (req, res) => {
 });
 
 // scoreboard
-const STAFF_REVIEW_TARGET = 5;
 // Building the queue scans the catalog metadata and staff vote history.
 const STAFF_REVIEW_CACHE_TTL_MS = 10 * 60 * 1000;
 const STAFF_REVIEW_URL = "https://poetryplease.org/staff-review.html";
@@ -6442,14 +6633,22 @@ function staffReviewSeason(now = new Date()) {
     start: Date.parse(`${seasonYear}-${spring ? "02" : "08"}-01T06:00:00Z`) };
 }
 
-function staffReviewIdentities(users) {
+// includeFormer (Sam, 9 Dec 2026: "Why not use former staff to hide?"): a disabled
+// @buttonpoetry.com account still counts, so former staff votes keep hiding weak
+// pieces and deciding which excerpts go public. Read queues count current staff only.
+// Sam (9 Dec 2026): his personal account's votes count as staff votes there too.
+const EXTRA_STAFF_VOTER_EMAILS = new Set(["samvancook@gmail.com"]);
+function staffReviewIdentities(users, { includeFormer = false } = {}) {
   const staff = new Map();
   const voteIds = new Set();
   for (const doc of users.docs) {
     const user = doc.data();
-    if (user.status === "disabled" || !resolveRoles(user.roles, user.email, {
+    const former = includeFormer && ((user.status === "disabled"
+      && normalizeKey(user.email).endsWith("@buttonpoetry.com"))
+      || EXTRA_STAFF_VOTER_EMAILS.has(normalizeKey(user.email)));
+    if (!former && (user.status === "disabled" || !resolveRoles(user.roles, user.email, {
       automaticTeamAccess: user.automaticTeamAccess !== false,
-    }).some(role => role === "team" || role === "admin")) continue;
+    }).some(role => role === "team" || role === "admin"))) continue;
     for (const id of uniq([doc.id, user.email, normalizeKey(user.email)])) {
       staff.set(normalizeKey(id), doc.id);
       voteIds.add(id);
@@ -6485,16 +6684,21 @@ function crossesStaffNegativityThreshold(responses) {
 }
 
 let staffReviewCache;
+// Sam (4 Dec 2026): any vote counts toward a piece's target, 3 for backlist and 5 for 2026 and later, the same
+// rule as Assign reads. Two staff dislikes (or three dislikes and mehs) still take a piece out of the lanes.
 async function buildStaffReviewQueue(season) {
-  const [users, items, flags, excerpts, occurrences, poems] = await Promise.all([
+  const [users, items, flags, excerpts, occurrences, poems, ratingsRaw, assignmentsSnap] = await Promise.all([
     db.collection(COLLECTIONS.users).select("roles", "email", "status", "automaticTeamAccess").get(),
     getAllContentCached(), getFlaggedContentIds(),
     db.collection(COLLECTIONS.excerpts).select("imageId", "imageID", "sourceContentId", "sourceVideoFileId").get(),
     db.collection(COLLECTIONS.excerptVideoOccurrences).select("canonicalExcerptId").get(),
     db.collection(COLLECTIONS.fullPoems).select("imageId", "imageID", "createdAt").get(),
+    getRatingsSummaryCached(), db.collection(READ_ASSIGNMENTS).select("email", "itemIds", "target").get(),
   ]);
   const { staff, voteIds } = staffReviewIdentities(users);
-  const latest = latestStaffReviews(await getVoteDocsForUserIds(voteIds), staff);
+  const staffVotes = await getVoteDocsForUserIds(voteIds);
+  const latest = latestStaffReviews(staffVotes, staff);
+  const ratings = lowerRatings(ratingsRaw);
   const videoExcerpts = new Set(occurrences.docs.map(doc => normalizeKey(doc.get("canonicalExcerptId"))));
   for (const doc of excerpts.docs) {
     if (!doc.get("sourceContentId") || !doc.get("sourceVideoFileId")) continue;
@@ -6505,46 +6709,74 @@ async function buildStaffReviewQueue(season) {
     if (timestampToMs(doc.get("createdAt") || doc.createTime) < season.start) continue;
     for (const id of [doc.id, doc.get("imageId"), doc.get("imageID")]) recentPoems.add(normalizeKey(id));
   }
-  const queues = Object.fromEntries(Object.keys(staffReviewLanes).map(lane => [lane, []]));
-  for (const item of excludeBrokenContent(excludeFlaggedContent(items, flags))) {
+  const liveItems = excludeBrokenContent(excludeFlaggedContent(items, flags));
+  const laneOf = new Map();
+  for (const item of liveItems) {
     const id = normalizeKey(item.imageId);
     const contentId = normalizeKey(item.contentId);
-    if (!id) continue;
+    if (!id || laneOf.has(id)) continue;
     const type = normalizeText(item.imageType).toUpperCase();
     const frontlist = matchesCatalogFilterValue(item.releaseCatalog, season.catalog);
     const lane = type === "EXC" && (videoExcerpts.has(id) || videoExcerpts.has(contentId)) ? "videoExcerpts"
       : type === "FP" && (frontlist || recentPoems.has(id) || recentPoems.has(contentId)) ? "fullPoems"
       : frontlist && ["QI", "INT", "FPI", "GP", "EXC", "VV", "YT"].includes(type) ? "frontlist" : "";
-    if (!lane) continue;
+    if (lane) laneOf.set(id, { lane, item });
+  }
+  // Open assigned reads already waiting on each piece (the reader has not voted on it yet).
+  const emailOf = new Map(users.docs.map(doc => [doc.id, normalizeKey(doc.get("email"))]));
+  const votedByEmail = new Map();
+  for (const vote of staffVotes) {
+    if (vote.supersededAt) continue;
+    const uid = staff.get(normalizeKey(vote.userId));
+    const email = uid && emailOf.get(uid);
+    if (!email) continue;
+    if (!votedByEmail.has(email)) votedByEmail.set(email, new Set());
+    votedByEmail.get(email).add(normalizeKey(vote.imageId));
+  }
+  const targets = readTargets(liveItems);
+  const { pendingByItem } = openAssignmentIndex(assignmentsSnap.docs.map(doc => ({ email: normalizeKey(doc.get("email")),
+    itemIds: doc.get("itemIds") || [], target: doc.get("target") })), ratings, votedByEmail,
+    new Set(liveItems.map(item => normalizeKey(item.imageId))), targets);
+  const queues = Object.fromEntries(Object.keys(staffReviewLanes).map(lane => [lane, []]));
+  const laneIds = Object.fromEntries(Object.keys(staffReviewLanes).map(lane => [lane, []]));
+  for (const [id, { lane, item }] of laneOf) {
+    laneIds[lane].push(item.imageId);
     const responses = [...(latest.get(id) || [])].filter(([, vote]) =>
       ["like", "meh", "dislike", "moved me"].includes(vote.value));
-    if (responses.length >= STAFF_REVIEW_TARGET ||
-        crossesStaffNegativityThreshold(responses.map(([, vote]) => vote))) continue;
-    queues[lane].push({ id: item.imageId, type, title: item.title, author: item.author,
-      book: item.book, reviews: responses.length, needed: STAFF_REVIEW_TARGET - responses.length,
+    if (crossesStaffNegativityThreshold(responses.map(([, vote]) => vote))) continue;
+    const votes = Number(ratings[id]?.total || 0);
+    const target = eraTarget(item.releaseCatalog);
+    if (votes >= target) continue;
+    queues[lane].push({ id: item.imageId, type: normalizeText(item.imageType).toUpperCase(), title: item.title,
+      author: item.author, book: item.book, votes, target, needed: target - votes, pending: pendingByItem.get(id) || 0,
       reviewers: responses.map(([person]) => person) });
   }
   for (const rows of Object.values(queues)) rows.sort((a, b) =>
-    a.reviews - b.reviews || String(a.book).localeCompare(String(b.book)) || String(a.title).localeCompare(String(b.title)) || a.id.localeCompare(b.id));
-  return queues;
+    a.votes - b.votes || String(a.book).localeCompare(String(b.book)) || String(a.title).localeCompare(String(b.title)) || a.id.localeCompare(b.id));
+  return { queues, laneIds };
 }
 
-app.get(getBoth("/staffReviewQueue"), async (req, res) => {
-  const ctx = await requireRole(req, res, ["team", "admin"]);
-  if (!ctx) return;
+function getStaffReviewQueue() {
   const season = staffReviewSeason();
   if (staffReviewCache?.day !== season.day || staffReviewCache.expires < Date.now()) {
     const pending = buildStaffReviewQueue(season);
     staffReviewCache = { day: season.day, expires: Date.now() + STAFF_REVIEW_CACHE_TTL_MS, pending };
     pending.catch(() => { if (staffReviewCache?.pending === pending) staffReviewCache = null; });
   }
-  const queues = await staffReviewCache.pending;
+  return staffReviewCache.pending.then(result => ({ season, ...result }));
+}
+
+app.get(getBoth("/staffReviewQueue"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["team", "admin"]);
+  if (!ctx) return;
+  const { season, queues } = await getStaffReviewQueue();
   res.set("Cache-Control", "private, no-store");
-  res.json({ catalog: season.catalog, target: STAFF_REVIEW_TARGET, lanes:
+  res.json({ catalog: season.catalog, lanes:
     Object.entries(queues).map(([id, rows]) => {
       const available = rows.filter(row => !row.reviewers.includes(ctx.decoded.uid));
       return { id, title: staffReviewLanes[id], total: rows.length, available: available.length,
-        items: available.map(({ reviewers, ...row }) => row) };
+        coverage: summarizeLaneCoverage(rows),
+        items: available.map(({ reviewers, pending, ...row }) => row) };
     }) });
 });
 
@@ -6581,6 +6813,27 @@ function readTargets(items) {
   return new Map(items.map(item => [normalizeKey(item.imageId), eraTarget(item.releaseCatalog)]));
 }
 
+// A share's own fixed target (1-5) wins over the era target for its items, so reads
+// assigned with a fixed target above the era target (e.g. 5 on backlist) stay open until that many votes are in.
+function docTarget(doc) {
+  const target = Number(typeof doc.get === "function" ? doc.get("target") : doc.target);
+  return target > 0 ? target : 0;
+}
+
+function shareTargets(base, docs) {
+  const own = new Map();
+  for (const doc of docs) {
+    const target = docTarget(doc);
+    if (!target) continue;
+    const ids = (typeof doc.get === "function" ? doc.get("itemIds") : doc.itemIds) || [];
+    for (const itemId of ids) {
+      const id = normalizeKey(itemId);
+      own.set(id, Math.max(own.get(id) || 0, target));
+    }
+  }
+  return own.size ? { get: id => own.get(id) ?? base.get(id) } : base;
+}
+
 function lowerRatings(ratings) {
   return Object.fromEntries(Object.entries(ratings || {}).map(([id, value]) => [normalizeKey(id), value]));
 }
@@ -6606,7 +6859,8 @@ function openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, target
       const id = normalizeKey(itemId);
       if (!heldByEmail.has(doc.email)) heldByEmail.set(doc.email, new Set());
       heldByEmail.get(doc.email).add(id);
-      if (readStatus(id, { votedIds: voted || new Set(), ratings, liveIds, targets }) !== "open") continue;
+      const target = docTarget(doc);
+      if (readStatus(id, { votedIds: voted || new Set(), ratings, liveIds, targets: target ? { get: () => target } : targets }) !== "open") continue;
       pendingByItem.set(id, (pendingByItem.get(id) || 0) + 1);
     }
   }
@@ -6621,7 +6875,9 @@ async function buildReadAssignmentPreview(body) {
   const target = normalizeText(body?.target) === ERA_TARGET || !body?.target ? ERA_TARGET
     : Math.max(1, Math.min(Math.floor(Number(body?.target) || READ_ASSIGNMENT_TARGET), READ_ASSIGNMENT_TARGET));
   if (!group && !catalogs.length) return { error: "pick_a_catalog" };
-  const groupNames = group ? (group.itemIds ? [group.label] : [...group.books]) : catalogs;
+  const groupIds = group?.lane ? (await getStaffReviewQueue()).laneIds[group.lane] || []
+    : group?.excerptWords ? shortExcerptIds(await readAssignmentLiveItems(), group.excerptWords) : group?.itemIds || null;
+  const groupNames = group ? (groupIds ? [group.label] : [...group.books]) : catalogs;
   const [items, ratingsRaw, accounts, assignments] = await Promise.all([
     readAssignmentLiveItems(), getRatingsSummaryCached(), staffAccountsByEmail(), loadReadAssignments(),
   ]);
@@ -6632,8 +6888,8 @@ async function buildReadAssignmentPreview(body) {
   const holders = uniq([...readers, ...assignments.map(doc => doc.email)]).filter(email => accounts.has(email));
   const votedByEmail = new Map(await Promise.all(holders.map(async email => [email, await votedIdsForReader(accounts.get(email))])));
   const { pendingByItem, heldByEmail } = openAssignmentIndex(assignments, ratings, votedByEmail, liveIds, readTargets(items));
-  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !group.itemIds ? groupNames : null,
-    itemIds: group?.itemIds || null, label: group?.label || "", target,
+  const bucket = readBucketItems(items, ratingsRaw, { catalogs, books: group && !groupIds ? groupNames : null,
+    itemIds: groupIds, label: group?.label || "", target,
     catalogMatches: matchesCatalogFilterValue, pendingByItem });
   const plan = planReadAssignments(bucket, readers.map(email => ({ email,
     votedIds: votedByEmail.get(email) || new Set(), heldIds: heldByEmail.get(email) || new Set() })), { cap });
@@ -6650,12 +6906,14 @@ async function buildReadAssignmentPreview(body) {
 app.get(getBoth("/readAssignments/options"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
-  const [items, accounts] = await Promise.all([readAssignmentLiveItems(), staffAccountsByEmail()]);
+  const [items, accounts, { laneIds }] = await Promise.all([readAssignmentLiveItems(), staffAccountsByEmail(), getStaffReviewQueue()]);
   const current = staffReviewSeason().catalog;
   res.set("Cache-Control", "private, no-store");
   res.json({ catalogs: uniqueReleaseCatalogs(items), defaultCatalogs: [current, nextCatalog(current)].filter(Boolean),
     bookGroups: Object.entries(BOOK_GROUPS).map(([id, g]) => ({ id, label: g.label, description: g.description,
-      books: g.books || [], itemCount: g.itemIds ? g.itemIds.length : 0 })),
+      books: g.books || [], itemCount: g.lane ? (laneIds[g.lane] || []).length
+        : g.excerptWords ? shortExcerptIds(items, g.excerptWords).length : g.itemIds ? g.itemIds.length : 0,
+      unit: id === "short-full-poems" ? "poems" : g.excerptWords ? "excerpts" : "pieces" })),
     staff: [...accounts.keys()].sort(), target: READ_ASSIGNMENT_TARGET });
 });
 
@@ -6699,7 +6957,7 @@ async function openReadsFor(email, accounts) {
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: readTargets(items) }).open;
+  return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) }).open;
 }
 
 app.post(getBoth("/readAssignments/commit"), async (req, res) => {
@@ -6796,15 +7054,31 @@ app.post(getBoth("/readAssignments/resend"), async (req, res) => {
 app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
-  const [assignments, accounts, ratingsRaw, items] = await Promise.all([
+  const [assignments, accounts, ratingsRaw, items, ledger, allItems] = await Promise.all([
     loadReadAssignments(), staffAccountsByEmail(), getRatingsSummaryCached(), readAssignmentLiveItems(),
+    readStoredVotesLedger().catch(err => { console.warn("reader_habits_ledger_read_failed", err?.message || err); return null; }),
+    getAllContentCached(),
   ]);
   const ratings = lowerRatings(ratingsRaw);
   const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
   const targets = readTargets(items);
+  // Each staff reader's usual vote and too-fast share over the last week, from the stored votes ledger
+  // (a Storage file, no Firestore reads; active votes as of its last sync).
+  const readerByVoteId = new Map();
+  for (const [email, account] of accounts) for (const id of [email, account.uid]) if (id) readerByVoteId.set(normalizeKey(id), email);
+  const habits = ledger ? readerHabits(ledger.votes.values(), { readerOf: id => readerByVoteId.get(normalizeKey(id)) || "",
+    itemsById: new Map(allItems.map(item => [normalizeKey(item.imageId), item])) }) : new Map();
+  const team = teamAverage(habits);
+  const habitFor = email => {
+    const h = habits.get(email);
+    if (!h || h.votes < MIN_HABIT_VOTES) return { weekVotes: h?.votes || 0 };
+    return { weekVotes: h.votes, usualVote: Math.round(h.average * 100) / 100, leaning: leaning(h, team),
+      tooFastShare: h.timed ? Math.round(h.tooFast / h.timed * 100) : 0, timedVotes: h.timed };
+  };
   const byEmail = new Map();
   for (const doc of assignments) {
-    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set() });
+    if (!byEmail.has(doc.email)) byEmail.set(doc.email, { ids: new Set(), labels: new Set(), docs: [] });
+    byEmail.get(doc.email).docs.push(doc);
     for (const id of doc.itemIds || []) byEmail.get(doc.email).ids.add(normalizeKey(id));
     if (doc.label) byEmail.get(doc.email).labels.add(doc.label);
   }
@@ -6812,12 +7086,12 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
   for (const [email, entry] of byEmail) {
     const account = accounts.get(email);
     const votedIds = account ? await votedIdsForReader(account) : new Set();
-    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets });
-    readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts });
+    const { openIds, ...counts } = summarizeReader([...entry.ids], { votedIds, ratings, liveIds, targets: shareTargets(targets, entry.docs) });
+    readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts, ...habitFor(email) });
   }
   readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
   res.set("Cache-Control", "private, no-store");
-  res.json({ target: READ_ASSIGNMENT_TARGET, readers });
+  res.json({ target: READ_ASSIGNMENT_TARGET, readers, teamUsualVote: Math.round(team * 100) / 100, habitsFrom: ledger ? "last 7 days" : "" });
 });
 
 // Hand a reader's open reads to someone else (skipping ones they voted on or hold).
@@ -6845,7 +7119,7 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
   for (const doc of fromDocs.docs) {
     for (const itemId of doc.get("itemIds") || []) {
       const id = normalizeKey(itemId);
-      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds, targets }) !== "open") continue;
+      if (readStatus(id, { votedIds: fromVoted, ratings, liveIds, targets: shareTargets(targets, [doc]) }) !== "open") continue;
       if (toVoted.has(id) || toHeld.has(id) || moved.some(m => m.id === id)) { kept.push(itemId); continue; }
       moved.push({ id, itemId, doc: doc.ref });
     }
@@ -6858,8 +7132,9 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
     batch.update(db.doc(ref), { itemIds: FieldValue.arrayRemove(...itemIds),
       movedOut: FieldValue.arrayUnion(...itemIds), updatedAt: FieldValue.serverTimestamp() });
   }
+  const movedTargets = uniq(moved.map(m => docTarget(fromDocs.docs.find(doc => doc.ref.path === m.doc.path))));
   batch.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: "moved", email: to, itemIds: moved.map(m => m.itemId),
-    movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
+    ...(movedTargets.length === 1 && movedTargets[0] ? { target: movedTargets[0] } : {}), movedFrom: from, label, createdBy: ctx.decoded.email, createdAt: FieldValue.serverTimestamp() });
   await batch.commit();
   const openCount = await openReadsFor(to, accounts).catch(() => moved.length);
   const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length),
@@ -6881,7 +7156,7 @@ app.get(getBoth("/readAssignments/mine"), async (req, res) => {
   const liveIds = new Set(byId.keys());
   const votedIds = await votedIdsForReader({ email, uid: ctx.decoded.uid });
   const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
-  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds, targets: readTargets(items) });
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) });
   res.set("Cache-Control", "private, no-store");
   res.json({ email, target: READ_ASSIGNMENT_TARGET, ...counts,
     labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)),
@@ -7035,6 +7310,59 @@ app.get(getBoth("/explorer/socialTopPosts"), async (req, res) => {
     if (err?.code === 404) return res.json({ status: "not_built", posts: [] });
     console.error("social_top_posts_read_failed", err);
     res.status(500).json({ error: "social_top_posts_read_failed" });
+  }
+});
+
+// ---- Nightly read-only export of content metadata to the Social Warehouse (pp_export.content).
+// About 30k document reads a night; no poem text, votes or user data. The runtime account needs
+// BigQuery Data Editor on pp_export and Job User in the warehouse project (it already has Job User).
+async function runPpExport({ dryRun = true } = {}) {
+  const exportedAt = new Date().toISOString();
+  const rows = [];
+  for (const name of PP_EXPORT_COLLECTIONS) {
+    const snap = await db.collection(COLLECTIONS[name] || name).select(...PP_EXPORT_SELECT).get();
+    for (const doc of snap.docs) rows.push(exportRow(name, doc.id, doc.data(), exportedAt));
+  }
+  const counts = countRows(rows);
+  console.log(JSON.stringify({ event: "pp_export_read", rows: rows.length }));
+  if (dryRun) return { ok: true, dryRun, rows: rows.length, counts };
+  const client = await runtimeCloudAuth.getClient();
+  const tokenResult = await client.getAccessToken();
+  const token = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
+  // Resumable upload: the file is ~20 MB, over the multipart limit.
+  const start = await fetch(`https://bigquery.googleapis.com/upload/bigquery/v2/projects/${PP_EXPORT_PROJECT}/jobs?uploadType=resumable`, {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify(loadJobConfig()), signal: AbortSignal.timeout(60000) });
+  const uploadUrl = start.headers.get("location");
+  if (!start.ok || !uploadUrl) {
+    const err = await start.json().catch(() => ({}));
+    throw new Error(`pp_export_start_${start.status}:${err?.error?.message || ""}`.slice(0, 300));
+  }
+  const res = await fetch(uploadUrl, { method: "PUT", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/octet-stream" },
+    body: toNdjson(rows), signal: AbortSignal.timeout(180000) });
+  const job = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`pp_export_load_${res.status}:${job?.error?.message || ""}`.slice(0, 300));
+  const jobId = job?.jobReference?.jobId;
+  let state = job?.status?.state || "";
+  let error = job?.status?.errorResult?.message || "";
+  for (let i = 0; i < 30 && jobId && state !== "DONE"; i += 1) {
+    await new Promise((r) => setTimeout(r, 4000));
+    const poll = await fetch(`https://bigquery.googleapis.com/bigquery/v2/projects/${PP_EXPORT_PROJECT}/jobs/${jobId}?location=${encodeURIComponent(job?.jobReference?.location || "US")}`,
+      { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json()).catch(() => ({}));
+    state = poll?.status?.state || state;
+    error = poll?.status?.errorResult?.message || error;
+  }
+  const out = { ok: state === "DONE" && !error, dryRun, rows: rows.length, counts, jobState: state, error: error.slice(0, 300) };
+  console.log(JSON.stringify({ event: "pp_export_load", ok: out.ok, rows: out.rows, jobState: state, error: out.error }));
+  return out;
+}
+
+app.post(getBoth("/internal/ppExport"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    res.json(await runPpExport({ dryRun: req.body?.dryRun !== false }));
+  } catch (err) {
+    res.status(502).json({ error: String(err.message || "pp_export_failed").slice(0, 300) });
   }
 });
 
@@ -7589,6 +7917,29 @@ app.get(getBoth("/admin/teamProgress"), async (req, res) => {
   });
 });
 
+const pigQiStatusHandler = createQiStatusHandler({
+  readGeneration: async () => Number((await readContentCacheMetadata()).generation || 0),
+  readSnapshot: () => getAllContentCached({ allowStale: false }),
+  readFlaggedIds: getFlaggedContentIds,
+  readGraphics: async (ids) => {
+    const docs = await db.getAll(...ids.map(id => db.collection(COLLECTIONS.graphics).doc(id)), {
+      fieldMask: ['imageId', 'imageID', 'imageType', 'author', 'book', 'title', 'poem', 'sourceText', 'excerpt',
+        'sourceRecordId', 'sourceCompletionId', 'sourceSystem', 'approved', 'approvedAt', 'graphicsQcDecision',
+        'imageUrl', 'cloudLink', 'driveLink', 'assetSet', 'mediaStatus', 'status', 'catalogRetired', 'syntheticTest',
+        'reviewOnly', 'flagged', 'quarantined', 'quarantineReleased', 'hidden', 'deleted', 'maintenanceDuplicateOf'],
+    });
+    return docs.filter(doc => doc.exists).map(doc => {
+      const row = canonicalizeContentRecord(doc.data());
+      return { ...row, id: doc.id, quarantined: row.quarantined === true
+        || (BROKEN_QI_IDS.has(normalizeKey(row.imageId || doc.id)) && row.quarantineReleased !== true) };
+    });
+  },
+});
+app.post(getBoth("/pig/qi-status"), async (req, res) => {
+  if (!await requirePigReadAccess(req, res)) return;
+  return pigQiStatusHandler(req, res);
+});
+
 app.get(getBoth("/pig/ranked-texts"), async (req, res) => {
   const ctx = await requirePigReadAccess(req, res);
   if (!ctx) return;
@@ -7679,32 +8030,25 @@ app.post(getBoth("/scoreboard/exportSheet"), async (req, res) => {
       driveLink: normalizeText(item.driveLink || ""),
       sourceFolderLink: normalizeText(item.sourceFolderLink || readMiscValue(item.misc, "sourceFolderLink")),
       sourceFileName: normalizeText(item.sourceFileName || readMiscValue(item.misc, "sourceFileName")),
+      assetSet: Array.isArray(item.assetSet) ? item.assetSet : null,
     };
     keys.forEach((key) => freshMetaById.set(key, freshMeta));
   });
 
-  const enrichedRows = rows.map((row) => {
-    const freshMeta = freshMetaById.get(normalizeKey(row?.imageId)) || {};
-    return {
-      ...row,
-      cloudLink: row?.cloudLink || freshMeta.cloudLink || "",
-      driveLink: row?.driveLink || freshMeta.driveLink || "",
-      sourceFolderLink: row?.sourceFolderLink || freshMeta.sourceFolderLink || "",
-      sourceFileName: row?.sourceFileName || freshMeta.sourceFileName || "",
-      fileLink: row?.fileLink || freshMeta.fileLink || "",
-    };
-  });
+  // Fresh stored metadata wins over the scoreboard row, and card sets carry
+  // their ordered hosted cards (scoreboard-export.js).
+  const enrichedRows = rows.map((row) => enrichExportRow(row, freshMetaById.get(normalizeKey(row?.imageId)) || null));
   if (req.body?.enrichOnly) {
     return res.json({ ok: true, rows: enrichedRows });
   }
 
   const headers = isUserView
-    ? ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", "sourceFolderLink", "sourceFileName", "excerpt", "vote"]
-    : ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", "sourceFolderLink", "sourceFileName", "excerpt", "likes", "dislikes", "meh", "movedMe", "totalVotes", "fpDerivativePoints", "score"];
+    ? ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", ...CARD_EXPORT_HEADERS, "sourceFolderLink", "sourceFileName", "excerpt", "vote"]
+    : ["imageId", "author", "poemTitle", "bookTitle", "type", "charCount", "fileLink", "cloudLink", "driveLink", ...CARD_EXPORT_HEADERS, "sourceFolderLink", "sourceFileName", "excerpt", "likes", "dislikes", "meh", "movedMe", "totalVotes", "fpDerivativePoints", "score"];
 
   const normalizedRows = enrichedRows.map((row) =>
     headers.map((key) => {
-      const rawValue = key === "fileLink" ? (row?.driveLink || row?.fileLink || row?.cloudLink) : row?.[key];
+      const rawValue = key === "fileLink" ? (row?.cloudLink || row?.fileLink || row?.driveLink) : row?.[key];
       return typeof rawValue === "string" ? rawValue : rawValue == null ? "" : String(rawValue);
     })
   );
@@ -7957,15 +8301,7 @@ app.get(getBoth("/authorProfiles/:slug"), async (req, res) => {
   const profile = mapProfileDoc(snap.docs[0].id, snap.docs[0].data());
   if (!profile.published) return res.status(404).json({ error: "not_found" });
 
-  const [g, e, fp, v, ratings, flaggedIds] = await Promise.all([
-    getAllFrom(COLLECTIONS.graphics),
-    getAllFrom(COLLECTIONS.excerpts),
-    getAllFrom(COLLECTIONS.fullPoems),
-    getAllFrom(COLLECTIONS.videos),
-    getRatingsSummaryCached(),
-    getFlaggedContentIds(),
-  ]);
-  const allContent = excludeFlaggedContent([...g, ...e, ...fp, ...v], flaggedIds);
+  const [allContent, ratings] = await loadAuthorProfileContent();
   const { authored, featured } = pickProfileContent(profile, allContent, ratings);
 
   res.json({
@@ -8427,15 +8763,7 @@ app.get(getBoth("/my/authorProfileEditorData"), async (req, res) => {
     published: false,
   });
 
-  const [g, e, fp, v, ratings, flaggedIds] = await Promise.all([
-    getAllFrom(COLLECTIONS.graphics),
-    getAllFrom(COLLECTIONS.excerpts),
-    getAllFrom(COLLECTIONS.fullPoems),
-    getAllFrom(COLLECTIONS.videos),
-    getRatingsSummaryCached(),
-    getFlaggedContentIds(),
-  ]);
-  const allContent = excludeFlaggedContent([...g, ...e, ...fp, ...v], flaggedIds);
+  const [allContent, ratings] = await loadAuthorProfileContent();
   const { authored, featured } = pickProfileContent(workingProfile, allContent, ratings);
 
   res.json({
@@ -8465,15 +8793,7 @@ app.get(getBoth("/admin/authorReviewPreview"), async (req, res) => {
     published: false,
   });
 
-  const [g, e, fp, v, ratings, flaggedIds] = await Promise.all([
-    getAllFrom(COLLECTIONS.graphics),
-    getAllFrom(COLLECTIONS.excerpts),
-    getAllFrom(COLLECTIONS.fullPoems),
-    getAllFrom(COLLECTIONS.videos),
-    getRatingsSummaryCached(),
-    getFlaggedContentIds(),
-  ]);
-  const allContent = excludeFlaggedContent([...g, ...e, ...fp, ...v], flaggedIds);
+  const [allContent, ratings] = await loadAuthorProfileContent();
   const { authored, featured } = pickProfileContent(workingProfile, allContent, ratings);
 
   res.json({
@@ -9157,7 +9477,8 @@ app.post(getBoth("/admin/contentLibrary/upsert"), async (req, res) => {
     await invalidateScoreboardSnapshot(`content_upsert:${normalizeKey(result?.item?.id || "")}`);
     res.json(result);
   } catch (err) {
-    return res.status(err.status || 400).json({ error: err.message || "invalid_content_payload" });
+    return res.status(err.status || 400).json({ error: err.message || "invalid_content_payload",
+      ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}) });
   }
 });
 
@@ -9264,6 +9585,7 @@ app.post(getBoth("/admin/contentLibrary/bulkUpsert"), async (req, res) => {
         ok: false,
         id: deriveContentDocId(type, item) || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -9601,6 +9923,8 @@ async function importWeaverGraphicsPayload(rawPayload, defaultImageType, actor =
         ...item,
         imageUrl: item.primaryImageUrl || item.imageUrl,
         remoteIngestMode: item.primaryImageUrl ? "preserve_image_url" : "",
+        // Deliberately replaces the matched copy, so the import duplicate guard must let it through.
+        allowDuplicate: true,
       });
       return;
     }
@@ -9632,6 +9956,7 @@ async function importWeaverGraphicsPayload(rawPayload, defaultImageType, actor =
         ok: false,
         id: deriveContentDocId("graphics", item) || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10020,6 +10345,7 @@ async function importWeaverExcerptsPayload(rawPayload, actor = {}) {
         ok: false,
         id: deriveContentDocId("excerpts", item) || item.docId || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10064,6 +10390,7 @@ async function importWeaverFullPoemsPayload(rawPayload, actor = {}) {
         ok: false,
         id: deriveContentDocId("fullpoems", item) || item.docId || "",
         error: err.message || "import_failed",
+        ...(err.duplicateOf ? { duplicateOf: err.duplicateOf } : {}),
       });
     }
   }
@@ -10407,11 +10734,15 @@ app.post(getBoth("/internal/catalogFullPoemSync"), async (req, res) => {
         }
       }
       for (const item of addMissing ? missing : []) {
-        const result = await upsertContentLibraryItem("fullpoems", item, {
-          uid: "catalog-sync",
-          email: "catalog-sync@poetryplease.org",
-        });
-        results.push({ id: item.docId, created: !!result.created });
+        try {
+          const result = await upsertContentLibraryItem("fullpoems", item, {
+            uid: "catalog-sync",
+            email: "catalog-sync@poetryplease.org",
+          });
+          results.push({ id: item.docId, created: !!result.created });
+        } catch (err) {
+          results.push({ id: item.docId, ok: false, error: err.message || "catalog_add_failed", duplicateOf: err.duplicateOf || "" });
+        }
       }
       if (results.length) {
         await invalidateContentCache("catalog_full_poem_sync");
@@ -10465,6 +10796,118 @@ app.post(getBoth("/admin/contentLibrary/weaverImport"), async (req, res) => {
     res.json(result);
   } catch (err) {
     res.status(err.status || 400).json({ error: err.message || "weaver_import_failed" });
+  }
+});
+
+// Workshop clips (workshop-clips.js). Run from firebase.yml
+// (workshop-clips-*) with imports/workshop-clips.json.
+// backfill: adds teaching notes to clips already in Poetry Please. Only the
+// workshop fields change; a clip whose Drive file does not match is skipped.
+app.post(getBoth("/internal/workshopClips/backfill"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const dryRun = req.body?.dryRun !== false;
+  const updates = Array.isArray(req.body?.updates) ? req.body.updates.slice(0, 200) : [];
+  const results = [];
+  for (const update of updates) {
+    const docId = normalizeText(update?.docId);
+    const driveId = normalizeText(update?.sourceDriveFileId);
+    try {
+      if (!docId || !driveId) throw new Error("missing_doc_or_drive_id");
+      const ref = db.collection(COLLECTIONS.videos).doc(docId);
+      const snap = await ref.get();
+      if (!snap.exists) throw new Error("not_found");
+      const data = snap.data() || {};
+      if (extractGoogleDriveFileId(data.driveLink || "") !== driveId && normalizeText(data.sourceDriveFileId) !== driveId) {
+        throw new Error("drive_file_mismatch");
+      }
+      const fields = workshopBackfillFields(update);
+      if (!dryRun) await ref.set({ ...fields, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      results.push({ docId, ok: true, written: !dryRun, hadNotes: !!data.workshop });
+    } catch (error) {
+      results.push({ docId, ok: false, error: error.message || "backfill_failed" });
+    }
+  }
+  const written = results.filter((row) => row.written).length;
+  if (written) {
+    await invalidateContentCache(`workshop_clips_backfill:${written}`);
+    await invalidateScoreboardSnapshot(`workshop_clips_backfill:${written}`);
+  }
+  res.json({ ok: results.every((row) => row.ok), dryRun, written, results });
+});
+
+// schedule: replaces each instructor's next class (systemState/workshopSchedule).
+app.post(getBoth("/internal/workshopClips/schedule"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const instructors = normalizeWorkshopSchedule(req.body?.schedule || []);
+  const dryRun = req.body?.dryRun !== false;
+  if (!dryRun) {
+    await db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID).set({
+      instructors,
+      source: normalizeText(req.body?.source).slice(0, 300),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    workshopScheduleCache.loadedAt = 0;
+  }
+  res.json({ ok: true, dryRun, instructorCount: Object.keys(instructors).length, instructors });
+});
+
+// Each instructor's next class, read from the public Writing Workshops category on buttonpoetry.com
+// (one Store API request, no sign-in). Writes systemState/workshopSchedule only when it changed.
+async function refreshWorkshopScheduleFromSite({ dryRun = true, reason = "" } = {}) {
+  const res = await fetch(WORKSHOPS_STORE_API, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`workshop_site_${res.status}`);
+  const products = await res.json();
+  if (!Array.isArray(products)) throw new Error("workshop_site_bad_response");
+  const classes = classesFromProducts(products);
+  const instructors = normalizeWorkshopSchedule(nextClassByInstructor(classes, centralDate()));
+  const ref = db.collection(COLLECTIONS.systemState).doc(WORKSHOP_SCHEDULE_DOC_ID);
+  const current = (await ref.get()).data()?.instructors || {};
+  const changed = JSON.stringify(normalizeWorkshopSchedule(current)) !== JSON.stringify(instructors);
+  if (!dryRun && changed && Object.keys(instructors).length) {
+    await ref.set({ instructors, source: `buttonpoetry.com Writing Workshops, refreshed ${new Date().toISOString()} (${reason})`.slice(0, 300),
+      updatedAt: FieldValue.serverTimestamp() });
+    workshopScheduleCache.loadedAt = 0;
+  }
+  return { ok: true, dryRun, changed, productCount: products.length, classCount: classes.length,
+    instructorCount: Object.keys(instructors).length, instructors };
+}
+
+app.post(getBoth("/internal/workshopClips/refreshSchedule"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    res.json(await refreshWorkshopScheduleFromSite({ dryRun: req.body?.dryRun !== false, reason: "manual" }));
+  } catch (err) {
+    res.status(502).json({ error: err.message || "workshop_schedule_refresh_failed" });
+  }
+});
+
+// importJob: new clips go through the ordinary content import job, which
+// copies each video from Drive into storage. process handles one clip per call
+// so each request stays inside the hosting timeout; the workflow repeats it.
+app.post(getBoth("/internal/workshopClips/importJob"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  const items = Array.isArray(req.body?.items) ? req.body.items : [];
+  if (!items.length || items.length > 200) return res.status(400).json({ error: "invalid_items" });
+  if (items.some((item) => normalizeText(item?.contentType) !== WORKSHOP_CONTENT_TYPE || !normalizeWorkshopMeta(item?.workshop))) {
+    return res.status(400).json({ error: "workshop_clips_only" });
+  }
+  try {
+    const job = await importJobController.createJob({
+      type: "videos", items, batchId: req.body?.batchId, actor: { uid: "workshop-clips-import" },
+    });
+    res.json({ ok: true, batchId: job.id, existing: job.existing });
+  } catch (error) {
+    res.status(error.status || 400).json({ error: error.message || "import_job_create_failed" });
+  }
+});
+
+app.post(getBoth("/internal/workshopClips/importJob/:batchId/process"), async (req, res) => {
+  if (!hasValidPoetryPleaseApiKey(req)) return res.status(401).json({ error: "invalid_api_key" });
+  try {
+    const result = await importJobController.processJob(req.params.batchId, { uid: "workshop-clips-import" }, 1);
+    res.json({ ok: true, processed: result.processed, counts: result.counts, publishError: result.publishError });
+  } catch (error) {
+    res.status(error.status || 400).json({ error: error.message || "import_job_process_failed" });
   }
 });
 
@@ -10884,6 +11327,18 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
       !verifiedAt || assetUpdatedAt !== binding.renditionUpdatedAt ||
       !binding.evidence?.url || !normalizeTimestamp(binding.certifiedAt)) return null;
 
+  // The approved caption is tied to this exact output either because it was approved on that file,
+  // or because a recorded transcript of that exact file contains the approved words once
+  // (Weaver output-matching evidence, 2026-12-03/04). Either way the approval itself is unchanged.
+  const ev = binding.evidence || {};
+  const transcriptMatch = ev.method === "transcript_match_on_exact_output" &&
+    ev.matchedExactly === true && ev.uniqueMatchesInOutput === 1 &&
+    ev.outputFileId === binding.outputFileId && ev.captionFingerprintSha256 === binding.approvedTextHash &&
+    /^[a-f0-9]{64}$/.test(ev.transcriptSha256 || "") && /^[a-f0-9]{64}$/.test(ev.outputSha256 || "") &&
+    Number.isFinite(ev.fromMs) && Number.isFinite(ev.toMs) && ev.fromMs >= 0 && ev.toMs > ev.fromMs &&
+    Number.isFinite(ev.durationSeconds) && ev.toMs <= ev.durationSeconds * 1000 + 1000;
+  const captionOnOutput = transcriptMatch ||
+    (ev.method === "existing_approval_on_exact_output" && excerpt.sourceVideoFileId === binding.outputFileId);
   let media;
   if (binding.mediaKind === "durable_copy") {
     // An approval made against this exact output needs no derivative transcript.
@@ -10896,8 +11351,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
         !/^[A-Za-z0-9+/]{22}==$/.test(binding.checksum || "") ||
         extractGoogleDriveFileId(asset.sourceUrl) !== binding.outputFileId ||
         extractGoogleDriveFileId(video.driveLink) !== binding.outputFileId ||
-        excerpt.sourceVideoFileId !== binding.outputFileId ||
-        binding.evidence.method !== "existing_approval_on_exact_output") return null;
+        !captionOnOutput) return null;
     media = {
       status: "verified", assetId: binding.assetId, outputFileId: binding.outputFileId,
       mode: "durable", verifiedAt, byteCount: asset.fileSize,
@@ -10911,8 +11365,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
         (video.videoUrl || video.url) !== asset.publicUrl ||
         extractGoogleDriveFileId(asset.sourceUrl) !== binding.outputFileId ||
         extractGoogleDriveFileId(video.driveLink) !== binding.outputFileId ||
-        excerpt.sourceVideoFileId !== binding.outputFileId ||
-        binding.evidence.method !== "existing_approval_on_exact_output" ||
+        !captionOnOutput ||
         !binding.evidence.mediaVerificationUrl || !/^[a-f0-9]{64}$/.test(binding.sha256 || "") ||
         !storageMetadata || storageMetadata.generation !== binding.storageGeneration ||
         storageMetadata.md5Hash !== binding.checksum || Number(storageMetadata.size) !== binding.byteCount) return null;
@@ -10948,7 +11401,7 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
     caption: {
       status: "approved", canonicalExcerptId: binding.canonicalExcerptId,
       sourceRecordId: excerpt.sourceRecordId, fingerprint, approvedAt, text: excerpt.excerpt,
-      ...(["durable_copy", "verified_hosted_copy"].includes(binding.mediaKind) ? {} : {
+      ...(["durable_copy", "verified_hosted_copy"].includes(binding.mediaKind) && !transcriptMatch ? {} : {
         fromMs: binding.evidence.fromMs, toMs: binding.evidence.toMs,
       }),
     },
@@ -13325,13 +13778,26 @@ app.post(getBoth("/authorInvites/create"), async (req, res) => {
   res.json({
     ok: true,
     inviteId: inviteRef.id,
-    inviteUrl: `https://poetryplease.org/app?authorInvite=${token}`,
+    inviteUrl: authorInviteUrl(token),
     email,
     authorName,
     bookTitle,
     expiresAt: expiresAt.toISOString(),
   });
 });
+
+// Invite links open the full sign-in page even on phones (view=desktop): the classic phone page only offers
+// Google sign-in, and many authors need email + password or Create an Account (Sam, 9 Dec 2026).
+// After the invite is claimed the author is sent to /app?author=..., which phones route to the phone view as usual.
+function authorInviteUrl(token) {
+  return `https://poetryplease.org/app?authorInvite=${token}&view=desktop`;
+}
+
+// Sender, Reply-To and copy for author invites (real and test).
+function authorInviteMailIdentity() {
+  const { fromEmail, fromName, replyTo, bccAddress } = AUTHOR_INVITE_IDENTITY;
+  return { fromEmail, fromName, replyTo, bccAddress };
+}
 
 // The catalog book an invite is about: the requested one if it is this author's, else their only book.
 function resolveAuthorInviteBook(authorName, requestedTitle = "") {
@@ -13349,10 +13815,16 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) return res.status(503).json({ error: "author_invite_mail_not_configured" });
 
-  // Optionally preview one real author's invite (their name, book and help page), still sent only to Sam.
-  let preview = { name: "Sam", bookTitle: "Roads", intendedFor: "" };
+  const requestedTestEmail = normalizeKey(req.body?.testEmail || AUTHOR_INVITE_TEST_EMAIL);
+  if (!AUTHOR_INVITE_TEST_RECIPIENTS.includes(requestedTestEmail)) return res.status(400).json({ error: "test_email_not_allowed" });
+  const testEmail = requestedTestEmail;
+
+  // A test always previews one real author's invite (their name, book and help page), sent only to a test address.
+  // The old generic sample ("Sam", Roads) is gone: on 9 Dec it went out by mistake and replaced Saff's working link.
+  let preview = null;
   const previewInviteId = normalizeText(req.body?.inviteId || "");
-  if (previewInviteId) {
+  if (!previewInviteId) return res.status(400).json({ error: "choose_an_author_invite_to_test" });
+  {
     const previewSnap = await db.collection(COLLECTIONS.authorInvites).doc(previewInviteId).get();
     const invite = previewSnap.data() || {};
     if (!previewSnap.exists || invite.testOnly) return res.status(404).json({ error: "invite_not_found" });
@@ -13363,19 +13835,21 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
     preview = { name: authorName.split(/\s+/)[0], bookTitle, intendedFor: authorName };
   }
 
-  // One stable test record, always addressed to Sam, and its link can never claim an account.
-  // It can be re-sent to check copy and Reply-To, but not more than once a minute (double clicks).
-  const inviteRef = db.collection(COLLECTIONS.authorInvites).doc("mandrill-test-sam-v2");
+  // One test record per author invite, so testing one author never breaks another author's test link.
+  // Its link can never claim an account. It can be re-sent, but not more than once a minute (double clicks).
+  const inviteRef = db.collection(COLLECTIONS.authorInvites).doc(authorInviteTestDocId(previewInviteId));
   const token = randomBytes(24).toString("hex");
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
-  const inviteUrl = `https://poetryplease.org/app?authorInvite=${token}`;
+  const inviteUrl = authorInviteUrl(token);
   const reserved = await db.runTransaction(async (transaction) => {
     const prior = (await transaction.get(inviteRef)).data() || {};
     const lastAttemptMs = prior.deliveryUpdatedAt?.toMillis?.() || 0;
     if (!authorInviteTestCanResend(prior.deliveryStatus, lastAttemptMs, Date.now())) return false;
     transaction.set(inviteRef, {
-      email: AUTHOR_INVITE_TEST_EMAIL,
+      email: testEmail,
       authorName: "",
+      previewAuthorName: preview.intendedFor,
+      previewBookTitle: preview.intendedFor ? preview.bookTitle : "",
       testOnly: true,
       status: "active",
       tokenHash: sha256(token),
@@ -13393,7 +13867,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
 
   const message = buildAuthorInviteMessage({
     name: preview.name,
-    email: AUTHOR_INVITE_TEST_EMAIL,
+    email: testEmail,
     bookTitle: preview.bookTitle,
     helpUrl: `https://buttonpoetry.com/poetryplease/author-help/?book=${encodeURIComponent(preview.bookTitle)}`,
     inviteUrl,
@@ -13403,7 +13877,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
   });
   let delivery;
   try {
-    delivery = await sendAuthorInviteWithMandrill({ apiKey, email: AUTHOR_INVITE_TEST_EMAIL, message, tag: "poetry-please-author-invite-test" });
+    delivery = await sendAuthorInviteWithMandrill({ apiKey, email: testEmail, message, tag: "poetry-please-author-invite-test", ...authorInviteMailIdentity() });
   } catch (error) {
     await inviteRef.set({ deliveryStatus: "uncertain", deliveryUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return res.status(502).json({ error: "author_invite_test_send_unconfirmed" });
@@ -13413,13 +13887,13 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
     deliveryMessageId: delivery.messageId,
     deliveryUpdatedAt: FieldValue.serverTimestamp(),
   }, { merge: true });
-  res.json({ ok: true, inviteId: inviteRef.id, email: AUTHOR_INVITE_TEST_EMAIL, previewOf: preview.intendedFor, bookTitle: preview.bookTitle, delivery });
+  res.json({ ok: true, inviteId: inviteRef.id, email: testEmail, previewOf: preview.intendedFor, bookTitle: preview.bookTitle, delivery });
 });
 
 app.post(getBoth("/admin/authorInvites/:inviteId/send"), async (req, res) => {
   const ctx = await requireRole(req, res, ["admin"]);
   if (!ctx) return;
-  if (!BROADER_EMAIL_SENDS_ENABLED) return res.status(409).json({ error: "broader_email_sends_awaiting_approval" });
+  if (!AUTHOR_INVITE_SENDS_ENABLED) return res.status(409).json({ error: "author_invite_sends_off" });
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) return res.status(503).json({ error: "author_invite_mail_not_configured" });
   const inviteRef = db.collection(COLLECTIONS.authorInvites).doc(normalizeText(req.params.inviteId));
@@ -13453,11 +13927,11 @@ app.post(getBoth("/admin/authorInvites/:inviteId/send"), async (req, res) => {
   const message = buildAuthorInviteMessage({
     name: authorName.split(/\s+/)[0], email, bookTitle,
     helpUrl: `https://buttonpoetry.com/poetryplease/author-help/?book=${encodeURIComponent(bookTitle)}`,
-    inviteUrl: `https://poetryplease.org/app?authorInvite=${token}`,
+    inviteUrl: authorInviteUrl(token),
     expiresAt: new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "America/Chicago" }).format(expiresAt),
   });
   try {
-    const delivery = await sendAuthorInviteWithMandrill({ apiKey, email, message });
+    const delivery = await sendAuthorInviteWithMandrill({ apiKey, email, message, ...authorInviteMailIdentity() });
     await inviteRef.set({ deliveryStatus: "sent", deliveryMessageId: delivery.messageId,
       deliveryUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return res.json({ ok: true, inviteId: inviteRef.id, email, bookTitle, delivery });
@@ -13502,7 +13976,7 @@ app.post(getBoth("/admin/authorInvites/:inviteId/regenerate"), async (req, res) 
     email: invite.email || "",
     authorName: invite.authorName || "",
     expiresAt: expiresAt.toISOString(),
-    inviteUrl: `https://poetryplease.org/app?authorInvite=${token}`,
+    inviteUrl: authorInviteUrl(token),
   });
 });
 
@@ -13523,7 +13997,16 @@ app.post(getBoth("/authorInvites/redeem"), async (req, res) => {
 
   const inviteDoc = snap.docs[0];
   const invite = inviteDoc.data() || {};
-  if (invite.testOnly) return res.status(403).json({ error: "test_invite_not_claimable" });
+  if (invite.testOnly) {
+    // A test link never claims an account. For staff it opens the intended author's view as a staff preview
+    // (Sam, 9 Dec 2026: testers should be able to test-drive the author's account).
+    const roles = Array.isArray(ctx.userRecord?.roles) ? ctx.userRecord.roles : [];
+    const previewAuthor = normalizeText(invite.previewAuthorName || "");
+    if (previewAuthor && roles.some((role) => ["team", "admin"].includes(role))) {
+      return res.json({ ok: true, testPreview: true, previewAuthor, previewBook: normalizeText(invite.previewBookTitle || "") });
+    }
+    return res.status(403).json({ error: "test_invite_not_claimable" });
+  }
   const inviteEmail = normalizeKey(invite.email);
   if (inviteEmail !== normalizeKey(ctx.decoded.email)) {
     return res.status(403).json({ error: "email_mismatch", inviteEmail });
@@ -16541,6 +17024,44 @@ export const weaverrepairnotify = onDocumentCreated({
 // changes the original, and any failure leaves the graphic showing its original
 // as before. The feed picks the preview up the next time the content cache is
 // rebuilt.
+// Weaver videos go live once their hosted copy and caption certificate both pass
+// (Sam, 2026-12-08). See weaver-video-release.js. Videos hidden on purpose stay hidden.
+export const weavervideoautorelease = onDocumentWritten({
+  document: "videos/{docId}",
+  database: "poetrypleasedatabase",
+  region: "us-central1",
+  memory: "512MiB",
+  timeoutSeconds: 60,
+  maxInstances: 2,
+  concurrency: 1,
+  retry: false,
+}, async (event) => {
+  const after = event.data?.after;
+  if (!after?.exists) return;
+  const before = event.data.before?.exists ? (event.data.before.data() || {}) : null;
+  if (!worthChecking(before, after.data() || {})) return;
+  const docId = after.id;
+  try {
+    const readiness = await readWeaverVideoReadiness(after);
+    const decision = releaseDecision(after.data() || {}, readiness);
+    if (!decision.release) {
+      console.info(JSON.stringify({ event: "weaver_video_auto_release_skipped", docId, reason: decision.reason }));
+      return;
+    }
+    const released = await db.runTransaction(async (tx) => {
+      const fresh = await tx.get(after.ref);
+      if (!releaseDecision(fresh.data() || {}, readiness).release) return false;
+      tx.update(after.ref, { ...releaseFields(new Date().toISOString()), updatedAt: FieldValue.serverTimestamp() });
+      return true;
+    });
+    if (!released) return;
+    console.info(JSON.stringify({ event: "weaver_video_auto_released", docId }));
+    await invalidateContentCache(`weaver_video_auto_release:${docId}`);
+  } catch (err) {
+    console.warn(JSON.stringify({ event: "weaver_video_auto_release_failed", docId, error: String(err?.message || err).slice(0, 300) }));
+  }
+});
+
 export const graphicdisplaypreview = onDocumentWritten({
   document: "graphics/{docId}",
   database: "poetrypleasedatabase",
@@ -16640,13 +17161,13 @@ export const staffreviewdailydigest = onSchedule({
   if ((await notice.get()).exists) return;
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) throw new Error("mandrill_mail_not_configured");
-  const queues = await buildStaffReviewQueue(season);
+  const { queues } = await buildStaffReviewQueue(season);
   const sections = Object.entries(queues).map(([id, rows]) => {
-    const reviewsNeeded = rows.reduce((sum, row) => sum + row.needed, 0);
+    const votesNeeded = rows.reduce((sum, row) => sum + row.needed, 0);
     const examples = rows.slice(0, 5).map(row =>
       `• ${row.title || row.id} — ${row.author || row.book || row.type} (needs ${row.needed})
   https://poetryplease.org/app?item=${encodeURIComponent(row.id)}`);
-    return [`${staffReviewLanes[id]}: ${rows.length} items, ${reviewsNeeded} reviews needed`,
+    return [`${staffReviewLanes[id]}: ${rows.length} items, ${votesNeeded} votes needed`,
       ...examples, `${STAFF_REVIEW_URL}#${id}`].join("\n");
   });
   const claimed = await db.runTransaction(async tx => {
@@ -16780,6 +17301,27 @@ export const socialtoppostsrefresh = onSchedule({
   timeoutSeconds: 540,
 }, async () => {
   await refreshSocialTopPosts("scheduled");
+});
+
+export const workshopschedulerefresh = onSchedule({
+  schedule: "15 6 * * *",
+  timeZone: "America/Chicago",
+  region: "us-central1",
+  timeoutSeconds: 120,
+}, async () => {
+  const out = await refreshWorkshopScheduleFromSite({ dryRun: false, reason: "daily" });
+  console.log(JSON.stringify({ event: "workshop_schedule_refresh", changed: out.changed,
+    instructorCount: out.instructorCount, classCount: out.classCount }));
+});
+
+export const ppexportnightly = onSchedule({
+  schedule: "40 3 * * *",
+  timeZone: "America/Chicago",
+  region: "us-central1",
+  memory: "1GiB",
+  timeoutSeconds: 540,
+}, async () => {
+  await runPpExport({ dryRun: false });
 });
 
 // Keep this LAST

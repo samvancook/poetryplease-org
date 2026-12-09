@@ -59,6 +59,8 @@ const STYLE = `
 
 async function play(variant, forced, copy) {
   const started = performance.now();
+  // The typewriter intro switches Swipe into typewriter mode behind it (Sam, Nov 27 2026).
+  if (variant === 'typewriter') import('./swipe-typewriter.js').then(mode => mode.startTypewriterMode()).catch(() => {});
   const style = document.createElement('style');
   style.textContent = STYLE;
   const overlay = document.createElement('div');
@@ -104,6 +106,8 @@ async function run() {
   if (document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   if (document.body?.dataset.feedMode !== 'swipe') return;
   const search = openedSearch();
+  // Paper looks beta (Sam, Dec 9 2026): a look switcher in the Account menu on test links.
+  import('./swipe-looks.js').then(looks => looks.startLooks(search)).catch(() => {});
   const forced = forcedVariant(search);
   if (!forced && (!isPlainVisit(search) || navigator.webdriver)) return;
   const user = forced ? null : await authState();

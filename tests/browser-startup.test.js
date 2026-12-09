@@ -105,15 +105,19 @@ test("startup check rejects missing local dependencies before browser navigation
 // Re-baselined posts-swipe.html Nov 23 2026: Sam chose "Build it, I'll review first" for the
 // Swipe intro test (10% dispenser, 10% claw, signed-out plain visits); adds the async
 // swipe-intro.js module and bumps the pp-analytics.js cache key.
+// Re-baselined mobile-entry.js Dec 4 2026: Sam chose "Both: live + Swipe link" (workshop clips
+// lane): /m?event=Workshop%20Clips stays in Swipe and shows only workshop clips.
+// Re-baselined index.html, mobile.html, posts-swipe.html and posts-swipe-outline.html Dec 8 2026:
+// Sam approved "switching sign-in to poetryplease.org on the startup pages (PR 563)" (authDomain only).
 // Update a baseline only after Sam explicitly approves that startup change.
 const startupBoundary = [
   { file: "startup-loader.js", scriptsOnly: false, sha256: "f46b2281ae18af0358dbeec65bf43cae86ab5ac98110af843f5897d9dfb650a7" },
   { file: "feed-startup.js", scriptsOnly: false, sha256: "df5cfcbd0c75e31ead6f0e2b5281f5626fbf728bd95f19bb6c6ef53d8134c120" },
-  { file: "mobile-entry.js", scriptsOnly: false, sha256: "6b4d828f1dd386429d90f816cffdd75e51e3c02d0c1e5165fd2a3f5880fc94dc" },
-  { file: "index.html", scriptsOnly: true, sha256: "feaf35c58da45846c257ac5fe8182aefc4aa83000bdd1b5bb62af4b2ea944b6b" },
-  { file: "mobile.html", scriptsOnly: true, sha256: "1afbfd01782183be0fcdc40a90d8ae521ff232aba4a224a50f47c9c78935a3b8" },
-  { file: "posts-swipe.html", scriptsOnly: true, sha256: "cf5c06bd7b0dda943405f77e58f2ea2c1ee65efad739a1a67393fb8ed3c1afbb" },
-  { file: "posts-swipe-outline.html", scriptsOnly: true, sha256: "c1ebbd8a76bd625f3e732ef8bd2b308a87b2bc3a79dcc7f730c7a01cc52d0009" },
+  { file: "mobile-entry.js", scriptsOnly: false, sha256: "2f75cfeead47bd58f2c545ec883c57f314e3d4adaa77e86079a572fcaee19548" },
+  { file: "index.html", scriptsOnly: true, sha256: "a184111728f6a1e1d31212c82c3750ca446ac61ec579beeff60d261049fdcb3c" },
+  { file: "mobile.html", scriptsOnly: true, sha256: "432f7ea8aba966614e8c4b549f872e157fdcc9904af389f99cdce62abc09de39" },
+  { file: "posts-swipe.html", scriptsOnly: true, sha256: "6e97645fc9ebcdd8092a9afa8f8836514ea718a9d3fda18f0d4c8c46ffd918a8" },
+  { file: "posts-swipe-outline.html", scriptsOnly: true, sha256: "a3c2a9ee571c38c19c69cadbd9f2efad54abba8ab060add0567f9f4426f2f1ad" },
 ];
 
 function checkStartupBoundary(overrides = {}) {
@@ -176,4 +180,21 @@ test("startup boundary catches module changes and script order changes", () => {
     /index.html changed protected startup code/);
   assert.doesNotThrow(() => checkStartupBoundary({ "index.html": read("index.html").replace(
     "<title>", "<!-- unrelated presentation edit -->\n<title>") }));
+});
+
+// Decision, 9 December 2026 (Sam: "we lost the loading screen. Which is fine. But it should be
+// formal"): Swipe has no loading screen. Phones go straight from the device check (detect.html,
+// black on phones) to Swipe's black page, which shows only a short "Loading…" line until the first
+// card. The logo loading screen (#pp-loader, startup-loader.js) stays on Desktop and classic mobile.
+test("Swipe has no loading screen, and the phone hand-off page is black (Dec 9 2026 decision)", () => {
+  const fs = require("node:fs");
+  const read = file => fs.readFileSync(path.join(__dirname, "../public", file), "utf8");
+  for (const shell of ["posts-swipe.html", "posts-swipe-outline.html"]) {
+    const html = read(shell);
+    assert.ok(!/pp-loader"|class="pp-loader|startup-loader\.js/.test(html), shell + " has a loading screen");
+    assert.match(html, /id="feed-status"[^>]*>Loading…</, shell + " lost its plain Loading… line");
+  }
+  const detect = read("detect.html");
+  assert.match(detect, /html\.phone, html\.phone body \{ background:#000; \}/, "detect.html is not black on phones");
+  assert.match(read("index.html"), /id="pp-loader"/, "Desktop lost its logo loading screen");
 });

@@ -127,3 +127,23 @@ test("top books targeted group is a fixed, de-duplicated item list", () => {
   assert.ok(TOP_BOOKS_TARGETED_IDS.length >= 1000);
   assert.equal(new Set(TOP_BOOKS_TARGETED_IDS.map((id) => id.toLowerCase())).size, TOP_BOOKS_TARGETED_IDS.length);
 });
+
+test("a share's fixed target keeps a backlist read open past 3 votes", () => {
+  const targets = new Map([["d", 3]]);
+  const own = { get: id => (id === "d" ? 5 : targets.get(id)) };
+  const ctx = { votedIds: new Set(), ratings: { d: { total: 3 } } };
+  assert.equal(readStatus("D", { ...ctx, targets }), "covered");
+  assert.equal(readStatus("D", { ...ctx, targets: own }), "open");
+});
+
+test("short excerpt tiers pick live excerpts by word count", async () => {
+  const { shortExcerptIds, BOOK_GROUPS } = await import("./read-assignments.js");
+  const items = [
+    { imageId: "A", imageType: "EXC", excerpt: "one two three" },
+    { imageId: "B", imageType: "exc", excerpt: "one two three four five six seven" },
+    { imageId: "C", imageType: "FP", excerpt: "one two" },
+    { imageId: "D", imageType: "EXC", excerpt: "" },
+  ];
+  assert.deepEqual(shortExcerptIds(items, BOOK_GROUPS["short-excerpts-1-6"].excerptWords), ["A"]);
+  assert.deepEqual(shortExcerptIds(items, BOOK_GROUPS["short-excerpts-7-10"].excerptWords), ["B"]);
+});

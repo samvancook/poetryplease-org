@@ -372,6 +372,14 @@ async function redeemAuthorInviteIfPresent() {
     const result = await api('authorInvites/redeem', { body: { token } });
     authorInviteStatus.redeemed = true;
     clearAuthorInviteToken();
+    if (result?.testPreview && result.previewAuthor) {
+      // Staff opening a test invite: show the author's view as a staff preview. No account is claimed.
+      flashMessage(`Test invite: showing ${result.previewAuthor}'s view as a staff preview.`);
+      const params = new URLSearchParams({ author: result.previewAuthor, locked: '1', authorPreview: '1' });
+      if (result.previewBook) params.set('book', result.previewBook);
+      window.setTimeout(() => { window.location.href = `/app?${params.toString()}`; }, 500);
+      return;
+    }
     flashMessage('Author invite redeemed.');
     console.info('Author invite redeemed', result);
     const authorName = String(result?.profile?.displayName || '').trim();
@@ -413,7 +421,7 @@ function authorInviteProblemText(err, signedInAs = '') {
     return { text: "This invitation link has already been used or replaced. If you already set up your account, you're all set. Otherwise, reply to the invitation email and we'll help." };
   }
   if (code === 'test_invite_not_claimable') {
-    return { text: "This is a test invitation. It can't set up an author account." };
+    return { text: "This is a test invitation. Sign in with a Button Poetry staff account to see the author's view. It can't set up an author account." };
   }
   return { text: "We couldn't open your invitation just now. Try the link again in a minute, or reply to the invitation email and we'll help." };
 }
@@ -469,6 +477,13 @@ function currentUserIsAdmin() {
   const user = getVisibleUser();
   const normalizedEmail = (user?.email || '').trim().toLowerCase();
   return !!currentAccount?.roles?.includes('admin') || normalizedEmail === 'sam@buttonpoetry.com';
+}
+
+// Staff looking at an author's lane as that author (test invite or admin preview). Votes here are not saved,
+// so staff can try the buttons without adding their own votes to the author's items (Saff's test, 9 Dec 2026).
+function isStaffAuthorPreview() {
+  return !!getVisibleUser() && authorPreviewMode && !!selectedAuthor &&
+    (currentUserIsAdmin() || !!currentAccount?.roles?.includes('team'));
 }
 
 function currentUserIsTeamOrAdmin() {
@@ -794,7 +809,8 @@ function updateUserStatusUI() {
         ? ' <a id="team-admin-badge" href="/admin.html" title="Open team and admin tools" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#efe3ff;color:#5f3b88;font-size:12px;font-weight:600;text-decoration:none;">Team tools</a>'
         : '';
       const profileHref = authorPreviewMode && selectedAuthor ? `/author/edit?reviewAuthor=${encodeURIComponent(selectedAuthor)}` : '/author/edit';
-      const profileBadge = canEditAuthorProfile
+      // The author page editor is hidden from authors for now (Sam, 9 Dec 2026); staff previews keep the link.
+      const profileBadge = canEditAuthorProfile && authorPreviewMode
         ? ` <a id="author-profile-badge" href="${profileHref}" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#f0e3d2;color:#7a4d20;font-size:12px;font-weight:600;text-decoration:none;">Edit profile</a>`
         : '';
       const ownContentBadge = ownAuthorName && !authorPreviewMode && !isAuthorOnlyAccount()
@@ -916,19 +932,22 @@ function renderAuthorReviewGuide() {
     return;
   }
   const laneHref = (type) => `${IS_MOBILE_UI ? '/m' : '/app'}?author=${encodeURIComponent(selectedAuthor)}&locked=1${filterByBook && selectedBook ? `&book=${encodeURIComponent(selectedBook)}` : ''}${authorPreviewMode ? '&authorPreview=1' : ''}&type=${encodeURIComponent(type)}`;
-  const feedbackHref = 'mailto:support@buttonpoetry.com?subject=Poetry%20Please%20author%20feedback';
   const savedCollapse = safeLocalStorageGet('pp_author_review_guide_collapsed');
-  // Open on an author's first visit so the button meanings are visible; remember their choice after that.
-  const collapsed = savedCollapse === 'true';
+  // Desktop opens on an author's first visit so the button meanings are visible.
+  // Phones start folded so the poem stays in view (the tour explains the buttons there).
+  // Either way, the author's own choice is remembered after that.
+  const collapsed = savedCollapse === 'true' || savedCollapse === 'false'
+    ? savedCollapse === 'true'
+    : IS_MOBILE_UI;
   topBar?.classList.toggle('author-guide-collapsed', collapsed);
   guide.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-    <h2 style="margin:0;font-size:${IS_MOBILE_UI ? '1rem' : '1.2rem'};">Review your graphics and excerpts</h2>
+    <h2 style="margin:0;font-size:${IS_MOBILE_UI ? '1rem' : '1.2rem'};">Your book on Poetry Please</h2>
     <button type="button" id="author-review-guide-toggle" style="min-height:44px;" aria-expanded="${!collapsed}" aria-controls="author-review-guide-body">${collapsed ? 'Expand' : 'Collapse'}</button>
   </div>
   <div id="author-review-guide-body" ${collapsed ? 'hidden' : ''} style="margin-top:8px;">
-    <p style="margin:0 0 8px;"><strong>1. Review graphics:</strong> Start with <a href="${escapeHtml(laneHref('QI'))}">quote images</a> and <a href="${escapeHtml(laneHref('INT'))}">interior photos</a>. Choose <strong>Like</strong> for graphics you want us to use, <strong>Moved Me</strong> for favorites you want in prominent positions and more places, <strong>Meh</strong> if you have no strong preference, or <strong>Dislike</strong> for graphics you do not want us to run again.</p>
-    <p style="margin:0 0 8px;"><strong>2. Review excerpts:</strong> Vote on <a href="${escapeHtml(laneHref('EXC'))}">Excerpts</a> you would most like us to use when promoting your book. Your choices help us decide what to feature and what graphics to make next.</p>
-    <p style="margin:0;">Would you be interested in helping us review poems or in having an author landing page here? <a href="${feedbackHref}">Tell us what you think</a>. We are asking before adding either task to author accounts.</p>
+    <p style="margin:0 0 8px;"><strong>1. Pick your favorites.</strong> Start with <a href="${escapeHtml(laneHref('QI'))}">quote images</a> and <a href="${escapeHtml(laneHref('INT'))}">interior photos</a>. Choose <strong>Like</strong> for graphics you want us to use, <strong>Moved Me</strong> for favorites you want in prominent positions and more places, <strong>Meh</strong> if you have no strong preference, or <strong>Dislike</strong> for graphics you do not want us to run again.</p>
+    <p style="margin:0 0 8px;"><strong>2. Then your excerpts.</strong> Vote on the <a href="${escapeHtml(laneHref('EXC'))}">excerpts</a> you would most like us to use when we promote your book. Your choices help us decide what to feature and what graphics to make next.</p>
+    <p style="margin:0;"><strong>3. Something wrong?</strong> Use <strong>Flag issue with this content</strong> on that item and tell us what's wrong. Our team will fix it or make a new one.</p>
   </div>`;
   guide.querySelector('#author-review-guide-toggle').addEventListener('click', () => {
     const body = guide.querySelector('#author-review-guide-body');
@@ -1181,10 +1200,43 @@ async function signInWithGoogle() {
   }
 }
 
+// Email sign-in and sign-up problems show as a plain line on the screen,
+// not a browser pop-up with Firebase's own wording.
+function emailAuthProblemText(err, { registering = false } = {}) {
+  const code = String(err?.code || '');
+  if (['auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/user-not-found'].includes(code)) {
+    return "That email and password don't match. Try again, or use Reset password. If you usually sign in with Google, use Continue with Google instead.";
+  }
+  if (code === 'auth/invalid-email') return "That email address doesn't look right. Please check it and try again.";
+  if (code === 'auth/missing-password') return 'Please enter your password.';
+  if (code === 'auth/too-many-requests') return 'Too many tries in a row. Wait a few minutes, or use Reset password.';
+  if (code === 'auth/user-disabled') return 'This account is turned off. Reply to your invitation email or contact our support team for help.';
+  if (code === 'auth/email-already-in-use') return 'That email already has an account. Go back to Log in, or use Reset password there.';
+  if (code === 'auth/weak-password') return 'Please choose a password with at least 6 characters.';
+  if (code === 'auth/network-request-failed') return "We couldn't reach the server. Check your connection and try again.";
+  return `${registering ? 'Sign-up' : 'Sign-in'} didn't work${code ? ` (${code})` : ''}. Please try again.`;
+}
+
+function setRegistrationStatus(message = '') {
+  let status = $('#registration-status');
+  if (!status && message) {
+    status = document.createElement('div');
+    status.id = 'registration-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    $('#registration-form')?.insertAdjacentElement('afterend', status);
+  }
+  if (status) status.textContent = message;
+}
+
 async function handleEmailLogin(e) {
   e?.preventDefault();
+  setLoginStatus('');
   try { await firebase.auth().signInWithEmailAndPassword($('#email')?.value, $('#password')?.value); }
-  catch (e2) { alert('Login error: ' + e2.message); }
+  catch (e2) {
+    console.warn('Email sign-in failed', e2?.code || e2);
+    setLoginStatus(emailAuthProblemText(e2));
+  }
 }
 
 async function handlePasswordReset() {
@@ -1217,8 +1269,12 @@ async function handlePasswordReset() {
 
 async function handleRegistration(e) {
   e?.preventDefault();
+  setRegistrationStatus('');
   try { await firebase.auth().createUserWithEmailAndPassword($('#reg-email')?.value, $('#reg-password')?.value); }
-  catch (e2) { alert('Registration error: ' + e2.message); }
+  catch (e2) {
+    console.warn('Email sign-up failed', e2?.code || e2);
+    setRegistrationStatus(emailAuthProblemText(e2, { registering: true }));
+  }
 }
 
 // ===== API Mappings (to your Cloud Functions) =====
@@ -2848,7 +2904,8 @@ function isPortraitVideoItem(item) {
     /\bformat=vertical\b/i.test(misc) ||
     /\bvertical\b/i.test(fileName) ||
     /\bvertical\b/i.test(title) ||
-    /vertical workshop excerpts/i.test(catalog)
+    /vertical workshop excerpts/i.test(catalog) ||
+    /^workshop clips$/i.test(String(item?.sourceEvent || ''))
   );
 }
 function isWorkshopItem(item) {
@@ -2857,6 +2914,7 @@ function isWorkshopItem(item) {
   const title = String(item?.title || '');
   return (
     /vertical workshop excerpts/i.test(catalog) ||
+    /^workshop clips$/i.test(String(item?.sourceEvent || '')) ||
     /workshop/i.test(misc) ||
     /button up: poetry 101/i.test(title)
   );
@@ -3058,6 +3116,9 @@ function getActiveFilterPayload(extra = {}) {
     bookGroup: selectedBookGroup,
     contestYear: selectedContestYear,
     ...(eventReadingMode ? { eventReading: true } : {}),
+    // Staff author preview: the server ignores the staff member's own votes so the
+    // preview shows the author's whole queue (the server checks the staff role).
+    ...(authorPreviewMode && filterByAuthor && selectedAuthor ? { authorPreview: '1' } : {}),
     maxCharacters: normalizeFilterValue(selectedType) === 'fp' ? selectedMaxCharacters : '',
     maxLines: normalizeFilterValue(selectedType) === 'fp' ? selectedMaxLines : '',
     includeLengthMetadata: normalizeFilterValue(selectedType) === 'fp' && selectedLengthIncludesMetadata,
@@ -4349,6 +4410,7 @@ function flashMessage(text) {
 // === IMPORTANT: submitVote for email or anonId, with anon auth token ===
 async function submitVote(item, value){
   if (!item?.id) return;
+  if (isStaffAuthorPreview()) return;
 
   let user = firebase.auth().currentUser;
   // If not signed in, sign in anonymously so the API gets a valid ID token
@@ -4386,7 +4448,9 @@ async function onVoteAny(value /* 'like'|'dislike'|'meh'|'moved me' */){
   setVoteButtonsDisabled(true);
   const clickedId = (value === 'like') ? 'btn-like' : (value === 'dislike') ? 'btn-dislike' : (value === 'moved me') ? 'btn-moved' : 'btn-meh';
   const clicked = $('#'+clickedId); if (clicked){ clicked.classList.add('voted'); clicked.textContent = `Voted ${value}`; }
-  flashMessage(`Your ${value} vote has been recorded.`);
+  flashMessage(isStaffAuthorPreview()
+    ? `Staff preview: your ${value} vote is not saved. The author's own votes are.`
+    : `Your ${value} vote has been recorded.`);
 
   try {
     await submitVote(currentItem, value);
@@ -4463,7 +4527,7 @@ async function onSkip(){
   }
   isTransitioning = true;
   historyStack.push(currentItem);
-  const teamSkip = currentUserIsTeamOrAdmin();
+  const teamSkip = currentUserIsTeamOrAdmin() || isStaffAuthorPreview();
   setVoteButtonsDisabled(true);
   flashMessage(teamSkip ? 'Skipped without recording a vote.' : 'Skipped');
   try {
@@ -4632,19 +4696,24 @@ async function ppAutoloadFirstItem() {
 const AuthorQueueTour = (() => {
   const steps = [
     {
-      title: 'Review your graphics and excerpts',
-      copy: 'Start with the quote images and interior photos, then review excerpts for your book.',
+      title: 'Your book on Poetry Please',
+      copy: 'Start with the quote images (and photos of the book, if it has any), then review excerpts for your book.',
       target: () => document.getElementById('author-review-guide') || document.getElementById('author-content-badge') || document.getElementById('user-status') || document.getElementById('mobile-login-status') || document.getElementById('media-wrap'),
     },
     {
       title: 'Choose the graphics we use',
-      copy: 'Start with the quote images and interior photos. Like means you want us to use it; Moved Me marks a favorite for prominent positions and more places; Meh means no strong preference; Dislike means do not run it again.',
+      copy: 'Like means you want us to use it; Moved Me marks a favorite for prominent positions and more places; Meh means no strong preference; Dislike means do not run it again.',
       target: () => document.getElementById('author-qi-preset') || document.getElementById('media-wrap'),
     },
     {
       title: 'Choose excerpts for marketing',
-      copy: 'Vote on Excerpts you would most like us to use when promoting your book. The guide also lets you tell us if you would be interested in reviewing poems or having an author landing page later.',
+      copy: 'Vote on the excerpts you would most like us to use when we promote your book.',
       target: () => document.getElementById('mobile-side-votes') || document.getElementById('vote-row') || document.getElementById('media-wrap'),
+    },
+    {
+      title: 'Something wrong?',
+      copy: 'If a graphic uses an early draft or has a mistake, use Flag issue with this content on that item (on a phone, tap the i button first) and tell us what is wrong. Our team will fix it or make a new one.',
+      target: () => document.getElementById('media-wrap'),
     },
   ];
   let step = 0;
@@ -4659,12 +4728,12 @@ const AuthorQueueTour = (() => {
     if (!user || IS_EMBED_UI || !lockedLane || readAuthorInviteToken()) return null;
     if (authorPreviewMode) {
       if (!selectedAuthor || !(currentUserIsAdmin() || currentAccount?.roles?.includes('team'))) return null;
-      return 'pp_author_tour_v5_' + user.uid + '_preview_' + encodeURIComponent(String(selectedAuthor).toLowerCase());
+      return 'pp_author_tour_v6_' + user.uid + '_preview_' + encodeURIComponent(String(selectedAuthor).toLowerCase());
     }
     const roles = currentAccount?.roles || [];
     if (!roles.includes('author') || roles.includes('team') || roles.includes('admin') ||
         !ownAuthorName || !valuesMatch(selectedAuthor, ownAuthorName)) return null;
-    return 'pp_author_tour_v5_' + user.uid + '_own';
+    return 'pp_author_tour_v6_' + user.uid + '_own';
   }
 
   function ensureStyle() {

@@ -1,0 +1,38 @@
+{
+  "tag": "weaver-holds-2026-12-08",
+  "source": "PP RETURN six Weaver duplicate holds https://docs.google.com/document/d/1tgNTsbphHhO813vSf4JMC3GAdbHDsrCtOOSa7RIEpSs/edit ; Sam's answers 2026-12-08 19:20Z",
+  "items": [
+    {
+      "collection": "excerpts",
+      "id": "BPLCC-EXC-KINDNESS",
+      "reason": "Sam: BPL Charm City 2026 is the event, not the book. Match the video and other Kindness excerpts.",
+      "expect": {
+        "book": "BPL Charm City 2026",
+        "bookShortener": "BPLCC",
+        "releaseCatalog": "BPL Events",
+        "bookLink": "",
+        "sourceEvent": null,
+        "sourceEventLabel": null
+      },
+      "set": {
+        "book": "Hated for the Gods",
+        "bookShortener": "HFTG",
+        "releaseCatalog": "Fall 2023",
+        "bookLink": "https://buttonpoetry.com/product/hated-for-the-gods/",
+        "sourceEvent": "BPL Charm City 2026",
+        "sourceEventLabel": "BPL Charm City 2026"
+      }
+    },
+    {
+      "collection": "excerpts",
+      "id": "UN-EXC-TATTOOS",
+      "reason": "Sam: use Weaver's approved text (weaver:a91d2567-cf42-4037-a9f1-99b90cb4e97b).",
+      "expect": {
+        "excerpt": "*after watching “Memento”*\n\n*it* was not your fault.\nit *was* not your fault.\nit was *not* your fault.\nit was not *your* fault.\nit was not your *fault?*\n\n*please believe me.*"
+      },
+      "set": {
+        "excerpt": "*after watching “Memento”*\n\n*it* was not your fault.\nit *was* not your fault.\nit was *not* your fault.\nit was not *your* fault.\nit was ~not~ your *fault*?\n\n*please believe me*."
+      }
+    }
+  ]
+}

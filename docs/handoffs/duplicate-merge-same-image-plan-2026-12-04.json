@@ -1,0 +1,6752 @@
+{
+ "created": "2026-12-04",
+ "decision": "Sam, 2026-12-04: votes move; always keep the copy with a connected poem id, book, etc. Sam said 'Do it' to running this set through the same rule with its own dry run first.",
+ "rule": "Same type, same Drive file id (driveLink) and same title, not covered by the file-name scan. Keep: poem key, then a real book, then author, then release season, then most votes, then an id that is not a file name or -V/-N copy, then shortest id. Each voter keeps one vote on the kept copy: their latest moves there; older ones get supersededAt, not deleted.",
+ "notIncluded": "Same image filed as both interior page (INT) and quote image (QI), same Drive file with different titles, copies with different poem keys or books, and anything already in duplicate-merge-plan-2026-12-04.json.",
+ "approvedHash": "b00b526447393da32a416c1ab45388d5",
+ "approvedBy": "Sam, decision card in thread Make assigning reads easy, 2026-12-04, after live dry run run 47365931015",
+ "sets": [
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ACHK-QI-A-CHOIR-OF-HONEST-KILLERS-V2",
+   "hide": [
+    "ACHK-QI-A-CHOIR-OF-HONEST-KILLERS-4",
+    "ACHK-QI-A-CHOIR-OF-HONEST-KILLERS-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ACHK-QI-A-STAY-OKAY-BOX",
+   "hide": [
+    "drive-folder-1t_EHC9VlovqZddUHA808uh_9X4mDIjxR"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ACHK-QI-THE-ACTOR",
+   "hide": [
+    "drive-folder-1-qbRm6r4kOHxelkyGzUQ3OAZFVhpNtqP"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Apocrypha - 18.png",
+   "hide": [
+    "AEO-QI-APOCRYPHA"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Apocrypha - 4.png",
+   "hide": [
+    "AEO-QI-APOCRYPHA-V2",
+    "AEO-QI-APOCRYPHA-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Cannibalism (is Sexy) - 15.png",
+   "hide": [
+    "AEO-QI-CANNIBALISM-IS-SEXY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Cause of Death and Other Ordinary Things - 5.png",
+   "hide": [
+    "AEO-QI-CAUSE-OF-DEATH-AND-OTHER-ORDINARY-THINGS"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Cause of Death and Other Ordinary Things - 6.png",
+   "hide": [
+    "AEO-QI-CAUSE-OF-DEATH-AND-OTHER-ORDINARY-THINGS-V2",
+    "AEO-QI-CAUSE-OF-DEATH-AND-OTHER-ORDINARY-THINGS-3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AEO-QI-CONFUCIUS-WAS-NOT-A-FEMINIST",
+   "hide": [
+    "TRAN - AEO - Quote Images - Confucius Was Not a Feminist - 7.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AEO-QI-CONFUCIUS-WAS-NOT-A-FEMINIST-3",
+   "hide": [
+    "TRAN - AEO - Quote Images - Confucius Was Not a Feminist - 8.png",
+    "AEO-QI-CONFUCIUS-WAS-NOT-A-FEMINIST-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Dirty Talk - 10.png",
+   "hide": [
+    "AEO-QI-DIRTY-TALK"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Frankenstein aka Bret Michaels Teaches Me About Sex - 21.png",
+   "hide": [
+    "AEO-QI-FRANKENSTEIN-AKA-BRET-MICHAELS-TEACHES-ME-ABOUT-SEX"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - I Refuse to Change My Phone Number - 12.png",
+   "hide": [
+    "AEO-QI-I-REFUSE-TO-CHANGE-MY-PHONE-NUMBER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - I Talk to the Moon Instead of the Police - 2.png",
+   "hide": [
+    "AEO-QI-I-TALK-TO-THE-MOON-INSTEAD-OF-THE-POLICE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - I Talk to the Moon Instead of the Police - 3.png",
+   "hide": [
+    "AEO-QI-I-TALK-TO-THE-MOON-INSTEAD-OF-THE-POLICE-2",
+    "AEO-QI-I-TALK-TO-THE-MOON-INSTEAD-OF-THE-POLICE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Love Note - 14.png",
+   "hide": [
+    "AEO-QI-LOVE-NOTE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - My Body is the Topic of This HR Meeting - 1.png",
+   "hide": [
+    "AEO-QI-MY-BODY-IS-THE-TOPIC-OF-THIS-HR-MEETING"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - My Body is the Topic of This HR Meeting - 19.png",
+   "hide": [
+    "AEO-QI-MY-BODY-IS-THE-TOPIC-OF-THIS-HR-MEETING-2",
+    "AEO-QI-MY-BODY-IS-THE-TOPIC-OF-THIS-HR-MEETING-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Not All Holidays Are Worth Celebrating - 11.png",
+   "hide": [
+    "AEO-QI-NOT-ALL-HOLIDAYS-ARE-WORTH-CELEBRATING"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Not All Holidays Are Worth Celebrating - 17.png",
+   "hide": [
+    "AEO-QI-NOT-ALL-HOLIDAYS-ARE-WORTH-CELEBRATING-2",
+    "AEO-QI-NOT-ALL-HOLIDAYS-ARE-WORTH-CELEBRATING-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Now Casting: The Ideal Victim® - 20.png",
+   "hide": [
+    "AEO-QI-NOW-CASTING-THE-IDEAL-VICTIM"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Refuse to Change My Phone Number - 13.png",
+   "hide": [
+    "AEO-QI-REFUSE-TO-CHANGE-MY-PHONE-NUMBER"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - Tankas of the Lotus Blossom - 16.png",
+   "hide": [
+    "AEO-QI-TANKAS-OF-THE-LOTUS-BLOSSOM"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TRAN - AEO - Quote Images - The Surrogate Mother Speaks About Her Coming of Age Story - 9.png",
+   "hide": [
+    "AEO-QI-THE-SURROGATE-MOTHER-SPEAKS-ABOUT-HER-COMING-OF-AGE-STORY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Myers - AFTE - INT - For the First Week 1.jpg",
+   "hide": [
+    "AFTE-INT-FOR-THE-FIRST-WEEK"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Myers - AFTE - INT - There is a Moment Before 1.jpg",
+   "hide": [
+    "AFTE-INT-THERE-IS-A-MOMENT-BEFORE-THE-STORM-STRIKES-FOR-STU"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AGTU-QI-IDEATION",
+   "hide": [
+    "Sam Sax - Video Quote Image - Maybe this life is just.png"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Sam Sax - Video Quote Image - I have been so lucky.png",
+   "hide": [
+    "AGTU-QI-IDEATION-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AGTU-QI-ODE-TO-THE-BELT",
+   "hide": [
+    "Sam Sax - Quote Image - The future does not.png"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Sam Sax - Quote Image - Bless all this life.png",
+   "hide": [
+    "AGTU-QI-ODE-TO-THE-BELT-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AGTU-QI-WHEN-RESEARCHING-PUBLIC-SEX-THEATRES-FOR-A-POEM",
+   "hide": [
+    "Sam Sax - isn_t it funny how you once believed.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AGTU-QI-WRITTEN-TO-BE-YELLED-AT-TRUMP-TOWER-DURING-A-VIGIL-FOR-THE-NEA",
+   "hide": [
+    "Sam Sax - Video Quote Image - There's an alternative.png"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Sam Sax - Video Quote Image - I've got a government-approved.png",
+   "hide": [
+    "AGTU-QI-WRITTEN-TO-BE-YELLED-AT-TRUMP-TOWER-DURING-A-VIGIL-FOR-THE-NEA-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ALSA-QI-HOW-TO-EXPLAIN-WHITE-SUPREMACY-TO-A-WHITE-SUPREMACIST-V3",
+   "hide": [
+    "ALSA-QI-HOW-TO-EXPLAIN-WHITE-SUPREMACY-TO-A-WHITE-SUPREMACIST-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "ALSA-QI-STARFISH-V2",
+   "hide": [
+    "ALSA-QI-STARFISH-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Johnson - ANNB - INT - America 2.jpg",
+   "hide": [
+    "ANNB-INT-AMERICA"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Roche - ASAB - INT - December 27th, My Birthday 1.jpg",
+   "hide": [
+    "ASAB-INT-DECEMBER-27TH-MY-BIRTHDAY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT - INT - hi-03.jpg",
+   "hide": [
+    "AT-INT-WHEN-I-SAY-THAT-LOVING-ME-IS-LIKE-A-BRICK-WALL-FALLING-ON-YOUR-CAR"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT - INT - hi-04.jpg",
+   "hide": [
+    "AT-INT-WHEN-I-SAY-THAT-LOVING-ME-IS-LIKE-A-BRICK-WALL-FALLING-ON-YOUR-CAR-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT-INT-THE-HOLY-LANCE",
+   "hide": [
+    "AT - INT - hi-05.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT - INT - hi-11.jpg",
+   "hide": [
+    "AT-INT-PHOTOGRAPH-THE-PRESIDENT-S-BOX-AT-FORD-THEATRE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT - INT - hi-23.jpg",
+   "hide": [
+    "AT-INT-CORONER-S-VOICE-NOTES-JULY-5TH-2989-NEIL-HILBORN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT - INT - hi-24.jpg",
+   "hide": [
+    "AT-INT-CORONER-S-VOICE-NOTES-JULY-5TH-2989-NEIL-HILBORN-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT - INT - hi-25.jpg",
+   "hide": [
+    "AT-INT-PHOTOGRAPH-THE-PRESIDENT-S-BOX-AT-FORD-THEATRE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "AT - INT - hi-31.jpg",
+   "hide": [
+    "AT-INT-RALEIGH-IN-A-SNOW-GLOBE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-CHITIN",
+   "hide": [
+    "AT-QI-BOGGY-CREEK-MUST-BE-A-TRIBUTARY-OF-THE-STYX"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-ENABLING-A-LOVE-SONG",
+   "hide": [
+    "AT-QI-EKPHRASIS-SIBERIAN-BEAR-HUNTING-ARMOR-1800S"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AT-QI-NOT-AVOIDANT-JUST-TIRED",
+   "hide": [
+    "Neil - OND - Quote Image - I feel like I've spent.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "AT-QI-WHEN-I-SAY-THAT-LOVING-ME-IS-LIKE-A-BRICK-WALL-FALLING-ON-YOUR-CAR-IN-THE-PARKING-LOT-OF-YOUR-OWN-DAMN-APARTMENT-COMPLEX",
+   "hide": [
+    "OND-QI-YOU-CAN-LOOK-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Abraham - BIRT - INT - A truth about my.jpg",
+   "hide": [
+    "BIRT-INT-FROM-ADAPTATION-PORTRAITS-STRANGE-CARTOGRAPHIES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "BIRT-INT-II-BIRTHRIGHT",
+   "hide": [
+    "Abraham - BIRT - INT - I am singing.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Afiriyie-Hwedie - BIAS - INT - Say grace 2.jpg",
+   "hide": [
+    "BIAS-INT-SAY-GRACE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Afiriyie-Hwedie - BIAS - INT - Say grace.jpg",
+   "hide": [
+    "BIAS-INT-SAY-GRACE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - BOYHOOD: A SHOT LIST - 2.png",
+   "hide": [
+    "BGS-QI-BOYHOOD-A-SHOT-LIST"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - F-STOP - 10.png",
+   "hide": [
+    "BGS-QI-F-STOP"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - F-STOP - 9.png",
+   "hide": [
+    "BGS-QI-F-STOP-2",
+    "BGS-QI-F-STOP-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - HOUSE GUESTS - 18.png",
+   "hide": [
+    "BGS-QI-HOUSE-GUESTS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - RAINBOW CITY - 3.png",
+   "hide": [
+    "BGS-QI-RAINBOW-CITY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SNUFF - 5.png",
+   "hide": [
+    "BGS-QI-SNUFF"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SNUFF - 6.png",
+   "hide": [
+    "BGS-QI-SNUFF-2",
+    "BGS-QI-SNUFF-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SONNET - 1.png",
+   "hide": [
+    "BGS-QI-SONNET"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SONNET - 17.png",
+   "hide": [
+    "BGS-QI-SONNET-2",
+    "BGS-QI-SONNET-V5"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SONNET - 14.png",
+   "hide": [
+    "BGS-QI-SONNET-3",
+    "BGS-QI-SONNET-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SONNET - 15.png",
+   "hide": [
+    "BGS-QI-SONNET-4",
+    "BGS-QI-SONNET-V3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SONNET - 16.png",
+   "hide": [
+    "BGS-QI-SONNET-V4",
+    "BGS-QI-SONNET-5"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SONNET - 4.png",
+   "hide": [
+    "BGS-QI-SONNET-6",
+    "BGS-QI-SONNET-V6"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SURPRISE VISIT - 7.png",
+   "hide": [
+    "BGS-QI-SURPRISE-VISIT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - SURPRISE VISIT - 8.png",
+   "hide": [
+    "BGS-QI-SURPRISE-VISIT-2",
+    "BGS-QI-SURPRISE-VISIT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - THE COLOSSUS OF MIAMI - 12.png",
+   "hide": [
+    "BGS-QI-THE-COLOSSUS-OF-MIAMI"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - TO MY CARING AND WORRIED MOTHER: - 11.png",
+   "hide": [
+    "BGS-QI-TO-MY-CARING-AND-WORRIED-MOTHER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "Eutsey - BGS - Quote Images - WEST PERRINE PARK (THE BIG PARK) - 13.png",
+   "hide": [
+    "BGS-QI-WEST-PERRINE-PARK-THE-BIG-PARK"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Stewart - BLOO - INT - IT’S ALL MENTAL multicolor wood BG.jpg",
+   "hide": [
+    "BLOO-INT-IT-S-ALL-MENTAL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Stewart - BLOO - INT - MY MOTHER'S ACCENT green BG.jpg",
+   "hide": [
+    "BLOO-INT-MY-MOTHER-S-ACCENT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - A GOOD CRY 13.png",
+   "hide": [
+    "SHAP-QI-A-GOOD-CRY",
+    "SHAP-QI-A-GOOD-CRY-CANARY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - AFTERMATH 16.png",
+   "hide": [
+    "SHAP-QI-AFTERMATH"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - ALL OF THESE ARE TRUE 19.png",
+   "hide": [
+    "SHAP-QI-ALL-OF-THESE-ARE-TRUE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - BILLIONS OF CICADAS EMERGE AFTER 17 YEARS UNDERGROUND' 1.png",
+   "hide": [
+    "SHAP-QI-BILLIONS-OF-CICADAS-EMERGE-AFTER-17-YEARS-UNDERGROUND"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SHAP-QI-DOLCE-FAR-NIENTE",
+   "hide": [
+    "BOWMAN - SHAP - Quote Images - DOLCE FAR NIENTE 5.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - HOPE YOU’RE OKAY, AND EVEN IF YOU AREN’T, YOU CAN JUST BE 23.png",
+   "hide": [
+    "SHAP-QI-HOPE-YOURE-OKAY-AND-EVEN-IF-YOU-ARENT-YOU-CAN-JUST-BE",
+    "SHAP-QI-HOPE-YOU-RE-OKAY-AND-EVEN-IF-YOU-AREN-T-YOU-CAN-JUST-BE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - HUMANS KNOW MORE ABOUT THE MOON THAN THEY DO THE OCEANS, 29.png",
+   "hide": [
+    "SHAP-QI-HUMANS-KNOW-MORE-ABOUT-THE-MOON-THAN-THEY-DO-THE-OCEANS",
+    "SHAP-QI-HUMANS-KNOW-MORE-ABOUT-THE-MOON-THAN-THEY-DO-THE-OCEANS-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - I HAVE BEEN BOTH OCEAN AND DESERT: I RATHER SPEND MY LIFE DROWNING, THAN ANOTHER DAY BEGGING FOR A DROP OF RAIN 26.png",
+   "hide": [
+    "SHAP-QI-I-HAVE-BEEN-BOTH-OCEAN-AND-DESERT-I-RATHER-SPEND-MY-LIFE-DROWNING-THAN-ANOTHER-DAY-BEGGING-FOR-A-DROP-OF-RAIN"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - I HAVE NO DEMONS, JUST MEMORIES OF YOU 25.png",
+   "hide": [
+    "SHAP-QI-I-HAVE-NO-DEMONS-JUST-MEMORIES-OF-YOU",
+    "SHAP-QI-I-HAVE-NO-DEMONS-JUST-MEMORIES-OF-YOU-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - I WON’T CALL YOU PRETTY 8.png",
+   "hide": [
+    "SHAP-QI-I-WONT-CALL-YOU-PRETTY",
+    "SHAP-QI-I-WON-T-CALL-YOU-PRETTY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - I'M SORRY IF WE DON'T LEAVE YOU ANYTHING WORTH HAVING 4.png",
+   "hide": [
+    "SHAP-QI-IM-SORRY-IF-WE-DONT-LEAVE-YOU-ANYTHING-WORTH-HAVING",
+    "SHAP-QI-I-M-SORRY-IF-WE-DON-T-LEAVE-YOU-ANYTHING-WORTH-HAVING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - IT HURTS A LOT AND THEN IT DOESN’T 11.png",
+   "hide": [
+    "SHAP-QI-IT-HURTS-A-LOT-AND-THEN-IT-DOESNT",
+    "SHAP-QI-IT-HURTS-A-LOT-AND-THEN-IT-DOESN-T"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - LET THEM MISS YOU 14.png",
+   "hide": [
+    "SHAP-QI-LET-THEM-MISS-YOU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - MORE LAMP THAN SUN 33.png",
+   "hide": [
+    "SHAP-QI-MORE-LAMP-THAN-SUN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - MORE THAN ONE WAY TO MOVE THE NEEDLE 15.png",
+   "hide": [
+    "SHAP-QI-MORE-THAN-ONE-WAY-TO-MOVE-THE-NEEDLE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - MOTHER 6.png",
+   "hide": [
+    "SHAP-QI-MOTHER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - MY HUSBAND ASKS WHY I NEVER WRITE ABOUT HIM 17.png",
+   "hide": [
+    "SHAP-QI-MY-HUSBAND-ASKS-WHY-I-NEVER-WRITE-ABOUT-HIM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - MY MOM REMINDS ME THAT WE ALL HAVE OUR SHIT 30.png",
+   "hide": [
+    "SHAP-QI-MY-MOM-REMINDS-ME-THAT-WE-ALL-HAVE-OUR-SHIT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - MY MOM SAYS THAT EVERYONE SHOULD TAKE THEIR SHOES OFF, STICK THEIR TOES IN THE EARTH 3.png",
+   "hide": [
+    "SHAP-QI-LIFE-IS-SOUP-I-AM-FORK",
+    "SHAP-QI-MY-MOM-SAYS-THAT-EVERYONE-SHOULD-TAKE-THEIR-SHOES-OFF-STICK-THEIR-TOES-IN-THE-EARTH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - RED 24.png",
+   "hide": [
+    "SHAP-QI-RED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SHAP-QI-SHAPESHIFTER",
+   "hide": [
+    "BOWMAN - SHAP - Quote Images - SHAPESHIFTER 21.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - SHAPESHIFTER 22.png",
+   "hide": [
+    "SHAP-QI-SHAPESHIFTER-2",
+    "SHAP-QI-SHAPESHIFTER-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - SHAPESHIFTER 34.png",
+   "hide": [
+    "SHAP-QI-SHAPESHIFTER-3",
+    "SHAP-QI-SHAPESHIFTER-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - THE CLOSER YOU STEP TO THE EDGE, THE MORE BEAUTIFUL THE VIEW 10.png",
+   "hide": [
+    "SHAP-QI-THE-CLOSER-YOU-STEP-TO-THE-EDGE-THE-MORE-BEAUTIFUL-THE-VIEW"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - THE CLOSER YOU STEP TO THE EDGE, THE MORE BEAUTIFUL THE VIEW 20.png",
+   "hide": [
+    "SHAP-QI-THE-CLOSER-YOU-STEP-TO-THE-EDGE-THE-MORE-BEAUTIFUL-THE-VIEW-2",
+    "SHAP-QI-THE-CLOSER-YOU-STEP-TO-THE-EDGE-THE-MORE-BEAUTIFUL-THE-VIEW-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - WHAT DOES IT MEAN TO HAVE A LIFE WELL LIVED? 32.png",
+   "hide": [
+    "SHAP-QI-WHAT-DOES-IT-MEAN-TO-HAVE-A-LIFE-WELL-LIVED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - WHAT LOVE WE HAVE LEFT 27.png",
+   "hide": [
+    "SHAP-QI-WHAT-LOVE-WE-HAVE-LEFT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - YOU DON’T SAY I LOVE YOU OFTEN, BUT YOU SAY IT CONSTANTLY, QUIETLY, EVERY DAY 18.png",
+   "hide": [
+    "SHAP-QI-YOU-DONT-SAY-I-LOVE-YOU-OFTEN-BUT-YOU-SAY-IT-CONSTANTLY-QUIETLY-EVERY-DAY",
+    "SHAP-QI-YOU-DON-T-SAY-I-LOVE-YOU-OFTEN-BUT-YOU-SAY-IT-CONSTANTLY-QUIETLY-EVERY-DAY"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - “HOW CAN I BEGIN ANYTHING NEW WITH ALL OF YESTERDAY IN ME?” 'LEONARD COHEN' 9.png",
+   "hide": [
+    "SHAP-QI-HOW-CAN-I-BEGIN-ANYTHING-NEW-WITH-ALL-OF-YESTERDAY-IN-ME-LEONARD-COHEN"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - “THE LONGER I LIVE THE MORE BEAUTIFUL LIFE BECOMES ” – FRANK LLOYD WRIGHT 7.png",
+   "hide": [
+    "SHAP-QI-THE-LONGER-I-LIVE-THE-MORE-BEAUTIFUL-LIFE-BECOMES-FRANK-LLOYD-WRIGHT"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "BOWMAN - SHAP - Quote Images - “THERE IS NO REMEDY FOR LOVE BUT TO LOVE MORE” -HENRY DAVID THOREAU 31.png",
+   "hide": [
+    "SHAP-QI-THERE-IS-NO-REMEDY-FOR-LOVE-BUT-TO-LOVE-MORE-HENRY-DAVID-THOREAU"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Bowman - WILF - INT - Things That Make Me Feel Alive 2.jpg",
+   "hide": [
+    "WILF-INT-THINGS-THAT-MAKE-ME-FEEL-ALIVE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Bowman - WILF - INT - When You Know That They Are a House on Fire.jpg",
+   "hide": [
+    "WILF-INT-WHEN-YOU-KNOW-THAT-THEY-ARE-A-HOUSE-ON-FIRE-BUT-ALL-YOU-CARE-ABOUT-IS-THE-WARMTH"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - ANTEPASADXS 14.PNG",
+   "hide": [
+    "CIPO-QI-ANTEPASADXS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - BURN 12.PNG",
+   "hide": [
+    "CIPO-QI-BURN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - BURN 13.PNG",
+   "hide": [
+    "CIPO-QI-BURN-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - CUMBIA DE LOS SALVADOREÑOS 1.PNG",
+   "hide": [
+    "CIPO-QI-CUMBIA-DE-LOS-SALVADORE-OS",
+    "CIPO-QI-CUMBIA-DE-LOS-SALVADORENOS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "CIPO-QI-DIVINE-PROTECTION",
+   "hide": [
+    "GUEVARA - CIPO - Quote Images - DIVINE PROTECTION 17.PNG"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - DRY 19.PNG",
+   "hide": [
+    "CIPO-QI-DRY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - DRY 5.PNG",
+   "hide": [
+    "CIPO-QI-DRY-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - HIJA DE TODO LO SAGRADO 16.PNG",
+   "hide": [
+    "CIPO-QI-HIJA-DE-TODO-LO-SAGRADO"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - IN MY DREAMS, 15.PNG",
+   "hide": [
+    "CIPO-QI-IN-MY-DREAMS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - LA AMOR 8.PNG",
+   "hide": [
+    "CIPO-QI-LA-AMOR"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - LA AMOR 9.PNG",
+   "hide": [
+    "CIPO-QI-LA-AMOR-2",
+    "CIPO-QI-LA-AMOR-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - LAS TÍAS 7.PNG",
+   "hide": [
+    "CIPO-QI-LAS-T-AS",
+    "CIPO-QI-LAS-TIAS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - PART I: 'VANESSA TIENE OTRA MAMÁ, PERO NOS LLAMAN GEMELAS' 22.PNG",
+   "hide": [
+    "CIPO-QI-PART-I-VANESSA-TIENE-OTRA-MAM-PERO-NOS-LLAMAN-GEMELAS",
+    "CIPO-QI-PART-I-VANESSA-TIENE-OTRA-MAMA-PERO-NOS-LLAMAN-GEMELAS"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - PART II: 'STILL NOT FLUENT IN SPANISH (BUT I KNOW ALL THE BAD WORDS)' 21.PNG",
+   "hide": [
+    "CIPO-QI-PART-II-STILL-NOT-FLUENT-IN-SPANISH-BUT-I-KNOW-ALL-THE-BAD-WORDS"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - PART III: 'SOMOS ARTISTAS TAMBIÉN' 3.PNG",
+   "hide": [
+    "CIPO-QI-PART-III-SOMOS-ARTISTAS-TAMBI-N",
+    "CIPO-QI-PART-III-SOMOS-ARTISTAS-TAMBIEN"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - PART V: 'I FEEL LIKE I’VE HEARD THIS STORY BEFORE' 18.PNG",
+   "hide": [
+    "CIPO-QI-PART-V-I-FEEL-LIKE-IVE-HEARD-THIS-STORY-BEFORE",
+    "CIPO-QI-PART-V-I-FEEL-LIKE-I-VE-HEARD-THIS-STORY-BEFORE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - SOFT 2.PNG",
+   "hide": [
+    "CIPO-QI-SOFT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - SOFT 20.PNG",
+   "hide": [
+    "CIPO-QI-SOFT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - SWEET BLOOD AND ZANCUDOS 10.PNG",
+   "hide": [
+    "CIPO-QI-SWEET-BLOOD-AND-ZANCUDOS"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - SWEET BLOOD AND ZANCUDOS 11.PNG",
+   "hide": [
+    "CIPO-QI-SWEET-BLOOD-AND-ZANCUDOS-2",
+    "CIPO-QI-SWEET-BLOOD-AND-ZANCUDOS-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - WHAT I REMEMBER 6.PNG",
+   "hide": [
+    "CIPO-QI-WHAT-I-REMEMBER"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GUEVARA - CIPO - Quote Images - ¡YA VIENE LA LLUUUVIA!' 4.PNG",
+   "hide": [
+    "CIPO-QI-YA-VIENE-LA-LLUUUVIA"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "CLAM-QI-AFTERMATH-AS-PYGMALION-S-STATUE",
+   "hide": [
+    "CLAM-QI-AFTERMATH-AS-PYGMALIONS-STATUE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "drive-folder-1Xz_ms4XvZzW3vKJSgpHSupZHr4scmaLm",
+   "hide": [
+    "CLAM-QI-IN-THE-FEMININE-HYGIENE-AISLE-AT-WALMART-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "CLAM-QI-JACK-KEROUAC-TAKES-THE-WHEEL-WHEN-MY-GIRLFRIEND-TURNS-TRICKS-ON-CRAIGSLIST",
+   "hide": [
+    "CLAM-QI-JACK-KEROUAC-TAKES-THE-WHEEL-WHEN-MY-GIRLFRIEND-TURNS-TRICKS-ON-CRAIGSLIST-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COMP - INT - HI-08.jpg",
+   "hide": [
+    "COMP-INT-IMAGINE-ME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COMP - INT - HI-27.jpg",
+   "hide": [
+    "COMP-INT-PHOTO"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COMP - INT - HI-30.jpg",
+   "hide": [
+    "COMP-INT-CONCERNING-A-PROBLEM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-BLACK-RAPTURE-V2",
+   "hide": [
+    "COMP-QI-BLACK-RAPTURE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-DO-YOU-IDENTIFY-AS-AFRICAN-AMERICAN-2",
+   "hide": [
+    "COMP-QI-DO-YOU-IDENTIFY-AS-AFRICAN-AMERICAN-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-FOREVER-A-PROTEST-IS-JUST-A-RUN",
+   "hide": [
+    "COMP-QI-FOREVER-A-PROTEST-IS-JUST-A-RUN-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-GOOGLE-IMAGE-SEARCH-BOSTON-MASSACRE-2",
+   "hide": [
+    "COMP-QI-GOOGLE-IMAGE-SEARCH-BOSTON-MASSACRE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-GOOGLE-IMAGE-SEARCH-BOSTON-MASSACRE-3",
+   "hide": [
+    "COMP-QI-GOOGLE-IMAGE-SEARCH-BOSTON-MASSACRE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-I-CANT-STARE-DIRECTLY-INTO-THE-FOOTAGE",
+   "hide": [
+    "COMP-QI-I-CAN-T-STARE-DIRECTLY-INTO-THE-FOOTAGE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-IMAGINE-ME-2",
+   "hide": [
+    "COMP-QI-IMAGINE-ME-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-IMAGINE-ME-V3",
+   "hide": [
+    "COMP-QI-IMAGINE-ME-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-INHERITANCE-2",
+   "hide": [
+    "COMP-QI-INHERITANCE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-LANGUAGE-OF-COMPOSITION-2",
+   "hide": [
+    "COMP-QI-LANGUAGE-OF-COMPOSITION-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-LIKE-PROPHETS-OF-BAAL-2",
+   "hide": [
+    "COMP-QI-LIKE-PROPHETS-OF-BAAL-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-PERCEPTION-2",
+   "hide": [
+    "COMP-QI-PERCEPTION-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-PERCEPTION-3",
+   "hide": [
+    "COMP-QI-PERCEPTION-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-THE-MAKERS-2",
+   "hide": [
+    "COMP-QI-THE-MAKERS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-THE-NARRATIVE-2",
+   "hide": [
+    "COMP-QI-THE-NARRATIVE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-THE-NARRATIVE-3",
+   "hide": [
+    "COMP-QI-THE-NARRATIVE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COMP-QI-WELL-INTENTIONED-QUESTIONING-OF-BLACK-JOY-2",
+   "hide": [
+    "COMP-QI-WELL-INTENTIONED-QUESTIONING-OF-BLACK-JOY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COTT - INT - hi -26.jpg",
+   "hide": [
+    "COTT-INT-WHAT-WAS-THE-POINT-OF-ALL-THIS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COTT - INT - hi-12.jpg",
+   "hide": [
+    "COTT-INT-NTERIOR-TITLE-PAG"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COTT - INT - hi-15.jpg",
+   "hide": [
+    "COTT-INT-MEDUSA-SPEAKS-OF-A-STONE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COTT - INT - hi-16.jpg",
+   "hide": [
+    "COTT-INT-A-PRINCESS-SEARCHING-FOR-A-SOULMATE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "COTT - INT - hi-20.jpg",
+   "hide": [
+    "COTT-INT-2013"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-A-LITTLE-BOY-MEETS-RAIN-AND-THUNDER-FINAL-PART-2",
+   "hide": [
+    "COTT-QI-A-LITTLE-BOY-MEETS-RAIN-AND-THUNDER-FINAL-PART-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-A-LITTLE-BOY-MEETS-RAIN-AND-THUNDER-PART-1-2",
+   "hide": [
+    "COTT-QI-A-LITTLE-BOY-MEETS-RAIN-AND-THUNDER-PART-1-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-DYSMORPHIA-2",
+   "hide": [
+    "COTT-QI-DYSMORPHIA-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-JAIL-CELL-WITH-A-BALCONY-2",
+   "hide": [
+    "COTT-QI-JAIL-CELL-WITH-A-BALCONY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-PERHAPS-ALONE-BUT-LONELY-2",
+   "hide": [
+    "COTT-QI-PERHAPS-ALONE-BUT-LONELY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-THANK-YOU-FOR-YOUR-SERVICE-2",
+   "hide": [
+    "COTT-QI-THANK-YOU-FOR-YOUR-SERVICE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "COTT-QI-YOU-SOUND-WHITE-2",
+   "hide": [
+    "COTT-QI-YOU-SOUND-WHITE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Tyabji + Neal - DAIH - Quote Image - BLACK FIRE BALLAD (I FEEL MOST EVIL IN MY MOTHER’S GOWNS).jpg",
+   "hide": [
+    "DAIH-INT-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Tyabji + Neal - DAIH - Quote Image - I take a life. Some sad boy calls me kitty-cat 2",
+   "hide": [
+    "DAIH-INT-BLACK-FIRE-BALLAD-I-FEEL-MOST-EVIL-IN-MY-MOTHER-S-GOWNS-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "DAIH-INT-ZUKO-S-ODE",
+   "hide": [
+    "Tyabji + Neal - DAIH - Quote Image - left eye into night. So each night I balm my burn mark"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-1",
+   "hide": [
+    "DBAT-QI-RUDY-FRANCISCO"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-10",
+   "hide": [
+    "DBAT-QI-AFTER-NATE-MARSHALL"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-5",
+   "hide": [
+    "DBAT-QI-BRENNA-TWOHY"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "DBAT-QI-9",
+   "hide": [
+    "DBAT-QI-DANEZ-SMITH"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-A-PRAYER",
+   "hide": [
+    "EMAI-INT-HI-28 - A Prayer.jpg"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-A-PRAYER-2",
+   "hide": [
+    "EMAI-INT-HI-29 - A Prayer.jpg"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-60 - A series of gentle reminders.jpg",
+   "hide": [
+    "EMAI-INT-A-SERIES-OF-GENTLE-REMINDERS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-59 - A series of gentle reminders.jpg",
+   "hide": [
+    "EMAI-INT-A-SERIES-OF-GENTLE-REMINDERS-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-64 - After Jeffrey McDaniel.jpg",
+   "hide": [
+    "EMAI-INT-AFTER-JEFFREY-MCDANIEL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-65 - After Jeffrey McDaniel.jpg",
+   "hide": [
+    "EMAI-INT-AFTER-JEFFREY-MCDANIEL-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-BECAUSE-THAT-S-HOW-WE-VE-ALWAYS-DONE-IT",
+   "hide": [
+    "EMAI-INT-HI-50 - Because that’s how we’ve always done it.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-51 - Because that’s how we’ve always done it.jpg",
+   "hide": [
+    "EMAI-INT-BECAUSE-THAT-S-HOW-WE-VE-ALWAYS-DONE-IT-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-32 - Before, After, and After That.jpg",
+   "hide": [
+    "EMAI-INT-BEFORE-AFTER-AND-AFTER-THAT"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-33 - Before, After, and After That.jpg",
+   "hide": [
+    "EMAI-INT-BEFORE-AFTER-AND-AFTER-THAT-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-01 - Discourse on odes.jpg",
+   "hide": [
+    "EMAI-INT-DISCOURSE-ON-ODES"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-46 - Every day, I give up.jpg",
+   "hide": [
+    "EMAI-INT-EVERY-DAY-I-GIVE-UP"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-47 - Every day, I give up.jpg",
+   "hide": [
+    "EMAI-INT-EVERY-DAY-I-GIVE-UP-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-20 - Everybody dies but not everybody lives.jpg",
+   "hide": [
+    "EMAI-INT-EVERYBODY-DIES-BUT-NOT-EVERYBODY-LIVES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-19 - Everybody dies but not everybody lives.jpg",
+   "hide": [
+    "EMAI-INT-EVERYBODY-DIES-BUT-NOT-EVERYBODY-LIVES-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-48 - Fragile.jpg",
+   "hide": [
+    "EMAI-INT-FRAGILE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-49 - Fragile.jpg",
+   "hide": [
+    "EMAI-INT-FRAGILE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-02 - Ode to the fresh haircut.jpg",
+   "hide": [
+    "EMAI-INT-ODE-TO-THE-FRESH-HAIRCUT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-03 - Ode to the fresh haircut.jpg",
+   "hide": [
+    "EMAI-INT-ODE-TO-THE-FRESH-HAIRCUT-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-04 - Ode to Old Spice Cologne.jpg",
+   "hide": [
+    "EMAI-INT-ODE-TO-OLD-SPICE-COLOGNE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-ODE-TO-SUMMER",
+   "hide": [
+    "EMAI-INT-HI-05 - Ode to Summer.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-06 - Ode to Summer.jpg",
+   "hide": [
+    "EMAI-INT-ODE-TO-SUMMER-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-RUDY-FRANCISCO",
+   "hide": [
+    "EMAI-INT-HI-07 - Rudy Francisco.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-08 - Rudy Francisco.jpg",
+   "hide": [
+    "EMAI-INT-RUDY-FRANCISCO-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-09 - My Father’s House.jpg",
+   "hide": [
+    "EMAI-INT-MY-FATHER-S-HOUSE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-MY-FATHER-S-HOUSE",
+   "hide": [
+    "EMAI-INT-HI-10 - My Father’s House.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-11 - Our Relationship.jpg",
+   "hide": [
+    "EMAI-INT-OUR-RELATIONSHIP"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-12 - Our Relationship.jpg",
+   "hide": [
+    "EMAI-INT-OUR-RELATIONSHIP-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-13 - My Patience.jpg",
+   "hide": [
+    "EMAI-INT-MY-PATIENCE-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-MY-PATIENCE-2",
+   "hide": [
+    "EMAI-INT-HI-14 - My Patience.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-15 - My Patience.jpg",
+   "hide": [
+    "EMAI-INT-MY-PATIENCE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-16 - My Hoop Dreams.jpg",
+   "hide": [
+    "EMAI-INT-MY-HOOP-DREAMS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-17 - My Hoop Dreams.jpg",
+   "hide": [
+    "EMAI-INT-MY-HOOP-DREAMS-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-18 - My Hoop Dreams.jpg",
+   "hide": [
+    "EMAI-INT-MY-HOOP-DREAMS-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-21 - I’m just saying you could do better.jpg",
+   "hide": [
+    "EMAI-INT-I-M-JUST-SAYING-YOU-COULD-DO-BETTER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-22 - I’m just saying you could do better.jpg",
+   "hide": [
+    "EMAI-INT-I-M-JUST-SAYING-YOU-COULD-DO-BETTER-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-I-JUST-TAKE-MY-TIME-WITH-ALL-THIS-I-STILL-BELIEVE-IN-THAT",
+   "hide": [
+    "EMAI-INT-HI-23 - I just take my time with all this; I still believe in that..jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-24 - Jealousy is just love and hate at the same time.jpg",
+   "hide": [
+    "EMAI-INT-JEALOUSY-IS-JUST-LOVE-AND-HATE-AT-THE-SAME-TIME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-JEALOUSY-IS-JUST-LOVE-AND-HATE-AT-THE-SAME-TIME-2",
+   "hide": [
+    "EMAI-INT-HI-25 - Jealousy is just love and hate at the same time.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-26 - The Start.jpg",
+   "hide": [
+    "EMAI-INT-THE-START-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-27 - The Start.jpg",
+   "hide": [
+    "EMAI-INT-THE-START"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-30 - Sam.jpg",
+   "hide": [
+    "EMAI-INT-SAM"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-31 - Sam.jpg",
+   "hide": [
+    "EMAI-INT-SAM-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-34 - Why are you still in bed?.jpg",
+   "hide": [
+    "EMAI-INT-WHY-ARE-YOU-STILL-IN-BED-3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-35 - Why are you still in bed?.jpg",
+   "hide": [
+    "EMAI-INT-WHY-ARE-YOU-STILL-IN-BED-4"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HOW-DO-YOU-KNOW-THAT-YOU-RE-HEALING",
+   "hide": [
+    "EMAI-INT-HI-36 - How do you know that you’re healing?.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-37 - How do you know that you’re healing?.jpg",
+   "hide": [
+    "EMAI-INT-HOW-DO-YOU-KNOW-THAT-YOU-RE-HEALING-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-38 - How do you know this is love?.jpg",
+   "hide": [
+    "EMAI-INT-HOW-DO-YOU-KNOW-THIS-IS-LOVE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HOW-DO-YOU-KNOW-THIS-IS-LOVE",
+   "hide": [
+    "EMAI-INT-HI-39 - How do you know this is love?.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-WHAT-IS-PROGRESS",
+   "hide": [
+    "EMAI-INT-HI-40 - What is progress?.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-WHAT-IS-PROGRESS-2",
+   "hide": [
+    "EMAI-INT-HI-41 - What is progress?.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-WHAT-S-YOUR-TOXIC-TRAIT",
+   "hide": [
+    "EMAI-INT-HI-42 - What’s your toxic trait?.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-43 - What’s your toxic trait?.jpg",
+   "hide": [
+    "EMAI-INT-WHAT-S-YOUR-TOXIC-TRAIT-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-44 - Why are you still in bed?.jpg",
+   "hide": [
+    "EMAI-INT-WHY-ARE-YOU-STILL-IN-BED"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-WHY-ARE-YOU-STILL-IN-BED-2",
+   "hide": [
+    "EMAI-INT-HI-45 - Why are you still in bed?.jpg"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-52 - Of all the hoods.jpg",
+   "hide": [
+    "EMAI-INT-OF-ALL-THE-HOODS-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-53 - Of all the hoods.jpg",
+   "hide": [
+    "EMAI-INT-OF-ALL-THE-HOODS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-54 - Untitled.jpg",
+   "hide": [
+    "EMAI-INT-UNTITLED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-55 - Untitled.jpg",
+   "hide": [
+    "EMAI-INT-UNTITLED-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-56 - Hide and Seek.jpg",
+   "hide": [
+    "EMAI-INT-HIDE-AND-SEEK-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-57 - Hide and Seek.jpg",
+   "hide": [
+    "EMAI-INT-HIDE-AND-SEEK"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-58 - Hide and Seek.jpg",
+   "hide": [
+    "EMAI-INT-HIDE-AND-SEEK-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-61 - Maybe you left the bookstore right before I got there.jpg",
+   "hide": [
+    "EMAI-INT-MAYBE-YOU-LEFT-THE-BOOKSTORE-RIGHT-BEFORE-I-GOT-THERE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-HI-62 - I said, ‘I love you’.jpg",
+   "hide": [
+    "EMAI-INT-I-SAID-I-LOVE-YOU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EMAI-INT-I-SAID-I-LOVE-YOU-2",
+   "hide": [
+    "EMAI-INT-HI-63 - I said, ‘I love you’.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-A-PRAYER-2",
+   "hide": [
+    "EMAI-QI-A-PRAYER-V3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-A-SERIES-OF-GENTLE-REMINDERS-2",
+   "hide": [
+    "EMAI-QI-A-SERIES-OF-GENTLE-REMINDERS-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-AND-THEN-AFTER",
+   "hide": [
+    "EMAI-QI-BECAUSE-THAT-S-HOW-WE-VE-ALWAYS-DONE-IT-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-EVERY-DAY-I-GIVE-UP",
+   "hide": [
+    "IFA-QI-DROWNING-FISH-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-GRUDGE",
+   "hide": [
+    "HELI-QI-HAUNTED-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-HIDE-AND-SEEK-2",
+   "hide": [
+    "EMAI-QI-HIDE-AND-SEEK-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-HORIZON-V3",
+   "hide": [
+    "EMAI-QI-HOPE-I-GOT-SOME-BROTHERS-THAT-OUTLIVE-ME-DRAKE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-HORIZON-V2",
+   "hide": [
+    "EMAI-QI-HOPE-I-GOT-SOME-BROTHERS-THAT-OUTLIVE-ME-DRAKE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-HOW",
+   "hide": [
+    "EMAI-QI-HOW-DO-YOU-KNOW-THIS-IS-LOVE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-I-M-THE-KIND-OF-PERSON",
+   "hide": [
+    "EMAI-QI-I-M-JUST-SAYING-YOU-COULD-DO-BETTER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-IN-THE-VOICE-OF-HIP-HOP",
+   "hide": [
+    "EMAI-QI-IN-THE-VOICE-OF-MY-MOTHER-S-WEDDING-RING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-MARGIN",
+   "hide": [
+    "EMAI-QI-MAYBE-YOU-LEFT-THE-BOOKSTORE-RIGHT-BEFORE-I-GOT-THERE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-MARGIN-V2",
+   "hide": [
+    "EMAI-QI-MAYBE-YOU-LEFT-THE-BOOKSTORE-RIGHT-BEFORE-I-GOT-THERE-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-MY-FATHER-S-HOUSE-2",
+   "hide": [
+    "EMAI-QI-MY-FATHER-S-HOUSE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-MY-FRIENDS",
+   "hide": [
+    "EMAI-QI-MY-FATHER-S-HOUSE-V4"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-MY-PATIENCE-2",
+   "hide": [
+    "EMAI-QI-MY-PATIENCE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-ODE-TO-MY-MOTHER-S-PLANTAINS-2",
+   "hide": [
+    "IFA-QI-ODE-TO-MY-MOTHER-S-PLANTAINS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-ODE-TO-THE-CARDIGAN",
+   "hide": [
+    "EMAI-QI-ODE-TO-THE-FRESH-HAIRCUT-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-ODIT-NOUN",
+   "hide": [
+    "EMAI-QI-OF-ALL-THE-HOODS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-RUDY-FRANCISCO-2",
+   "hide": [
+    "EMAI-QI-RUDY-FRANCISCO-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-SO-LET-THEM",
+   "hide": [
+    "EMAI-QI-SO-MY-GRANDMOTHER-ONCE-TOLD-ME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EMAI-QI-THIS-SONG-MAKES-ME-CRY-WANNA-HEAR-IT-2",
+   "hide": [
+    "EMAI-QI-THIS-SONG-MAKES-ME-CRY-WANNA-HEAR-IT-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-UNSOLICITED-ADVICE",
+   "hide": [
+    "EMAI-QI-UNTITLED-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "IFA-QI-WHAT-I-KNOW-IS-THIS",
+   "hide": [
+    "EMAI-QI-WHAT-IS-PROGRESS-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EPHE- COV - HI-10.jpg",
+   "hide": [
+    "EPHE-INT-PROLOGUE-EPIGRAPH"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EPHE- COV - HI-27.jpg",
+   "hide": [
+    "EPHE-INT-LOVE-POEM-WITH-APOLOGIES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EPHE- COV - HI-44.jpg",
+   "hide": [
+    "EPHE-INT-HOW-TO-DEFINE-YOU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EPHE- COV - HI-45.jpg",
+   "hide": [
+    "EPHE-INT-HOW-TO-DEFINE-YOU-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "EPHE-INT-EPHEMERA",
+   "hide": [
+    "EPHE- COV - HI-56.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EPHE-QI-MY-FIRST-SECOND-CARRIED",
+   "hide": [
+    "EPHE-QI-LOVE-POEMS-WITH-APOLOGIES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EPHE-QI-NOW-AGAIN",
+   "hide": [
+    "WSH-QI-NOW-AGAIN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "EPHE-QI-SACRAL-CHAKRA",
+   "hide": [
+    "WSH-QI-SACRAL-CHAKRA"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "ET - INT - hi-06.jpg",
+   "hide": [
+    "ET-INT-THE-WOMEN-WHO-HOLD-COFFEE-IN-THEIR-MOUTHS-UNTIL-IT-COOLS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Wiley - FGFS - INT - kept setting off.jpg",
+   "hide": [
+    "FGFS-INT-HOW-TO-BECOME-A-HERETIC"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-GLASS-HALF-FULL",
+   "hide": [
+    "NIO-QI-GLORY-IN-TWO-PARTS-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-GLASS-HALF-FULL-V2",
+   "hide": [
+    "NIO-QI-GLORY-IN-TWO-PARTS-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-NO-ONE-S",
+   "hide": [
+    "NIO-QI-NOTES-ON-DEPRESSION-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-PRIME-CUTS",
+   "hide": [
+    "FGFS-QI-PRE-FLIGHT-PRAYER-OF-A-FAT-GIRL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-THAT-SUMMER",
+   "hide": [
+    "NIO-QI-THE-ART-OF-RIDING-A-TANDEM-BIKE-ALONE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-VENOM",
+   "hide": [
+    "NIO-QI-WAITING-FOR-THE-END-OF-THE-WORLD"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FGFS-QI-VENOM-V2",
+   "hide": [
+    "NIO-QI-WAITING-FOR-THE-END-OF-THE-WORLD-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FN-QI-ACHILLES",
+   "hide": [
+    "SINGER - FN - Quote Images - ACHILLES - 17.PNG"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Achilles - 5.PNG",
+   "hide": [
+    "FN-QI-ACHILLES-3",
+    "FN-QI-ACHILLES-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - CORPORATE THINKS SUICIDE IS FUNNY - 19.PNG",
+   "hide": [
+    "FN-QI-CORPORATE-THINKS-SUICIDE-IS-FUNNY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FN-QI-GENEALOGICAL-HORTICULTURE",
+   "hide": [
+    "SINGER - FN - Quote Images - GENEALOGICAL HORTICULTURE - 6.PNG"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Genealogical Horticulture - 15.PNG",
+   "hide": [
+    "FN-QI-GENEALOGICAL-HORTICULTURE-2",
+    "FN-QI-GENEALOGICAL-HORTICULTURE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Haunted - 26.PNG",
+   "hide": [
+    "FN-QI-HAUNTED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Hearth Fire - 25.PNG",
+   "hide": [
+    "FN-QI-HEARTH-FIRE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - How To Write A Poem About Suicide - 11.PNG",
+   "hide": [
+    "FN-QI-HOW-TO-WRITE-A-POEM-ABOUT-SUICIDE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - HOW TO WRITE A POEM ABOUT SUICIDE - 21.PNG",
+   "hide": [
+    "FN-QI-HOW-TO-WRITE-A-POEM-ABOUT-SUICIDE-2",
+    "FN-QI-HOW-TO-WRITE-A-POEM-ABOUT-SUICIDE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - I AM COMFORTABLE FATTING OUT OF CLOTHING. - 18.PNG",
+   "hide": [
+    "FN-QI-I-AM-COMFORTABLE-FATTING-OUT-OF-CLOTHING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - MONOLOGUING - 4.PNG",
+   "hide": [
+    "FN-QI-MONOLOGUING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Monologuing  - 12.PNG",
+   "hide": [
+    "FN-QI-MONOLOGUING-2",
+    "FN-QI-MONOLOGUING-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Monologuing - 13.PNG",
+   "hide": [
+    "FN-QI-MONOLOGUING-3",
+    "FN-QI-MONOLOGUING-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - MOURNING ROUTINE 55  - 1.PNG",
+   "hide": [
+    "FN-QI-MOURNING-ROUTINE-55"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - MOURNING ROUTINE 55  - 27.PNG",
+   "hide": [
+    "FN-QI-MOURNING-ROUTINE-55-2",
+    "FN-QI-MOURNING-ROUTINE-55-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - MOURNING ROUTINE 9- THE MIRROR MAZE  - 2.PNG",
+   "hide": [
+    "FN-QI-MOURNING-ROUTINE-9-THE-MIRROR-MAZE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - MOURNING ROUTINE PART 1 - 22.PNG",
+   "hide": [
+    "FN-QI-MOURNING-ROUTINE-PART-1"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Mourning Routine Part 11 - 10.PNG",
+   "hide": [
+    "FN-QI-MOURNING-ROUTINE-PART-11"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Mourning Routine Part 5 - 14.PNG",
+   "hide": [
+    "FN-QI-MOURNING-ROUTINE-PART-5"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - MY BIRTH WAS A FLAWED BLESSING - 28.PNG",
+   "hide": [
+    "FN-QI-MY-BIRTH-WAS-A-FLAWED-BLESSING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FN-QI-OPTIMIST",
+   "hide": [
+    "SINGER - FN - Quote Images - OPTIMIST - 20.PNG"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - SHE LIVES - 24.PNG",
+   "hide": [
+    "FN-QI-SHE-LIVES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Stride - 7.PNG",
+   "hide": [
+    "FN-QI-STRIDE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - THALLASSAPHOBIA - 23.PNG",
+   "hide": [
+    "FN-QI-THALLASSAPHOBIA"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Tooth Fairy - 16.PNG",
+   "hide": [
+    "FN-QI-TOOTH-FAIRY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Unmaking - 8.PNG",
+   "hide": [
+    "FN-QI-UNMAKING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - Unmaking - 9.PNG",
+   "hide": [
+    "FN-QI-UNMAKING-V2",
+    "FN-QI-UNMAKING-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SINGER - FN - Quote Images - WHEN I LET GO OF YOUR HAND - 3.PNG",
+   "hide": [
+    "FN-QI-WHEN-I-LET-GO-OF-YOUR-HAND"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - A POEM ON POETICS 6.png",
+   "hide": [
+    "OUB-QI-A-POEM-ON-POETICS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OUB-QI-A-POEM-ON-POETICS-2",
+   "hide": [
+    "FREEQUENCY - OUB - Quote Images - A POEM ON POETICS 7.png",
+    "OUB-QI-A-POEM-ON-POETICS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - EMPATHY FOR PLUTO 24.png",
+   "hide": [
+    "OUB-QI-EMPATHY-FOR-PLUTO"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - FEMMETIGUE 15.png",
+   "hide": [
+    "OUB-QI-FEMMETIGUE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - FEMMETIGUE 28.png",
+   "hide": [
+    "OUB-QI-FEMMETIGUE-V2",
+    "OUB-QI-FEMMETIGUE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OUB-QI-FOR-REGULAR-BLACK-GIRLS-WHOVE-CONSIDERED-SKIN-BLEACHING-WHEN-YOUR-BLACKNESS-WAS-TOO-MUCH",
+   "hide": [
+    "OUB-QI-FOR-REGULAR-BLACK-GIRLS-WHO-VE-CONSIDERED-SKIN-BLEACHING-WHEN-YOUR-BLACKNESS-WAS-TOO-MUCH",
+    "FREEQUENCY - OUB - Quote Images - FOR ‘REGULAR BLACK GIRLS’ WHO’VE CONSIDERED SKIN BLEACHING%2FWHEN YOUR BLACKNESS WAS TOO MUCH 11.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - HUNGER 19.png",
+   "hide": [
+    "OUB-QI-HUNGER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - IN MY FEELINGS (HAIKU) 20.png",
+   "hide": [
+    "OUB-QI-IN-MY-FEELINGS-HAIKU"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - LITTLE SKY 3.png",
+   "hide": [
+    "OUB-QI-LITTLE-SKY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - LITTLE SKY 4.png",
+   "hide": [
+    "OUB-QI-LITTLE-SKY-2",
+    "OUB-QI-LITTLE-SKY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - MY CUZZO READ THE BIO ON MY WEBSITE AND ASKS 1.png",
+   "hide": [
+    "OUB-QI-MY-CUZZO-READ-THE-BIO-ON-MY-WEBSITE-AND-ASKS"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - NOTES ON SELF-LOVE (HAIKU) 16.png",
+   "hide": [
+    "OUB-QI-NOTES-ON-SELF-LOVE-HAIKU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - ON THE BUS HOME FROM AN AFTERSCHOOL FIELD TRIP 2.png",
+   "hide": [
+    "OUB-QI-ON-THE-BUS-HOME-FROM-AN-AFTERSCHOOL-FIELD-TRIP"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - ON THE BUS HOME FROM AN AFTERSCHOOL FIELD TRIP 26.png",
+   "hide": [
+    "OUB-QI-ON-THE-BUS-HOME-FROM-AN-AFTERSCHOOL-FIELD-TRIP-2",
+    "OUB-QI-ON-THE-BUS-HOME-FROM-AN-AFTERSCHOOL-FIELD-TRIP-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - ON THE BUS HOME FROM AN AFTERSCHOOL FIELD TRIP 29.png",
+   "hide": [
+    "OUB-QI-ON-THE-BUS-HOME-FROM-AN-AFTERSCHOOL-FIELD-TRIP-V3",
+    "OUB-QI-ON-THE-BUS-HOME-FROM-AN-AFTERSCHOOL-FIELD-TRIP-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - PARADOX (HAIKU) 22.png",
+   "hide": [
+    "OUB-QI-PARADOX-HAIKU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - POEM AFTER READING SOME SCRIPTURES FROM THE LORDE 14.png",
+   "hide": [
+    "OUB-QI-POEM-AFTER-READING-SOME-SCRIPTURES-FROM-THE-LORDE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - POEM AFTER READING SOME SCRIPTURES FROM THE LORDE 30.png",
+   "hide": [
+    "OUB-QI-POEM-AFTER-READING-SOME-SCRIPTURES-FROM-THE-LORDE-2",
+    "OUB-QI-POEM-AFTER-READING-SOME-SCRIPTURES-FROM-THE-LORDE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - POEM FOR MY DAUGHTERS, MOTHERS, SISTAS, AUNTEAS & GRANDMAS 27.png",
+   "hide": [
+    "OUB-QI-POEM-FOR-MY-DAUGHTERS-MOTHERS-SISTAS-AUNTEAS-GRANDMAS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OUB-QI-SELF-POSSESSED-HAIKU",
+   "hide": [
+    "FREEQUENCY - OUB - Quote Images - SELF-POSSESSED (HAIKU) 17.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - THE SALON BETWEEN MY MOTHER'S KNEES 5.png",
+   "hide": [
+    "OUB-QI-THE-SALON-BETWEEN-MY-MOTHER-S-KNEES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - TO EVERY MAN AND MASC PERSON WHO’S (BEEN) CHALLENGED (BY) MY MASCULINITY 10.png",
+   "hide": [
+    "OUB-QI-TO-EVERY-MAN-AND-MASC-PERSON-WHOS-BEEN-CHALLENGED-BY-MY-MASCULINITY",
+    "OUB-QI-TO-EVERY-MAN-AND-MASC-PERSON-WHO-S-BEEN-CHALLENGED-BY-MY-MASCULINITY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - TO EVERY MAN AND MASC WHO'S (BEEN) CHALLENGED (BY) MY MASCULINITY 25.png",
+   "hide": [
+    "OUB-QI-TO-EVERY-MAN-AND-MASC-WHO-S-BEEN-CHALLENGED-BY-MY-MASCULINITY"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - WE ARE OWED 12.png",
+   "hide": [
+    "OUB-QI-WE-ARE-OWED"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - WE ARE OWED 13.png",
+   "hide": [
+    "OUB-QI-WE-ARE-OWED-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - WE ARE OWED 21.png",
+   "hide": [
+    "OUB-QI-WE-ARE-OWED-V3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - WHY SOME PEOPLE BE MAD AT ME SOMETIMES (AFTER LUCILLE CLIFTON) 18.png",
+   "hide": [
+    "OUB-QI-WHY-SOME-PEOPLE-BE-MAD-AT-ME-SOMETIMES-AFTER-LUCILLE-CLIFTON-18"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - WHY SOME PEOPLE BE MAD AT ME SOMETIMES (AFTER LUCILLE CLIFTON) 8.png",
+   "hide": [
+    "OUB-QI-WHY-SOME-PEOPLE-BE-MAD-AT-ME-SOMETIMES-AFTER-LUCILLE-CLIFTON-8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - WHY SOME PEOPLE BE MAD AT ME SOMETIMES 23.png",
+   "hide": [
+    "OUB-QI-WHY-SOME-PEOPLE-BE-MAD-AT-ME-SOMETIMES-AFTER-LUCILLE-CLIFTON-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "FREEQUENCY - OUB - Quote Images - WHY SOME PEOPLE BY MAD AT ME SOMETIMES (AFTER LUCILLE CLIFTON) 9.png",
+   "hide": [
+    "OUB-QI-WHY-SOME-PEOPLE-BY-MAD-AT-ME-SOMETIMES-AFTER-LUCILLE-CLIFTON"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Francisco - IFA - INT - Acentate.jpg",
+   "hide": [
+    "IFA-INT-ACENTATE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Francisco - IFA - INT - Brevis.jpg",
+   "hide": [
+    "IFA-INT-BREVIS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Ash Wednesday at Ricky's - 5.png",
+   "hide": [
+    "SD-QI-ASH-WEDNESDAY-AT-RICKYS",
+    "SD-QI-ASH-WEDNESDAY-AT-RICKY-S-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Ash Wednesday at Ricky’s - 17.png",
+   "hide": [
+    "SD-QI-ASH-WEDNESDAY-AT-RICKY-S"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Bath Riots, 1917 - 10.png",
+   "hide": [
+    "SD-QI-BATH-RIOTS-1917"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Bath Riots, 1917 - 9.png",
+   "hide": [
+    "SD-QI-BATH-RIOTS-1917-2",
+    "SD-QI-BATH-RIOTS-1917-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Border Cantos - 1.png",
+   "hide": [
+    "SD-QI-BORDER-CANTOS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Border Cantos - 12.png",
+   "hide": [
+    "SD-QI-BORDER-CANTOS-2",
+    "SD-QI-BORDER-CANTOS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - CD. JUAREZ %2F LA BIBLIA ES %2F LA VERDAD %2F LEELA - 20.png",
+   "hide": [
+    "SD-QI-CD-JUAREZ-LA-BIBLIA-ES-LA-VERDAD-LEELA",
+    "SD-QI-PETRICHOR-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Coyote's-Eye View - 11.png",
+   "hide": [
+    "SD-QI-COYOTE-S-EYE-VIEW"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Drinking with Antonio in Gràcia - 16.png",
+   "hide": [
+    "SD-QI-DRINKING-WITH-ANTONIO-IN-GRACIA",
+    "SD-QI-PETRICHOR-4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Drinking with Antonio in Gràcia - 3.png",
+   "hide": [
+    "SD-QI-DRINKING-WITH-ANTONIO-IN-GRACIA-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - E1 Buck Private: Amarillo, Texas, 1963 - 7.png",
+   "hide": [
+    "SD-QI-PETRICHOR-5",
+    "SD-QI-E1-BUCK-PRIVATE-AMARILLO-TEXAS-1963"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - E1 Buck Private: Amarillo, Texas, 1963 - 8.png",
+   "hide": [
+    "SD-QI-PETRICHOR-6",
+    "SD-QI-E1-BUCK-PRIVATE-AMARILLO-TEXAS-1963-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - English Literature - 18.png",
+   "hide": [
+    "SD-QI-ENGLISH-LITERATURE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - English Literature - 6.png",
+   "hide": [
+    "SD-QI-ENGLISH-LITERATURE-3",
+    "SD-QI-ENGLISH-LITERATURE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Libélulas - 4.png",
+   "hide": [
+    "SD-QI-LIB-LULAS",
+    "SD-QI-LIBELULAS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Lineage: A Desert Prayer - 22.png",
+   "hide": [
+    "SD-QI-LINEAGE-A-DESERT-PRAYER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Lineage: A Desert Prayer - 26.png",
+   "hide": [
+    "SD-QI-LINEAGE-A-DESERT-PRAYER-3",
+    "SD-QI-LINEAGE-A-DESERT-PRAYER-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Lineage: A Desert Prayer - 27.png",
+   "hide": [
+    "SD-QI-LINEAGE-A-DESERT-PRAYER-2",
+    "SD-QI-LINEAGE-A-DESERT-PRAYER-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Petrichor - 23.png",
+   "hide": [
+    "SD-QI-PETRICHOR"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Riverless - 14.png",
+   "hide": [
+    "SD-QI-RIVERLESS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Simulations - 24.png",
+   "hide": [
+    "SD-QI-SIMULATIONS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Teeter-Totter Wall - 21.png",
+   "hide": [
+    "SD-QI-TEETER-TOTTER-WALL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - The Sun, Chambered - 19.png",
+   "hide": [
+    "SD-QI-THE-SUN-CHAMBERED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Waiting - 15.png",
+   "hide": [
+    "SD-QI-WAITING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Waiting - 2.png",
+   "hide": [
+    "SD-QI-WAITING-2",
+    "SD-QI-WAITING-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Águila del desierto - 13.png",
+   "hide": [
+    "SD-QI-GUILA-DEL-DESIERTO",
+    "SD-QI-AGUILA-DEL-DESIERTO"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "GALICIA - SD - Quote Images  - Águila del desierto - 25.png",
+   "hide": [
+    "SD-QI-GUILA-DEL-DESIERTO-2",
+    "SD-QI-AGUILA-DEL-DESIERTO-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Gibson - YBBL - INT - \"I know most people try hard to do good and find out too late...\" 1",
+   "hide": [
+    "YBBL-INT-THE-YEAR-OF-NO-GRUDGES-OR-INSTEAD-OF-WRITING-A-FURIOUS-TEXT-I-TRY-A-POEM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Gibson - YBBL - INT - \"I know most people try hard to do good and find out too late...\" 2",
+   "hide": [
+    "YBBL-INT-THE-YEAR-OF-NO-GRUDGES-OR-INSTEAD-OF-WRITING-A-FURIOUS-TEXT-I-TRY-A-POEM-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Gibson - YBBL - INT - Interior title page 1.jpg",
+   "hide": [
+    "YBBL-INT-INTERIOR-TITLE-PAGE-1"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Gibson - YBBL - INT - Interior title page 2.jpg",
+   "hide": [
+    "YBBL-INT-INTERIOR-TITLE-PAGE-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-98",
+   "hide": [
+    "HELI-QI-12-AM-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-CAPACITY",
+   "hide": [
+    "IFA-QI-BREVIS-VERB"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-COOKOUT",
+   "hide": [
+    "HELI-QI-CORRECTLY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-DRIVE-V3",
+   "hide": [
+    "HELI-QI-DRIVE-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-IF-I-WAS-A-LOVE-POET-V2",
+   "hide": [
+    "HELI-QI-IF-I-WAS-A-LOVE-POET-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-IF-I-WAS-A-LOVE-POET-V3",
+   "hide": [
+    "HELI-QI-IF-I-WAS-A-LOVE-POET-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-MY-HONEST-POEM",
+   "hide": [
+    "HELI-QI-MY-HONEST-POEM-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-MY-HONEST-POEM-V2",
+   "hide": [
+    "HELI-QI-MY-HONEST-POEM-V11"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-MY-HONEST-POEM-V3",
+   "hide": [
+    "HELI-QI-MY-HONEST-POEM-V16"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-RIFLE-II",
+   "hide": [
+    "HELI-QI-RIFLE-II-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-SCARS",
+   "hide": [
+    "HELI-QI-SCARS-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-SCARS-V2",
+   "hide": [
+    "HELI-QI-SCARS-V8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-SCARS-V5",
+   "hide": [
+    "HELI-QI-SCARS-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-TO-THE-RANDOM-DUDE-WHO-STARTED-DATING-MY-EX-GIRLFRIEND-TWO-DAYS-AFTER-WE-BROKE-UP-YES-I-READ-THAT-ON-FACEBOOK",
+   "hide": [
+    "HELI-QI-TO-THE-RANDOM-DUDE-WHO-STARTED-DATING-MY-EX-GIRLFRIEND-TWO-DAYS-AFTER-WE-BROKE-UP-YES-I-READ-THAT-ON-FACEBOOK-V6"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HELI-QI-WHEN-PEOPLE-ASK-HOW-I-M-DOING-V3",
+   "hide": [
+    "HELI-QI-WHEN-PEOPLE-ASK-HOW-I-M-DOING"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "HFTG - INT - hi-01.jpg",
+   "hide": [
+    "HFTG-INT-INTERIOR-TITLE-PAGE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "HFTG - INT - hi-07.jpg",
+   "hide": [
+    "HFTG-INT-THE-EVIDENCE-SPEAKS-FOR-ITSELF"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "HFTG - INT - hi-12.jpg",
+   "hide": [
+    "HFTG-INT-IT-S-DIFFERENT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "HFTG - INT - hi-39.jpg",
+   "hide": [
+    "HFTG-INT-INTERIOR-TITLE-PAGE-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "HFTG - INT - hi-47.jpg",
+   "hide": [
+    "HFTG-INT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HFTG-QI-MY-FIRST-DATE-2",
+   "hide": [
+    "HFTG-QI-MY-FIRST-DATE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "HFTG-QI-WHILE-YOU-VE-BEEN-AWAY",
+   "hide": [
+    "HFTG-QI-VILLANELLE-FOR-THE-WOUND"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IMFB - INT - hi-02-2.jpg",
+   "hide": [
+    "IMFB-INT-FIVE-QUESTION-SURVEY-ON-BLACKNESS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IMFB - INT - hi-03-2.jpg",
+   "hide": [
+    "IMFB-INT-FIVE-QUESTION-SURVEY-ON-BLACKNESS-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IMFB - INT - hi-05-2.jpg",
+   "hide": [
+    "IMFB-INT-SUGARBABY-101"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IMFB - INT - hi-06-2.jpg",
+   "hide": [
+    "IMFB-INT-SUGARBABY-101-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IMFB - INT - hi-08-2.jpg",
+   "hide": [
+    "IMFB-INT-HARDHEARTED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IMFB - INT - hi-09-2.jpg",
+   "hide": [
+    "IMFB-INT-GOOD-TROUBLE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IMFB - INT - hi-12-2.jpg",
+   "hide": [
+    "IMFB-INT-SWEET-REVENGE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IRBD - INT - hi-04.jpg",
+   "hide": [
+    "IRBD-INT-TRADESCANTIA"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IRBD - INT - hi-05.jpg",
+   "hide": [
+    "IRBD-INT-TRADESCANTIA-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IRBD - INT - hi-11.jpg",
+   "hide": [
+    "IRBD-INT-INCANTATION"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IRBD - INT - hi-22.jpg",
+   "hide": [
+    "IRBD-INT-LEIL-SHIMURIM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "IRBD - INT - hi-30.jpg",
+   "hide": [
+    "IRBD-INT-NEXT-YEAR-IN-JERUSALEM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-IF-THEY-MEAN-TO-HAVE-A-WAR-LET-IT-BEGIN-HERE-V5",
+   "hide": [
+    "KTTY-QI-IF-THEY-MEAN-TO-HAVE-A-WAR-LET-IT-BEGIN-HERE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-IF-THEY-MEAN-TO-HAVE-A-WAR-LET-IT-BEGIN-HERE-V3",
+   "hide": [
+    "KTTY-QI-IF-THEY-MEAN-TO-HAVE-A-WAR-LET-IT-BEGIN-HERE-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-MASS-GENERAL-V4",
+   "hide": [
+    "KTTY-QI-MASS-GENERAL-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-ONLY-CHILD-V4",
+   "hide": [
+    "KTTY-QI-ONLY-CHILD"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "KTTY-QI-REVERSE-OVERDOSE-I-V2",
+   "hide": [
+    "KTTY-QI-REVERSE-OVERDOSE-I"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "PCOB-INT-A-POEM-IN-WHICH-ALL-BUT-ONE-OF-THOSE-QUEER-CHARACTERS",
+   "hide": [
+    "Kantor - PCOB - INT - & I get it %2F our bodies are tragic.jpg"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Kantor - PCOB - INT - For Janet from The Good Place.jpg",
+   "hide": [
+    "PCOB-INT-FOR-JANET-FROM-THE-GOOD-PLACE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "pig-1792076572605",
+   "hide": [
+    "LABC-QI-THE-PLANTAIN-SPEAKS-OF-THE-MOST-IMPORTANT-LESSONS-MY-TATA-CAROL-EVER-TAUGHT-ME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "MDCL-QI-GOODBYE-MY-DEAR-CULT-LEADER",
+   "hide": [
+    "MDCL-QI-GOODBYE-MY-DEAR-CULT-LEADER-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-DIRECTIVES",
+   "hide": [
+    "NABF-QI-DIRECTIVES-V4"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NABF-QI-DIRECTIVES-V2",
+   "hide": [
+    "NABF-QI-DIRECTIVES-V5"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "NALO-INT-A-HUNDRED-PEOPLE-DIED-ON-FIRST-HILL",
+   "hide": [
+    "Tran Myhre - NALO - INT - \"...read so must be right. A hundred people died on First Hill.\" wood BG.jpg"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-A-GREEN-BOOK-FOR-MY-NIECE",
+   "hide": [
+    "NIO-QI-A-GREEN-BOOK-FOR-MY-NIECE-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-EXPECT-CUM-PATRONUS-ANOTHER-CLIMMERICK",
+   "hide": [
+    "NIO-QI-FAT-JOKE-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-FAT-JOKE-V7",
+   "hide": [
+    "NIO-QI-FAT-JOKE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RB-QI-EXILIUM-ANXIETATEM-A-COUNTER-CURSE-FOR-WITCHES-WITH-UNSETTLED-SPIRITS-RIDING-THEIR-SHOULDERS",
+   "hide": [
+    "NIO-QI-FAT-JOKE-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-HOW-MY-FEMINISM-LEARNED-TO-TALK-V3",
+   "hide": [
+    "NIO-QI-HOROSCOPE-FOR-THE-PREMATURE-SCORPIO-MARCH-2013"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-NOTES-ON-DEPRESSION-V2",
+   "hide": [
+    "NIO-QI-NOTES-ON-DEPRESSION-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-SLEEPING-GIANTS-V2",
+   "hide": [
+    "NIO-QI-SLEEPING-GIANTS-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-THE-OPPOSITE-OF-UP",
+   "hide": [
+    "NIO-QI-THE-OPPOSITE-OF-UP-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-THE-OPPOSITE-OF-UP-V10",
+   "hide": [
+    "NIO-QI-THE-OPPOSITE-OF-UP-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "NIO-QI-THE-OPPOSITE-OF-UP-V4",
+   "hide": [
+    "NIO-QI-THE-OPPOSITE-OF-UP-V8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-OCD-V2",
+   "hide": [
+    "Neil - OND - Quote Image - At night she'd lay.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-MSP-PHI-LGA-ALB-PHI-MSP",
+   "hide": [
+    "Neil - OND - Quote Image - How miraculous that.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-LITTLE-POEMS-V2",
+   "hide": [
+    "Neil - OND - Quote Image - I don't know where.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-PHREAKING",
+   "hide": [
+    "Neil - OND - Quote Image - I have not seen her.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-JOEY",
+   "hide": [
+    "Neil - OND - Quote Image - I think that the genes.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-WHAT-THE-CICADAS-DON-T-UNDERSTAND-V2",
+   "hide": [
+    "Neil - OND - Quote Image - If you fall asleep.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-OUR-NUMBERED-DAYS-II",
+   "hide": [
+    "Neil - OND - Quote Image - In the past ten years.png"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-WHAT-THE-CICADAS-DON-T-UNDERSTAND",
+   "hide": [
+    "Neil - OND - Quote Image - It's hard to hear music.png",
+    "OND-QI-WHAT-THE-CICADAS-DONT-UNDERSTAND"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-PHREAKING-V3",
+   "hide": [
+    "Neil - OND - Quote Image - My girlfriend moved.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-NOT-DEAD",
+   "hide": [
+    "Neil - OND - Quote Image - No I won't kiss you.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-SNOW-THEORY",
+   "hide": [
+    "Neil - OND - Quote Image - Snow is a sentient.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-SKYLINE-WITH-CRANES-AND-STORMCLOUD",
+   "hide": [
+    "Neil - OND - Quote Image - Somewhere not here.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-SKYLINE-WITH-CRANES-AND-STORMCLOUD-V2",
+   "hide": [
+    "Neil - OND - Quote Image - Somewhere, not here, it is raining.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-THE-SADNESS-FACTORY",
+   "hide": [
+    "Neil - OND - Quote Image - The Sadness Factory.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-PHREAKING-V2",
+   "hide": [
+    "Neil - OND - Quote Image - There are no words.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-OCD",
+   "hide": [
+    "Neil - OND - Quote Image - Usually when I obsess.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-JOEY-V2",
+   "hide": [
+    "Neil - OND - Quote Image - We all lived through.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY",
+   "hide": [
+    "Neil - OND - Quote Image - Whatever you are feeling.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-PHREAKING-V4",
+   "hide": [
+    "Neil - OND - Quote Image - When we call each other.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-BALLAD-OF-THE-BRUISED-LUNG",
+   "hide": [
+    "Neil - OND - Quote Image - You are like a comet.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-YOU-CAN-LOOK",
+   "hide": [
+    "Neil - OND - Quote Image - You describe the way.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-YOU-CAN-LOOK-V2",
+   "hide": [
+    "Neil - OND - Quote Image - You keep calling yourself.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "OADW - INT - hi-11.jpg",
+   "hide": [
+    "OADW-INT-FIRST-STAKE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OADW-QI-A-BLACK-GIRLS-INCANTATION-FOR-FREEDOM-AND-LIBERATION",
+   "hide": [
+    "OADW-QI-A-BLACK-GIRL-S-INCANTATION-FOR-FREEDOM-AND-LIBERATION"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILLIAMS - OADW - Quote Images  - but the memories - 9.png",
+   "hide": [
+    "OADW-QI-BUT-THE-MEMORIES-2",
+    "OADW-QI-BUT-THE-MEMORIES-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILLIAMS - OADW - Quote Images  - epistle for adelphia asiya - 2.png",
+   "hide": [
+    "OADW-QI-EPISTLE-FOR-ADELPHIA-ASIYA-2",
+    "OADW-QI-EPISTLE-FOR-ADELPHIA-ASIYA-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILLIAMS - OADW - Quote Images  - First Stake - 12.png",
+   "hide": [
+    "OADW-QI-FIRST-STAKE-2",
+    "OADW-QI-FIRST-STAKE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OADW-QI-GOOD-MO-U-RNING",
+   "hide": [
+    "WILLIAMS - OADW - Quote Images  - Introducing… - 27.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OADW-QI-LIFE-STORY-11",
+   "hide": [
+    "WILLIAMS - OADW - Quote Images  - life story #17 - 6.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OADW-QI-LIFE-STORY-17",
+   "hide": [
+    "WILLIAMS - OADW - Quote Images  - life story #24 - 26.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILLIAMS - OADW - Quote Images  - On Men With Inferiority Complexes Who Pursue Fire-Forged Women: An Abecedarian - 16.png",
+   "hide": [
+    "OADW-QI-ON-MEN-WITH-INFERIORITY-COMPLEXES-WHO-PURSUE-FIRE-FORGED-WOMEN-AN-ABECEDARIAN-2",
+    "OADW-QI-ON-MEN-WITH-INFERIORITY-COMPLEXES-WHO-PURSUE-FIRE-FORGED-WOMEN-AN-ABECEDARIAN-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILLIAMS - OADW - Quote Images  - On Men With Inferiority Complexes Who Pursue Fire-Forged Women: An Abecedarian - 17.png",
+   "hide": [
+    "OADW-QI-ON-MEN-WITH-INFERIORITY-COMPLEXES-WHO-PURSUE-FIRE-FORGED-WOMEN-AN-ABECEDARIAN-3",
+    "OADW-QI-ON-MEN-WITH-INFERIORITY-COMPLEXES-WHO-PURSUE-FIRE-FORGED-WOMEN-AN-ABECEDARIAN-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILLIAMS - OADW - Quote Images  - sweet tooth - 7.png",
+   "hide": [
+    "OADW-QI-SWEET-TOOTH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OADW-QI-SWEET-TOOTH-2",
+   "hide": [
+    "OADW-QI-SWEET-TOOTH-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WILLIAMS - OADW - Quote Images  - To The Eight-Year-Old Girl Who No Longer Wanted To Be Exceptional - 22.png",
+   "hide": [
+    "OADW-QI-TO-THE-EIGHT-YEAR-OLD-GIRL-WHO-NO-LONGER-WANTED-TO-BE-EXCEPTIONAL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OADW-QI-TO-THE-EIGHT-YEAR-OLD-GIRL-WHO-NO-LONGER-WANTED-TO-BE-EXCEPTIONAL-2",
+   "hide": [
+    "OADW-QI-TO-THE-EIGHT-YEAR-OLD-GIRL-WHO-NO-LONGER-WANTED-TO-BE-EXCEPTIONAL-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY-V6",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V10"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY-V7",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V11"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY-V2",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V12"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY-V3",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V13"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY-V5",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V15"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY-V8",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V16"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-HERE-AND-AWAY-V18",
+   "hide": [
+    "OND-QI-HERE-AND-AWAY-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-LIMINALITY",
+   "hide": [
+    "OND-QI-LIMINALITY-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-LITTLE-POEMS-V3",
+   "hide": [
+    "OND-QI-LITTLE-POEMS-V10"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-LITTLE-POEMS-V5",
+   "hide": [
+    "OND-QI-LITTLE-POEMS-V11"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-LITTLE-POEMS-V6",
+   "hide": [
+    "OND-QI-LITTLE-POEMS-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-MOVING-DAY",
+   "hide": [
+    "OND-QI-MOVING-DAY-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-MOVING-DAY-V2",
+   "hide": [
+    "OND-QI-MSP-PHI-LGA-ALB-PHI-MSP-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-MSP-PHI-LGA-ALB-PHI-MSP-V3",
+   "hide": [
+    "TFLE-QI-MSP-PHI-LGA-ALB-PHI-MSP"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-OCD-V3",
+   "hide": [
+    "OND-QI-OCD-V10"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-OCD-V8",
+   "hide": [
+    "TFLE-QI-OCD-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-OCD-V9",
+   "hide": [
+    "TFLE-QI-OCD"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-OUR-NUMBERED-DAYS",
+   "hide": [
+    "OND-QI-OUR-NUMBERED-DAYS-V6"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-PARKING-METER-THEORY",
+   "hide": [
+    "OND-QI-OUR-NUMBERED-DAYS-VII"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "OND-QI-TRAFFIC-LIGHTNING-GUTTER",
+   "hide": [
+    "OND-QI-TRAFFIC-LIGHTNING-GUTTER-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-DEATH-IS-A-BURNING-CURSE-2",
+   "hide": [
+    "PBC-QI-DEATH-IS-A-BURNING-CURSE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-I-AM-A-SILENT-SONGBIRD",
+   "hide": [
+    "PBC-QI-THIS-IS-HOW-I-LOSE-YOU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-LOVE-IS-AN-ELUSIVE-SONGBIRD-2",
+   "hide": [
+    "PBC-QI-LOVE-IS-AN-ELUSIVE-SONGBIRD-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-MY-BODY-IS-AN-OBSTINATE-DRUM-V3",
+   "hide": [
+    "PBC-QI-MY-BODY-IS-AN-OBSTINATE-DRUM-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-MY-FATHER-IS-A-SILENT-BLESSING-2",
+   "hide": [
+    "PBC-QI-MY-FATHER-IS-A-SILENT-BLESSING-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-POEM-IN-WHICH-TRAGEDY-UNLEARNS-MY-NAME-2",
+   "hide": [
+    "PBC-QI-POEM-IN-WHICH-TRAGEDY-UNLEARNS-MY-NAME-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-SUFFOCATING-PHOENIX-V2",
+   "hide": [
+    "PBC-QI-SUFFOCATING-PHOENIX-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-SUPER-HERO-2",
+   "hide": [
+    "PBC-QI-SUPER-HERO-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PBC-QI-YOU-HAVE-TO-2",
+   "hide": [
+    "PBC-QI-YOU-HAVE-TO-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-A-SUNDAY-CROSS-EXAMINATION-OF-MY-FUTURE-NEXT-HUSBAND",
+   "hide": [
+    "PE-QI-A-SUNDAY-CROSS-EXAMINATION-OF-MY-FUTURE-NEXT-HUSBAND-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-DOGGIE-BAG-ETIQUETTE-STEPMOTHER-101-V2",
+   "hide": [
+    "PE-QI-DOGGIE-BAG-ETIQUETTE-STEPMOTHER-101"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-HOW-FURY-FINDS-ITSELF",
+   "hide": [
+    "PE-QI-HOW-FURY-FINDS-ITSELF-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-HOW-ITS-DONE",
+   "hide": [
+    "PE-QI-HOW-IT-S-DONE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-THE-ONE-THING-I-CANNOT-FORGIVE",
+   "hide": [
+    "PE-QI-THE-ONE-THING-I-CANNOT-FORGIVE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-THE-SECOND-TIME-V2",
+   "hide": [
+    "PE-QI-THE-SECOND-TIME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PE-QI-WEATHER-S-HERE-WISH-YOU-WERE-BEAUTIFUL",
+   "hide": [
+    "PE-QI-WEATHERS-HERE-WISH-YOU-WERE-BEAUTIFUL-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-I-SHAVE-MY-SISTER-S-BACK-BEFORE-PROM",
+   "hide": [
+    "PELU-QI-I-SHAVE-MY-SISTERS-BACK-BEFORE-PROM-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ITS-FUNNY-THE-THINGS-THAT-STICK-WITH-YOU",
+   "hide": [
+    "PELU-QI-IT-S-FUNNY-THE-THINGS-THAT-STICK-WITH-YOU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-LIGHT-BROWN-NOISE-V2",
+   "hide": [
+    "PELU-QI-LIGHT-BROWN-NOISE-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-LIGHT-BROWN-NOISE-V3",
+   "hide": [
+    "PELU-QI-LIGHT-BROWN-NOISE-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-LIGHT-BROWN-NOISE-V4",
+   "hide": [
+    "PELU-QI-LIGHT-BROWN-NOISE-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-MAMI-SAYS-HAVE-YOU-BEEN-CRYING",
+   "hide": [
+    "PELU-QI-MAMI-SAYS-HAVE-YOU-BEEN-CRYING-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-MAMI-SAYS-HAVE-YOU-BEEN-CRYING-V3",
+   "hide": [
+    "PELU-QI-MAMI-SAYS-HAVE-YOU-BEEN-CRYING-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-MAYBE-SHES-BORN-WITH-IT-MAYBE-SHE-GOT-UP-EARLY",
+   "hide": [
+    "PELU-QI-MAYBE-SHE-S-BORN-WITH-IT-MAYBE-SHE-GOT-UP-EARLY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-MAYBE-SHES-BORN-WITH-IT-MAYBE-SHE-GOT-UP-EARLY-V2",
+   "hide": [
+    "PELU-QI-MAYBE-SHE-S-BORN-WITH-IT-MAYBE-SHE-GOT-UP-EARLY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V15"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V3",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V10"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V5",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V12"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V14",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V2",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V8",
+   "hide": [
+    "PELU-QI-ODE-TO-BROWN-GIRLS-WITH-BANGS-V22"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ORIGIN-REGIMEN-V2",
+   "hide": [
+    "PELU-QI-ORIGIN-REGIMEN-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-ORIGIN-REGIMEN-V3",
+   "hide": [
+    "PELU-QI-ORIGIN-REGIMEN-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-SELF-PORTRAIT-WITH-HISTORICAL-MOMENTS",
+   "hide": [
+    "PELU-QI-SELF-PORTRAIT-WITH-HISTORICAL-MOMENTS-V8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM-V2",
+   "hide": [
+    "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM-V3",
+   "hide": [
+    "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM-V4",
+   "hide": [
+    "PELU-QI-YOSRA-STRINGS-OFF-MY-MUSTACHE-TWO-DAYS-AFTER-THE-ELECTION-IN-A-HARVARD-SQUARE-BATHROOM-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V11"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V10",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V26"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V3",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V6",
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V15"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V8",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V16"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V2",
+   "hide": [
+    "PELU-QI-YOU-KNOW-HOW-TO-SAY-ARROZ-CON-POLLO-BUT-NOT-WHAT-YOU-ARE-V18"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-USE-YOUR-HANDS-SO-MUCH-WHEN-YOU-TALK",
+   "hide": [
+    "PELU-QI-YOU-USE-YOUR-HANDS-SO-MUCH-WHEN-YOU-TALK-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "PELU-QI-YOU-USE-YOUR-HANDS-SO-MUCH-WHEN-YOU-TALK-V2",
+   "hide": [
+    "PELU-QI-YOU-USE-YOUR-HANDS-SO-MUCH-WHEN-YOU-TALK-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Wiley - RB - INT - THEORY OF THE ORIGIN OF WHITENESS Wood BG.jpg",
+   "hide": [
+    "RB-INT-THEORY-OF-THE-ORIGIN-OF-WHITENESS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "Wiley - RB - INT - TO THE GIRL IN BLACKFACE ON HALLOWEEN 2012 Wood BG.jpg",
+   "hide": [
+    "RB-INT-TO-THE-GIRL-IN-BLACKFACE-ON-HALLOWEEN-2012"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "RS-INT-NTERIOR-TITLE-PAG",
+   "hide": [
+    "RS - INT - HI-1.jpg"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "RS - INT - HI-21.jpg",
+   "hide": [
+    "RS-INT-APPENDIX-A"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-CALLED-BY-CHRIST-V2",
+   "hide": [
+    "RS-QI-CALLED-BY-CHRIST-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-DANCING-ON-THE-CEILING-V2",
+   "hide": [
+    "RS-QI-DANCING-ON-THE-CEILING-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-GRADUATION-ADDRESS-TO-THE-KINDER-KINGDOM-AWESOME-TOTS-PRESCHOOL-CLASS-OF-2023-2",
+   "hide": [
+    "RS-QI-GRADUATION-ADDRESS-TO-THE-KINDER-KINGDOM-AWESOME-TOTS-PRESCHOOL-CLASS-OF-2023-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-HEARING-THAT-SONG-AFTER-TEN-YEARS-3",
+   "hide": [
+    "RS-QI-HEARING-THAT-SONG-AFTER-TEN-YEARS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-I-WANT-TO-HEAR-SOME-POEMS-3",
+   "hide": [
+    "RS-QI-I-WANT-TO-HEAR-SOME-POEMS-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-MONTAGE-V2",
+   "hide": [
+    "RS-QI-MONTAGE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-ODE-TO-THE-MORNING-2",
+   "hide": [
+    "RS-QI-ODE-TO-THE-MORNING-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-THINGS-TO-DO-WITH-A-TITLE-BELT-2",
+   "hide": [
+    "RS-QI-THINGS-TO-DO-WITH-A-TITLE-BELT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-TOTAL-ECLIPSE-2",
+   "hide": [
+    "RS-QI-TOTAL-ECLIPSE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-TOTAL-ECLIPSE-3",
+   "hide": [
+    "RS-QI-TOTAL-ECLIPSE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-WHY-INSTEAD-OF-BEGGING-MY-MOM-FOR-EXTRA-ALLOWANCE-MONEY-SO-I-COULD-BUY-A-RECORD-ALBUM-I-SHOULD-HAVE-DECLARED-VENDETTA-ON-THE-ELECTRIC-LIGHT-ORCHESTRA-V2",
+   "hide": [
+    "RS-QI-WHY-INSTEAD-OF-BEGGING-MY-MOM-FOR-EXTRA-ALLOWANCE-MONEY-SO-I-COULD-BUY-A-RECORD-ALBUM-I-SHOULD-HAVE-DECLARED-VENDETTA-ON-THE-ELECTRIC-LIGHT-ORCHESTRA-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "RS-QI-WILLIAM-BLAKE-S-WINDOW-2",
+   "hide": [
+    "RS-QI-WILLIAM-BLAKE-S-WINDOW-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "SHAP - INT - hi-02.jpg",
+   "hide": [
+    "SHAP-INT-WE-ALL-HAVE-THE-SAME-HOURS-IN-THE-DAY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "SHAP - INT - hi-12.jpg",
+   "hide": [
+    "SHAP-INT-HOW-MUCH-DO-I-LOVE-YOU"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "SP-INT-CHURCH",
+   "hide": [
+    "SP - INT - hi - 3.jpg"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "SP - INT - hi - 4.jpg",
+   "hide": [
+    "SP-INT-DESERT-NIGHTS-MIDDLE-SCHOOL"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "SRH- INT - HI-21.jpg",
+   "hide": [
+    "SRH-INT-REGRET-IS-AN-ELABORATE-PUZZLE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "SRH- INT - HI-25.jpg",
+   "hide": [
+    "SRH-INT-COLLEGE-ADMISSIONS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SRH-QI-CALCULUS-2",
+   "hide": [
+    "SRH-QI-CALCULUS-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SRH-QI-CLOSED-GATES-2",
+   "hide": [
+    "SRH-QI-CLOSED-GATES-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SRH-QI-FRAGILE-2",
+   "hide": [
+    "SRH-QI-FRAGILE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SRH-QI-NYC-SESTINA",
+   "hide": [
+    "SRH-QI-ODE-TO-JACKSON-HEIGHTS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SRH-QI-SHORT-LIST-OF-LIFE-LESSONS-BROUGHT-TO-YOU-BY-WORLD-WRESTLING-ENTERTAINMENT-2",
+   "hide": [
+    "SRH-QI-SHORT-LIST-OF-LIFE-LESSONS-BROUGHT-TO-YOU-BY-WORLD-WRESTLING-ENTERTAINMENT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SRH-QI-WATERFALL-2",
+   "hide": [
+    "SRH-QI-WATERFALL-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - ANXIOUSLY AVOIDANT 25.png",
+   "hide": [
+    "WASH-QI-ANXIOUSLY-AVOIDANT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - ANXIOUSLY AVOIDANT 26.png",
+   "hide": [
+    "WASH-QI-ANXIOUSLY-AVOIDANT-3",
+    "WASH-QI-ANXIOUSLY-AVOIDANT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-ANXIOUSLY-AVOIDANT-2",
+   "hide": [
+    "STEWART - WASH - Quote Images - ANXIOUSLY AVOIDANT 37.png",
+    "WASH-QI-ANXIOUSLY-AVOIDANT-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - APOLOGIES, REGRETTED MEMORIES, ADMITTED MISTAKES, & OTHER WAYS TO TAKE OWNERSHIP 11.png",
+   "hide": [
+    "WASH-QI-APOLOGIES-REGRETTED-MEMORIES-ADMITTED-MISTAKES-OTHER-WAYS-TO-TAKE-OWNERSHIP"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-APOLOGIES-REGRETTED-MEMORIES-ADMITTED-MISTAKES-OTHER-WAYS-TO-TAKE-OWNERSHIP-2",
+   "hide": [
+    "STEWART - WASH - Quote Images - APOLOGIES, REGRETTED MEMORIES, ADMITTED MISTAKES, & OTHER WAYS TO TAKE OWNERSHIP 5.png",
+    "WASH-QI-APOLOGIES-REGRETTED-MEMORIES-ADMITTED-MISTAKES-OTHER-WAYS-TO-TAKE-OWNERSHIP-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - BLUE 17.png",
+   "hide": [
+    "WASH-QI-BLUE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - BLUE 18.png",
+   "hide": [
+    "WASH-QI-BLUE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - BLUE 32.png",
+   "hide": [
+    "WASH-QI-BLUE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DIAPHRAGM 21.png",
+   "hide": [
+    "WASH-QI-DIAPHRAGM"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DIAPHRAGM 7.png",
+   "hide": [
+    "WASH-QI-DIAPHRAGM-3",
+    "WASH-QI-DIAPHRAGM-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DIAPHRAGM 8.png",
+   "hide": [
+    "WASH-QI-DIAPHRAGM-2",
+    "WASH-QI-DIAPHRAGM-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DOMESTIC 2.png",
+   "hide": [
+    "WASH-QI-DOMESTIC"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DOMESTIC 23.png",
+   "hide": [
+    "WASH-QI-DOMESTIC-3",
+    "WASH-QI-DOMESTIC-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DOMESTIC 38.png",
+   "hide": [
+    "WASH-QI-DOMESTIC-4",
+    "WASH-QI-DOMESTIC-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DOMESTIC 9.png",
+   "hide": [
+    "WASH-QI-DOMESTIC-2",
+    "WASH-QI-DOMESTIC-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DRAGONFLIES 24.png",
+   "hide": [
+    "WASH-QI-DRAGONFLIES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - DRAGONFLIES 4.png",
+   "hide": [
+    "WASH-QI-DRAGONFLIES-2",
+    "WASH-QI-DRAGONFLIES-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - NOTE TO SELF 29.png",
+   "hide": [
+    "WASH-QI-NOTE-TO-SELF"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - NUMBER ONE FAN 30.png",
+   "hide": [
+    "WASH-QI-NUMBER-ONE-FAN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - SINGLE 35.png",
+   "hide": [
+    "WASH-QI-SINGLE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-SISTER-SISTER-2",
+   "hide": [
+    "WASH-QI-SISTER-SISTER-V2",
+    "STEWART - WASH - Quote Images - SISTER SISTER 33.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - TOMBOY 39.png",
+   "hide": [
+    "WASH-QI-TOMBOY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "STEWART - WASH - Quote Images - WASH 16.png",
+   "hide": [
+    "WASH-QI-WASH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SW-QI-FARMLY-1",
+   "hide": [
+    "SW-QI-FARMLY"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SW-QI-FARMLY-2",
+   "hide": [
+    "SW-QI-FARMLY-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-ARIEL-IS-NOT-THE-FIRST-URSULA-S-MADE-AN-OFFER-TO-V2",
+   "hide": [
+    "SWAL-QI-ARIEL-IS-NOT-THE-FIRST-URSULAS-MADE-AN-OFFER-TO-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-IT-HAS-BEEN-TOO-LONG-SINCE-ANYONE-HAS-SEEN-ME-NAKED",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V37"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SHELL-GAME",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V33"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-SWALLOWTAIL-V26",
+   "hide": [
+    "SWAL-QI-TO-THE-GUY-IN-THE-BACK-OF-THE-ROOM-COMPLAINING-ABOUT-READING-ANOTHER-RAPE-POEM-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "SWAL-QI-THE-AUTHORS-MOTHER-WRITES-A-GROCERY-LIST",
+   "hide": [
+    "SWAL-QI-SWALLOWTAIL-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TART - INT - hi-1.jpg",
+   "hide": [
+    "TART-INT-EYE-OF-THE-BIVOUAC"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TART - INT - hi-12.jpg",
+   "hide": [
+    "TART-INT-UP-ROOTED"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TART - INT - hi-18.jpg",
+   "hide": [
+    "TART-INT-UP-ROOTED-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TART - INT - hi-30.jpg",
+   "hide": [
+    "TART-INT-SANGUINE-TEMPLE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TART - INT - hi-33.jpg",
+   "hide": [
+    "TART-INT-INTERIOR-TITLE-PAGE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TART - INT - hi-5.jpg",
+   "hide": [
+    "TART-INT-LET-ME-BE-CLEAR-I-M-AFRAID"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TART - INT - hi-7.jpg",
+   "hide": [
+    "TART-INT-DOWNFALL-S-THEME"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-I-DONT-REMEMBER-THE-WHOLE-SUMMER-WHEN-DO-THE-RIGHT-THING-DROPPED",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V52"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V45",
+   "hide": [
+    "TCAW-QI-I-DONT-REMEMBER-THE-WHOLE-SUMMER-WHEN-DO-THE-RIGHT-THING-DROPPED-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V12",
+   "hide": [
+    "TCAW-QI-I-MEAN-MAYBE-NONE-OF-US-ARE-ACTUALLY-FROM-ANYWHERE-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH",
+   "hide": [
+    "TCAW-QI-ODE-TO-PETE-WENTZ-ENDING-IN-TYLERS-FUNERAL-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH-V7",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V18"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-USAVCUBA",
+   "hide": [
+    "TCAW-QI-USAVCUBA-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TCAW-QI-WHEN-WE-WERE-13-JEFFS-FATHER-LEFT-THE-NEEDLE-DOWN-ON-A-JOURNEY-RECORD-BEFORE-LEAVING-THE-HOUSE-ONE-MORNING-AND-NEVER-COMING-BACK",
+   "hide": [
+    "TCAW-QI-WHEN-WE-WERE-13-JEFF-S-FATHER-LEFT-THE-NEEDLE-DOWN-ON-A-JOURNEY-RECORD-BEFORE-LEAVING-THE-HOUSE-ONE-MORNING-AND-NEVER-COMING-BACK"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TFLE - INT - hi-01.jpg",
+   "hide": [
+    "TFLE-INT-LINER-NOTES-THE-FUTURE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TFLE - INT - hi-06.jpg",
+   "hide": [
+    "TFLE-INT-LINER-NOTES-INTRODUCTION"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TFLE - INT - hi-09.jpg",
+   "hide": [
+    "TFLE-INT-ME-BUT-HAPPY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TFLE - INT - hi-13.jpg",
+   "hide": [
+    "TFLE-INT-MOVE-IN-DAY"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TFLE - INT - hi-21.jpg",
+   "hide": [
+    "TFLE-INT-ODE-TO-ME-FROM-MY-DENIM-VEST"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TFLE - INT - hi-43.jpg",
+   "hide": [
+    "TFLE-INT-PSALM-12-IN-WHICH-THE-AUTHOR-ALIENATES-HIS-AUDIENCE-PART-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TG - INT - HI-01.jpg",
+   "hide": [
+    "TG-INT-INTERIOR-TITLE-PAGE"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "TG - INT - HI-38.jpg",
+   "hide": [
+    "TG-INT-STREAM-OF-SUBCONSCIOUSNESS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-BARRAGE-V2",
+   "hide": [
+    "TG-QI-BARRAGE-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-CARBON-COPIED-FIRE-2",
+   "hide": [
+    "TG-QI-CARBON-COPIED-FIRE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-GUN-VIOLENCE-VILLANELLE-2",
+   "hide": [
+    "TG-QI-GUN-VIOLENCE-VILLANELLE-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-GUN-VIOLENCE-VILLANELLE-V2",
+   "hide": [
+    "TG-QI-GUN-VIOLENCE-VILLANELLE-3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-HEIRLOOM-2",
+   "hide": [
+    "TG-QI-HEIRLOOM-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TG-QI-TRICK-2",
+   "hide": [
+    "TG-QI-TRICK-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-A-TALE-OF-TWO-CITIES",
+   "hide": [
+    "TW-QI-A-TALE-OF-TWO-CITIES-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-A-TALE-OF-TWO-CITIES-V4",
+   "hide": [
+    "TW-QI-A-TALE-OF-TWO-CITIES-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-ADOPTION-V5",
+   "hide": [
+    "TW-QI-ADOPTION"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-ADOPTION-V2",
+   "hide": [
+    "TW-QI-ADOPTION-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-AS-LONG-AS-YOURE-OUT",
+   "hide": [
+    "TW-QI-AS-LONG-AS-YOU-RE-OUT"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-AS-LONG-AS-YOURE-OUT-V2",
+   "hide": [
+    "TW-QI-AS-LONG-AS-YOU-RE-OUT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-AS-LONG-AS-YOURE-OUT-V3",
+   "hide": [
+    "TW-QI-AS-LONG-AS-YOU-RE-OUT-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-BY-THE-TIME-THE-CHRONIC-DROPS-AGAIN",
+   "hide": [
+    "TW-QI-BY-THE-TIME-THE-CHRONIC-DROPS-AGAIN-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-GET-WELL-SOON-FROM-RIVERSIDE-CHURCH-V5",
+   "hide": [
+    "TW-QI-GET-WELL-SOON-FROM-RIVERSIDE-CHURCH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-GET-WELL-SOON-FROM-RIVERSIDE-CHURCH-V2",
+   "hide": [
+    "TW-QI-GET-WELL-SOON-FROM-RIVERSIDE-CHURCH-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-GOSPEL-V2",
+   "hide": [
+    "TW-QI-GOSPEL-V9"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-GOSPEL-V8",
+   "hide": [
+    "TW-QI-GOSPEL-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-GOSPEL-V4",
+   "hide": [
+    "TW-QI-GOSPEL-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-HOLDENS-POEM-AFTER-FRANK-OCEAN",
+   "hide": [
+    "TW-QI-HOLDEN-S-POEM-AFTER-FRANK-OCEAN-V3"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-INTAKE-IV",
+   "hide": [
+    "TW-QI-INTAKE-IV-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-INTAKE-V",
+   "hide": [
+    "TW-QI-INTAKE-V-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-IVE-DONE-THIS-WEEK-V3",
+   "hide": [
+    "TW-QI-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-I-VE-DONE-THIS-WEEK-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-IVE-DONE-THIS-WEEK-V2",
+   "hide": [
+    "TW-QI-KISSING-YOUR-SHOULDER-BLADE-IS-THE-MOST-HONEST-THING-I-VE-DONE-THIS-WEEK-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-LETS-GET-ONE-THING-HALFWAY-STRAIGHT-V3",
+   "hide": [
+    "TW-QI-LET-S-GET-ONE-THING-HALFWAY-STRAIGHT-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-LETS-GET-ONE-THING-HALFWAY-STRAIGHT",
+   "hide": [
+    "TW-QI-LET-S-GET-ONE-THING-HALFWAY-STRAIGHT-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-LETS-GET-ONE-THING-HALFWAY-STRAIGHT-V4",
+   "hide": [
+    "TW-QI-LET-S-GET-ONE-THING-HALFWAY-STRAIGHT-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-LOOK-AT-MY-NOW-V4",
+   "hide": [
+    "TW-QI-LOOK-AT-MY-NOW-V8"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-MY-FATHER-IS-A-MANSION",
+   "hide": [
+    "TW-QI-MY-FATHER-IS-A-MANSION-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-PREPARING-THE-HOUSE",
+   "hide": [
+    "TW-QI-PREPARING-THE-HOUSE-V7"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-PREPARING-THE-HOUSE-V3",
+   "hide": [
+    "TW-QI-PREPARING-THE-HOUSE-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-PREPARING-THE-HOUSE-V4",
+   "hide": [
+    "TW-QI-PREPARING-THE-HOUSE-V8"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-SLEEPING-BESIDE-MY-MOTHER-V2",
+   "hide": [
+    "TW-QI-SLEEPING-BESIDE-MY-MOTHER-V3"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THANKSGIVING",
+   "hide": [
+    "TW-QI-THANKSGIVING-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THE-ABANDONED",
+   "hide": [
+    "TW-QI-THE-ABANDONED-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THE-ABANDONED-V2",
+   "hide": [
+    "TW-QI-THE-ABANDONED-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THE-ABANDONED-V3",
+   "hide": [
+    "TW-QI-THE-ABANDONED-V6"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THE-WHITEST-THING",
+   "hide": [
+    "TW-QI-THE-WHITEST-THING-V5"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THE-WHITEST-THING-V2",
+   "hide": [
+    "TW-QI-THE-WHITEST-THING-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "TW-QI-THE-YEAR-THE-BLUEPRINT-DROPS",
+   "hide": [
+    "TW-QI-THE-YEAR-THE-BLUEPRINT-DROPS-V4"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "URBA - INT - hi-34.jpg",
+   "hide": [
+    "URBA-INT-THE-OUTSIDE-THE-INSIDE-OF-THE-JOKE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WASH - INT - hi-18.jpg",
+   "hide": [
+    "WASH-INT-TWITTER-GIRL-W-FINGERS"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-NOTE-TO-SELF-2",
+   "hide": [
+    "WASH-QI-NOTE-TO-SELF-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-NUMBER-ONE-FAN-2",
+   "hide": [
+    "WASH-QI-NUMBER-ONE-FAN-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-SINGLE-2",
+   "hide": [
+    "WASH-QI-SINGLE-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-TOMBOY-2",
+   "hide": [
+    "WASH-QI-TOMBOY-V2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WASH-QI-WASH-V2",
+   "hide": [
+    "WILLIAMS - OADW - Quote Images  - A BLACK GIRL’S INCANTATION FOR FREEDOM AND LIBERATION - 11.png"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WIDT - INT - hi-04.jpg",
+   "hide": [
+    "WIDT-INT-FLOW-WOLF"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WIDT - INT - hi-10.jpg",
+   "hide": [
+    "WIDT-INT-THE-MONTHS-AFTER-MY-FATHER-S-DEATH-IN-10-PLAGUES"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WIDT - INT - hi-18.jpg",
+   "hide": [
+    "WIDT-INT-I-LOOK-SO-MUCH-LIKE-MY-FATHER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WIDT - INT - hi-20.jpg",
+   "hide": [
+    "WIDT-INT-THE-YEARS-AFTER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTF-QI-I-HATE-IT-WHEN-PEOPLE-SAY-TACO-BELL-ISNT-REAL-MEXICAN-FOOD-V3",
+   "hide": [
+    "WTF-QI-I-HATE-IT-WHEN-PEOPLE-SAY-TACO-BELL-ISNT-REAL-MEXICAN-FOOD-V2",
+    "WTF-QI-I-HATE-IT-WHEN-PEOPLE-SAY-TACO-BELL-ISN-T-REAL-MEXICAN-FOOD-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTF-QI-LOLA",
+   "hide": [
+    "WTF-QI-LOLA-V2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTF-QI-MY-FEMME-V2",
+   "hide": [
+    "WTF-QI-MY-FEMME"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTF-QI-WAITING-TO-AUDITION-FOR-ARI-ASTER-WHILE-LISTENING-TO-BEYONCE-SING-BLACKBIRD",
+   "hide": [
+    "WTF-QI-WAITING-TO-AUDITION-FOR-ARI-ASTER-WHILE-LISTENING-TO-BEYONCE-SING-BLACKBIRD-V2",
+    "WTF-QI-WAITING-TO-AUDITION-FOR-ARI-ASTER-WHILE-LISTENING-TO-BEYONC-SING-BLACKBIRD-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTF-QI-WHEN-A-CHOLA-DIES",
+   "hide": [
+    "WTF-QI-WHEN-A-CHOLA-DIES-2"
+   ],
+   "keepHasKey": false
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WTS-INT-hi-13.jpg",
+   "hide": [
+    "WTS-INT-DISSOLVE"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WTS-INT-hi-21.jpg",
+   "hide": [
+    "WTS-INT-I-FEEL-MOST-AFRICAN"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WTS-INT-hi-04.jpg",
+   "hide": [
+    "WTS-INT-LET-THE-FIRE-BIRTH"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WTS-INT-hi-05.jpg",
+   "hide": [
+    "WTS-INT-LET-THE-FIRE-BIRTH-2"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WTS-INT-hi-23.jpg",
+   "hide": [
+    "WTS-INT-MY-NAME-FROM-CROSS-DE-WATER"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "INT",
+   "collection": "graphics",
+   "keep": "WTS-INT-hi-10.jpg",
+   "hide": [
+    "WTS-INT-THE-SPOOK-WHO-POEMED-BY-HER-ALTAR-AND-NOT-AT-THE-FEET-OF-ACADEMIA"
+   ],
+   "keepHasKey": true
+  },
+  {
+   "match": "drive",
+   "type": "QI",
+   "collection": "graphics",
+   "keep": "WTS-QI-LET-THE-FIRE-BIRTH-2",
+   "hide": [
+    "WTS-QI-LET-THE-FIRE-BIRTH-V2"
+   ],
+   "keepHasKey": true
+  }
+ ]
+}

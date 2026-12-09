@@ -197,6 +197,14 @@
       </div>
       <div class="card-body" data-panel-body="profile">
         <p class="hint">Your photo, bio, name, and links appear on your public author page. Save them here when they need updating. Review graphics and vote on poems in the <a id="profile-review-link" href="/app">Poetry Please queue</a>.</p>
+        <div style="margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--accent-soft);">
+          <label class="inline" style="flex-direction:row;font-size:16px;font-weight:700;">
+            <!-- flex-direction:row: the general label rule stacks children, which put the box above its text. -->
+            <input id="published" type="checkbox" />
+            Show my public author page
+          </label>
+          <p class="hint" style="margin:6px 0 0;">When this is on, anyone with the link can see your photo, bio, links and featured work. Turn it on, then press <strong>Save profile</strong> at the bottom.</p>
+        </div>
         <div class="grid">
         <label>
           Display name
@@ -267,11 +275,6 @@
           <p class="hint">Author name variants are for matching differences like pen names, initials, or metadata inconsistencies. Most authors should rarely need to touch this.</p>
         </details>
 
-        <label style="margin-top:16px;" class="inline">
-          <input id="published" type="checkbox" />
-          Published on public author page
-        </label>
-
         <div class="actions">
           <button id="save" type="button">Save profile</button>
         </div>
@@ -333,7 +336,7 @@
   <script>
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyDhDlg_3VjDTfamRvjcsguqMaiFS3DogT8",
-      authDomain: "poetry-please.firebaseapp.com",
+      authDomain: "poetryplease.org",
       projectId: "poetry-please",
       storageBucket: "poetry-please.firebasestorage.app",
       messagingSenderId: "609992589187",

@@ -168,7 +168,7 @@ test('staff serving trials require role access and honor reviewed and flagged ex
   assert.deepEqual(payload.trial.map(row => row.id).sort(), ['keep', 'voted']);
 });
 
-test('staff-demoted items trail discovery across pages and keep normal scoped ordering', () => {
+test('staff-demoted items are left out of public discovery and keep normal scoped ordering', () => {
   const content = ['held', 'one', 'two', 'three'].map(imageId => ({ imageId, imageType: 'QI' }));
   const ratingsSummary = { held: { total: 9, movedMe: 8, staffDiscoveryDemoted: true } };
   const options = { ratingsSummary, newcomer: true, limit: 2, seed: 'demotion' };
@@ -180,8 +180,10 @@ test('staff-demoted items trail discovery across pages and keep normal scoped or
   const second = paginateMobileFeed(content, {
     ...options, demoteStaffNegatives: true, servedIds: first.items.map(item => item.imageId),
   });
-  assert.deepEqual(second.items.map(item => item.imageId), ['two', 'held']);
+  assert.deepEqual(second.items.map(item => item.imageId), ['two']);
   assert.equal(second.hasMore, false);
+  const scoped = paginateMobileFeed(content, { ...options, limit: 4, demoteStaffNegatives: true, authorReview: true });
+  assert.ok(scoped.items.some(item => item.imageId === 'held'));
 });
 
 test('a page holds the same cards, in the same order, as the start of the full ordering', () => {

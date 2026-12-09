@@ -22,6 +22,10 @@ test("fills only blank docs that still match", () => {
   assert.equal(planBatchKey({ excerptHash: hash, poemKey: "BPP-00005" }, fill).reason, "has_other_key");
   assert.equal(planBatchKey({ excerptHash: "b".repeat(64) }, fill).reason, "excerpt_changed");
   assert.equal(planBatchKey({ excerptHash: hash, poemKey: "", poemKeySource: "production_note_not_excerpt" }, fill).reason, "blank_on_purpose");
+  const resolved = { ...fill, allowBlankSource: "ambiguous_catalog_match" };
+  assert.equal(planBatchKey({ excerptHash: hash, poemKey: "", poemKeySource: "ambiguous_catalog_match" }, resolved).fields.poemKey, fill.poemKey);
+  assert.equal(planBatchKey({ excerptHash: hash, poemKey: "", poemKeySource: "production_note_not_excerpt" }, resolved).reason, "blank_on_purpose");
+  assert.equal(validBatchItem({ ...fill, allowBlankSource: "" }), false);
   assert.equal(planBatchKey({ excerptHash: hash, poemKey: "BPP-00003" }, fill).reason, "already_has_key");
 });
 

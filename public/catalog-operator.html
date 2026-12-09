@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalog Operator · Poetry Please Admin</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#17221c;background:#fbfaf5}*{box-sizing:border-box}
+body{margin:0}nav{background:#15231c;color:#fff;padding:14px 22px;display:flex;gap:18px;align-items:center}nav a{color:#fff}nav strong{margin-right:auto}
+main{max-width:1180px;margin:24px auto;padding:0 18px}h1{margin-bottom:4px}p{margin-top:4px}.muted{color:#526057}
+.card{background:#fff;border:1px solid #d9ded7;border-radius:12px;padding:20px;margin:18px 0}
+form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}label{display:block;font-weight:650}
+input{display:block;width:100%;font:inherit;padding:10px;border:1px solid #aeb8af;border-radius:7px;margin-top:5px}
+button{font:inherit;border:0;border-radius:7px;background:#1e684a;color:#fff;padding:10px 15px;cursor:pointer}button:disabled{opacity:.5}
+#status{white-space:pre-wrap}#status.error{color:#a22}.summary{display:flex;gap:18px;flex-wrap:wrap}
+.summary span{background:#eef4ef;padding:7px 10px;border-radius:6px}#list{display:grid;gap:6px}
+.entry{display:flex;justify-content:space-between;gap:12px;text-align:left;background:#fff;color:#17221c;border:1px solid #d9ded7;width:100%}
+.entry:hover,.entry:focus{border-color:#1e684a}.entry small{color:#526057}.changed{color:#9a4e00}.new{color:#7144a2}.ambiguous{color:#a22}
+dialog{width:min(1050px,96vw);max-height:92vh;border:1px solid #8a968c;border-radius:12px;padding:18px}dialog::backdrop{background:#13201999}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}pre{white-space:pre-wrap;overflow:auto;max-height:65vh;background:#f4f5f1;padding:14px;border-radius:7px;font:13px/1.5 ui-monospace,monospace}
+@media(max-width:750px){form,.columns{grid-template-columns:1fr}.entry{flex-direction:column}}
+</style></head><body>
+<nav><strong>Poetry Please Admin</strong><a href="/admin.html">Admin</a><a href="/manuscript-reconciliation.html">Text Review</a></nav>
+<main><h1>Catalog Operator</h1><p class="muted">Upload an EPUB to preview its parsed poems beside the live Catalog. Team sign-in is required. This review does not change Catalog or Poetry Please data.</p>
+<div class="card"><form id="form"><label>Exact Catalog book title<input id="book" required placeholder="e.g. Roads" autocomplete="off"></label><label>EPUB file<input id="file" type="file" accept=".epub,application/epub+zip" required></label><button id="preview" type="submit">Preview EPUB</button></form><p id="status" role="status">Checking team sign-in…</p></div>
+<div class="card" id="results" hidden><div class="summary" id="summary"></div><p class="muted">Select a poem to compare line and stanza breaks. Repeated titles are flagged for manual matching.</p><div id="list"></div></div>
+<p class="muted">To apply reviewed changes, use the existing Catalog edit and pinned production rollout process. Online apply is not available yet.</p></main>
+<dialog id="detail"><h2 id="detailTitle"></h2><p id="detailStatus"></p><div class="columns"><section><h3>Live Catalog</h3><pre id="oldText"></pre></section><section><h3>Uploaded EPUB</h3><pre id="newText"></pre></section></div><button id="close" type="button">Close</button></dialog>
+<script>
+const $=id=>document.getElementById(id);
+let signedInUser=null;
+function status(message,error=false){$('status').textContent=message;$('status').className=error?'error':''}
+function titleKey(value){return String(value||'').normalize('NFC').trim().toLocaleLowerCase()}
+async function authorize(){
+  if(!firebase.apps.length){const response=await fetch('/__/firebase/init.json',{cache:'no-store'});if(!response.ok)throw Error('Firebase configuration unavailable.');firebase.initializeApp(await response.json())}
+  signedInUser=await new Promise(resolve=>firebase.auth().onAuthStateChanged(resolve));
+  if(!signedInUser)throw Error('Sign in through Poetry Please Admin with a team account.');
+  const response=await fetch('/api/me',{headers:{Authorization:'Bearer '+await signedInUser.getIdToken()}});
+  if(!response.ok)throw Error('Team authorization failed.');
+  const profile=await response.json();
+  if(!Array.isArray(profile.roles)||!profile.roles.some(role=>role==='team'||role==='admin'))throw Error('A team or admin account is required.');
+  status('Ready to preview an EPUB.');
+}
+async function catalogRequest(url,options={}){
+  const response=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+await signedInUser.getIdToken()}});
+  const body=await response.json().catch(()=>({}));
+  if(!response.ok){const error=new Error(body.error||'Request failed (HTTP '+response.status+').');error.status=response.status;throw error}
+  return body;
+}
+function showDetail(entry){
+  $('detailTitle').textContent=entry.poem.title;
+  $('detailStatus').textContent=entry.label+(entry.current?.poem_key?' · '+entry.current.poem_key:'');
+  $('oldText').textContent=entry.current?.text||'(no uniquely matched Catalog poem)';
+  $('newText').textContent=entry.poem.text||'(no parsed text)';
+  $('detail').showModal();
+}
+function render(preview,bookRows){
+  const byTitle=new Map();
+  for(const row of bookRows){const key=titleKey(row.title);byTitle.set(key,[...(byTitle.get(key)||[]),row])}
+  const sourceTitles=new Map();
+  for(const poem of preview.poems){const key=titleKey(poem.title);sourceTitles.set(key,(sourceTitles.get(key)||0)+1)}
+  const entries=preview.poems.map(poem=>{
+    const key=titleKey(poem.title),matches=byTitle.get(key)||[];
+    if(sourceTitles.get(key)>1||matches.length>1)return {poem,label:'Repeated title — review manually',kind:'ambiguous',current:null};
+    if(!matches.length)return {poem,label:'New to Catalog',kind:'new',current:null};
+    const current=matches[0];
+    return {poem,label:current.text===poem.text?'Same text':'Text differs',kind:current.text===poem.text?'same':'changed',current};
+  });
+  const counts={same:0,changed:0,new:0,ambiguous:0};
+  for(const entry of entries)counts[entry.kind]++;
+  $('summary').replaceChildren();
+  for(const value of [preview.poemCount+' parsed poems',bookRows.length+' Catalog poems',counts.changed+' changed',counts.new+' new',counts.ambiguous+' repeated titles','SHA-256 '+preview.sourceSha256]){
+    const item=document.createElement('span');item.textContent=value;$('summary').append(item)
+  }
+  $('list').replaceChildren();
+  for(const entry of entries){
+    const button=document.createElement('button');button.type='button';button.className='entry';
+    const title=document.createElement('strong');title.textContent=entry.poem.title;
+    const label=document.createElement('small');label.className=entry.kind;label.textContent=entry.label;
+    button.append(title,label);button.addEventListener('click',()=>showDetail(entry));$('list').append(button)
+  }
+  $('results').hidden=false;
+}
+$('close').addEventListener('click',()=>$('detail').close());
+$('form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const file=$('file').files[0],book=$('book').value.trim();
+  if(!file||!book)return;
+  if(file.size>25*1024*1024){status('EPUB exceeds the 25 MB preview limit.',true);return}
+  $('preview').disabled=true;$('results').hidden=true;status('Parsing EPUB and comparing with the Catalog…');
+  try{
+    if(!signedInUser)await authorize();
+    const preview=await catalogRequest('/api/admin/manuscriptReconciliations/operator/preview-epub',{method:'POST',headers:{'Content-Type':'application/epub+zip'},body:file});
+    let rows=[];
+    try{rows=await catalogRequest('/api/admin/manuscriptReconciliations/operator/book-poems?book='+encodeURIComponent(book))}
+    catch(error){if(error.status!==404)throw error}
+    render(preview,rows);status('Preview ready. No Catalog files changed.');
+  }catch(error){status(error.message,true)}
+  finally{$('preview').disabled=false}
+});
+authorize().catch(error=>status(error.message,true));
+</script></body></html>

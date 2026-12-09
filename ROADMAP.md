@@ -2,6 +2,54 @@
 
 Completed work is recorded in `ROADMAP_ARCHIVE.md`.
 
+## Swipe loading screen, intros and typewriter — decisions (9 December 2026)
+
+Sam (9 Dec): "we lost the loading screen. Which is fine. But it should be formal and we should clean up. We should revisit the intros and the typewriter mode." Then OK'd the proposal: "Yep do your suggestions roadmap B & C".
+
+- **Swipe has no loading screen (decision).** Nothing removed one on 8–9 December: Swipe (`/m`, the phone default since 19 October) never had the logo loading screen. Phones go from the device check (`detect.html`) to Swipe's black page, which shows a short "Loading…" line until the first card (about 1.5 s on a fast phone). `detect.html` is black on phones from 9 December, so there is no white flash, and its "Detecting your device…" note only appears if the hand-off stalls for 1.5 s. Test: `tests/browser-startup.test.js` "Swipe has no loading screen". The logo loading screen (`#pp-loader`, `startup-loader.js`) stays on Desktop (`/app`) and classic mobile; Sam has not decided whether to drop it there too.
+- **Intro wording.** The card is Love, Share and Info now, so the lines that asked for a reaction ("tell us how it landed") point to Love and the poet instead (`INTRO_COPY` in `public/swipe-intro-rules.js`).
+- **Typewriter is a Look.** Look (beta) in Swipe's Account menu offers Today, Book page and Typewriter. Typewriter loads `public/swipe-typewriter.js`, and the feed leads with typewriter quote images from the first page. Only one look applies at a time: the typewriter intro replaces Book page for that visit rather than mixing the two.
+- **B. An intro as the official welcome (roadmap, not built).** Instead of a 1-in-5 test, play one intro on a visitor's first Swipe visit while the first card loads underneath, so the first thing a new visitor sees is the poetry dispenser rather than "Loading…". Open questions: which machine (or rotate), whether returning visitors ever see it again, and whether signed-in visitors skip it.
+- **C. End the 1-in-5 intro test (roadmap, not built).** The 3 December check found only about one real visitor saw a test intro in 9 days (most plays were our own probes), so the test cannot answer anything. Stop assigning `pp_intro_variant`, keep the intros reachable as links (`/intros`, `/posts-swipe?intro=…`), and keep the analytics events for links. Do this together with B or on its own.
+
+## Swipe paper looks (9 December 2026)
+
+Sam asked for "very paper texture" looks for Swipe on 9 December, saw five mock-ups (pictures in the Claude project folder `swipe-paper/`), and chose: **Book page** goes into a beta as an alternate option in the Account menu; **testing the other four** goes on the roadmap.
+
+Paper textures come from Button's own book-interior photos: Codex Drive, PIG > "Paper textures" (`catalog.csv`, BP-PAPER-0001 to 0029, still "pending review" for PIG). The beta uses BP-PAPER-0013 (cream heavy-tooth paper from the Andrea Gibson *Lord of the Butterflies* interior photo, batch-02), made seamless and lightened, at `public/swipe-looks/paper-cream.jpg`.
+
+1. **Book page (live as a beta option, 9 December).** Warm cream book paper, ink-black serif type (EB Garamond), soft page shading, buttons drawn in ink, photos and quote images sit on the page as printed plates. Everyone sees **Look (beta)** in Swipe's Account menu: **Today** (default) or **Book page**; the choice is remembered per device. Code: `public/swipe-looks.js`, started from `public/swipe-intro.js`. Undo: set `LOOKS_ON = false` in `public/swipe-looks.js`. Analytics event `look_switch`. Next: check on real phones, decide whether it becomes the default.
+2. **Sheet on charcoal (to test).** Charcoal backdrop paper behind each card; the poem on a white sheet, slightly crooked, taped down; photos as taped prints; paper-chip buttons. Needs real masking-tape and torn-edge photos.
+3. **Color stock (to test).** Each card is a full sheet of the blue, yellow or green backdrop paper from the book shoots, changing card to card, ink color flipping for contrast. Check contrast on every stock before testing; the blue is mottled.
+4. **Typewriter sheet (to test).** The live typewriter mode (`public/swipe-typewriter.js`) on real paper grain with ink bleed. Could become a paper option of that mode rather than a new look. Since 9 December the typewriter mode itself is a third Look (beta) option.
+5. **Cut-paper collage (to test).** Each poem line on a torn white strip over colored stock, yellow credit scrap, torn-tab buttons. The loudest; check that long poems (about 12 lines) still fit and stay readable.
+
+Better source material for all of them: flat, evenly lit photos of real stock (cream book paper, kraft, newsprint, the backdrop colors), masking tape, and torn paper edges. The current white papers come from small page margins and are faint.
+
+## Swipe: sign-out, sharing and lanes — after 1.0 (8 December 2026)
+
+Sam asked for these on 8 December. They are roadmap only: 1.0 is in a feature freeze. What exists today was read in the code and checked on the live site that day as a signed-out visitor on an iPhone 13 profile. Link behavior follows `LINK_GUIDE.md`.
+
+1. **Make sign-out easy to find in Swipe.** Sam couldn't find a way to log out on a phone. Today it is there but hidden: tap **Account** (top right, next to "Poetry, Please · Swipe"), then **Sign out**. The Account button disappears while a full poem or video opened from a card's Info is showing; it comes back after **×** or **Continue browsing**. Proposed: keep Account visible in that view too, and make it look like a button.
+2. **Easy Share button on or next to the card.** Today Share is two taps deep: tap the poem to open **Info**, then **Share ↗**. On phones it opens the phone's share menu, or copies the link. The link is `https://poetryplease.org/app?item=ID`, which opens Swipe on a phone (the item, then the normal feed) and `/app` on desktop. Classics have no Share. Proposed: a Share button on the card or in the vote dock, using the same link and share code (`sharePost` in `public/post-cards.js`).
+3. **Lock the feed to a lane from Account ("more from this book", "more from this author").** Today Swipe has no lane controls and no "more from" links. Info shows the book name, **View book ↗** (the store page), and "Read the full poem" / "Watch the video" links to related pieces. "More from this poet: BOOK" is a label, not a link. Book, author, type and catalog lanes exist, but only as links, and on a phone they open the classic single-item view, not Swipe (see item 4). Proposed: in Account, "More from this book" and "More from this author" for the card being read, staying in the lane until it runs out, then **Show me more poems!** back to the normal feed, the same as `locked=1` links. Needs item 4 first.
+4. **Book and author lanes inside Swipe.** Sam chose "Build book lanes in Swipe, show me first" on 24 November; not started. Today these links leave Swipe on a phone and open the classic view, which shows the lane correctly: `book`, `author`, `type`, `catalog`, and `item` combined with any of them. That includes every book-embed tap on buttonpoetry.com and the Rudy-style "poem then the rest of the book" links. Moving them is a change to protected routing (`classicMobileTarget` in `public/mobile-entry.js`); it needs Sam's named OK and the **Checking links before a change** run in `LINK_GUIDE.md`.
+5. **Workshop video embed opens a different lane.** `/embed?type=VV&catalog=2025 Vertical Workshop Excerpts` shows workshop clips, but **Explore collection** opens `/app?catalog=Spring 2026&type=VV&locked=1`, because the embed uses the shown clip's own catalog (`deepLink` in `public/embed.html`). On a phone that is the classic view, with Spring 2026 videos rather than the workshop set. Proposed: point it at the Swipe workshop clips lane (`/m?event=Workshop%20Clips`). Visitors would see this change, so it needs Sam's OK.
+
+Live check, 8 December 2026 (phone, signed out):
+
+| Link or embed | Opens on a phone | Result |
+| --- | --- | --- |
+| `/?item=ID` and the Share link `/app?item=ID` | Swipe | The item, then the normal feed |
+| `/m?bookGroup=chapbook-winners&type=QI` | Swipe | Winners lane |
+| `/m?catalog=Contest&event=…&type=QI&locked=1&reading=1` | Swipe | Nine winners, then the end message |
+| `/m?event=Workshop%20Clips` | Swipe | Workshop clips |
+| `?item=…&book=…&locked=1`, `book`, `author`, `type`, `catalog`, contest `book` lanes | Classic view | Right first card and lane; not Swipe |
+| Book embed (`/embed?book=…`) | Embed works | Tapping a piece or **Explore collection** opens the classic view, book lane |
+| Chapbook winners embed | Embed works | Tap opens Swipe, tapped piece first |
+| Short-form contest winners embed | Embed works | Tap opens Swipe winners reading |
+| Workshop video embed (`/embed?type=VV&catalog=…`) | Embed works | **Explore collection** opens a different catalog in the classic view (item 5) |
+
 ## Author suite — takeover priority (23 November 2026)
 
 Sam made the whole author suite a priority of the Claude takeover: author accounts, public author pages, the author editor, the command center, invites, claims and submissions. Owner: Claude (see `docs/OWNERSHIP.md`). The detailed wish list under "Get author accounts fully usable" and "Build the Author Account Command Center" below still stands; this section is the starting point and the order.
@@ -49,9 +97,32 @@ Sam's idea after seeing the Swipe intros (PR #449, live 23 Nov): a version of th
 - **First step.** Count how many excerpts fit at 3 and at 5 lines, so we know the size of the pool before building.
 - Prototype art: [Poetry Dispenser Intros](https://claude.ai/artifact/SbHSc2bM3NYW9RYfSuN4qn). Intro test code: `public/swipe-intro*.js`.
 
+## Public-domain classics in Swipe — plan (3 December 2026)
+
+Sam liked the classics mix on the test link and asked for a plan: start with a small amount live, expand on a drip, rotate out what doesn't do well, and offer deep links for a famous poet or two. Nothing is live yet. Test link (until 10 Dec): [Swipe with classics](https://poetryplease-org--claude-project-thread-n2nyr1-buu2bvim.web.app/posts-swipe?classics=1).
+
+- **What we have (3 Dec).** `imports/dispenser-pool/pool.json` holds 8,141 short public-domain poems by 193 poets: 5,579 from the public-domain-poetry.com collection, 1,560 from 26 Gutenberg books and 1,002 from PoetryDB. 5,930 of them fit one phone screen (5,604 are not dark). The whole collection (33,728 poems, each marked cleared or not) is in the project files under `poem-collections/`. Sources, rights rules and scoring are in `imports/dispenser-pool/README.md`.
+- **What's held back.**
+  - 14,181 collection poems: the poet lived past 1930, or it's a translation with no known translator, or the poet isn't checked yet.
+  - Dickinson, Clare and Owen are taken only from safe early editions, because some of their poems were first printed after 1930.
+  - Dropped: 706 with lost characters, 546 fragments and 686 duplicates.
+  - Gutenberg books contribute only poems of 16 lines or fewer.
+- **Rights check.** US public domain means first published before 1931. Death dates were checked against a source only for the 36 sample poets (`imports/dispenser-pool/classics-sample-2026-11-28.json` on the test branch). Check every new batch's dates before it goes live.
+- **Skew.** Herrick (820), Dickinson (366), Wordsworth (341) and Tagore (322) dominate, so rotation caps each poet.
+- **Plan.**
+  1. **Give classics a home.** Classic poems become real items so votes count (today the test keeps classic votes on the phone). They stay out of Button book and author scores, author pages, outreach and contests. Label: "Classic · Public domain".
+  2. **Start tiny.** About 50 live, at most 3 per poet, one card in 10 on Swipe, never two in a row. Desktop follows after Swipe.
+  3. **Drip.** About 25 more each week from the best-scoring poems left in the pool, with dates checked per batch.
+  4. **Rotate out.** After about 15 votes, a classic whose Love+Like share is below the classics median leaves rotation. Strong ones stay.
+  5. **Deep links.** A link that plays only one famous poet's classics (for example Dickinson), for texts and posts.
+  6. **Ingest sources one at a time.** Each new free source (more Gutenberg books, the sets from the poetry database survey) goes through the same rights check, cleanup and tests before joining the pool.
+- **Open before building.** Sam's OK on the label, the 1-in-10 rate and the rotation rule.
+
 ## Typewriter Swipe mode — idea (26 November 2026)
 
 Sam's idea: a whole version of Swipe where you load in and everything is in typewriter fonts, with typewriter-style quote images (QI) shown first. Sam (27 Nov): the typewriter intro should lead into this mode eventually; for now it is fine that it leads into regular Swipe. Roadmap only; not approved for the live site yet.
+
+**Update:** built as typewriter mode (PR #495, live 3 December, started by the typewriter intro) and, from 9 December, a Look (beta) option anyone can pick. See "Swipe loading screen, intros and typewriter" above. The separate `/typewriter` page below was not needed.
 
 - **Entry.** The typewriter intro (PR #489) hands off to typewriter mode instead of regular Swipe. A link of its own (proposed `/typewriter`) also opens it. Regular Swipe at `/m` stays as it is.
 - **Look.** Typewriter faces throughout, red ribbon ink for credits, excerpts typed out on arrival, vote buttons as typewriter keys, optional key sound. Mock-up: [Typewriter Swipe preview](https://claude.ai/artifact/7UqnfNyuHvwi3WuHEbWXCm).
@@ -477,6 +548,32 @@ This section supersedes conflicting status and next-step claims in older entries
   - keep these out of automated cleanup until the intended book can be confirmed
 
 ## Parked For Return
+### Votes cast faster than anyone can read (9 December 2026)
+Problem, no fix chosen yet (Sam: "lets roadmap"). Measured 9 Dec 2026 from `system/votes-ledger.json` (server time of each saved vote) and the content snapshot: the gap between a staff reader's consecutive votes is the most time they could have spent on the item (skips save no vote). Some staff vote on 40+ word text faster than 15 words a second (about 900 words a minute) on half or more of those items; one reader cast 709 votes in an hour, 308 under a second apart, including 300 to 540 word poems in 3 to 5 seconds. Those fast votes were about 90% Like and did not track other readers' votes on the same items; the same people's slower votes looked normal. Per-person numbers stay out of this file (project thread "Analyze Natalie's voting behavior").
+Options for Sam to choose from (none decided; nothing staff or visitors see changes without Sam's OK):
+- Detect only: a "too fast" share per reader on the Staff review page (and in the coverage table), so Sam can see it and talk to people.
+- Discount: store how long the item was on screen with each vote (`dwellMs`), and leave votes under a floor (by text length, video length or item type) out of scores and out of "covered" counts for assigned reads. Old votes have no dwell time; the ledger gap could be used for them.
+- Prevent: keep the vote buttons disabled for a short, length-based moment after an item appears, or nudge ("Take a second to read it all") after several very fast votes in a row.
+- Assignment side: count only votes above the floor toward an assigned read's target, so lists aren't finished by tapping through.
+Check before building: how the scoreboard and SCORING.md treat staff votes, and the 3 backlist / 5 for 2026+ coverage rule (Dec 4).
+
+### Duplicate content: leftovers after the 4 December cleanup
+Done 4 Dec 2026 with Sam's OK at each step: 1,769 duplicate copies hidden (reviewOnly, nothing deleted), votes moved to the kept copy (each voter keeps their latest vote; older repeats set aside with `supersededAt`), assigned reads pointed at the kept copies. Rule (Sam): keep the copy with a poem key, book, etc.; votes move. Jobs and undo: `hide-duplicates`, `merge-duplicates`, `merge-duplicates-same-image`, `swap-assigned-dupes` in firebase.yml (plans in `docs/handoffs/duplicate-*-2026-12-04.json`).
+Parked by Sam (4 Dec), each needs a decision or a look, not a rule:
+- 62 sets: the same poem in the DON'T BE AFRAID TO BE BAD anthology (or BPL Charm City) and in the poet's own book, each with its own poem key. Policy call for Sam: keep both as separate items or not.
+- 6 sets: one image file linked to two different poem keys (TCAW, unreliable narrator); 8 sets with no poem key whose titles disagree. List: project files `/mnt/project-files/duplicates/remaining-duplicates-merge-dry-run-2026-12-04.csv` (status "held").
+- ~190 graphics sharing a Drive file but with different titles: likely mislinked records (like the Nov 17 quote-image audit), not just duplicates.
+- 127 images filed as both an interior page (INT) and a quote image (QI).
+- ~370 excerpt/full-poem pairs with 97%+ identical text (typos, small edits).
+- 759 graphics with no file name or Drive link, so same-file matching can't check them.
+Next (Sam chose 4 Dec): prevention in the shared save step (`upsertContentLibraryItem`): refuse to create a new record when a copy with the same Drive file (graphics) or same text (excerpts, full poems) exists; log it to the Duplicate Review ledger; admin "allow duplicate" override.
+
+### Revisit "My assigned reads" with Sam (3 December 2026)
+Sam flagged that assigned reads got their own page, `public/my-reads.html` (PR #506, Dec 1), separate from the existing review flow, without Sam being asked about that first. The approved plan said reads would be added to the Staff review priorities page; the separate page was first described in the PR #506 note, before Sam OK'd the merge. Revisit with Sam: whether assigned reads should live inside the existing review flow (staff review page, desktop or Swipe) instead. No change until Sam decides.
+
+### Assign reads: "go past the target" checkbox (3 December 2026)
+Sam's idea, parked: a checkbox in the Assign reads panel (staff-review.html) to assign reads beyond the usual maximum of 5 votes per piece. For now the "Until each item has this many votes" pulldown covers it (pick 4 or 5 instead of the 3/5 default). If built: allow fixed targets above 5 in `/readAssignments/preview` and the email wording (`readTargetSentence`), since shares already keep their own target.
+
 ### Long Full Poems (`FP`)
 Status: Paused intentionally for now.
 
@@ -501,6 +598,22 @@ Status: Parked by Sam on 23 Nov to revisit with clearer work. No code was change
 - Possible match: on a short full poem such as Rudy's, the poem sits at the top of the card and the title sits down by the vote buttons with a large gap. That layout predates 23 Nov.
 - Next time it appears: get the exact page address and a screenshot from Sam before changing anything.
 - Side finding: `/m?intro=dispenser` (or `claw`/`none`) is sent to classic mobile because `classicMobileTarget` doesn't know the `intro` parameter; `/posts-swipe?intro=…` works.
+
+### Workshop clips to look at again (2 December 2026)
+Status: Sam (2 Dec): "I dont need us to remove anything (except maybe a duplicate), I'm fine to table things and roadmap their revisit." The clips below go in with the rest; nothing is hidden. Teaching notes: [review sheet](https://docs.google.com/spreadsheets/d/1MzFbR7v01dVlnVTNqBi_XUY2K6cOzroZNiqC-izi5lQ); data: `imports/workshop-clips.json`. Student consent is settled: students give full permission with a checkbox.
+
+- Left out as a likely duplicate: Spring clip `1rRJQim9zQRdIzA8vO67M-hbbKW3w9zgT` (Edythe Rodriguez, Dec 4 2025, 1-5 min) shows the same moment as live clip `1DXi0zgKqivsA4vBpVbFVvE1p84kQ-uwx`. Confirm and drop it, or add it if it is a different cut.
+- Language not bleeped: Phil SaintDenisSanchez, June 4 2026, excerpt 1 (`1lzOxrXFo_-VWLH30g1xA2bQyzOi_Y9N6`).
+- Another poet's whole poem played or read (possible rights question):
+  - Mickie Kennedy: Andrea Gibson, "The Nutritionist" (`1MMTp1T4E_hcpVkGhIK2MzAuKIQcw92A0`); Jericho Brown, "Duplex" (`16KkiTDcCQCMq3p8Lg8SUm5-msUZCSjjD`)
+  - Neil Hilborn: a 2015 slam poem, poet unverified (`110lTIdywobwfhtA2HKncnh7Kx1iIhlI_`)
+  - FreeQuency: Martín Espada, "Imagine the Angels of Bread" (`12dizmwEF3Gyw5D5skV9SPgaw5_wRyFYl`)
+  - Adrienne Novy: Hanif Abdurraqib essay read at length (`1lhPCXaBtrPm76cHdZsOytJ59CrSsHLOJ`)
+  - Edythe Rodriguez: Kai Davis, "My Father Becomes Their Wedding Bouquet" (`1LwEDiIyqvFfATNGsvmkdPuql4dq9Inu3`)
+  - Josh Tvrdy: Sasha Debevec-McKenney, "NoFap Found Poem" (`1n2ujN6LbYqxjcJw0-ZfeC6YxoiMIpemD`)
+  - Najya Williams: Afaa Michael Weaver, "Rambling" (`1tut0-rX5v_HB6KMltkC4ZcQmzSb9yT8H`)
+- Poet names marked "unverified" in the notes came from transcripts and need a listen.
+- Class schedule: each instructor's next class is stored once (`systemState/workshopSchedule`) from the 2026 and 2027 Workshop Planning sheets as of 2 Dec 2026, with no per-class links (the sheets have none), so the button opens the workshops page. It needs refreshing as classes are added; automating that from the sheets is still to do.
 
 ## Next Good Threads
 - Protect Poetry Please production deployment ownership:

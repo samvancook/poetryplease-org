@@ -5,13 +5,17 @@ import { createPoemLinks } from './poem-links.js';
 // The renderer can be newer than a cached HTML shell. Keep its layout CSS in
 // step with the .post-art markup, including on already-cached continuous pages.
 export async function syncPostStyles(doc) {
-  const versions = new Map([['/posts.css', '20261026a'], ['/posts-continuous.css', '20261020a'], ['/posts-swipe.css', '20261125-footer']]);
+  const versions = new Map([['/posts.css', '20261026a'], ['/posts-continuous.css', '20261020a'], ['/posts-swipe.css', '20261208-account']]);
   const pending = [];
   for (const link of doc.querySelectorAll('link[rel="stylesheet"]')) {
     const url = new URL(link.href, doc.baseURI);
     const version = versions.get(url.pathname);
     if (!version || url.origin !== new URL(doc.baseURI).origin) continue;
-    if (url.searchParams.get('v') === version) continue;
+    // Only ever upgrade: a shell that already names this version or a newer
+    // one (versions start YYYYMMDD) keeps its link, so this list can never
+    // swap a fresh stylesheet back to an older one.
+    const current = url.searchParams.get('v') || '';
+    if (current && current >= version) continue;
     url.searchParams.set('v', version);
     pending.push(new Promise(resolve => {
       link.addEventListener('load', resolve, { once: true });
@@ -126,7 +130,7 @@ function getDialog() {
   return dialog;
 }
 
-export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRelated, deferGraphicLoad }) {
+export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRelated, deferGraphicLoad, authorTools }) {
   const cards = graphicCards(item.assetSet);
   if (cards.some(card => card.role === 'prompt') && cards.some(card => card.role === 'poem')) {
     item = { ...item, title: 'Prompt and poem', author: '' };
@@ -161,7 +165,7 @@ export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRe
   frame.append(art);
   const credit = make('div', 'post-attribution');
   if (item.type === 'EXC') credit.append(make('span', 'post-credit-kind', 'Excerpt from'));
-  if (item.type === 'FP') credit.append(make('span', 'post-credit-kind', 'Full poem'));
+  if (item.type === 'FP') credit.append(make('span', 'post-credit-kind', (item.classic ? 'Classic · Public domain' : 'Full poem')));
   if (item.title) credit.append(make('span', 'post-credit-title', item.title));
   if (item.author) credit.append(make('span', 'post-credit-author', item.author));
   if (credit.childElementCount) frame.append(credit);
@@ -210,7 +214,7 @@ export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRe
   info.hidden = true;
   const meta = make('div', 'post-meta');
   if (item.type === 'EXC') meta.append(make('span', 'post-kind', 'Excerpt from'));
-  if (item.type === 'FP') meta.append(make('span', 'post-kind', 'Full poem'));
+  if (item.type === 'FP') meta.append(make('span', 'post-kind', (item.classic ? 'Classic · Public domain' : 'Full poem')));
   if (item.title) meta.append(make('h2', '', item.title));
   if (item.author) meta.append(make('p', 'post-author', item.author));
   const line = bookLine(item);
@@ -241,9 +245,12 @@ export function renderPostCard(item, { createVotes, openImage, viewerUrl, openRe
       if (result === 'manual') { link.focus(); link.select(); }
     } finally { share.disabled = false; }
   });
-  actions.append(share);
-  const related = createPoemLinks(item.id, openRelated);
-  info.append(actions, related.element, shareStatus, link);
+  // Classics have no permalink or related links yet (functions/classics-feed.js).
+  if (!item.classic) actions.append(share);
+  const related = item.classic ? { element: make('div'), load() {} } : createPoemLinks(item.id, openRelated);
+  // Author Toolkit: Download image / Flag issue for an author's own post (swipe-author-tools.js).
+  const tools = authorTools?.(item);
+  info.append(actions, ...(tools ? [tools] : []), related.element, shareStatus, link);
   card.append(info);
 
   trigger.addEventListener('click', () => {

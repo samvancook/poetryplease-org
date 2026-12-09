@@ -63,7 +63,36 @@ export const BOOK_GROUPS = Object.freeze({
     itemIds: TOP_BOOKS_TARGETED_IDS },
   "short-full-poems": { label: "Short full poems", description: "Full poems that fit one phone screen in Swipe",
     itemIds: SHORT_FULL_POEM_IDS },
+  // The lanes of Staff review priorities (Dec 4 2026). Their pieces change with the season, so the server
+  // fills them in from the staff review queue when the group is picked.
+  "lane-video-excerpts": { label: "Staff review: Video excerpts", description: "The Video excerpts lane of Staff review priorities",
+    lane: "videoExcerpts" },
+  "lane-new-full-poems": { label: "Staff review: New full poems", description: "The New full poems lane of Staff review priorities",
+    lane: "fullPoems" },
+  "lane-frontlist": { label: "Staff review: Frontlist marketing", description: "The Frontlist marketing lane of Staff review priorities",
+    lane: "frontlist" },
+  // Very short excerpts for a quality check (Sam, Dec 9 2026): weed out broken fragments and find the few short
+  // gems. Tiers by word count, shortest (most often broken) first; built from the live excerpts when picked.
+  "short-excerpts-1-6": { label: "Short excerpts: 1–6 words", description: "Live excerpts of 1 to 6 words, for a quality check",
+    excerptWords: [1, 6] },
+  "short-excerpts-7-10": { label: "Short excerpts: 7–10 words", description: "Live excerpts of 7 to 10 words, for a quality check",
+    excerptWords: [7, 10] },
+  "short-excerpts-11-13": { label: "Short excerpts: 11–13 words", description: "Live excerpts of 11 to 13 words, for a quality check",
+    excerptWords: [11, 13] },
+  "short-excerpts-14-16": { label: "Short excerpts: 14–16 words", description: "Live excerpts of 14 to 16 words, for a quality check",
+    excerptWords: [14, 16] },
 });
+
+// Ids of the live excerpts whose text has between min and max words (inclusive).
+export function shortExcerptIds(items, [min, max]) {
+  const ids = [];
+  for (const item of items) {
+    if (String(item?.imageType || "").trim().toUpperCase() !== "EXC") continue;
+    const words = String(item.excerpt || "").split(/\s+/).filter(Boolean).length;
+    if (words >= min && words <= max) ids.push(item.imageId);
+  }
+  return ids;
+}
 const bookKey = (value) => String(value ?? "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 // Items in the chosen catalogs (or, with `books`, the chosen books, or with `itemIds` + `label`,

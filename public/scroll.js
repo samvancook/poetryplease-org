@@ -1,7 +1,7 @@
-import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl } from './scroll-feed-core.js';
-import { renderPostCard, closePostDetails } from './post-cards.js';
-import { renderSwipeCard, resetSwipeReview, observeSwipeCards } from './posts-swipe.js';
-import { linkedItemPage, chapbookLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
+import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn } from './scroll-feed-core.js';
+import { renderPostCard, closePostDetails, sharePost } from './post-cards.js';
+import { renderSwipeCard, resetSwipeReview, observeSwipeCards, onSwipeCardChange } from './posts-swipe.js';
+import { linkedItemPage, chapbookLaneFilters, workshopLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
 import { createReadingReturn } from './swipe-reading.js';
 import { createFeedLoader } from './feed-startup.js?v=20261107';
 
@@ -23,6 +23,36 @@ let account = null;
 let ownAuthor = '';
 let automaticPages = true;
 let sessionVotes = 0;
+// Test link only (?classics=1): ask the server to mix public-domain classics in.
+const classicsTest = swipeVariant && classicsTestOn();
+// Poet discovery (swipe-discover.js). On for everyone on plain Swipe since 9 Dec 2026
+// (Sam: "Just push it live"). OFF SWITCH: set POET_DISCOVERY_FOR_EVERYONE = false; then only
+// devices that opened /posts-swipe?discover=1 get it. ?discover=0 turns it off on one device.
+// Loaded in the background after startup, so Swipe never waits for it.
+const POET_DISCOVERY_FOR_EVERYONE = true;
+const discoverFlag = swipeVariant && !contestReading && (() => {
+  const value = initial.get('discover');
+  try {
+    if (value === '1') localStorage.setItem('pp_discover', '1');
+    if (value === '0') localStorage.setItem('pp_discover', '0');
+    const stored = localStorage.getItem('pp_discover');
+    return stored === '1' || (POET_DISCOVERY_FOR_EVERYONE && stored !== '0');
+  } catch { return value === '1' || (POET_DISCOVERY_FOR_EVERYONE && value !== '0'); }
+})();
+let discover = null;
+if (discoverFlag) {
+  import(new URL('./swipe-discover.js', import.meta.url).href).then(module => {
+    discover = module;
+    onSwipeCardChange(() => discover.hideChips());
+  }).catch(() => {});
+}
+// Author Toolkit (swipe-author-tools.js): Download image / Flag issue in Info for an
+// author's own posts, the author lane guide, and email sign-in in the Account menu.
+// Loaded like poet discovery, outside the startup imports.
+const authorKit = swipeVariant
+  ? import(new URL('./swipe-author-tools.js', import.meta.url).href).catch(() => null) : Promise.resolve(null);
+let wovenAt = 0;
+let linkedConsumed = false; // a lane or its x replaces the linked-poem start
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
 // The scroll view has one mixed feed. URL lane/book filters are intentionally ignored.
 let filters = { type: 'PROMO', author: '' };
@@ -62,16 +92,25 @@ function node(tag, className, text) {
   if (text !== undefined) element.textContent = text;
   return element;
 }
+// Typewriter mode (swipe-typewriter.js) asks the server to lead with typewriter quote images.
+// A link that opens the typewriter intro asks for it from the first page.
+// A device that picked Typewriter under Look (beta) (swipe-looks.js) asks for it from the first page too.
+function savedLook() { try { return localStorage.getItem('pp_swipe_look'); } catch (_) { return null; } }
+function feedLook() {
+  return window.ppFeedLook || (initial.get('intro') === 'typewriter' || savedLook() === 'typewriter' ? 'typewriter' : undefined);
+}
 function isStaff() { return account?.roles?.some((role) => role === 'team' || role === 'admin'); }
 function isAuthorOnly() { return account?.roles?.includes('author') && !isStaff(); }
 function routeFilters() {
+  if (filters.lane) return {};
   if (contestReading) return { catalog: 'Contest', event: contestEvent, type: 'QI', locked: '1', reading: '1' };
   if (filters.bookGroup) return { bookGroup: filters.bookGroup, contestYear: filters.contestYear, type: filters.type, book: filters.book };
+  if (filters.event) return { event: filters.event };
   return { author: filters.author, ...(initial.get('authorPreview') === '1' && isStaff() ? { authorPreview: '1', locked: '1' } : {}) };
 }
 function updateRoute() {
   const params = new URLSearchParams();
-  if (linkedItemId) params.set('item', linkedItemId);
+  if (linkedItemId && !linkedConsumed) params.set('item', linkedItemId);
   for (const [key, value] of Object.entries(routeFilters())) if (value) params.set(key, value);
   history.replaceState(null, '', location.pathname + (params.size ? '?' + params.toString() : ''));
   $('original-view').href = '/m-classic' + (params.size ? '?' + params.toString() : '');
@@ -115,7 +154,7 @@ const loader = createFeedLoader({
   status: $('feed-status'),
   loadMore: $('load-more'),
   onRetry: () => { automaticPages = true; pager.loadMore(); },
-  endMessage: (state) => contestReading && state.seen.size ? 'You’ve reached the end of the winners collection.' : state.seen.size ? 'You’ve reached the end of this queue.' : 'No unreviewed items are available right now.',
+  endMessage: (state) => filters.lane && state.seen.size ? 'That’s everything here for now. Tap × at the top for all poems.' : contestReading && state.seen.size ? 'You’ve reached the end of the winners collection.' : state.seen.size ? 'You’ve reached the end of this queue.' : 'No unreviewed items are available right now.',
 });
 const pager = new ScrollFeedPager({
   // A linked poem (from a text or email) comes first, then the normal Swipe
@@ -130,17 +169,23 @@ const pager = new ScrollFeedPager({
     }
     if (feedContext.cursor === AFTER_LINKED_ITEM) feedContext.cursor = null;
     return api('fetchFiltered', { ...feedContext, anonId: anonymousId, scroll: !contestReading, limit: swipeVariant && !contestReading ? 3 : 12,
-    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated } : {}),
+    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}), ...(discover && discoveryFeed() ? { lovedPoets: discover.lovedPoets(), wovenAt } : {}) } : {}),
     }, signal);
   },
   // On Swipe the footer fills the screen. A reader who reaches it before the next
   // page arrives would stay on it while the new poems load above, out of sight,
   // so move them to the first new poem.
-  append: (items) => {
+  append: (items, page) => {
     const before = $('feed').children.length;
     const onFooter = swipeVariant && automaticPages && !$('feed-footer').hidden
       && $('feed-footer').getBoundingClientRect().top < innerHeight / 2;
     items.forEach(renderCard);
+    if (discover && Array.isArray(page?.woven)) {
+      for (const { id, poet } of page.woven) {
+        const card = [...$('feed').children].find((el) => el.dataset?.itemId === id);
+        if (card && poet) { discover.markWoven(card, poet); wovenAt = pager.seen.size; }
+      }
+    }
     if (onFooter) $('feed').children[before]?.scrollIntoView({ block: 'start', behavior: 'instant' });
   },
   changed: loader.update,
@@ -184,10 +229,21 @@ function chooseFilters() {
   filters = contestReading
     ? { type: 'QI', catalog: 'Contest', event: contestEvent, eventReading: true, author: '' }
     : { type: 'PROMO', author: ownAuthor };
+  // An author's own lane (and staff previewing one) is their book, not the
+  // public feed: the contest winners banner doesn't belong at its top.
+  if (!contestReading && (isAuthorOnly() || (isStaff() && initial.get('authorPreview') === '1'))) {
+    const promo = document.querySelector('.contest-winners-promo');
+    (promo?.closest('.contest-promo-wrap') || promo)?.remove();
+  }
   const chapbookLane = chapbookLaneFilters(location.search, { staff: isStaff(), authorOnly: isAuthorOnly() });
   if (!contestReading && chapbookLane) {
     filters = chapbookLane;
     document.querySelector('.site-header .variant').textContent = 'Chapbook winners';
+  }
+  const workshopLane = workshopLaneFilters(location.search);
+  if (!contestReading && !chapbookLane && workshopLane && !isAuthorOnly()) {
+    filters = workshopLane;
+    document.querySelector('.site-header .variant').textContent = 'Workshop clips';
   }
   if (!contestReading && isStaff() && initial.get('authorPreview') === '1') {
     const previewAuthor = String(initial.get('author') || '').trim();
@@ -195,13 +251,34 @@ function chooseFilters() {
     filters.author = previewAuthor;
   }
 }
+// The plain Swipe feed (or a poet/book lane opened from it): not a contest,
+// chapbook, workshop, author-review or staff-preview view.
+function discoveryFeed(includeLane = false) {
+  if (contestReading || isAuthorOnly() || filters.bookGroup || filters.event || filters.eventReading) return false;
+  if (filters.lane) return includeLane;
+  return !filters.author && !filters.book;
+}
+function enterLane({ kind, value, label }) {
+  linkedConsumed = true;
+  filters = kind === 'poet' ? { type: 'PROMO', author: value, lane: 'poet' } : { type: 'PROMO', author: '', book: value, lane: 'book' };
+  discover?.showLane(document.querySelector('.site-header'), { label }, leaveLane);
+  window.ppTrack?.('discover_lane', { kind, value });
+  restartFeed().then(() => scrollTo({ top: 0, behavior: 'instant' }));
+}
+function leaveLane() {
+  discover?.hideLane();
+  chooseFilters();
+  restartFeed().then(() => scrollTo({ top: 0, behavior: 'instant' }));
+}
+
 function restartFeed() {
   automaticPages = true;
   updateRoute();
-  const started = pager.reset({ ...filters, ...(linkedItemId ? {linkedItemId} : {}), scrollSeed: crypto.randomUUID() });
+  const linked = linkedItemId && !linkedConsumed;
+  const started = pager.reset({ ...filters, ...(linked ? {linkedItemId} : {}), scrollSeed: crypto.randomUUID() });
   // A lone linked poem can leave the footer in view the whole time, so the
   // footer watcher never fires again. Fetch the next page once it shows.
-  return linkedItemId ? started.then(() => { if (automaticPages && !pager.error) return pager.loadMore(); }) : started;
+  return linked ? started.then(() => { if (automaticPages && !pager.error) return pager.loadMore(); }) : started;
 }
 
 let readingCard, readingFooter, readingClose, readingOrigin;
@@ -319,16 +396,45 @@ const videoObserver = 'IntersectionObserver' in window ? new IntersectionObserve
   for (const entry of entries) if (!entry.isIntersecting) entry.target.pause();
 }, { threshold: 0.05 }) : null;
 
+// Author Toolkit: an author's own lane, or staff previewing one (?authorPreview=1).
+function authorLaneOpen() {
+  return !contestReading && !filters.lane && (isAuthorOnly() ? !!ownAuthor : (isStaff() && initial.get('authorPreview') === '1'));
+}
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+const authorCardTools = authorKit.then((kit) => kit?.createAuthorCardTools({ auth, canUse: () => true }));
+function authorTools(item) {
+  if (!swipeVariant || !authorLaneOpen() || !sameName(item.author, isAuthorOnly() ? ownAuthor : filters.author)) return null;
+  const slot = node('div', 'post-author-tools-slot');
+  authorCardTools.then((make) => {
+    const tools = make?.(item);
+    if (tools) slot.replaceWith(tools); else slot.remove();
+  }).catch(() => slot.remove());
+  return slot;
+}
 function makePostCard(item) {
   return (swipeVariant ? renderSwipeCard : renderPostCard)(item, {
     createVotes: createVoteControls,
     openImage,
     viewerUrl: originalViewerUrl(item, routeFilters()),
     openRelated: swipeVariant ? item => reading.open(item) : undefined,
+    authorTools,
   });
+}
+// Author lane guide: shown once per device for authors, and from Account → How this works.
+let authorGuideOffered = false;
+function offerAuthorGuide() {
+  const button = $('author-guide-open');
+  if (!button) return;
+  const open = authorLaneOpen();
+  button.hidden = !open;
+  if (open && isAuthorOnly() && !authorGuideOffered) {
+    authorGuideOffered = true;
+    authorKit.then((kit) => kit?.maybeShowAuthorGuideOnce());
+  }
 }
 function renderCard(item) {
   if (postVariant) {
+    offerAuthorGuide();
     const card = makePostCard(item);
     // A page already in flight may finish while a related version is open.
     card.hidden = reading.active;
@@ -388,8 +494,11 @@ function createVoteControls(item, card) {
   controls.setAttribute('aria-label', 'Your response to ' + (item.title || 'this item'));
   const status = node('p', 'card-status');
   status.setAttribute('role', 'status');
-  for (const [value, emoji, label] of votes) {
+  // Swipe is for the public (Sam, 9 Dec 2026): only Love, Share and Info.
+  // Swiping past a card records nothing. Staff review on the desktop view.
+  for (const [value, emoji, label] of swipeVariant ? votes.filter(([v]) => v === 'moved me') : votes) {
     const button = node('button', 'vote-button');
+    button.dataset.vote = value;
     button.type = 'button';
     button.setAttribute('aria-label', label);
     button.setAttribute('aria-pressed', 'false');
@@ -399,7 +508,8 @@ function createVoteControls(item, card) {
     button.firstChild.setAttribute('aria-hidden', 'true');
     button.addEventListener('click', async () => {
       const identity = readerIdentity();
-      for (const control of controls.children) control.disabled = true;
+      const voteButtons = controls.querySelectorAll('[data-vote]');
+      for (const control of voteButtons) control.disabled = true;
       status.textContent = 'Saving your response…';
       try {
         if (!auth.currentUser) await auth.signInAnonymously();
@@ -423,16 +533,47 @@ function createVoteControls(item, card) {
           }
         }
         button.setAttribute('aria-pressed', 'true');
+        if (discover && value === 'moved me' && discoveryFeed(true)) {
+          discover.rememberLovedPoet(item.author);
+          discover.showChips(item, enterLane);
+        }
         status.textContent = 'Saved: ' + label + '.';
       } catch (error) {
         if (identity !== readerIdentity() || !card.isConnected) return;
         status.textContent = error.message || 'Response not saved. Please retry.';
-        for (const control of controls.children) control.disabled = false;
+        for (const control of voteButtons) control.disabled = false;
       }
     });
     controls.append(button);
   }
+  if (swipeVariant) {
+    // Classics have no link of their own yet, so they get no Share.
+    if (!item.classic) controls.append(swipeAction('Share', SHARE_ICON, async (button) => {
+      button.disabled = true;
+      try {
+        const result = await sharePost(item, { share: navigator.share?.bind(navigator), copy: navigator.clipboard?.writeText?.bind(navigator.clipboard) });
+        status.textContent = { shared: 'Shared.', copied: 'Link copied.', canceled: '', manual: 'Open Info to copy the link.' }[result] || '';
+        if (result === 'shared' || result === 'copied') window.ppTrack?.('share', { item_id: String(item.id), content_type: String(item.type || '').toUpperCase(), method: result });
+      } finally { button.disabled = false; }
+    }));
+    controls.append(swipeAction('Info', INFO_ICON, () => card.querySelector('.post-open')?.click()));
+    controls.style.gridTemplateColumns = `repeat(${controls.children.length},minmax(0,1fr))`;
+  }
   return [controls, status];
+}
+const ACTION_SVG = 'viewBox="0 0 24 24" class="review-icon" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const SHARE_ICON = `<svg ${ACTION_SVG}><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>`;
+const INFO_ICON = `<svg ${ACTION_SVG}><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="0.9" fill="currentColor" stroke="none"/></svg>`;
+function swipeAction(label, icon, onClick) {
+  const button = node('button', 'vote-button swipe-action');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  const glyph = node('span', 'emoji');
+  glyph.setAttribute('aria-hidden', 'true');
+  glyph.innerHTML = icon;
+  button.append(glyph, node('span', '', label));
+  button.addEventListener('click', () => onClick(button));
+  return button;
 }
 
 if ('IntersectionObserver' in window) {
@@ -450,6 +591,17 @@ $('sign-in').addEventListener('click', async () => {
   try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
   catch (error) { if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(error.code)) await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()); else $('account-status').textContent = 'Sign-in did not complete. Please try again.'; }
 });
+// Author Toolkit: email sign-in and the author guide link, added to the Account menu here
+// so the page markup and script tags stay as they are.
+if (swipeVariant) {
+  authorKit.then((kit) => kit?.mountEmailSignIn({ auth, menu: $('account-menu'), googleButton: $('sign-in') }));
+  const guideOpen = node('button', '', 'How this works');
+  guideOpen.type = 'button';
+  guideOpen.id = 'author-guide-open';
+  guideOpen.hidden = true;
+  guideOpen.addEventListener('click', () => authorKit.then((kit) => kit?.showAuthorGuide({ preview: !isAuthorOnly() })));
+  $('sign-out').before(guideOpen);
+}
 $('sign-out').addEventListener('click', () => auth.signOut().catch(() => { $('account-status').textContent = 'Sign-out did not complete. Please retry.'; }));
 loader.watchAuth(auth, {
   identityFor: (user) => user?.email || anonymousId,

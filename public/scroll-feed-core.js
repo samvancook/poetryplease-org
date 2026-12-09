@@ -10,7 +10,7 @@ export function normalizeScrollItem(row) {
   return { author: String(author || ''), title: String(title || ''), book: String(book || ''),
     id: String(id), mediaUrl: safeMediaUrl(mediaUrl), previewUrl, bookUrl: safeMediaUrl(bookUrl),
     catalog: String(catalog || ''), type: kind, text: String(text || ''), assetSet,
-    bookRelation: String(row[20] || '') };
+    bookRelation: String(row[20] || ''), classic: String(row[20] || '') === 'classic' };
 }
 
 // How to name the book next to an item. Most items come from the book they list.
@@ -124,5 +124,22 @@ export class ScrollFeedPager {
         this.changed(this);
       }
     }
+  }
+}
+
+// ---------- Public-domain classics in Swipe (test link: ?classics=1) ----------
+// The server mixes the classics in (functions/classics-feed.js); this only
+// remembers, for the tab, that the test link asked for them.
+const CLASSICS_FLAG = 'pp_classics_test';
+
+export function classicsTestOn(search = globalThis.location?.search || '', store) {
+  const value = new URLSearchParams(search).get('classics');
+  try {
+    const storage = store ?? globalThis.sessionStorage;
+    if (value === '1') storage?.setItem(CLASSICS_FLAG, '1');
+    if (value === '0') storage?.removeItem(CLASSICS_FLAG);
+    return storage?.getItem(CLASSICS_FLAG) === '1';
+  } catch {
+    return value === '1';
   }
 }
