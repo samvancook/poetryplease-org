@@ -2,6 +2,20 @@
 
 Completed work is recorded in `ROADMAP_ARCHIVE.md`.
 
+## Swipe paper looks (9 December 2026)
+
+Sam asked for "very paper texture" looks for Swipe on 9 December, saw five mock-ups (pictures in the Claude project folder `swipe-paper/`), and chose: **Book page** goes into a beta as an alternate option in the Account menu; **testing the other four** goes on the roadmap.
+
+Paper textures come from Button's own book-interior photos: Codex Drive, PIG > "Paper textures" (`catalog.csv`, BP-PAPER-0001 to 0009, still "pending review" for PIG). The beta uses BP-PAPER-0005 at `public/swipe-looks/paper-cream.jpg`.
+
+1. **Book page (beta, building now).** Warm cream book paper, ink-black serif type (EB Garamond), soft page shading, buttons drawn in ink, photos and quote images sit on the page as printed plates. Code: `public/swipe-looks.js`, started from `public/swipe-intro.js`. Today's Swipe is unchanged unless a visitor chooses it. The **Look (beta)** choice in Account shows on test links, or after opening Swipe once with `?looks=beta` (`?looks=off` hides it again). Before it goes to everyone: Sam's OK, a check on real phones, and a decision on whether it is offered to all visitors or only through the link.
+2. **Sheet on charcoal (to test).** Charcoal backdrop paper behind each card; the poem on a white sheet, slightly crooked, taped down; photos as taped prints; paper-chip buttons. Needs real masking-tape and torn-edge photos.
+3. **Color stock (to test).** Each card is a full sheet of the blue, yellow or green backdrop paper from the book shoots, changing card to card, ink color flipping for contrast. Check contrast on every stock before testing; the blue is mottled.
+4. **Typewriter sheet (to test).** The live typewriter mode (`public/swipe-typewriter.js`) on real paper grain with ink bleed. Could become a paper option of that mode rather than a new look.
+5. **Cut-paper collage (to test).** Each poem line on a torn white strip over colored stock, yellow credit scrap, torn-tab buttons. The loudest; check that long poems (about 12 lines) still fit and stay readable.
+
+Better source material for all of them: flat, evenly lit photos of real stock (cream book paper, kraft, newsprint, the backdrop colors), masking tape, and torn paper edges. The current white papers come from small page margins and are faint.
+
 ## Swipe: sign-out, sharing and lanes — after 1.0 (8 December 2026)
 
 Sam asked for these on 8 December. They are roadmap only: 1.0 is in a feature freeze. What exists today was read in the code and checked on the live site that day as a signed-out visitor on an iPhone 13 profile. Link behavior follows `LINK_GUIDE.md`.

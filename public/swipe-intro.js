@@ -106,6 +106,8 @@ async function run() {
   if (document.readyState === 'loading') await new Promise(resolve => document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   if (document.body?.dataset.feedMode !== 'swipe') return;
   const search = openedSearch();
+  // Paper looks beta (Sam, Dec 9 2026): a look switcher in the Account menu on test links.
+  import('./swipe-looks.js').then(looks => looks.startLooks(search)).catch(() => {});
   const forced = forcedVariant(search);
   if (!forced && (!isPlainVisit(search) || navigator.webdriver)) return;
   const user = forced ? null : await authState();
