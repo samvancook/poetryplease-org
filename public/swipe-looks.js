@@ -7,8 +7,9 @@
 //   each look starts clean.
 // - Sam (Dec 9): Book page is an alternate option next to today's look; the other
 //   four paper looks are roadmapped for testing later.
-// - Book page: warm book paper (texture BP-PAPER-0005, cut from a Button book
-//   interior photo; PIG "Paper textures" catalog), ink-black serif type.
+// - Book page: cream heavy-tooth book paper (texture BP-PAPER-0013, cut from the
+//   Andrea Gibson Lord of the Butterflies interior photo; PIG "Paper textures" catalog,
+//   batch-02), lightened to a page tone, ink-black serif type.
 // Roadmap for the other paper looks: ROADMAP.md "Swipe paper looks".
 
 const LOOK_KEY = 'pp_swipe_look';
@@ -45,11 +46,11 @@ const PAPER = '/swipe-looks/paper-cream.jpg';
 export const BOOK_STYLE = `
 body.pp-book{--bk-paper:#efe6d3;--bk-ink:#211d18;--bk-soft:#5b5246;--bk-rule:rgba(42,34,23,.16);
   --bk-serif:"EB Garamond",Georgia,"Times New Roman",serif;--paper:var(--bk-paper);--ink:var(--bk-ink);
-  background:var(--bk-paper) url(${PAPER}) 0 0/512px;background-blend-mode:multiply;color:var(--bk-ink)}
+  background:var(--bk-paper) url(${PAPER}) 0 0/512px;color:var(--bk-ink)}
 html:has(body.pp-book){background:var(--bk-paper)}
 body.pp-book::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;
   background:radial-gradient(125% 90% at 55% 40%,transparent 58%,rgba(107,85,47,.16) 100%)}
-.pp-book .site-header{background:var(--bk-paper) url(${PAPER}) 0 0/512px;background-blend-mode:multiply;border-bottom:1px solid var(--bk-rule);color:var(--bk-ink)}
+.pp-book .site-header{background:var(--bk-paper) url(${PAPER}) 0 0/512px;border-bottom:1px solid var(--bk-rule);color:var(--bk-ink)}
 .pp-book .brand{font-family:var(--bk-serif);color:var(--bk-ink)}
 .pp-book .site-header .variant,.pp-book #account-toggle{color:var(--bk-soft)}
 .pp-book .account-menu{background:#f6efe0;color:var(--bk-ink);border:1px solid var(--bk-rule);box-shadow:0 10px 24px rgba(60,44,20,.22)}

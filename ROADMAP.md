@@ -6,7 +6,7 @@ Completed work is recorded in `ROADMAP_ARCHIVE.md`.
 
 Sam asked for "very paper texture" looks for Swipe on 9 December, saw five mock-ups (pictures in the Claude project folder `swipe-paper/`), and chose: **Book page** goes into a beta as an alternate option in the Account menu; **testing the other four** goes on the roadmap.
 
-Paper textures come from Button's own book-interior photos: Codex Drive, PIG > "Paper textures" (`catalog.csv`, BP-PAPER-0001 to 0009, still "pending review" for PIG). The beta uses BP-PAPER-0005 at `public/swipe-looks/paper-cream.jpg`.
+Paper textures come from Button's own book-interior photos: Codex Drive, PIG > "Paper textures" (`catalog.csv`, BP-PAPER-0001 to 0029, still "pending review" for PIG). The beta uses BP-PAPER-0013 (cream heavy-tooth paper from the Andrea Gibson *Lord of the Butterflies* interior photo, batch-02), made seamless and lightened, at `public/swipe-looks/paper-cream.jpg`.
 
 1. **Book page (beta, building now).** Warm cream book paper, ink-black serif type (EB Garamond), soft page shading, buttons drawn in ink, photos and quote images sit on the page as printed plates. Code: `public/swipe-looks.js`, started from `public/swipe-intro.js`. Today's Swipe is unchanged unless a visitor chooses it. The **Look (beta)** choice in Account shows on test links, or after opening Swipe once with `?looks=beta` (`?looks=off` hides it again). Before it goes to everyone: Sam's OK, a check on real phones, and a decision on whether it is offered to all visitors or only through the link.
 2. **Sheet on charcoal (to test).** Charcoal backdrop paper behind each card; the poem on a white sheet, slightly crooked, taped down; photos as taped prints; paper-chip buttons. Needs real masking-tape and torn-edge photos.
