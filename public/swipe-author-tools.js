@@ -196,7 +196,6 @@ export function showAuthorGuide({ preview = false } = {}) {
     title.id = 'swipe-author-guide-title';
     const steps = [
       ['Love your favorites.', 'Swipe up through your quote images, interior photos and excerpts. Tap Love on the ones you most want us to use when we promote your book.'],
-      ['Take them with you.', 'Tap a post to open its Info, then tap Download image. Quote images and interior photos can be downloaded; excerpts cannot.'],
       ['Something wrong?', 'In the same Info, tap Flag issue and tell us what is wrong. Our team will review it.'],
     ];
     const list = make('ol');
@@ -205,12 +204,7 @@ export function showAuthorGuide({ preview = false } = {}) {
       step.append(make('strong', '', head + ' '), body);
       list.append(step);
     }
-    const editor = make('li');
-    const editorLink = make('a', '', 'author page editor');
-    editorLink.href = '/author/edit';
-    editor.append(make('strong', '', 'Make your page yours. '), 'In your ', editorLink,
-      ', add a photo, bio and links, choose your featured work, and turn on your public author page.');
-    list.append(editor);
+    // The author page editor step is hidden for now (Sam, 9 Dec 2026).
     const note = make('p', 'swipe-author-guide-note');
     const close = make('button', 'swipe-author-guide-close', 'Got it');
     close.type = 'button';
