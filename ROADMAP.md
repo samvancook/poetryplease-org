@@ -522,6 +522,15 @@ This section supersedes conflicting status and next-step claims in older entries
   - keep these out of automated cleanup until the intended book can be confirmed
 
 ## Parked For Return
+### Votes cast faster than anyone can read (9 December 2026)
+Problem, no fix chosen yet (Sam: "lets roadmap"). Measured 9 Dec 2026 from `system/votes-ledger.json` (server time of each saved vote) and the content snapshot: the gap between a staff reader's consecutive votes is the most time they could have spent on the item (skips save no vote). Some staff vote on 40+ word text faster than 15 words a second (about 900 words a minute) on half or more of those items; one reader cast 709 votes in an hour, 308 under a second apart, including 300 to 540 word poems in 3 to 5 seconds. Those fast votes were about 90% Like and did not track other readers' votes on the same items; the same people's slower votes looked normal. Per-person numbers stay out of this file (project thread "Analyze Natalie's voting behavior").
+Options for Sam to choose from (none decided; nothing staff or visitors see changes without Sam's OK):
+- Detect only: a "too fast" share per reader on the Staff review page (and in the coverage table), so Sam can see it and talk to people.
+- Discount: store how long the item was on screen with each vote (`dwellMs`), and leave votes under a floor (by text length, video length or item type) out of scores and out of "covered" counts for assigned reads. Old votes have no dwell time; the ledger gap could be used for them.
+- Prevent: keep the vote buttons disabled for a short, length-based moment after an item appears, or nudge ("Take a second to read it all") after several very fast votes in a row.
+- Assignment side: count only votes above the floor toward an assigned read's target, so lists aren't finished by tapping through.
+Check before building: how the scoreboard and SCORING.md treat staff votes, and the 3 backlist / 5 for 2026+ coverage rule (Dec 4).
+
 ### Duplicate content: leftovers after the 4 December cleanup
 Done 4 Dec 2026 with Sam's OK at each step: 1,769 duplicate copies hidden (reviewOnly, nothing deleted), votes moved to the kept copy (each voter keeps their latest vote; older repeats set aside with `supersededAt`), assigned reads pointed at the kept copies. Rule (Sam): keep the copy with a poem key, book, etc.; votes move. Jobs and undo: `hide-duplicates`, `merge-duplicates`, `merge-duplicates-same-image`, `swap-assigned-dupes` in firebase.yml (plans in `docs/handoffs/duplicate-*-2026-12-04.json`).
 Parked by Sam (4 Dec), each needs a decision or a look, not a rule:
