@@ -1,4 +1,5 @@
 import { registerVideoRendition, verifyRenditionBytes } from './video-renditions.js';
+import { isStaffAuthorPreviewRequest } from "./staff-author-preview.js";
 import { createQiStatusHandler } from './pig-qi-status.js';
 import { CARD_EXPORT_HEADERS, enrichExportRow } from "./scoreboard-export.js";
 import { releaseDecision, releaseFields, worthChecking } from "./weaver-video-release.js";
@@ -5931,6 +5932,10 @@ async function canSeeFullPoemsInReview(decoded) {
   return roles.includes("team") || roles.includes("admin");
 }
 
+export function authorInviteTestDocId(inviteId) {
+  return `mandrill-test-${String(inviteId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80)}`;
+}
+
 function reviewVisibleContent(items, canSeeFullPoems) {
   return canSeeFullPoems
     ? items
@@ -6183,8 +6188,12 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
   ];
   if (embedBook || mobileFeed) tasks.push(timed("ratings", getRatingsSummaryCached()));
 
-  const [allContent, flaggedIds, votedIds, canSeeFullPoems, ratingsSummary = null] = await Promise.all(tasks);
+  const [allContent, flaggedIds, ownVotedIds, canSeeFullPoems, ratingsSummary = null] = await Promise.all(tasks);
   const buildStartedAt = Date.now();
+  // Staff author preview (Author Toolkit, 9 Dec 2026): show the author's whole queue,
+  // not one filtered by the staff member's own earlier votes. canSeeFullPoems is the
+  // team/admin check; preview votes are not saved, so nothing drops out as they go.
+  const votedIds = isStaffAuthorPreviewRequest(req.body, filters, canSeeFullPoems) ? new Set() : ownVotedIds;
 
   const all = reviewVisibleContent(excludeBrokenContent(excludeFlaggedContent(allContent, flaggedIds)), canSeeFullPoems);
   timings.visible = Date.now() - buildStartedAt;
@@ -13648,10 +13657,12 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
   if (!AUTHOR_INVITE_TEST_RECIPIENTS.includes(requestedTestEmail)) return res.status(400).json({ error: "test_email_not_allowed" });
   const testEmail = requestedTestEmail;
 
-  // Optionally preview one real author's invite (their name, book and help page), still sent only to a test address.
-  let preview = { name: "Sam", bookTitle: "Roads", intendedFor: "" };
+  // A test always previews one real author's invite (their name, book and help page), sent only to a test address.
+  // The old generic sample ("Sam", Roads) is gone: on 9 Dec it went out by mistake and replaced Saff's working link.
+  let preview = null;
   const previewInviteId = normalizeText(req.body?.inviteId || "");
-  if (previewInviteId) {
+  if (!previewInviteId) return res.status(400).json({ error: "choose_an_author_invite_to_test" });
+  {
     const previewSnap = await db.collection(COLLECTIONS.authorInvites).doc(previewInviteId).get();
     const invite = previewSnap.data() || {};
     if (!previewSnap.exists || invite.testOnly) return res.status(404).json({ error: "invite_not_found" });
@@ -13662,9 +13673,9 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
     preview = { name: authorName.split(/\s+/)[0], bookTitle, intendedFor: authorName };
   }
 
-  // One stable test record, always addressed to Sam, and its link can never claim an account.
-  // It can be re-sent to check copy and Reply-To, but not more than once a minute (double clicks).
-  const inviteRef = db.collection(COLLECTIONS.authorInvites).doc("mandrill-test-sam-v2");
+  // One test record per author invite, so testing one author never breaks another author's test link.
+  // Its link can never claim an account. It can be re-sent, but not more than once a minute (double clicks).
+  const inviteRef = db.collection(COLLECTIONS.authorInvites).doc(authorInviteTestDocId(previewInviteId));
   const token = randomBytes(24).toString("hex");
   const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
   const inviteUrl = authorInviteUrl(token);

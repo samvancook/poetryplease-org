@@ -3116,6 +3116,9 @@ function getActiveFilterPayload(extra = {}) {
     bookGroup: selectedBookGroup,
     contestYear: selectedContestYear,
     ...(eventReadingMode ? { eventReading: true } : {}),
+    // Staff author preview: the server ignores the staff member's own votes so the
+    // preview shows the author's whole queue (the server checks the staff role).
+    ...(authorPreviewMode && filterByAuthor && selectedAuthor ? { authorPreview: '1' } : {}),
     maxCharacters: normalizeFilterValue(selectedType) === 'fp' ? selectedMaxCharacters : '',
     maxLines: normalizeFilterValue(selectedType) === 'fp' ? selectedMaxLines : '',
     includeLengthMetadata: normalizeFilterValue(selectedType) === 'fp' && selectedLengthIncludesMetadata,

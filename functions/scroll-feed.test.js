@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { isStaffAuthorPreviewRequest } from './staff-author-preview.js';
 import { paginateScrollFeed } from './scroll-feed.js';
 import { paginateMobileFeed } from './swipe-feed.js';
 import { preferTypewriter } from './typewriter-feed.js';
@@ -129,7 +130,7 @@ const source = readFileSync(new URL('./index.js', import.meta.url), 'utf8');
 function routeHarness(customContent, ratings = {}, votedIds = ['item-0'], bootstrap = false) {
   let handler;
   const all = customContent || [...content(30), { imageId: 'flagged', imageType: 'EXC', book: 'Roads' }, { imageId: 'broken', broken: true, imageType: 'EXC', book: 'Roads' }, { imageId: 'private', imageType: 'FP', book: 'Roads' }];
-  const context = vm.createContext({ app: { post: (_p, fn) => { handler = fn; } }, getBoth: (p) => p, matchesBookReviewGroup,
+  const context = vm.createContext({ app: { post: (_p, fn) => { handler = fn; } }, getBoth: (p) => p, matchesBookReviewGroup, isStaffAuthorPreviewRequest,
     verifyIdTokenFromHeader: async (req) => req.decoded, normalizeText: (v) => String(v || '').trim(), normalizeKey: (v) => String(v || '').trim().toLowerCase(),
     getAllContentCached: async () => all, getFlaggedContentIds: async () => new Set(['flagged']), getRatingsSummaryCached: async () => ratings,
     getUniqueVotedImageIdsByUser: async () => new Set(votedIds), canSeeFullPoemsInReview: async (decoded) => decoded?.staff === true,
