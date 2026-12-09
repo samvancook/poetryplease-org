@@ -568,7 +568,7 @@
       try {
         const result = await api("admin/authorInvites/sendTest", { method: "POST", body: inviteId ? { inviteId, testEmail } : { testEmail } });
         const what = result.previewOf ? `${result.previewOf}'s invite (${result.bookTitle})` : "the test invite";
-        statusEl.textContent = `Mandrill accepted ${what} for ${result.email} (${result.delivery.status}). Nothing went to the author. It comes from Saff, Sam gets a copy, and replies reach Saff, Sam and support@.`;
+        statusEl.textContent = `Mandrill accepted ${what} for ${result.email} (${result.delivery.status}). Nothing went to the author. It comes from Saff, Sam gets a copy, and replies reach Saff and Sam.`;
         await loadInvites();
       } catch (err) {
         statusEl.textContent = err.message || "The test send could not be confirmed.";
