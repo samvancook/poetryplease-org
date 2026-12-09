@@ -34,7 +34,7 @@ export function buildAuthorInviteMessage({ name, email, inviteUrl, expiresAt, bo
     "",
     "It takes a few minutes, and you don't have to get through everything.",
     "",
-    "Start with the quote images and interior photos. For each one, choose:",
+    "Start with the quote images, and the photos of the book if it has any. For each one, choose:",
     `- ${labels.top}: a favorite. We'll feature it more, in more places.`,
     `- ${labels.like}: you're happy for us to use it.`,
     `- ${labels.meh}: no strong feeling either way.`,

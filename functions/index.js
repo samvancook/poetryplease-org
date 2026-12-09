@@ -108,6 +108,8 @@ function contestMailAddressOptions(program = {}, nextIdentity = contestMailIdent
   };
 }
 const AUTHOR_INVITE_TEST_EMAIL = "sam@buttonpoetry.com";
+// Addresses Sam named for author invite tests (9 Dec 2026: sdrayton@). Tests never go anywhere else.
+const AUTHOR_INVITE_TEST_RECIPIENTS = Object.freeze([AUTHOR_INVITE_TEST_EMAIL, "sdrayton@buttonpoetry.com"]);
 const COLLECTIONS = {
   graphics: "graphics",
   excerpts: "excerpts",
@@ -13578,7 +13580,11 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) return res.status(503).json({ error: "author_invite_mail_not_configured" });
 
-  // Optionally preview one real author's invite (their name, book and help page), still sent only to Sam.
+  const requestedTestEmail = normalizeKey(req.body?.testEmail || AUTHOR_INVITE_TEST_EMAIL);
+  if (!AUTHOR_INVITE_TEST_RECIPIENTS.includes(requestedTestEmail)) return res.status(400).json({ error: "test_email_not_allowed" });
+  const testEmail = requestedTestEmail;
+
+  // Optionally preview one real author's invite (their name, book and help page), still sent only to a test address.
   let preview = { name: "Sam", bookTitle: "Roads", intendedFor: "" };
   const previewInviteId = normalizeText(req.body?.inviteId || "");
   if (previewInviteId) {
@@ -13603,7 +13609,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
     const lastAttemptMs = prior.deliveryUpdatedAt?.toMillis?.() || 0;
     if (!authorInviteTestCanResend(prior.deliveryStatus, lastAttemptMs, Date.now())) return false;
     transaction.set(inviteRef, {
-      email: AUTHOR_INVITE_TEST_EMAIL,
+      email: testEmail,
       authorName: "",
       testOnly: true,
       status: "active",
@@ -13622,7 +13628,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
 
   const message = buildAuthorInviteMessage({
     name: preview.name,
-    email: AUTHOR_INVITE_TEST_EMAIL,
+    email: testEmail,
     bookTitle: preview.bookTitle,
     helpUrl: `https://buttonpoetry.com/poetryplease/author-help/?book=${encodeURIComponent(preview.bookTitle)}`,
     inviteUrl,
@@ -13632,7 +13638,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
   });
   let delivery;
   try {
-    delivery = await sendAuthorInviteWithMandrill({ apiKey, email: AUTHOR_INVITE_TEST_EMAIL, message, tag: "poetry-please-author-invite-test" });
+    delivery = await sendAuthorInviteWithMandrill({ apiKey, email: testEmail, message, tag: "poetry-please-author-invite-test" });
   } catch (error) {
     await inviteRef.set({ deliveryStatus: "uncertain", deliveryUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return res.status(502).json({ error: "author_invite_test_send_unconfirmed" });
@@ -13642,7 +13648,7 @@ app.post(getBoth("/admin/authorInvites/sendTest"), async (req, res) => {
     deliveryMessageId: delivery.messageId,
     deliveryUpdatedAt: FieldValue.serverTimestamp(),
   }, { merge: true });
-  res.json({ ok: true, inviteId: inviteRef.id, email: AUTHOR_INVITE_TEST_EMAIL, previewOf: preview.intendedFor, bookTitle: preview.bookTitle, delivery });
+  res.json({ ok: true, inviteId: inviteRef.id, email: testEmail, previewOf: preview.intendedFor, bookTitle: preview.bookTitle, delivery });
 });
 
 app.post(getBoth("/admin/authorInvites/:inviteId/send"), async (req, res) => {

@@ -9,7 +9,7 @@ test("controlled invite explains review actions and cannot be mistaken for a cla
     expiresAt: "October 21, 2026", testOnly: true,
   });
   assert.match(message.subject, /^\[TEST\]/);
-  assert.match(message.text, /quote images and interior photos/);
+  assert.match(message.text, /quote images, and the photos of the book if it has any/);
   assert.match(message.text, /Moved Me: a favorite/);
   assert.match(message.text, /Like: /);
   assert.match(message.text, /Meh: /);
