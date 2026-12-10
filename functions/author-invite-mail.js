@@ -42,6 +42,8 @@ export function buildAuthorInviteMessage({ name, email, inviteUrl, expiresAt, bo
     ] : []),
     `We've built a tool called Poetry Please. In it you can see the quote graphics, photos and excerpts our team has made from ${book}, and tell us which ones you want us to use. Your votes count more than anyone else's. They shape what we post, promote and make next.`,
     "",
+    "We keep up strong promotion well past a year after a book comes out, and this is what we'll use for it. We also have a couple of other surprises in store that we'll roll out in the coming months.",
+    "",
     "It takes a few minutes, and you don't have to get through everything.",
     "",
     "Start with the quote images, and the photos of the book if it has any. For each one, choose:",

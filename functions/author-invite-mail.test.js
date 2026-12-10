@@ -135,3 +135,10 @@ test("the Sam-only test invite can be re-sent, but not twice within a minute", (
   assert.equal(authorInviteTestCanResend("sent", now - 61_000, now), true);
   assert.equal(authorInviteTestCanResend("uncertain", now - 61_000, now), true);
 });
+
+test("invite mentions long-tail promotion and upcoming surprises (Sam, 9 Dec)", async () => {
+  const { buildAuthorInviteMessage } = await import("./author-invite-mail.js");
+  const { text } = buildAuthorInviteMessage({ name: "Daniel", email: "a@example.com", inviteUrl: "https://poetryplease.org/app?authorInvite=x", expiresAt: "Dec 23", bookTitle: "Still Desert", helpUrl: "https://buttonpoetry.com/poetryplease/author-help/" });
+  assert.match(text, /strong promotion well past a year after a book comes out/);
+  assert.match(text, /couple of other surprises in store/);
+});
