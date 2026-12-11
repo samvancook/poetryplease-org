@@ -360,13 +360,13 @@ const BOOK_CATALOG_LOOKUP_ROWS = JSON.parse(
 const TYPEWRITER_QI_IDS = typewriterIdSet(JSON.parse(
   readFileSync(path.join(__dirname, "typewriter-qi-ids.json"), "utf8")
 ));
-// Public-domain classics mixed into Swipe (functions/classics-feed.js). Until
-// Sam approves them for everyone, only requests sending `classics: true` (the
-// test link, /posts-swipe?classics=1) get them.
+// Public-domain classics mixed into Swipe (functions/classics-feed.js). On for
+// everyone since 11 Dec 2026 (Sam). Set CLASSICS_FOR_EVERYONE to false to turn
+// them off; requests sending `classics: true` (/posts-swipe?classics=1) still get them.
 const CLASSICS = classicsFromJson(JSON.parse(
   readFileSync(path.join(__dirname, "classics.json"), "utf8")
 ));
-const CLASSICS_FOR_EVERYONE = false;
+const CLASSICS_FOR_EVERYONE = true;
 const CLASSICS_REST_DOC_ID = "classicsRest";
 const CLASSICS_REST_TTL_MS = 10 * 60 * 1000;
 const classicsRestCache = { atMs: 0, state: null, inFlight: null };
