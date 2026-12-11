@@ -63,6 +63,8 @@ test('transcript matching is exact and unique, bound to current output bytes/gen
  assert.equal(planCaptionCertification(f).reason,'needs_exact_output_caption_evidence');
  f.proof=proofFor(f,[{fromMs:0,toMs:3000,text:'We protect'},{fromMs:3000,toMs:6000,text:'each other.'}]);
  assert.ok(planCaptionCertification(f).binding);
+ f.proof.segments=f.proof.segments.map(s=>({text:s.text,toMs:s.toMs,fromMs:s.fromMs}));
+ assert.ok(planCaptionCertification(f).binding,'Firestore map field order must not invalidate exact transcript evidence');
  f.proof=proofFor(f,[{fromMs:0,toMs:3000,text:'We protect some other people.'}]);
  assert.equal(planCaptionCertification(f).reason,'needs_exact_output_caption_evidence');
 });

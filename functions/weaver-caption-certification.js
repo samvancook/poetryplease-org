@@ -27,7 +27,10 @@ export function matchOutputTranscript(proof, videoId, outputFileId, metadata, ex
         typeof segment.text !== 'string') return null;
     previous = segment.toMs;
   }
-  if (hash(JSON.stringify(proof.segments)) !== proof.transcriptSha256) return null;
+  // Firestore maps have no field-order contract. Hash the defined segment shape,
+  // rather than whichever property order the SDK happened to deserialize.
+  const serialized = JSON.stringify(proof.segments.map(s => ({fromMs:s.fromMs,toMs:s.toMs,text:s.text})));
+  if (hash(serialized) !== proof.transcriptSha256) return null;
   const parts = proof.segments.map(s => captionFingerprint(s.text));
   const transcript = parts.join(' '), needle = captionFingerprint(excerpt.excerpt);
   if (!needle) return null;

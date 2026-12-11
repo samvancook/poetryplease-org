@@ -30,7 +30,8 @@ Server-owned `weaverCaptionOutputEvidence/<canonicalVideoId>` contains:
 `storageGeneration`, `checksum` (MD5 base64), `byteCount`, `outputSha256`,
 `evidenceUrl`, `durationSeconds`, and ordered nonoverlapping
 `segments: [{fromMs, toMs, text}]`. `transcriptSha256` is SHA-256 of
-`JSON.stringify(segments)` as stored. The trusted producer must verify that the
+`JSON.stringify(segments.map(s => ({fromMs:s.fromMs,toMs:s.toMs,text:s.text})))`
+with the explicit field order above (Firestore map order is not stable). The trusted producer must verify that the
 transcript comes from the exact media bytes identified by the digest and Storage
 generation; simply copying a transcript from another version is not valid.
 This worker consumes evidence; it does not generate or assert a transcript.
@@ -72,3 +73,33 @@ review files and selected vertical finished files are different: even after
 approval they need verified transcript evidence for those exact vertical outputs.
 Tests cover both positive certificate/release validation and fail-closed cases;
 they do not stand in for a successful live Kyle release.
+
+## Kyle exact-output evidence producer (11 December 2026)
+
+The `kyle-output-transcripts` option in the same `firebase.yml` workflow reads
+only the four existing Kyle finished copies. Full downloaded byte count, MD5 and
+SHA-256 must match the finished Drive files re-read on 11 December; the PP Storage
+copy is pinned to its exact generation. It prefers a single embedded subtitle
+track. Otherwise it uses local faster-whisper 1.2.1 / CTranslate2 4.6.0, small.en
+model revision `d1d751a5f8271d482d14ca55d9e2deeebbae577f`, CPU int8,
+temperature zero, beam size five, seed zero, no excerpt prompt, no previous-text
+conditioning and no VAD filter. It does not upload media to a transcription API.
+
+The full transcript, decoder provenance, media probe, source state and field-only
+undo instructions are archived privately in the existing PP bucket before a
+new server-owned proof is created. Full bytes and archive readback are checked.
+Existing proofs are preserved, never overwritten. Only proof/audit records and
+private evidence objects may be created; video/review/excerpt records and all
+inventory/events remain untouched by this producer. The ordinary caption worker
+reacts to the proof when a genuine approved canonical excerpt also exists.
+
+`status: verified` attests exact-media provenance and evidence integrity, not an
+editorial guarantee that speech recognition got every word right. The archive
+records `editoriallyApproved: false`. Transcripts are not edited to agree with
+submitted excerpts; the matching rule remains exact and unique, with no fuzzy
+or language-model decision. A nonmatching approved excerpt stays held.
+
+Do not print transcript text or archive it in the source repository/public CI
+artifacts. The job logs only IDs, methods, hashes, durations, counts and private
+archive references. Rerunning preserves matching existing proofs and does not
+reimport anything. Undo requires Sam's approval and must not roll back content.
