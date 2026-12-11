@@ -79,3 +79,21 @@ test('mixing reports new rests so the server can save them, and skips the rested
   assert.equal(updates[id].rests, 1);
   assert.ok(out.items.every(i => i.bookRelation !== 'classic'));
 });
+
+test('with a Love-only public card, a classic rests after 30 showings without a Love or Like', () => {
+  const now = Date.UTC(2026, 11, 11);
+  assert.equal(classicStatus({}, undefined, now, 29).show, true);
+  const rest = classicStatus({}, undefined, now, 30);
+  assert.equal(rest.show, false);
+  assert.equal(rest.update.base.shown, 30);
+  assert.equal(classicStatus({ movedMe: 1 }, undefined, now, 300).show, true, 'one Love keeps it in');
+  assert.equal(classicStatus({}, rest.update, now + 31 * DAY, 45).show, true, 'showings before the rest do not count again');
+  assert.equal(classicStatus({}, rest.update, now + 31 * DAY, 60).update.retired, true);
+});
+
+test('mixing reports which classics it placed, so showings can be counted', () => {
+  const { shown } = mixClassics(page(['A', 'B', 'C']), { classics, servedIds: served(9), limit: 3, seed: 's' });
+  assert.equal(shown.length, 1);
+  assert.ok(shown[0].startsWith('PD-'));
+  assert.deepEqual(mixClassics(page(['A', 'B', 'C']), { classics, servedIds: served(0), limit: 3 }).shown, []);
+});
