@@ -9,17 +9,29 @@
 //   node reset_author_votes_2026_12_11.js                   dry run (read-only): rechecks every vote live
 //   node reset_author_votes_2026_12_11.js --apply           refuses unless the ready votes' hash equals approvedHash
 //   node reset_author_votes_2026_12_11.js --undo [--apply]  put back every vote this script set aside
+//   add --plan tgit-meh to run docs/handoffs/reset-author-meh-tgit-plan-2026-12-11.json instead (Sam, 2026-12-11:
+//   "lets scrub the mehs for Francis"); it has its own tag, so its undo touches only its own votes.
 //
 // Prints counts and item ids only, never voter ids: this repository's logs are public.
 import { readFileSync } from "node:fs";
 import { checkVote, planHash } from "./scrub_impossible_votes_2026_12_09.js";
 
-const TAG = "maintenance:reset_author_votes_2026_12_11";
-const REASON = "author_requested_reset";
-const PLAN_FILE = new URL("../docs/handoffs/reset-author-votes-plan-2026-12-11.json", import.meta.url);
+export const PLANS = {
+  default: { tag: "maintenance:reset_author_votes_2026_12_11", reason: "author_requested_reset",
+    file: new URL("../docs/handoffs/reset-author-votes-plan-2026-12-11.json", import.meta.url) },
+  "tgit-meh": { tag: "maintenance:reset_author_meh_tgit_2026_12_11", reason: "author_skip_meh",
+    file: new URL("../docs/handoffs/reset-author-meh-tgit-plan-2026-12-11.json", import.meta.url) },
+};
 
-export function readPlan(text = readFileSync(PLAN_FILE, "utf8")) {
-  return JSON.parse(text);
+export function pickPlan(argv = process.argv) {
+  const at = argv.indexOf("--plan");
+  const name = at >= 0 ? argv[at + 1] : "default";
+  if (!PLANS[name]) throw new Error(`unknown plan ${name}`);
+  return PLANS[name];
+}
+
+export function readPlan(plan = PLANS.default) {
+  return JSON.parse(readFileSync(plan.file, "utf8"));
 }
 
 async function commitAll(db, writes) {
@@ -32,7 +44,7 @@ async function commitAll(db, writes) {
 
 // Votes changed outside the API, so every vote-derived cache must rebuild. The per-user voted-ID cache in the
 // function lives 10 minutes, so her lane refills within that.
-async function invalidateCaches(db, FieldValue) {
+async function invalidateCaches(db, FieldValue, TAG) {
   const state = db.collection("systemState");
   const reason = `script:${TAG}`;
   await Promise.all([
@@ -45,6 +57,7 @@ async function invalidateCaches(db, FieldValue) {
 async function main() {
   const apply = process.argv.includes("--apply");
   const undo = process.argv.includes("--undo");
+  const { tag: TAG, reason: REASON } = pickPlan();
   const { initializeApp } = await import("firebase-admin/app");
   const { getFirestore, FieldValue } = await import("firebase-admin/firestore");
   initializeApp();
@@ -56,12 +69,12 @@ async function main() {
     if (!apply) return;
     await commitAll(db, marked.map((doc) => [doc.ref, { supersededAt: FieldValue.delete(),
       supersededReason: FieldValue.delete(), maintenanceSupersededBy: FieldValue.delete() }]));
-    await invalidateCaches(db, FieldValue);
+    await invalidateCaches(db, FieldValue, TAG);
     console.log(JSON.stringify({ restored: marked.length, cachesInvalidated: true }));
     return;
   }
 
-  const plan = readPlan();
+  const plan = readPlan(pickPlan());
   const refs = plan.votes.map((vote) => db.collection("votes").doc(vote.id));
   const snaps = await db.getAll(...refs);
   const rows = plan.votes.map((vote, i) => ({ vote, ref: refs[i],
@@ -83,7 +96,7 @@ async function main() {
   }
   await commitAll(db, ready.map((row) => [row.ref, { supersededAt: FieldValue.serverTimestamp(),
     supersededReason: REASON, maintenanceSupersededBy: TAG }]));
-  await invalidateCaches(db, FieldValue);
+  await invalidateCaches(db, FieldValue, TAG);
   console.log(JSON.stringify({ setAside: ready.length, cachesInvalidated: true }));
 }
 
