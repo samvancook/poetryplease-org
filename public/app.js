@@ -348,6 +348,15 @@ let currentAccount = null;
 let ownAuthorName = '';
 let lastFeedIdentityKey = null;
 
+// Same phone test as ensureMobileRouteParity, for pages opened with view=desktop.
+function isPhoneDevice() {
+  try {
+    if (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '')) return true;
+    if (navigator.userAgentData && navigator.userAgentData.mobile === true) return true;
+    return /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
+  } catch (_) { return false; }
+}
+
 function readAuthorInviteToken() {
   const params = new URLSearchParams(window.location.search);
   return (params.get('authorInvite') || '').trim();
@@ -383,10 +392,12 @@ async function redeemAuthorInviteIfPresent() {
     flashMessage('Author invite redeemed.');
     console.info('Author invite redeemed', result);
     const authorName = String(result?.profile?.displayName || '').trim();
+    // Phones finish in the author's own Swipe lane (Swipe opens it for a signed-in
+    // author on plain /m); desktop stays on /app (Author Toolkit handoff, GO 9 Dec 2026).
     window.setTimeout(() => {
-      window.location.href = authorName
-        ? `/app?author=${encodeURIComponent(authorName)}&locked=1`
-        : '/author/edit';
+      window.location.href = !authorName ? '/author/edit'
+        : isPhoneDevice() ? '/m'
+        : `/app?author=${encodeURIComponent(authorName)}&locked=1`;
     }, 500);
   } catch (err) {
     console.warn('Author invite redemption failed', err);
