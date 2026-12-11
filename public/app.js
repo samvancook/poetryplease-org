@@ -139,7 +139,18 @@ const LoadTiming = (() => {
     }
   } catch (_) {}
 
-  if (!isMobile) return;
+  if (!isMobile) {
+    // Book links from emails and texts (Dec 2026) open Swipe's book lane on desktop
+    // too: Swipe is the public experience. Staff /app?book= links without email or
+    // text tags, and links with other lane filters (embeds), stay in this view.
+    const medium = (params.get('utm_medium') || '').toLowerCase();
+    const fromMessage = medium === 'email' || medium === 'sms' || params.has('mc_cid');
+    const otherLane = ['bookGroup', 'type', 'author', 'catalog', 'event', 'authorPreview'].some(key => params.has(key));
+    if (fromMessage && (params.get('book') || '').trim() && !otherLane) {
+      window.location.replace('/m' + window.location.search + (window.location.hash || ''));
+    }
+    return;
+  }
 
   params.delete('desktop');
   params.set('view', 'mobile');
