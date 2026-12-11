@@ -101,3 +101,26 @@ test("successful controlled delivery immediately updates the displayed summary",
   assert.equal(calls[1].options.body.testOnly, true);
   assert.equal(calls[1].options.body.previewHash, 'verified-preview');
 });
+
+test("a repair merged into a kept duplicate links to the copy still shown, and its votes count", () => {
+  const merged = fixture();
+  merged.content.maintenanceDuplicateOf = "kept-copy";
+  merged.content.maintenanceHiddenBy = "maintenance:merge_duplicates";
+  assert.throws(() => buildAuthorRepairNoticePlan(merged), /kept_copy_missing/);
+  merged.keptCopy = { imageId: "kept-copy", title: "Short title", book: "Roads", driveLink: "https://example.com/new.png" };
+  const plan = buildAuthorRepairNoticePlan(merged);
+  assert.equal(plan.reviewUrl, "https://poetryplease.org/app?item=kept-copy");
+  assert.equal(plan.item.title, "Short title");
+  const otherArt = fixture();
+  otherArt.content.maintenanceDuplicateOf = "kept-copy";
+  otherArt.keptCopy = { imageId: "kept-copy", imageUrl: "https://example.com/other.png" };
+  assert.throws(() => buildAuthorRepairNoticePlan(otherArt), /superseded/);
+  const voted = fixture();
+  voted.content.maintenanceDuplicateOf = "kept-copy";
+  voted.keptCopy = { imageId: "kept-copy", driveLink: "https://example.com/new.png" };
+  voted.votes.push({ userId: "matt@example.com", imageId: "kept-copy" });
+  assert.throws(() => buildAuthorRepairNoticePlan(voted), /active_vote/);
+  const hidden = fixture();
+  hidden.content.maintenanceHiddenBy = "maintenance:something";
+  assert.throws(() => buildAuthorRepairNoticePlan(hidden), /item_hidden/);
+});

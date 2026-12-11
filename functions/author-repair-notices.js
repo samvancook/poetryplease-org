@@ -7,7 +7,7 @@ const hash = (value) => createHash("sha256").update(JSON.stringify(value)).diges
 const timestamp = (value) => value?.toMillis?.() || (value?._seconds || value?.seconds || 0) * 1000
   || Date.parse(String(value || "")) || 0;
 
-export function buildAuthorRepairNoticePlan({ requestId, request, content, profiles, users, votes }) {
+export function buildAuthorRepairNoticePlan({ requestId, request, content, keptCopy = null, profiles, users, votes }) {
   if (request.status !== "resolved" || request.returnReviewStatus !== "accepted" || !request.replacementActivated) {
     throw new Error("repair_not_accepted");
   }
@@ -37,13 +37,23 @@ export function buildAuthorRepairNoticePlan({ requestId, request, content, profi
   const recipient = unique[0];
   const ownVotes = votes.filter((vote) => [key(recipient.userId), recipient.email].includes(key(vote.userId)));
   if (ownVotes.some((vote) => !vote.supersededAt)) throw new Error("author_has_active_vote");
-  const imageId = clean(request.imageId);
+  // A duplicate merge can hide the repaired item and keep another copy of the same artwork (votes move there).
+  // The author must be sent to the copy that is still shown, and only if it carries the accepted replacement.
+  let shown = content;
+  if (clean(content.maintenanceDuplicateOf)) {
+    if (!keptCopy) throw new Error("repair_kept_copy_missing");
+    const keptLinks = [keptCopy.imageUrl, keptCopy.driveLink, keptCopy.imageUrlBeforeRestore].map(clean);
+    if (!keptLinks.includes(asset)) throw new Error("repair_replacement_superseded");
+    shown = keptCopy;
+  }
+  if (clean(shown.maintenanceHiddenBy) || shown.retired === true) throw new Error("repair_item_hidden");
+  const imageId = clean(shown === content ? request.imageId : (keptCopy.imageId || content.maintenanceDuplicateOf));
   if (!imageId) throw new Error("repair_content_id_missing");
   const revision = hash([requestId, imageId, asset, acceptedAt]);
   const reviewUrl = `https://poetryplease.org/app?item=${encodeURIComponent(imageId)}`;
   const item = {
-    title: clean(content.title || request.acceptedCorrectedTitle || request.title),
-    book: clean(content.book || request.book),
+    title: clean(shown.title || request.acceptedCorrectedTitle || request.title),
+    book: clean(shown.book || request.book),
     hadEarlierVote: ownVotes.some((vote) => vote.supersededByRepairRequestId === requestId),
   };
   const message = buildAuthorRepairMessage({ name: recipient.name.split(/\s+/)[0], ...item, reviewUrl });

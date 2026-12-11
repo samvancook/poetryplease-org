@@ -12478,6 +12478,18 @@ app.post(getBoth("/admin/contentRepairRequests/:requestId/review"), async (req, 
   });
 });
 
+// A duplicate merge may have hidden the repaired item in favour of a kept copy; load that copy and its votes too.
+async function loadRepairKeptCopy(collection, contentData, get = (target) => target.get()) {
+  const keptId = normalizeText(contentData?.maintenanceDuplicateOf);
+  if (!keptId || keptId.includes("/")) return { keptCopy: null, keptVotes: [] };
+  const [kept, votes] = await Promise.all([
+    get(db.collection(collection).doc(keptId)),
+    get(db.collection(COLLECTIONS.votes).where("imageId", "==", keptId)),
+  ]);
+  return { keptCopy: kept.exists ? { ...kept.data(), imageId: kept.data().imageId || keptId } : null,
+    keptVotes: votes.docs.map((doc) => ({ ...doc.data(), id: doc.id })) };
+}
+
 async function loadAuthorRepairNotice(ref, transaction = null) {
   const get = (target) => transaction ? transaction.get(target) : target.get();
   const snap = await get(ref);
@@ -12496,8 +12508,9 @@ async function loadAuthorRepairNotice(ref, transaction = null) {
   ]);
   if (!content.exists) throw new Error("repair_original_content_not_found");
   const rows = (snapshot) => snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
-  return { request, plan: buildAuthorRepairNoticePlan({ requestId: ref.id, request, content: content.data(),
-    profiles: rows(profiles), users: rows(users), votes: rows(votes) }) };
+  const { keptCopy, keptVotes } = await loadRepairKeptCopy(collection, content.data(), get);
+  return { request, plan: buildAuthorRepairNoticePlan({ requestId: ref.id, request, content: content.data(), keptCopy,
+    profiles: rows(profiles), users: rows(users), votes: [...rows(votes), ...keptVotes] }) };
 }
 
 app.get(getBoth("/admin/contentRepairRequests/:requestId/authorNotice"), async (req, res) => {
@@ -12593,8 +12606,9 @@ async function loadAuthorUpdateQueue() {
         db.collection(COLLECTIONS.votes).where("imageId", "==", normalizeText(request.imageId)).get(),
       ]);
       if (!content.exists) throw new Error("repair_original_content_not_found");
-      const plan = buildAuthorRepairNoticePlan({ requestId: doc.id, request, content: content.data(),
-        profiles: profileRows, users: userRows, votes: rows(votes) });
+      const { keptCopy, keptVotes } = await loadRepairKeptCopy(collection, content.data());
+      const plan = buildAuthorRepairNoticePlan({ requestId: doc.id, request, content: content.data(), keptCopy,
+        profiles: profileRows, users: userRows, votes: [...rows(votes), ...keptVotes] });
       return { requestId: doc.id, request, plan };
     } catch (error) {
       return { requestId: doc.id, request, error: error.message };
