@@ -11492,7 +11492,8 @@ async function readWeaverVideoReadiness(videoDoc, transaction = null) {
     const proof = transaction ? await transaction.get(proofRef) : await proofRef.get();
     const current = metadata && proof.exists
       ? matchOutputTranscript(proof.data(),videoDoc.id,binding.outputFileId,metadata,excerpt.data() || {}) : null;
-    if (!current || JSON.stringify(current) !== JSON.stringify(binding.evidence)) return null;
+    if (!current || Object.keys(current).length !== Object.keys(binding.evidence).length ||
+        Object.keys(current).some(key => current[key] !== binding.evidence[key])) return null;
   }
   return buildWeaverVideoReadiness(videoDoc.id, video, binding, asset.data(), excerpt.data(), new Date(), metadata);
 }

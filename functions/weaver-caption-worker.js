@@ -48,7 +48,9 @@ export function createCaptionWorker({ db, bucket, validate, now = () => new Date
           weaverReadinessCertifiedAt:plan.binding.certifiedAt });
         state.auditId = auditId;
       }
-      if (JSON.stringify(previous.exists ? previous.data() : null) !== JSON.stringify(state)) tx.set(stateRef,state);
+      const oldState = previous.exists ? previous.data() : null;
+      if (!oldState || Object.keys(oldState).length !== Object.keys(state).length ||
+          Object.keys(state).some(key => oldState[key] !== state[key])) tx.set(stateRef,state);
       return { id, reason, certified:!!plan.binding };
     });
   };

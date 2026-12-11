@@ -101,7 +101,8 @@ test('release-time reader refuses a withdrawn or changed output proof',async()=>
    COLLECTIONS:{contentAssets:'contentAssets',excerpts:'excerpts'},normalizeText:v=>String(v??'').trim(),
    buildWeaverVideoReadiness:validate,matchOutputTranscript,CAPTION_TAG});
  const tx={get:async r=>({exists:!!data[r.path],data:()=>data[r.path]})};
- const doc={id,data:()=>({...f.video,weaverReadinessBinding:p.binding})};
+ const reordered = {...p.binding,evidence:Object.fromEntries(Object.entries(p.binding.evidence).reverse())};
+ const doc={id,data:()=>({...f.video,weaverReadinessBinding:reordered})};
  assert.equal((await read(doc,tx)).caption.status,'approved');
  data['weaverCaptionOutputEvidence/'+id]={...f.proof,status:'withdrawn'};
  assert.equal(await read(doc,tx),null);
