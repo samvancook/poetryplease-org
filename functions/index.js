@@ -17155,7 +17155,7 @@ export const weavervideoautorelease = onDocumentWritten({
   timeoutSeconds: 60,
   maxInstances: 2,
   concurrency: 1,
-  retry: false,
+  retry: true,
 }, async (event) => {
   const after = event.data?.after;
   if (!after?.exists) return;
@@ -17184,6 +17184,7 @@ export const weavervideoautorelease = onDocumentWritten({
     await invalidateContentCache(`weaver_video_auto_release:${docId}`);
   } catch (err) {
     console.warn(JSON.stringify({ event: "weaver_video_auto_release_failed", docId, error: String(err?.message || err).slice(0, 300) }));
+    throw err;
   }
 });
 
