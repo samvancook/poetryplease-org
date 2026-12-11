@@ -62,14 +62,15 @@ function typeOut(card, reduce) {
   const lines = [...card.querySelectorAll('.poem-line')];
   const full = lines.map(line => line.textContent);
   if (reduce || !lines.length || full.join('').length > MAX_TYPED) return;
-  lines.forEach(line => { line.textContent = ' '; });
+  // Keep the full words on each line while typing, so page fitting (swipe-looks.js) measures them.
+  lines.forEach((line, i) => { line.dataset.twText = full[i]; line.textContent = ' '; });
   const caret = document.createElement('span');
   caret.className = 'pp-tw-caret';
   caret.setAttribute('aria-hidden', 'true');
   let row = 0, at = 0, timer = 0;
   const finish = () => {
     clearTimeout(timer);
-    lines.forEach((line, i) => { line.textContent = full[i] || ' '; });
+    lines.forEach((line, i) => { line.textContent = full[i] || ' '; delete line.dataset.twText; });
     caret.remove();
     card.removeEventListener('pointerdown', finish);
   };
@@ -77,7 +78,7 @@ function typeOut(card, reduce) {
   card._twFinish = finish;
   const step = () => {
     if (!card.isConnected) return;
-    if (row >= lines.length) { caret.remove(); return; }
+    if (row >= lines.length) { caret.remove(); lines.forEach(line => delete line.dataset.twText); return; }
     const text = full[row];
     if (at === 0) { lines[row].textContent = ''; lines[row].append(caret); }
     if (at < text.length) {

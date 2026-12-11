@@ -14,6 +14,9 @@
 //   Only one look applies at a time: typewriter wins over Book page (no mixing).
 // - Excerpt size on Book page (Sam, Dec 9 2026: "could it be taller without looking too
 //   goofy for the excerpts"): see EXCERPT_SIZE below. Full poems keep scrolling as today.
+//   Dec 11 2026 (Sam: the new looks handle the space above and below the poem worse):
+//   Typewriter excerpts fill the sheet too, and Book page graphics lose the flat
+//   plate that shrank them, keeping only a shadow on the picture itself.
 // Roadmap: ROADMAP.md "Swipe paper looks".
 
 export const LOOKS_ON = true;
@@ -62,9 +65,14 @@ export function fitFontSize(fits, { floor = FIT.floor, max = FIT.max } = {}) {
 const EXCERPTS = '.post-text-preview:not(.post-full-poem) .poem-lines';
 const LINE = 1.45;
 function fitExcerpt(lines) {
+  if (!fillOn()) return;
   const box = lines.closest('.post-poem');
   if (!box || !box.clientHeight) return;
   const cs = getComputedStyle(box);
+  // A typewriter card mid-typing: measure its full words, then put the typing back.
+  const typing = [...lines.children].filter(line => line.dataset.twText !== undefined)
+    .map(line => { const kept = [...line.childNodes]; line.textContent = line.dataset.twText || '\u00a0'; return () => line.replaceChildren(...kept); });
+  const restore = () => typing.forEach(put => put());
   const room = (box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) * FIT.fill;
   const wraps = () => {
     const lh = parseFloat(lines.style.fontSize) * LINE;
@@ -72,16 +80,22 @@ function fitExcerpt(lines) {
     for (const line of lines.children) if (line.getBoundingClientRect().height > lh * 1.4) n++;
     return n;
   };
+  // Typewriter's wide letters never get breaks the poet didn't make.
+  const wrapFree = document.body.classList.contains('pp-typewriter') ? FIT.floor : FIT.wrapFree;
   lines.style.fontSize = '18px';
   const poetWraps = wraps();
   const size = fitFontSize(size => {
     lines.style.fontSize = size + 'px';
-    return lines.scrollHeight <= room && (size <= FIT.wrapFree || wraps() <= poetWraps);
+    return lines.scrollHeight <= room && (size <= wrapFree || wraps() <= poetWraps);
   });
   lines.style.fontSize = size + 'px';
   lines.dataset.fit = String(size);
+  restore();
 }
+let fitting = false;
 function startExcerptFit() {
+  if (fitting) return;
+  fitting = true;
   const feed = document.getElementById('feed') || document.body;
   const fitAll = root => root.querySelectorAll?.(EXCERPTS).forEach(fitExcerpt);
   // Cards arrive in batches; fit each once it is in the page (fonts can change widths).
@@ -93,13 +107,19 @@ function startExcerptFit() {
   document.fonts?.ready.then(() => fitAll(document));
   let timer;
   addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => fitAll(document), 150); });
+  // The typewriter intro can switch looks after cards are already on screen.
+  let was = fillOn();
+  new MutationObserver(() => { const now = fillOn(); if (now && !was) fitAll(document); was = now; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }
 export const EXCERPT_STYLE = {
   up: `.pp-book ${EXCERPTS}{font-size:21px;line-height:1.55}`,
-  fill: `.pp-book .post-text-preview:not(.post-full-poem) .post-poem{align-self:stretch;height:100%;max-height:none;display:flex;flex-direction:column;justify-content:center;padding:20px 24px}
-.pp-book ${EXCERPTS}{line-height:${LINE}}`,
+  fill: `:is(.pp-book,.pp-typewriter) .post-text-preview:not(.post-full-poem) .post-poem{align-self:stretch;height:100%;max-height:none;display:flex;flex-direction:column;justify-content:center;padding:20px 24px}
+:is(.pp-book,.pp-typewriter) ${EXCERPTS}{line-height:${LINE}}`,
 };
 EXCERPT_STYLE['fill-dark'] = EXCERPT_STYLE.fill + `\n.pp-book ${EXCERPTS}{font-weight:500}`;
+// Excerpts fill the page in the paper looks only (Book page; Typewriter since Dec 11 2026).
+const FILL_LOOKS = ['pp-book', 'pp-typewriter'];
+const fillOn = () => FILL_LOOKS.some(c => document.body.classList.contains(c));
 
 const PAPER = '/swipe-looks/paper-cream.jpg';
 export const BOOK_STYLE = `
@@ -124,7 +144,7 @@ body.pp-book::after{content:"";position:fixed;inset:0;pointer-events:none;z-inde
 .pp-book .post-credit-title{font-family:var(--bk-serif);color:var(--bk-ink)}
 .pp-book .post-credit-author{color:var(--bk-soft)}
 .pp-book .post-open-hint,.pp-book .post-unavailable,.pp-book #feed-status{color:var(--bk-soft)}
-.pp-book .post-art img,.pp-book .post-art video{background:#fbf6ea;padding:8px;box-shadow:0 1px 2px rgba(59,44,20,.25),0 8px 18px -8px rgba(59,44,20,.4)}
+.pp-book .post-art img,.pp-book .post-art video{filter:drop-shadow(0 1px 1.5px rgba(59,44,20,.3)) drop-shadow(0 6px 8px rgba(59,44,20,.22))}
 .pp-book .swipe-review-dock{background:linear-gradient(rgba(239,230,211,0),var(--bk-paper) 22%);color:var(--bk-ink)}
 .pp-book .swipe-review .vote-button{background:rgba(255,248,232,.35);border:1.4px solid #3b3226;color:#2b241b}
 .pp-book .swipe-review .vote-button[aria-pressed="true"]{border:2px solid var(--bk-ink);background:rgba(120,90,40,.12)}
@@ -161,6 +181,9 @@ function startBookLook() {
   document.head.append(fonts);
   addStyle(BOOK_STYLE, 'pp-book-style');
   document.body.classList.add('pp-book');
+  startExcerptSize();
+}
+function startExcerptSize() {
   if (EXCERPT_STYLE[EXCERPT_SIZE]) addStyle(EXCERPT_STYLE[EXCERPT_SIZE], 'pp-book-excerpts');
   if (EXCERPT_SIZE.startsWith('fill')) startExcerptFit();
 }
@@ -198,6 +221,8 @@ export function startLooks(search) {
   addSwitcher(look);
   document.body.dataset.look = look;
   if (look === 'book') startBookLook();
+  // Typewriter also comes from the typewriter intro; fitting waits for its class.
+  else startExcerptSize();
   if (look === 'typewriter') {
     import(new URL('./swipe-typewriter.js', import.meta.url).href)
       .then(mode => mode.startTypewriterMode()).catch(() => {});
