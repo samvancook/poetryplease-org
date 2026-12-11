@@ -1,7 +1,7 @@
 import { ScrollFeedPager, originalViewerUrl, safeMediaUrl, bookLine, campaignBookUrl, classicsTestOn, provenTestValue } from './scroll-feed-core.js';
 import { renderPostCard, closePostDetails, sharePost } from './post-cards.js';
 import { renderSwipeCard, resetSwipeReview, observeSwipeCards, onSwipeCardChange } from './posts-swipe.js';
-import { linkedItemPage, chapbookLaneFilters, workshopLaneFilters } from './mobile-entry.js?v=20261030-chapbook-embed';
+import { linkedItemPage, chapbookLaneFilters, workshopLaneFilters, bookLinkLane } from './mobile-entry.js?v=20261030-chapbook-embed';
 import { createReadingReturn } from './swipe-reading.js';
 import { createFeedLoader } from './feed-startup.js?v=20261107';
 
@@ -46,6 +46,7 @@ if (discoverFlag) {
   import(new URL('./swipe-discover.js', import.meta.url).href).then(module => {
     discover = module;
     onSwipeCardChange(() => discover.hideChips());
+    showLinkLaneLabel();
   }).catch(() => {});
 }
 // Author Toolkit (swipe-author-tools.js): Download image / Flag issue in Info for an
@@ -54,6 +55,19 @@ if (discoverFlag) {
 const authorKit = swipeVariant
   ? import(new URL('./swipe-author-tools.js', import.meta.url).href).catch(() => null) : Promise.resolve(null);
 let wovenAt = 0;
+// A book link (/m?book=BOOK, e.g. from a Mailchimp email) opens that book's lane,
+// the same lane as "More from this book". Its x leaves for the plain feed.
+let linkLane = swipeVariant && !contestReading ? bookLinkLane(location.search) : null;
+let linkLaneLabel = linkLane?.book || '';
+if (linkLane) {
+  const promo = document.querySelector('.contest-winners-promo');
+  (promo?.closest('.contest-promo-wrap') || promo)?.remove();
+}
+function showLinkLaneLabel() {
+  if (linkLane && filters.lane === 'book' && filters.book === linkLane.book) {
+    discover?.showLane(document.querySelector('.site-header'), { label: linkLaneLabel }, leaveLane);
+  }
+}
 let linkedConsumed = false; // a lane or its x replaces the linked-poem start
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
 // The scroll view has one mixed feed. URL lane/book filters are intentionally ignored.
@@ -104,7 +118,7 @@ function feedLook() {
 function isStaff() { return account?.roles?.some((role) => role === 'team' || role === 'admin'); }
 function isAuthorOnly() { return account?.roles?.includes('author') && !isStaff(); }
 function routeFilters() {
-  if (filters.lane) return {};
+  if (filters.lane) return linkLane ? { book: linkLane.book } : {};
   if (contestReading) return { catalog: 'Contest', event: contestEvent, type: 'QI', locked: '1', reading: '1' };
   if (filters.bookGroup) return { bookGroup: filters.bookGroup, contestYear: filters.contestYear, type: filters.type, book: filters.book };
   if (filters.event) return { event: filters.event };
@@ -182,6 +196,10 @@ const pager = new ScrollFeedPager({
     const onFooter = swipeVariant && automaticPages && !$('feed-footer').hidden
       && $('feed-footer').getBoundingClientRect().top < innerHeight / 2;
     items.forEach(renderCard);
+    if (linkLane && linkLaneLabel === linkLane.book) {
+      const named = items.find(item => item.book && item.book.toLowerCase() === linkLane.book.toLowerCase());
+      if (named) { linkLaneLabel = named.book; showLinkLaneLabel(); }
+    }
     if (discover && Array.isArray(page?.woven)) {
       for (const { id, poet } of page.woven) {
         const card = [...$('feed').children].find((el) => el.dataset?.itemId === id);
@@ -252,6 +270,10 @@ function chooseFilters() {
     if (!previewAuthor) throw new Error('An author is required for author preview. Please use the single-item view.');
     filters.author = previewAuthor;
   }
+  if (linkLane && !chapbookLane && !workshopLane && !isAuthorOnly()) {
+    filters = { ...linkLane };
+    showLinkLaneLabel();
+  }
 }
 // The plain Swipe feed (or a poet/book lane opened from it): not a contest,
 // chapbook, workshop, author-review or staff-preview view.
@@ -262,12 +284,14 @@ function discoveryFeed(includeLane = false) {
 }
 function enterLane({ kind, value, label }) {
   linkedConsumed = true;
+  linkLane = null;
   filters = kind === 'poet' ? { type: 'PROMO', author: value, lane: 'poet' } : { type: 'PROMO', author: '', book: value, lane: 'book' };
   discover?.showLane(document.querySelector('.site-header'), { label }, leaveLane);
   window.ppTrack?.('discover_lane', { kind, value });
   restartFeed().then(() => scrollTo({ top: 0, behavior: 'instant' }));
 }
 function leaveLane() {
+  linkLane = null;
   discover?.hideLane();
   chooseFilters();
   restartFeed().then(() => scrollTo({ top: 0, behavior: 'instant' }));

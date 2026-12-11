@@ -139,7 +139,18 @@ const LoadTiming = (() => {
     }
   } catch (_) {}
 
-  if (!isMobile) return;
+  if (!isMobile) {
+    // Book links from emails and texts (Dec 2026) open Swipe's book lane on desktop
+    // too: Swipe is the public experience. Staff /app?book= links without email or
+    // text tags, and links with other lane filters (embeds), stay in this view.
+    const medium = (params.get('utm_medium') || '').toLowerCase();
+    const fromMessage = medium === 'email' || medium === 'sms' || params.has('mc_cid');
+    const otherLane = ['bookGroup', 'type', 'author', 'catalog', 'event', 'authorPreview'].some(key => params.has(key));
+    if (fromMessage && (params.get('book') || '').trim() && !otherLane) {
+      window.location.replace('/m' + window.location.search + (window.location.hash || ''));
+    }
+    return;
+  }
 
   params.delete('desktop');
   params.set('view', 'mobile');
@@ -3891,7 +3902,9 @@ function renderRelatedItemLinks(item) {
   import('/poem-links.js').then(({ createPoemLinks }) => {
     if (currentItem?.id !== item.id || !host.isConnected) return;
     if (document.getElementById('related-item-links')?.dataset.itemId === item.id) return;
-    const related = createPoemLinks(item.id);
+    // Desktop stays in the desktop view instead of jumping over to Swipe.
+    const related = createPoemLinks(item.id, undefined,
+      IS_MOBILE_UI ? undefined : id => '/app?' + new URLSearchParams({ item: id }));
     related.element.id = 'related-item-links';
     related.element.dataset.itemId = item.id;
     related.element.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;width:100%;padding:8px 0;';

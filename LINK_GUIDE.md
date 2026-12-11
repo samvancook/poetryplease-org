@@ -43,14 +43,15 @@ Routing below was read in code (`public/detect.html`, the mobile guard near the 
 
 - `/` sends phones to `/m` and desktops to `/app`, keeping the query.
 - `/app` on a phone moves to `/m?…&view=mobile`.
-- `/m` is primary Swipe. Only these links stay in Swipe: `item` on its own; the chapbook-winners group (`bookGroup=chapbook-winners`, optional `contestYear`, `book`, `type`); contest winner reading (`catalog=Contest&event=…&type=QI&locked=1&reading=1`); staff author preview (`author=…&authorPreview=1`); the workshop clips lane (`event=Workshop Clips`, added 4 December 2026). UTM and ad-click tags don't affect this.
-- Any other lane parameter on `/m` (`book`, `author`, `type`, `catalog`, or `item` combined with one of them) sends the phone to classic mobile, `/m-classic`, which applies the lane as described above.
+- `/app` on a desktop moves to `/m` for a book link from an email or text: `book` with `utm_medium=email` or `sms`, or Mailchimp's `mc_cid`, and no other lane filter (PR #614, December 2026). Staff `/app?book=` links without those tags stay in `/app`.
+- `/m` is primary Swipe. Only these links stay in Swipe: `item` on its own; the chapbook-winners group (`bookGroup=chapbook-winners`, optional `contestYear`, `book`, `type`); contest winner reading (`catalog=Contest&event=…&type=QI&locked=1&reading=1`); staff author preview (`author=…&authorPreview=1`); the workshop clips lane (`event=Workshop Clips`, added 4 December 2026); a book link (`book`, optionally with `item` and `locked`, and nothing else) opens Swipe's book lane, the same lane as "More from this book" (PR #614, December 2026). UTM tags, ad-click tags and Mailchimp's `mc_cid`, `mc_eid` and `goal` don't affect this.
+- Any other lane parameter on `/m` (`author`, `type`, `catalog`, `book` combined with one of those, or `item` combined with one of them) sends the phone to classic mobile, `/m-classic`, which applies the lane as described above.
 
 | Link | Phone | Desktop |
 | --- | --- | --- |
 | `/?item=ID`, or the Share link `/app?item=ID` | Swipe: the item, then the normal Swipe feed (PR #479; before it, Swipe stopped after the item) | `/app`: the item, then the normal feed |
-| `/?item=ID&book=BOOK&locked=1` | Classic mobile: the item, then that book | `/app`: the item, then that book |
-| `/app?book=BOOK` | Classic mobile, book lane | `/app`, book lane |
+| `/?item=ID&book=BOOK&locked=1` | Swipe: the item, then that book's lane (PR #614) | `/app`: the item, then that book |
+| `/app?book=BOOK` | Swipe, book lane (PR #614) | `/app`, book lane; Swipe book lane when the link has email/text tags (PR #614) |
 | `/app?author=NAME&locked=1` | Classic mobile, author lane | `/app`, author lane |
 | `/?type=EXC` | Classic mobile, type lane | `/app`, type lane |
 | `/app?catalog=Contest&book=Short%20Form%202026&locked=1` | Classic mobile, locked contest lane | `/app`, locked contest lane |

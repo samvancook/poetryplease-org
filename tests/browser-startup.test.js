@@ -109,11 +109,13 @@ test("startup check rejects missing local dependencies before browser navigation
 // lane): /m?event=Workshop%20Clips stays in Swipe and shows only workshop clips.
 // Re-baselined index.html, mobile.html, posts-swipe.html and posts-swipe-outline.html Dec 8 2026:
 // Sam approved "switching sign-in to poetryplease.org on the startup pages (PR 563)" (authDomain only).
+// Re-baselined mobile-entry.js Dec 11 2026: Sam chose "Swipe on phones and desktop" for email
+// book links (PR 614): /m?book= (+item, locked, Mailchimp tags) stays in Swipe's book lane.
 // Update a baseline only after Sam explicitly approves that startup change.
 const startupBoundary = [
   { file: "startup-loader.js", scriptsOnly: false, sha256: "f46b2281ae18af0358dbeec65bf43cae86ab5ac98110af843f5897d9dfb650a7" },
   { file: "feed-startup.js", scriptsOnly: false, sha256: "df5cfcbd0c75e31ead6f0e2b5281f5626fbf728bd95f19bb6c6ef53d8134c120" },
-  { file: "mobile-entry.js", scriptsOnly: false, sha256: "2f75cfeead47bd58f2c545ec883c57f314e3d4adaa77e86079a572fcaee19548" },
+  { file: "mobile-entry.js", scriptsOnly: false, sha256: "56f9c51ae41898ba874e34e4290b186aa0ad56935935d3dd80650dd0aa7d1c15" },
   { file: "index.html", scriptsOnly: true, sha256: "a184111728f6a1e1d31212c82c3750ca446ac61ec579beeff60d261049fdcb3c" },
   { file: "mobile.html", scriptsOnly: true, sha256: "432f7ea8aba966614e8c4b549f872e157fdcc9904af389f99cdce62abc09de39" },
   { file: "posts-swipe.html", scriptsOnly: true, sha256: "6e97645fc9ebcdd8092a9afa8f8836514ea718a9d3fda18f0d4c8c46ffd918a8" },

@@ -13,6 +13,7 @@ const links = [
   { name: "Rudy poem only", path: "/m?item=EMAI-FP-NOW-I-ONLY", item: "EMAI-FP-NOW-I-ONLY" },
   { name: "Share link", path: "/app?item=EMAI-FP-NOW-I-ONLY", item: "EMAI-FP-NOW-I-ONLY" },
   { name: "Book link", path: `/app?book=${encodeURIComponent(rudyBook)}`, book: rudyBook },
+  { name: "Mailchimp book link", path: `/app?book=${encodeURIComponent(rudyBook.toUpperCase())}&utm_source=Booksellers&utm_medium=email&utm_campaign=probe&goal=0_probe&mc_cid=probe&mc_eid=probe`, book: rudyBook },
   { name: "Book embed tap", path: `/app?item=EMAI-FP-NOW-I-ONLY&book=${encodeURIComponent(rudyBook)}&catalog=Fall%202023&locked=1`, item: "EMAI-FP-NOW-I-ONLY", book: rudyBook },
   { name: "Author lane", path: "/app?author=Rudy%20Francisco&locked=1", author: "Rudy Francisco" },
   { name: "Short Form 2026 lane", path: "/app?catalog=Contest&book=Short%20Form%202026&locked=1", book: "Short Form 2026" },
@@ -55,6 +56,12 @@ for (const link of links) {
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message.split("\n")[0]));
+    // Swipe's lane pages, read from the app's own feed requests (rows: author, title, book, id, ...).
+    const swipeRows = [];
+    page.on("response", async (response) => {
+      if (!response.url().includes("/api/fetchFiltered")) return;
+      try { for (const row of (await response.json())?.newGraphics || []) swipeRows.push({ id: row[3], book: row[2], author: row[0] }); } catch {}
+    });
     const label = `${link.name} [${deviceName}]`;
     try {
       await page.goto(base + link.path, { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -88,6 +95,13 @@ for (const link of links) {
         const after = await readState(page);
         console.log(`  after scrolling: ${after.swipeCards} cards, status: ${after.status || "-"}`);
         if (link.item && !link.book && after.swipeCards <= 1) { problems++; console.log("  PROBLEM: Swipe stopped after the linked item"); }
+        if (link.book || link.author) {
+          const laneLabel = await page.evaluate(() => (document.querySelector(".pp-discover-lane")?.innerText || "").replace(/\s+/g, " ").trim());
+          const key = (value) => String(value || "").trim().toLowerCase();
+          const wrong = swipeRows.filter((row) => link.book ? key(row.book) !== key(link.book) : key(row.author) !== key(link.author));
+          console.log(`  lane label: ${laneLabel || "-"}; lane cards: ${swipeRows.length}`);
+          if (!swipeRows.length || wrong.length) { problems++; console.log(`  PROBLEM: ${swipeRows.length ? wrong.length + " cards outside the lane" : "no lane cards"}`); }
+        }
       }
 
       // The end of a locked lane, brought up directly, and its release button.
