@@ -7,11 +7,14 @@ const { pathToFileURL } = require("node:url");
 
 const looks = () => import(pathToFileURL(path.join(__dirname, "../public/swipe-looks.js")).href);
 
-test("today's look is the default", async () => {
-  const { lookState } = await looks();
+test("Book page is the default look (Sam, Dec 11 2026)", async () => {
+  const { lookState, LOOKS } = await looks();
   const s = lookState("", null);
   assert.equal(s.on, true);
-  assert.equal(s.look, "today");
+  assert.equal(s.look, "book");
+  assert.equal(LOOKS.find(l => l.id === "today").label, "Dark mode");
+  // A device that picked the original look keeps it, now called Dark mode.
+  assert.equal(lookState("", "today").look, "today");
   assert.equal(s.remember, undefined);
 });
 
@@ -23,8 +26,8 @@ test("a remembered Book page choice sticks", async () => {
 test("?look= picks a look and remembers it; unknown looks fall back", async () => {
   const { lookState } = await looks();
   assert.deepEqual([lookState("?look=book", "today").look, lookState("?look=book", "today").remember], ["book", "book"]);
-  assert.equal(lookState("?look=neon", null).look, "today");
-  assert.equal(lookState("", "neon").look, "today");
+  assert.equal(lookState("?look=neon", null).look, "book");
+  assert.equal(lookState("", "neon").look, "book");
 });
 
 test("the off switch returns everyone to today's look", async () => {
@@ -34,7 +37,7 @@ test("the off switch returns everyone to today's look", async () => {
 
 test("Typewriter is a look anyone can pick (Sam, Dec 9 2026)", async () => {
   const { lookState, LOOKS } = await looks();
-  assert.deepEqual(LOOKS.map(l => l.id), ["today", "book", "typewriter"]);
+  assert.deepEqual(LOOKS.map(l => l.id), ["book", "today", "typewriter"]);
   assert.equal(lookState("", "typewriter").look, "typewriter");
   assert.equal(lookState("?look=typewriter", "book").remember, "typewriter");
 });

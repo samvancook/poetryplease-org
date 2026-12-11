@@ -1,8 +1,9 @@
 // Swipe looks (Sam, Dec 9 2026: "beta test a version of swipe that does the
 // book page look", as an alternate option in the Account menu; Sam OK'd it live
 // for everyone the same night).
-// - Everyone sees "Look (beta)" in the Account menu: Today (default) or Book page.
-//   Today's Swipe is unchanged unless a visitor picks Book page.
+// - Everyone sees "Look" in the Account menu (was "Look (beta)" until Dec 11 2026):
+//   Book page (default since Dec 11 2026), Dark mode (the original Swipe) or Typewriter.
+//   New visitors get Book page; switching is one tap and is remembered.
 // - The choice is remembered on the device; switching reloads so each look starts clean.
 // - Undo: set LOOKS_ON to false below; Swipe goes back to today's look for everyone.
 // - Sam (Dec 9): the other four paper looks are roadmapped for testing later.
@@ -21,9 +22,13 @@
 
 export const LOOKS_ON = true;
 const LOOK_KEY = 'pp_swipe_look';
+// Sam, Dec 11 2026: "switch over to book page and make 'today' formally dark mode".
+// Book page is the default; the original black Swipe is offered as Dark mode (its id
+// stays 'today' so devices that picked it keep it). Undo: DEFAULT_LOOK = 'today'.
+export const DEFAULT_LOOK = 'book';
 export const LOOKS = [
-  { id: 'today', label: 'Today' },
   { id: 'book', label: 'Book page' },
+  { id: 'today', label: 'Dark mode' },
   { id: 'typewriter', label: 'Typewriter' },
 ];
 const FONTS = 'https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap';
@@ -37,7 +42,7 @@ export function lookState(search, stored, on = LOOKS_ON) {
   if (!on) return { on: false, look: 'today', remember: undefined };
   const urlLook = new URLSearchParams(search || '').get('look');
   const known = id => LOOKS.some(l => l.id === id);
-  const look = known(urlLook) ? urlLook : known(stored) ? stored : 'today';
+  const look = known(urlLook) ? urlLook : known(stored) ? stored : DEFAULT_LOOK;
   return { on: true, look, remember: known(urlLook) ? urlLook : undefined };
 }
 
@@ -194,8 +199,8 @@ function addSwitcher(current) {
   addStyle(MENU_STYLE, 'pp-looks-style');
   const box = document.createElement('section');
   box.className = 'pp-looks';
-  box.setAttribute('aria-label', 'Look (beta)');
-  box.innerHTML = '<p>Look (beta)</p><div></div>';
+  box.setAttribute('aria-label', 'Look');
+  box.innerHTML = '<p>Look</p><div></div>';
   for (const look of LOOKS) {
     const button = document.createElement('button');
     button.type = 'button';
