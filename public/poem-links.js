@@ -1,13 +1,13 @@
 import { normalizeScrollItem } from './scroll-feed-core.js';
 
 export const readingUrl = id => '/m?' + new URLSearchParams({item:id});
-export function appendPoemLinks(container, data, openRelated) {
+export function appendPoemLinks(container, data, openRelated, urlFor = readingUrl) {
   const poem = normalizeScrollItem(data.fullPoem);
   const videos = (data.videos || []).map(normalizeScrollItem).filter(Boolean);
   const add = (item, text) => {
     const link = document.createElement('a');
     link.className = 'post-book-link';
-    link.href = readingUrl(item.id);
+    link.href = urlFor(item.id);
     link.textContent = text;
     if (openRelated) link.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -79,7 +79,8 @@ export function workshopPanel(workshop = {}) {
   }
   return panel;
 }
-export function createPoemLinks(id, openRelated) {
+// urlFor: where a link opens when it isn't handled in place (default: Swipe).
+export function createPoemLinks(id, openRelated, urlFor) {
   const element = document.createElement('nav');
   element.className = 'post-actions';
   element.setAttribute('aria-label', 'Related poem versions');
@@ -96,7 +97,7 @@ export function createPoemLinks(id, openRelated) {
       if (!response.ok) throw new Error('unavailable');
       const data = await response.json();
       element.replaceChildren();
-      appendPoemLinks(element, data, openRelated);
+      appendPoemLinks(element, data, openRelated, urlFor);
       loaded = true;
     } catch {
       status.textContent = 'Related versions could not load. ';

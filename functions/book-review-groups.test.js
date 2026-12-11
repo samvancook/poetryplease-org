@@ -28,7 +28,9 @@ test('book attributes apply across formats and legacy punctuation but not anothe
 });
 test('assigned winner review links stay in primary Swipe while existing book workflows retain routing', () => {
   assert.equal(classicMobileTarget('/m', '?bookGroup=chapbook-winners&type=FP&contestYear=2024&book=Glandscapes'), '');
-  assert.equal(classicMobileTarget('/m', '?book=Roads'), '/m-classic?book=Roads');
+  // Plain book links open Swipe's book lane (Dec 2026); book embeds (with catalog) keep classic.
+  assert.equal(classicMobileTarget('/m', '?book=Roads'), '');
+  assert.equal(classicMobileTarget('/m', '?item=X&book=Roads&catalog=Fall%202023&locked=1'), '/m-classic?item=X&book=Roads&catalog=Fall%202023&locked=1');
 });
 
 import { readFileSync } from 'node:fs';

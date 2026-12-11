@@ -3891,7 +3891,9 @@ function renderRelatedItemLinks(item) {
   import('/poem-links.js').then(({ createPoemLinks }) => {
     if (currentItem?.id !== item.id || !host.isConnected) return;
     if (document.getElementById('related-item-links')?.dataset.itemId === item.id) return;
-    const related = createPoemLinks(item.id);
+    // Desktop stays in the desktop view instead of jumping over to Swipe.
+    const related = createPoemLinks(item.id, undefined,
+      IS_MOBILE_UI ? undefined : id => '/app?' + new URLSearchParams({ item: id }));
     related.element.id = 'related-item-links';
     related.element.dataset.itemId = item.id;
     related.element.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;width:100%;padding:8px 0;';

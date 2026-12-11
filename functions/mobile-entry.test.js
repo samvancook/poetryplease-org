@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { classicMobileTarget, cachedMobileTarget, linkedItemPage } from '../public/mobile-entry.js';
+import { classicMobileTarget, cachedMobileTarget, linkedItemPage, bookLinkLane } from '../public/mobile-entry.js';
 import { originalViewerUrl } from '../public/scroll-feed-core.js';
 
 test('normal mobile visits and campaign tracking use Swipe', () => {
@@ -14,6 +14,19 @@ test('cached defaults move to Swipe while specific classic links continue withou
   assert.equal(cachedMobileTarget('/m', '?book=Roads&type=EXC'), '');
   assert.equal(cachedMobileTarget('/m', '?authorInvite=example-token'), '');
   assert.equal(cachedMobileTarget('/m-classic'), '');
+});
+test('email and text book links stay in Swipe as a book lane, Mailchimp tags included', () => {
+  const mailchimp = '?book=BLACK+BOX+FLIGHT+RECORDER&utm_source=Booksellers&utm_medium=email&goal=0_2-9-4&mc_cid=927a886fa9&mc_eid=fa59019e34&view=mobile';
+  assert.equal(classicMobileTarget('/m', mailchimp), '');
+  assert.equal(cachedMobileTarget('/m', mailchimp), '/posts-swipe' + mailchimp);
+  assert.equal(classicMobileTarget('/m', '?item=EMAI-FP-NOW-I-ONLY&book=Excuse%20Me%20As%20I%20Kiss%20The%20Sky&locked=1&utm_medium=sms'), '');
+  assert.equal(classicMobileTarget('/m', '?item=ETSA-FP-FOR-KORAH&mc_cid=1&mc_eid=2'), '');
+  assert.deepEqual(bookLinkLane(mailchimp), { type: 'PROMO', author: '', book: 'BLACK BOX FLIGHT RECORDER', lane: 'book' });
+  assert.equal(bookLinkLane('?item=X'), null);
+  assert.equal(bookLinkLane('?bookGroup=chapbook-winners&book=Glandscapes'), null);
+  for (const query of ['?book=Roads&type=EXC', '?book=Roads&author=Matt%20Mason', '?book=Roads&catalog=Fall%202023&locked=1']) {
+    assert.equal(classicMobileTarget('/m', query), '/m-classic' + query);
+  }
 });
 test('single-item links target the classic variant with item and author scope intact', () => {
   const url = new URL(originalViewerUrl({ id: 'graphic & one' }, { author: 'Matt Mason', authorPreview: '1', locked: '1' }), 'https://poetryplease.org');
