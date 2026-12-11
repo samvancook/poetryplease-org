@@ -7,6 +7,10 @@ export const hash = value => createHash('sha256').update(value).digest('hex');
 const text = v => String(v ?? '').trim();
 const fileId = v => text(v).match(/\/file\/d\/([\w-]+)/)?.[1] || '';
 const held = reason => ({ reason });
+// Punctuation is not spoken. Keep contractions and all lexical differences:
+// "don't" is not "do not", "our" is not "out", and "3" is not "three".
+const spokenWords = value => String(value ?? '').normalize('NFKC').toLowerCase().replaceAll('’',"'")
+  .match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) || [];
 const forbidden = r => r.catalogRetired === true || r.syntheticTest === true || r.hidden === true ||
   r.deleted === true || r.flagged === true || r.quarantined === true || r.excluded === true ||
   r.needsCorrection === true || text(r.maintenanceDuplicateOf) || text(r.maintenanceHiddenBy);
@@ -33,24 +37,25 @@ export function matchOutputTranscript(proof, videoId, outputFileId, metadata, ex
   if (hash(serialized) !== proof.transcriptSha256) return null;
   const parts = proof.segments.map(s => captionFingerprint(s.text));
   const transcript = parts.join(' '), needle = captionFingerprint(excerpt.excerpt);
-  if (!needle) return null;
-  const matches = []; let start = 0, at;
-  while ((at = transcript.indexOf(needle, start)) !== -1) {
-    // A caption must occupy complete words, never a substring of another word.
-    if ((at === 0 || !/[\p{L}\p{N}]/u.test(transcript[at - 1])) &&
-        (at + needle.length === transcript.length || !/[\p{L}\p{N}]/u.test(transcript[at + needle.length]))) matches.push(at);
-    start = at + 1;
+  const wanted = spokenWords(excerpt.excerpt);
+  if (!needle || !wanted.length) return null;
+  const tokens = proof.segments.flatMap((s,segment) => spokenWords(s.text).map(word => ({word,segment})));
+  const matches = [];
+  for (let i=0; i<=tokens.length-wanted.length; i++) {
+    if (wanted.every((word,j) => word === tokens[i+j].word)) matches.push(i);
   }
   if (matches.length !== 1) return null;
-  const offsets = []; let cursor = 0;
-  for (const part of parts) { offsets.push(cursor); cursor += part.length + 1; }
-  const first = offsets.findLastIndex(n => n <= matches[0]);
-  const last = offsets.findLastIndex(n => n < matches[0] + needle.length);
+  const first = tokens[matches[0]].segment;
+  const last = tokens[matches[0]+wanted.length-1].segment;
   return { url: proof.evidenceUrl, method: 'transcript_match_on_exact_output', matchedExactly: true,
     uniqueMatchesInOutput: 1, outputFileId, outputSha256: proof.outputSha256,
     durationSeconds: proof.durationSeconds, fromMs: proof.segments[first].fromMs,
     toMs: proof.segments[last].toMs, transcriptSha256: proof.transcriptSha256,
-    captionFingerprintSha256: hash(needle), certifiedBy: CAPTION_TAG };
+    captionFingerprintSha256: hash(needle), certifiedBy: CAPTION_TAG,
+    // Preserve the old certificate shape when literal text also matches.
+    ...(transcript.includes(needle) ? {} : { matchingRule:'exact_spoken_words_v1',
+      matchedWordCount:wanted.length, captionWordsSha256:hash(wanted.join(' ')),
+      transcriptWordsSha256:hash(tokens.map(t=>t.word).join(' ')) }) };
 }
 
 export function planCaptionCertification({ id, video, assets = [], excerpts = [], proof, metadata, now, validate }) {

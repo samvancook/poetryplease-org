@@ -103,3 +103,22 @@ Do not print transcript text or archive it in the source repository/public CI
 artifacts. The job logs only IDs, methods, hashes, durations, counts and private
 archive references. Rerunning preserves matching existing proofs and does not
 reimport anything. Undo requires Sam's approval and must not roll back content.
+
+## Spoken-word comparison correction
+
+Kyle's actual Whistle transcript exposed a punctuation-only blocker: five submitted
+excerpt candidates have the identical spoken-word sequence, but the speech decoder
+and submitter use different commas, colons, quote marks or sentence punctuation.
+The deterministic `exact_spoken_words_v1` fallback ignores case and punctuation;
+Unicode apostrophes within contractions normalize to ASCII. All words must match
+in order, contiguously, exactly once in the finished-output transcript. No spelling
+corrections, substitutions, synonyms, numeric conversion or fuzzy/AI matching.
+"Don't" does not match "do not"; "our" does not match "out".
+
+The full original approved caption fingerprint/hash is still required by the
+receipt validator, and original transcript/excerpt text is never edited. The
+certificate records the matching-rule version, word count and word hashes when
+this fallback is used. Existing literal-text certificate shape is retained when
+literal matching also succeeds. The raw transcript hash and exact media version
+checks remain mandatory. This changes only comparison of spoken words, not an
+editorial approval, import, rights decision, identity match or visibility override.

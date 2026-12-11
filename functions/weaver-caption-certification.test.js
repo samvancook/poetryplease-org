@@ -76,6 +76,25 @@ test('new certificate is invalidated by caption wording, approval or asset chang
  assert.equal(videoNeedsCaptionCheck({...f.video,reviewOnly:false},f.video),false);
  assert.equal(videoNeedsCaptionCheck(f.video,{...f.video,durableChecksum:'changed'}),true);
 });
+test('spoken-word evidence ignores punctuation only, preserves approval hash, and requires one exact word sequence',()=>{
+ const f=fixture();f.excerpts[0].data.sourceVideoFileId='other';
+ f.proof=proofFor(f,[{fromMs:0,toMs:3000,text:'WE protect each other!'}]);
+ const p=planCaptionCertification(f);assert.ok(p.binding);
+ assert.equal(p.binding.evidence.matchingRule,'exact_spoken_words_v1');
+ assert.equal(p.binding.approvedTextHash,hash('we protect each other.'));
+ assert.equal(p.binding.evidence.captionFingerprintSha256,p.binding.approvedTextHash);
+ assert.equal(f.excerpts[0].data.excerpt,'We protect each other.');
+ for(const words of ['We protect some other people.','We protect each others.','We will protect each other.']){
+  f.proof=proofFor(f,[{fromMs:0,toMs:3000,text:words}]);
+  assert.equal(planCaptionCertification(f).reason,'needs_exact_output_caption_evidence');
+ }
+ f.proof=proofFor(f,[{fromMs:0,toMs:3000,text:'We protect each other! We protect each other?'}]);
+ assert.equal(planCaptionCertification(f).reason,'needs_exact_output_caption_evidence');
+ f.excerpts[0].data.excerpt="We don't surrender.";f.excerpts[0].data.excerptFingerprint="we don't surrender.";
+ f.proof=proofFor(f,[{fromMs:0,toMs:3000,text:'We don’t surrender!'}]);assert.ok(planCaptionCertification(f).binding);
+ f.proof=proofFor(f,[{fromMs:0,toMs:3000,text:'We do not surrender.'}]);
+ assert.equal(planCaptionCertification(f).reason,'needs_exact_output_caption_evidence');
+});
 test('release-time reader uses transactional caption/asset reads and rechecks actual Storage generation',async()=>{
  const f=fixture();const p=planCaptionCertification(f);let metadata=f.metadata;const reads=[];
  const data={'contentAssets/asset-1':f.assets[0].data,'excerpts/caption-1':f.excerpts[0].data};
