@@ -75,7 +75,8 @@ for (const link of links) {
         + (state.bookLink ? `\n  book link: ${state.bookLink}` : ""));
       if (link.item && !state.first.startsWith(link.item)) { problems++; console.log("  PROBLEM: linked item is not first"); }
       if (state.loginScreen) { problems++; console.log("  PROBLEM: login screen shown"); }
-      if (link.path.includes("utm_") && state.bookLink && !state.bookLink.includes("utm_medium=sms")) { problems++; console.log("  PROBLEM: book link lost the utm tags"); }
+      const medium = new URLSearchParams(link.path.split("?")[1] || "").get("utm_medium");
+      if (medium && state.bookLink && !state.bookLink.includes("utm_medium=" + medium)) { problems++; console.log("  PROBLEM: book link lost the utm tags"); }
 
       // What the lane serves next, using the classic viewer's own refill.
       if (state.viewer !== "Swipe" && (link.book || link.author)) {
