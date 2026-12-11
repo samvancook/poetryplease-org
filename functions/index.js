@@ -4,6 +4,8 @@ import { inviteTimeIso, isOpenAuthorInvite, preferLaneInvite, canRetireAuthorInv
 import { createQiStatusHandler } from './pig-qi-status.js';
 import { CARD_EXPORT_HEADERS, enrichExportRow } from "./scoreboard-export.js";
 import { releaseDecision, releaseFields, worthChecking } from "./weaver-video-release.js";
+import { createCaptionWorker } from './weaver-caption-worker.js';
+import { videoNeedsCaptionCheck, matchOutputTranscript, CAPTION_TAG } from './weaver-caption-certification.js';
 import { readContentRecords, hiddenDuplicateLookup, survivorExtras, validLookupId } from "./maintenance-lookup.js";
 import { normalizeFootageConnections, mergeFootageConnections } from './footage-provenance.js';
 import { bookReviewAttributes, matchesBookReviewGroup, bookReviewGroups } from './book-review-groups.js';
@@ -11357,6 +11359,9 @@ async function runWeaverVideoDurableCopyTask(data = {}) {
 
 function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now = new Date(), storageMetadata = null) {
   if (!binding || binding.schemaVersion !== "1" || !asset || !excerpt) return null;
+  if (excerpt.excluded === true || excerpt.needsCorrection === true || excerpt.flagged === true ||
+      excerpt.hidden === true || excerpt.deleted === true || excerpt.quarantined === true ||
+      normalizeText(excerpt.maintenanceDuplicateOf) || normalizeText(excerpt.maintenanceHiddenBy)) return null;
   const approvedAt = normalizeTimestamp(excerpt.approvedAt)?.toISOString();
   const assetUpdatedAt = normalizeTimestamp(asset.updatedAt || asset.createdAt)?.toISOString();
   const verifiedAt = binding.mediaKind === "verified_hosted_copy"
@@ -11458,24 +11463,37 @@ function buildWeaverVideoReadiness(videoId, video, binding, asset, excerpt, now 
   };
 }
 
-async function readWeaverVideoReadiness(videoDoc) {
+async function readWeaverVideoReadiness(videoDoc, transaction = null) {
   const video = videoDoc.data();
   const binding = video.weaverReadinessBinding;
   if (!binding || ![binding.assetId || binding.renditionId, binding.canonicalExcerptId]
     .every(id => typeof id === "string" && id.length > 0 && id.length <= 512 && !id.includes("/"))) return null;
   const [asset, excerpt] = await Promise.all([
-    db.collection(COLLECTIONS.contentAssets).doc(binding.assetId || binding.renditionId).get(),
-    db.collection(COLLECTIONS.excerpts).doc(binding.canonicalExcerptId).get(),
+    transaction ? transaction.get(db.collection(COLLECTIONS.contentAssets).doc(binding.assetId || binding.renditionId))
+      : db.collection(COLLECTIONS.contentAssets).doc(binding.assetId || binding.renditionId).get(),
+    transaction ? transaction.get(db.collection(COLLECTIONS.excerpts).doc(binding.canonicalExcerptId))
+      : db.collection(COLLECTIONS.excerpts).doc(binding.canonicalExcerptId).get(),
   ]);
   let metadata = null;
-  if (binding.mediaKind === "verified_hosted_copy") {
+  if (["verified_hosted_copy", "durable_copy"].includes(binding.mediaKind)) {
     if (!normalizeText(binding.storagePath) || binding.storagePath !== asset.data()?.storagePath) return null;
     try {
       [metadata] = await storage.bucket().file(binding.storagePath).getMetadata();
+      if (binding.mediaKind === "durable_copy" && (metadata.md5Hash !== binding.checksum ||
+          Number(metadata.size) !== binding.byteCount ||
+          (binding.storageGeneration && metadata.generation !== binding.storageGeneration))) return null;
     } catch (error) {
       if (Number(error.code) === 404) return null;
       throw error;
     }
+  }
+  if (binding.evidence?.certifiedBy === CAPTION_TAG && binding.evidence.method === 'transcript_match_on_exact_output') {
+    const proofRef = db.collection('weaverCaptionOutputEvidence').doc(videoDoc.id);
+    const proof = transaction ? await transaction.get(proofRef) : await proofRef.get();
+    const current = metadata && proof.exists
+      ? matchOutputTranscript(proof.data(),videoDoc.id,binding.outputFileId,metadata,excerpt.data() || {}) : null;
+    if (!current || Object.keys(current).length !== Object.keys(binding.evidence).length ||
+        Object.keys(current).some(key => current[key] !== binding.evidence[key])) return null;
   }
   return buildWeaverVideoReadiness(videoDoc.id, video, binding, asset.data(), excerpt.data(), new Date(), metadata);
 }
@@ -17099,6 +17117,34 @@ export const weaverrepairnotify = onDocumentCreated({
 // changes the original, and any failure leaves the graphic showing its original
 // as before. The feed picks the preview up the next time the content cache is
 // rebuilt.
+const certifyWeaverCaption = createCaptionWorker({ db, bucket:storage.bucket(), validate:buildWeaverVideoReadiness });
+const captionTriggerOptions = { database:'poetrypleasedatabase', region:'us-central1',
+  memory:'512MiB', timeoutSeconds:60, maxInstances:2, concurrency:1, retry:true };
+
+export const weavercaptionfromexcerpt = onDocumentWritten({ ...captionTriggerOptions,
+  document:'excerpts/{docId}' }, async event => {
+  // Both old and new parent may matter, but never change either excerpt.
+  const parents = new Set([event.data?.before, event.data?.after].filter(s => s?.exists)
+    .map(s => s.data()).filter(e => e.sourceSystem === 'weaver').map(e => e.sourceContentId));
+  for (const id of parents) if (/^WEAVER-VV-[A-F0-9]{24}$/.test(id || '')) await certifyWeaverCaption(id);
+});
+export const weavercaptionfromvideo = onDocumentWritten({ ...captionTriggerOptions,
+  document:'videos/{docId}' }, async event => {
+  const after = event.data?.after, before = event.data?.before;
+  if (after?.exists && videoNeedsCaptionCheck(before?.exists ? before.data() : null,after.data()))
+    await certifyWeaverCaption(after.id);
+});
+export const weavercaptionfromasset = onDocumentWritten({ ...captionTriggerOptions,
+  document:'contentAssets/{docId}' }, async event => {
+  const after = event.data?.after;
+  if (after?.exists && after.data().assetType === 'library_video') await certifyWeaverCaption(after.data().contentDocId);
+});
+export const weavercaptionfromproof = onDocumentWritten({ ...captionTriggerOptions,
+  document:'weaverCaptionOutputEvidence/{docId}' }, async event => {
+  const after = event.data?.after;
+  if (after?.exists && after.data().canonicalVideoId === after.id) await certifyWeaverCaption(after.id);
+});
+
 // Weaver videos go live once their hosted copy and caption certificate both pass
 // (Sam, 2026-12-08). See weaver-video-release.js. Videos hidden on purpose stay hidden.
 export const weavervideoautorelease = onDocumentWritten({
@@ -17109,7 +17155,7 @@ export const weavervideoautorelease = onDocumentWritten({
   timeoutSeconds: 60,
   maxInstances: 2,
   concurrency: 1,
-  retry: false,
+  retry: true,
 }, async (event) => {
   const after = event.data?.after;
   if (!after?.exists) return;
@@ -17117,16 +17163,20 @@ export const weavervideoautorelease = onDocumentWritten({
   if (!worthChecking(before, after.data() || {})) return;
   const docId = after.id;
   try {
-    const readiness = await readWeaverVideoReadiness(after);
-    const decision = releaseDecision(after.data() || {}, readiness);
-    if (!decision.release) {
-      console.info(JSON.stringify({ event: "weaver_video_auto_release_skipped", docId, reason: decision.reason }));
-      return;
-    }
     const released = await db.runTransaction(async (tx) => {
       const fresh = await tx.get(after.ref);
+      if (!fresh.exists) return false;
+      // Read the current caption and media in this same transaction, so a concurrent
+      // correction or replacement cannot release against an earlier receipt.
+      const readiness = await readWeaverVideoReadiness(fresh, tx);
       if (!releaseDecision(fresh.data() || {}, readiness).release) return false;
-      tx.update(after.ref, { ...releaseFields(new Date().toISOString()), updatedAt: FieldValue.serverTimestamp() });
+      const patch = { ...releaseFields(new Date().toISOString()), updatedAt: FieldValue.serverTimestamp() };
+      const auditRef = db.collection('weaverCaptionCertificationAudit').doc();
+      tx.create(auditRef,{ action:'review_only_cleared', canonicalVideoId:docId,
+        at:new Date().toISOString(), before:{ reviewOnly:true }, after:{ reviewOnly:false },
+        certificate:fresh.data().weaverReadinessBinding, caption:readiness.caption.canonicalExcerptId,
+        undo:'Sam approval required. Restore only this release flag against its recorded certificate and after state; never undo source work.' });
+      tx.update(after.ref, patch);
       return true;
     });
     if (!released) return;
@@ -17134,6 +17184,7 @@ export const weavervideoautorelease = onDocumentWritten({
     await invalidateContentCache(`weaver_video_auto_release:${docId}`);
   } catch (err) {
     console.warn(JSON.stringify({ event: "weaver_video_auto_release_failed", docId, error: String(err?.message || err).slice(0, 300) }));
+    throw err;
   }
 });
 
