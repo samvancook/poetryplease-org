@@ -140,7 +140,7 @@ function routeHarness(customContent, ratings = {}, votedIds = ['item-0'], bootst
     sampleItems: (items, limit) => items.slice(0, limit), mapToCounterArr: (i) => i.imageId, mapToArr: (i) => row(i.imageId), paginateScrollFeed, paginateMobileFeed,
     preferTypewriter, TYPEWRITER_QI_IDS: new Set(['item-7', 'item-8', 'item-9']),
     mixClassics, CLASSICS: classicsFromJson({ poems: [{ id: 'pd-a', title: 'A', author: 'Poet A', text: 'x', source: 'died 1900 · public domain' }] }),
-    CLASSICS_FOR_EVERYONE: false, getClassicsRestState: async () => ({}), saveClassicsRestUpdates() {},
+    CLASSICS_FOR_EVERYONE: false, getClassicsRestState: async () => ({ poems: {}, shown: {} }), classicsShownCounts: (state) => state.shown, saveClassicsRestUpdates() {},
     provenRequest, paginateProvenFeed, getSocialProvenKeys: async () => new Set(['BPP-00005']),
   });
   vm.runInContext(source.slice(source.indexOf('function prioritizeVisualContent('), source.indexOf('function matchesFilterValue(')) + '\n' +
