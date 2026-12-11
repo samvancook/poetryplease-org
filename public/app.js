@@ -906,6 +906,13 @@ function updateUserStatusUI() {
   renderAuthorReviewGuide();
 }
 
+// Signed-in author looking at their own lane (locked to their own author name).
+function isInOwnAuthorLane() {
+  return !!getVisibleUser() && !authorPreviewMode &&
+    !!currentAccount?.roles?.includes('author') && !!ownAuthorName &&
+    !!filterByAuthor && valuesMatch(selectedAuthor, ownAuthorName);
+}
+
 function renderAuthorReviewGuide() {
   const status = document.getElementById('user-status');
   const mobileHeader = IS_MOBILE_UI ? document.querySelector('.wrap > header') : null;
@@ -919,9 +926,7 @@ function renderAuthorReviewGuide() {
     if (status) status.insertAdjacentElement('afterend', guide);
     else mobileHeader.appendChild(guide);
   }
-  const isOwnAuthorLane = !!getVisibleUser() && !authorPreviewMode &&
-    currentAccount?.roles?.includes('author') && !!ownAuthorName &&
-    filterByAuthor && valuesMatch(selectedAuthor, ownAuthorName);
+  const isOwnAuthorLane = isInOwnAuthorLane();
   const isStaffPreview = !!getVisibleUser() && authorPreviewMode && !!selectedAuthor &&
     (currentUserIsAdmin() || currentAccount?.roles?.includes('team'));
   guide.hidden = !(isOwnAuthorLane || isStaffPreview);
@@ -4527,7 +4532,10 @@ async function onSkip(){
   }
   isTransitioning = true;
   historyStack.push(currentItem);
-  const teamSkip = currentUserIsTeamOrAdmin() || isStaffAuthorPreview();
+  // Staff, staff author preview, and authors in their own lane skip without a vote
+  // (decision 11 Dec 2026: authors are protected from the skip Meh too).
+  // Public readers keep the skip-as-Meh behavior.
+  const teamSkip = currentUserIsTeamOrAdmin() || isStaffAuthorPreview() || isInOwnAuthorLane();
   setVoteButtonsDisabled(true);
   flashMessage(teamSkip ? 'Skipped without recording a vote.' : 'Skipped');
   try {
