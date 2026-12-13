@@ -35,6 +35,7 @@ import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseA
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
 import { WORKSHOPS_STORE_API, classesFromProducts, nextClassByInstructor } from "./workshop-schedule-site.js";
+import { runCatalogKeyRefresh, CATALOG_KEY_REFRESH_STATE_DOC } from "./catalog-key-refresh.js";
 import { PP_EXPORT_COLLECTIONS, PP_EXPORT_SELECT, PP_EXPORT_PROJECT, exportRow, countRows, inventoryRows, loadJobConfig, toNdjson } from "./pp-export.js";
 import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
@@ -17493,6 +17494,32 @@ export const ppexportnightly = onSchedule({
   timeoutSeconds: 540,
 }, async () => {
   await runPpExport({ dryRun: false });
+});
+
+// Nightly poemKey refresh from the catalog's Excerpt Database (catalog-key-refresh.js). Dry run (counts
+// logged) until a manual firebase.yml catalog-key-refresh run has been applied once; after that it writes
+// fills and merge follow-ups each night. undo-catalog-key-refresh switches it back to dry run.
+export const catalogkeyrefreshnightly = onSchedule({
+  schedule: "10 4 * * *",
+  timeZone: "America/Chicago",
+  region: "us-central1",
+  memory: "1GiB",
+  timeoutSeconds: 540,
+  secrets: [CATALOG_RECONCILIATION_API_KEY_SECRET],
+}, async () => {
+  const stateRef = db.collection(COLLECTIONS.systemState).doc(CATALOG_KEY_REFRESH_STATE_DOC);
+  const state = (await stateRef.get()).data() || {};
+  const bearer = String(CATALOG_RECONCILIATION_API_KEY_SECRET.value() || "").trim();
+  const fetchJson = async (url) => {
+    const res = await fetch(url, { headers: { Accept: "application/json", Authorization: `Bearer ${bearer}` } });
+    if (!res.ok) throw new Error(`catalog_http_${res.status}`);
+    return res.json();
+  };
+  const report = await runCatalogKeyRefresh({ db, FieldValue, fetchJson, apply: state.nightlyApply === true, reason: "nightly" });
+  if (report.written) await invalidateContentCache(`catalog_key_refresh:${report.written}`);
+  const { disagreeIds, sampleIds, failedIds, ...counts } = report;
+  console.log(JSON.stringify({ event: "catalog_key_refresh", ...counts, failed: failedIds?.length || 0 }));
+  await stateRef.set({ lastNightly: { ...counts, disagreeIds: disagreeIds || [], at: new Date().toISOString() } }, { merge: true });
 });
 
 // Keep this LAST
