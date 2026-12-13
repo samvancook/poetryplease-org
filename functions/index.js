@@ -35,7 +35,7 @@ import { createManuscriptReconciliationPhase2App, verifyReviewerViaPoetryPleaseA
 import { createManuscriptVisualReviewApp } from "./manuscript-reconciliation-phase4.js";
 import { contentReleaseCatalogs, preservedEventReleaseCatalog } from "./catalog-identity.js";
 import { WORKSHOPS_STORE_API, classesFromProducts, nextClassByInstructor } from "./workshop-schedule-site.js";
-import { PP_EXPORT_COLLECTIONS, PP_EXPORT_SELECT, PP_EXPORT_PROJECT, exportRow, countRows, loadJobConfig, toNdjson } from "./pp-export.js";
+import { PP_EXPORT_COLLECTIONS, PP_EXPORT_SELECT, PP_EXPORT_PROJECT, exportRow, countRows, inventoryRows, loadJobConfig, toNdjson } from "./pp-export.js";
 import { WORKSHOP_CONTENT_TYPE, WORKSHOP_SCHEDULE_DOC_ID, centralDate, instructorPerformances, isWorkshopClip, normalizeWorkshopMeta, normalizeWorkshopSchedule, publicWorkshopInfo, workshopBackfillFields } from "./workshop-clips.js";
 import { buildWeaverVideoIntake, weaverVideoDocId, mergeWeaverVideoContext, countReceivedWeaverVideoContext, buildWeaverVideoContextPatch, weaverVideoImportWarnings } from "./weaver-video-intake.js";
 import { loadedSnapshotIsCurrent } from "./content-cache-policy.js";
@@ -7405,8 +7405,9 @@ async function runPpExport({ dryRun = true } = {}) {
     for (const doc of snap.docs) rows.push(exportRow(name, doc.id, doc.data(), exportedAt));
   }
   const counts = countRows(rows);
+  const inventory = inventoryRows(rows);
   console.log(JSON.stringify({ event: "pp_export_read", rows: rows.length }));
-  if (dryRun) return { ok: true, dryRun, rows: rows.length, counts };
+  if (dryRun) return { ok: true, dryRun, rows: rows.length, counts, inventory };
   const client = await runtimeCloudAuth.getClient();
   const tokenResult = await client.getAccessToken();
   const token = typeof tokenResult === "string" ? tokenResult : tokenResult?.token;
@@ -7433,7 +7434,7 @@ async function runPpExport({ dryRun = true } = {}) {
     state = poll?.status?.state || state;
     error = poll?.status?.errorResult?.message || error;
   }
-  const out = { ok: state === "DONE" && !error, dryRun, rows: rows.length, counts, jobState: state, error: error.slice(0, 300) };
+  const out = { ok: state === "DONE" && !error, dryRun, rows: rows.length, counts, inventory, jobState: state, error: error.slice(0, 300) };
   console.log(JSON.stringify({ event: "pp_export_load", ok: out.ok, rows: out.rows, jobState: state, error: out.error }));
   return out;
 }

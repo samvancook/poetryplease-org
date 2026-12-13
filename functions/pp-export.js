@@ -59,6 +59,23 @@ export function countRows(rows) {
   return out;
 }
 
+// Inventory by type: items, items with a poem key, items with an excerpt hash, and items
+// that are live (not hidden, review-only, retired, test or a duplicate copy).
+export function inventoryRows(rows) {
+  const out = {};
+  for (const r of rows) {
+    const t = r.type || "?";
+    const c = out[t] || (out[t] = { items: 0, keyed: 0, hashed: 0, live: 0, liveKeyed: 0 });
+    const live = !r.hidden && !r.review_only && !r.catalog_retired && !r.synthetic_test && !r.duplicate_of;
+    c.items += 1;
+    if (r.poem_key) c.keyed += 1;
+    if (r.excerpt_hash) c.hashed += 1;
+    if (live) c.live += 1;
+    if (live && r.poem_key) c.liveKeyed += 1;
+  }
+  return out;
+}
+
 // Load-job configuration (newline-delimited JSON, table replaced each night).
 export function loadJobConfig() {
   return { configuration: { load: {

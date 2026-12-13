@@ -25,6 +25,13 @@ export function instructorKey(name) {
     .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
+// The catalog's performer key (BPF-#####) for the instructor, from the catalog's
+// crosswalks/workshop-clip-keys.csv. Anything else is dropped.
+export function performerKey(value) {
+  const key = text(value, 20).toUpperCase();
+  return /^BPF-\d{5}$/.test(key) ? key : "";
+}
+
 // Only https links to buttonpoetry.com are allowed on the class button.
 export function safeClassUrl(value) {
   try {
@@ -44,6 +51,7 @@ export function normalizeWorkshopMeta(input = {}) {
   return {
     instructor,
     instructorKey: instructorKey(input.instructorKey || instructor),
+    performerKey: performerKey(input.performerKey),
     workshopTitle: text(input.workshopTitle, 200),
     sessionDate: isoDate(input.sessionDate),
     lessonSummary: text(input.lessonSummary, 600),
