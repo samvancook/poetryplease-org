@@ -1,0 +1,8 @@
+{
+  "tag": "december-2026-extended-deadline-email",
+  "programId": "button-poetry-s-december-2026-short-form-contest-501e841f",
+  "sendAt": "2026-12-14T16:00:00Z",
+  "note": "Sam, 2026-12-14 12:36 AM CT: send the safe set Monday morning (10 AM CT). Poetry Please past entrants via the contest notifier; Mailchimp past entrants get the same text separately. Built from the November emails (Madison, Nov 5 and Nov 9).",
+  "subject": "Send us your short poem by Wednesday",
+  "body": "Hi {{firstName}},\n\nThank you for sharing your work with us in a past Button Poetry Short Form Contest. Our {{shortName}} is open, and we've extended the deadline to {{closesOn}}, at {{closeTime}}.\n\nSend us one original poem or excerpt of {{maxCharacters}} characters or fewer, including spaces, punctuation, and any title. Entry is free.\n\nSubmit your poem:\n{{submitLink}}\n\nThank you,\nButton Poetry"
+}
