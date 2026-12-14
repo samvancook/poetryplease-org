@@ -51,8 +51,9 @@ function pickKeep(candidates) {
     || a.id.length - b.id.length || (a.id < b.id ? -1 : 1))[0];
 }
 
-// plan: [{ hash, kind, keepHashes }]. Returns { hide: [{ id, kind, keep }], held: [{ id?, hash, kind, reason }] }.
-export function planRetire(plan, byHash, liveHash = (d) => excerptHash(d.excerpt)) {
+// plan: [{ hash, kind, keepHashes }]; holdIds: PP ids Sam's review keeps out (same poem in two books, poet mismatch,
+// copy with the book). Returns { hide: [{ id, kind, keep }], held: [{ id?, hash, kind, reason }] }.
+export function planRetire(plan, byHash, liveHash = (d) => excerptHash(d.excerpt), holdIds = new Set()) {
   const hide = [];
   const held = [];
   for (const item of plan) {
@@ -61,6 +62,7 @@ export function planRetire(plan, byHash, liveHash = (d) => excerptHash(d.excerpt
     for (const doc of docs) {
       const base = { id: doc.id, kind: item.kind };
       if (hidden(doc.data)) { held.push({ ...base, reason: "already_hidden" }); continue; }
+      if (holdIds.has(doc.id)) { held.push({ ...base, reason: "held_for_review" }); continue; }
       if (MARKERS.has(item.kind) && liveHash(doc.data) !== item.hash) { held.push({ ...base, reason: "text_filled_in_pp" }); continue; }
       if (!isDup(item.kind)) { hide.push({ ...base, keep: "" }); continue; }
       const keeps = (item.keepHashes || []).flatMap((h) => byHash.get(h) || []).filter((d) => !hidden(d.data) && d.id !== doc.id);
@@ -147,7 +149,7 @@ async function main() {
   const snap = await db.collection("excerpts").get();
   const docs = snap.docs.map((doc) => ({ id: doc.id, ref: doc.ref, data: doc.data() }));
   const byHash = indexExcerpts(docs);
-  const { hide, held } = planRetire(plan.items, byHash);
+  const { hide, held } = planRetire(plan.items, byHash, undefined, new Set(Object.keys(plan.holdIds || {})));
   const refs = new Map(docs.map((doc) => [doc.id, doc]));
 
   // Votes: one set per kept copy (every duplicate hidden into it), as in merge_duplicates_2026_12_04.js.
