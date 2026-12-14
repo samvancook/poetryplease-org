@@ -6,7 +6,7 @@
 // Doc id: same hash as contestNotificationPreferences (sha256(email) first 40 hex).
 // Fields: email, firstName, group ("recent" = last entered 2024-2026, "older" = 2018-2021), latestContest,
 // importTag, importedAt. Opt-outs and "already entered" work exactly as for entrants.
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { constants, createCipheriv, createDecipheriv, createHash, generateKeyPairSync, privateDecrypt, publicEncrypt, randomBytes } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
 
 export const PAST_SUBMITTERS_COLLECTION = "contestPastSubmitters";
@@ -62,6 +62,30 @@ export function decryptPayload(payload, keyHex) {
   const decipher = createDecipheriv("aes-256-gcm", Buffer.from(keyHex, "hex"), iv);
   decipher.setAuthTag(tag);
   return JSON.parse(gunzipSync(Buffer.concat([decipher.update(data), decipher.final()])).toString("utf8"));
+}
+
+// Without a GitHub secret: the import job makes an RSA key pair, keeps the private half in
+// Firestore (systemState/contestPastSubmittersImportKey, server-only) and prints the public
+// half. Chunks are then "wrappedKey.iv.tag.data": a fresh AES key per chunk, wrapped with RSA-OAEP.
+export const IMPORT_KEY_DOC = ["systemState", "contestPastSubmittersImportKey"];
+
+export function makeImportKeyPair() {
+  return generateKeyPairSync("rsa", { modulusLength: 3072,
+    publicKeyEncoding: { type: "spki", format: "pem" }, privateKeyEncoding: { type: "pkcs8", format: "pem" } });
+}
+
+export function encryptPayloadForPublicKey(rows, publicKeyPem) {
+  const aesKey = randomBytes(32);
+  const wrapped = publicEncrypt({ key: publicKeyPem, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" }, aesKey);
+  return wrapped.toString("base64") + "." + encryptPayload(rows, aesKey.toString("hex"));
+}
+
+export function decryptPayloadWithPrivateKey(payload, privateKeyPem) {
+  const parts = String(payload || "").trim().split(".");
+  if (parts.length !== 4) throw new Error("payload_malformed");
+  const aesKey = privateDecrypt({ key: privateKeyPem, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
+    Buffer.from(parts[0], "base64"));
+  return decryptPayload(parts.slice(1).join("."), aesKey.toString("hex"));
 }
 
 // Rows arrive as [email, group, latestContest]. Returns clean rows, one per email.

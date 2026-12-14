@@ -10,7 +10,10 @@
 //   node contest_past_submitters_import.js TAG            dry run: counts only
 //   node contest_past_submitters_import.js TAG --apply    writes; never overwrites an existing row
 //   node contest_past_submitters_import.js TAG --undo [--apply]   deletes the rows this TAG wrote
-import { PAST_SUBMITTERS_COLLECTION, cleanImportRows, decryptPayload, pastSubmitterDocId } from "./contest-past-submitters.js";
+//   node contest_past_submitters_import.js TAG --keygen  makes the import key pair (no secret needed):
+//        private half stays in Firestore, public half is printed for encrypting the chunks
+//   node contest_past_submitters_import.js TAG --drop-key  deletes the stored private key when done
+import { IMPORT_KEY_DOC, PAST_SUBMITTERS_COLLECTION, cleanImportRows, decryptPayload, decryptPayloadWithPrivateKey, makeImportKeyPair, pastSubmitterDocId } from "./contest-past-submitters.js";
 
 async function run() {
   const argv = process.argv.slice(2);
@@ -23,6 +26,23 @@ async function run() {
   const fs = getFirestore(undefined, "poetrypleasedatabase");
   const col = fs.collection(PAST_SUBMITTERS_COLLECTION);
   const out = { mode: apply ? "apply" : "dry-run", operation: undo ? "undo" : "import", tag };
+  const keyRef = fs.collection(IMPORT_KEY_DOC[0]).doc(IMPORT_KEY_DOC[1]);
+  if (argv.includes("--keygen")) {
+    const existing = await keyRef.get();
+    if (existing.exists) {
+      console.log(JSON.stringify({ operation: "keygen", result: "already_exists", publicKey: existing.data().publicKey }, null, 2));
+      return;
+    }
+    const pair = makeImportKeyPair();
+    await keyRef.create({ publicKey: pair.publicKey, privateKey: pair.privateKey, tag, createdAt: FieldValue.serverTimestamp() });
+    console.log(JSON.stringify({ operation: "keygen", result: "created", publicKey: pair.publicKey }, null, 2));
+    return;
+  }
+  if (argv.includes("--drop-key")) {
+    await keyRef.delete();
+    console.log(JSON.stringify({ operation: "drop-key", result: "deleted" }, null, 2));
+    return;
+  }
   if (undo) {
     const snap = await col.where("importTag", "==", tag).get();
     out.matched = snap.size;
@@ -34,11 +54,13 @@ async function run() {
     console.log(JSON.stringify(out, null, 2));
     return;
   }
-  const key = process.env.PAST_SUBMITTERS_KEY || "";
-  if (!/^[0-9a-f]{64}$/i.test(key)) throw new Error("past_submitters_key_missing");
   const chunks = String(process.env.PAST_SUBMITTERS_PAYLOAD || "").split(/\s+/).filter(Boolean);
   if (!chunks.length) throw new Error("past_submitters_payload_missing");
-  const { rows, rejected } = cleanImportRows(chunks.flatMap((chunk) => decryptPayload(chunk, key)));
+  const secretKey = process.env.PAST_SUBMITTERS_KEY || "";
+  const privateKey = /^[0-9a-f]{64}$/i.test(secretKey) ? "" : (await keyRef.get()).data()?.privateKey;
+  if (!secretKey && !privateKey) throw new Error("past_submitters_key_missing");
+  const { rows, rejected } = cleanImportRows(chunks.flatMap((chunk) =>
+    privateKey ? decryptPayloadWithPrivateKey(chunk, privateKey) : decryptPayload(chunk, secretKey)));
   Object.assign(out, { chunks: chunks.length, rows: rows.length, rejected,
     byGroup: rows.reduce((acc, row) => ({ ...acc, [row.group]: (acc[row.group] || 0) + 1 }), {}) });
   const existing = await col.select().get();

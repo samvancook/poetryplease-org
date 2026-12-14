@@ -37,3 +37,13 @@ test("audience adds past submitters once and keeps opt-outs and entrants out", (
   assert.equal(a.optedOutCount, 1);
   assert.equal(a.alreadyEnteredCount, 1);
 });
+
+test("public-key chunks round-trip with the stored private key", async () => {
+  const m = await import("./contest-past-submitters.js");
+  const pair = m.makeImportKeyPair();
+  const rows = [["a@x.com", "recent", "2024"]];
+  const chunk = m.encryptPayloadForPublicKey(rows, pair.publicKey);
+  assert.equal(chunk.split(".").length, 4);
+  assert.deepEqual(m.decryptPayloadWithPrivateKey(chunk, pair.privateKey), rows);
+  assert.throws(() => m.decryptPayloadWithPrivateKey(chunk, m.makeImportKeyPair().privateKey));
+});
