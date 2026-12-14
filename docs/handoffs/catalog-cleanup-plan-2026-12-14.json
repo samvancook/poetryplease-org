@@ -2,8 +2,8 @@
 "created": "2026-12-14",
 "source": "Catalog excerpt_library/excerpt-cleanup.csv (catalog PR #170, live 2026-12-13): 17,257 labelled rows. Hashes from excerpt_library/exports/excerpt-poem-keys-2026-11-24-a.csv (2026-12-02-a keeps those rows). Only texts whose hash belongs to no clean catalog row are listed; exact repeats share a clean row's hash and are already one PP excerpt.",
 "rule": "Duplicates hide only when PP shows the clean copy too; votes move to it (each voter keeps their latest vote; older ones set aside). Photo notes and start...end markers hide; their votes stay. Markers PP already filled from the book are left alone. Nothing deleted; undo restores.",
-"approvedHash": null,
-"approvedBy": null,
+"approvedHash": "1227fc0e65faf7af0446d7e5b4b698ae",
+"approvedBy": "Sam, decision card 2026-12-14 (dry run run 49215182294: 565 to hide, 205 votes move, 165 set aside)",
 "items": [
 {
 "hash": "0018c1ff0b4b312600a8fb789bc6eff54b1c13ddecf0c5124c4c857acfbf25c3",
