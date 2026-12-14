@@ -48,7 +48,8 @@ import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-vide
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { staffPublicPassIds, staffVoteShapes } from "./staff-public-pass.js";
-import { paginateProvenFeed, provenRequest, socialProvenPoemKeys } from "./proven-feed.js";
+import { paginateProvenFeed, provenRequest, socialProvenPoemKeys, PROVEN_DEFINITION } from "./proven-feed.js";
+import { pickStarterCards, starterPoolFromJson, wantsStarter, STARTER_CLASSIC_AT } from "./starter-feed.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds } from "./read-assignments.js";
@@ -368,6 +369,10 @@ const CLASSICS = classicsFromJson(JSON.parse(
   readFileSync(path.join(__dirname, "classics.json"), "utf8")
 ));
 const CLASSICS_FOR_EVERYONE = true;
+// Starter cards for new Swipe visitors (functions/starter-feed.js; off switch STARTER_SWIPE there).
+const STARTER_POOL = starterPoolFromJson(JSON.parse(
+  readFileSync(path.join(__dirname, "starter-cards.json"), "utf8")
+));
 const CLASSICS_REST_DOC_ID = "classicsRest";
 const CLASSICS_REST_TTL_MS = 10 * 60 * 1000;
 const classicsRestCache = { atMs: 0, state: null, inFlight: null };
@@ -6272,18 +6277,41 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
   // Poet discovery (Sam, 9 Dec 2026): a reader who taps "More from this poet" or
   // "More from this book" in Swipe gets a public lane, not the author-review queue.
   const discoveryLane = mobileFeed && ["poet", "book"].includes(req.body?.lane) && (!!filters.author || !!filters.book);
+  // Starter cards (starter-feed.js): a new signed-out visitor's first 10 plain Swipe
+  // cards come from a small proven pool; the rest of that visit is proven-first.
+  const starterContext = { mobileFeed, defaultDiscovery, discoveryLane, signedIn: !!decoded?.email,
+    starterSeen: req.body?.starterSeen === true, look: req.body?.look };
+  const starterVisitor = wantsStarter({ ...starterContext, servedCount: 0 });
+  const starterPage = wantsStarter({ ...starterContext, servedCount: servedIds.length });
   // Proven-first Swipe (proven-feed.js): plain Swipe only, never a lane or filtered link.
-  const provenDefinition = mobileFeed && defaultDiscovery && !discoveryLane ? provenRequest(req.body?.proven) : null;
+  const provenDefinition = mobileFeed && defaultDiscovery && !discoveryLane
+    ? (provenRequest(req.body?.proven) || (starterVisitor && req.body?.proven !== false && req.body?.proven !== "0" ? PROVEN_DEFINITION : null))
+    : null;
   const mobileOptions = {
     ratingsSummary, servedIds, authorReview: !!filters.author && !discoveryLane, demoteStaffNegatives: defaultDiscovery || discoveryLane,
     newcomer: !decoded?.email || votedIds.size < 8,
     preferVisual: !decoded?.email, includeMuted: Number(req.body?.sessionVotes || 0) >= 5,
     seed: normalizeText(req.body?.scrollSeed), limit: req.body?.limit || 12,
   };
-  const regularPage = provenDefinition ? paginateProvenFeed(filteredNew, {
-    ...mobileOptions, ratingsSummary: ratingsSummary || {}, definition: provenDefinition,
+  const pageLimit = Math.max(1, Math.min(24, Math.floor(Number(req.body?.limit)) || 12));
+  let starterItems = [];
+  if (starterPage) {
+    const served = new Set(servedIds.filter((id) => typeof id === "string").map((id) => normalizeKey(id)));
+    const servedPoets = all.filter((item) => served.has(normalizeKey(item.imageId))).map((item) => item.author);
+    starterItems = pickStarterCards(filteredNew, { groups: STARTER_POOL, servedIds, servedPoets,
+      ratingsSummary: ratingsSummary || {}, limit: pageLimit, seed: userId }).items;
+  }
+  const afterStarter = starterItems.length ? [...servedIds, ...starterItems.map((item) => item.imageId)] : servedIds;
+  const provenPage = provenDefinition && starterItems.length < pageLimit ? paginateProvenFeed(filteredNew, {
+    ...mobileOptions, servedIds: afterStarter, limit: pageLimit - starterItems.length,
+    ratingsSummary: ratingsSummary || {}, definition: provenDefinition,
     socialKeys: await getSocialProvenKeys(allContent),
-  }) : mobileFeed ? paginateMobileFeed(filteredNew, mobileOptions) : req.body?.scroll === true ? paginateScrollFeed(filteredNew, {
+  }) : null;
+  const regularPage = starterItems.length ? (() => {
+    const items = [...starterItems, ...(provenPage?.items || [])];
+    return { items, hasMore: true, feedMode: "starter", proven: provenDefinition,
+      nextCursor: "mobile:" + normalizeKey(items.at(-1).imageId) };
+  })() : provenPage ? provenPage : mobileFeed ? paginateMobileFeed(filteredNew, mobileOptions) : req.body?.scroll === true ? paginateScrollFeed(filteredNew, {
     seed: normalizeText(req.body?.scrollSeed), after: normalizeText(req.body?.cursor), limit: req.body?.limit || 12,
   }) : null;
   // Typewriter mode (after the typewriter intro) leads each page with typewriter quote images.
@@ -6299,6 +6327,7 @@ app.post(getBoth("/fetchFiltered"), async (req, res) => {
         classics: CLASSICS, ratingsSummary: ratingsSummary || {}, restState: classicsState.poems,
         shownCounts: classicsShownCounts(classicsState),
         votedIds, servedIds, limit: req.body?.limit || 12, seed: normalizeText(req.body?.scrollSeed) || userId,
+        ...(starterVisitor ? { at: STARTER_CLASSIC_AT } : {}),
       });
       scrollPage = mixed.page;
       saveClassicsRestUpdates(mixed.updates, mixed.shown);
