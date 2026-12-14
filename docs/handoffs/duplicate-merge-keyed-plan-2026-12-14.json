@@ -1,0 +1,3125 @@
+{
+ "created": "2026-12-14",
+ "decision": "Sam, 2026-12-14: 'All duplicates out the door' after the catalog cleanup; leftover groups chosen on the thread's decision card.",
+ "rule": "Live copies that share one Drive image (QI/INT) or identical text in two books (anthology DON'T BE AFRAID TO BE BAD / BPL Charm City 2026 vs the poet's own book), where every keyed copy carries the same catalog poem key. Keep: for INT+QI pairs the copy filed as the type its file name says (INT); for anthology pairs the poet's own book; otherwise the copy with the key, then most votes, then no -V/-N suffix, then shortest id. A kept copy without the key gets it. Each voter keeps their latest vote on the kept copy; older ones set aside. Nothing deleted; undo restores. If a kept copy has no key and its title doesn't match the catalog's title for the key, the keyed copy is kept instead.",
+ "notIncluded": "Sets whose copies have no key or different keys (about 123), left for review.",
+ "approvedHash": "fb6663a606b168b6bb754adc8f7132fa",
+ "approvedBy": "Sam, decision card in thread Clean up catalog-identified duplicates, 2026-12-14 (All three groups, 279 copies), after live dry run 49221938179",
+ "sets": [
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00888",
+   "keep": "TRAN - AEO - Quote Images - Apocrypha - 18.png",
+   "hide": [
+    "AEO-QI-APOCRYPHA-18"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00888",
+   "keep": "TRAN - AEO - Quote Images - Apocrypha - 4.png",
+   "hide": [
+    "AEO-QI-APOCRYPHA-4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00923",
+   "keep": "TRAN - AEO - Quote Images - Love Note - 14.png",
+   "hide": [
+    "AEO-QI-LOVE-NOTE-14"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-05842",
+   "keep": "TRAN - AEO - Quote Images - My Body is the Topic of This HR Meeting - 1.png",
+   "hide": [
+    "AEO-QI-MY-BODY-IS-THE-TOPIC-OF-THIS-HR-MEETING-1"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-05842",
+   "keep": "TRAN - AEO - Quote Images - My Body is the Topic of This HR Meeting - 19.png",
+   "hide": [
+    "AEO-QI-MY-BODY-IS-THE-TOPIC-OF-THIS-HR-MEETING-19"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02986",
+   "keep": "Myers - AFTE - INT - Ariana Grande Cries While Performing 2.jpg",
+   "hide": [
+    "AFTE-QI-ALCHEMY-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02994",
+   "keep": "Myers - AFTE - INT - Hypothesis 1.jpg",
+   "hide": [
+    "AFTE-QI-HYPOTHESIS-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02994",
+   "keep": "Myers - AFTE - INT - Hypothesis 2.jpg",
+   "hide": [
+    "AFTE-QI-HYPOTHESIS-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-03013",
+   "keep": "AFTE-QI-MAYOR-DUKE-V2",
+   "hide": [
+    "Myers - AFTE - INT - And So My Therapist Says 1.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03011",
+   "keep": "Myers - AFTE - INT - Paleontology.jpg",
+   "hide": [
+    "AFTE-QI-ON-SORROW-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03014",
+   "keep": "Myers - AFTE - INT - Task Oriented 2.jpg",
+   "hide": [
+    "AFTE-QI-TASK-ORIENTED-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02616",
+   "keep": "Willis - APP - INT - \"This is Ebonics 101\" watercolor BG.jpg",
+   "hide": [
+    "APP-QI-EBONICS-101-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02616",
+   "keep": "Willis - APP - INT - \"This is Ebonics 101\" wood BG.jpg",
+   "hide": [
+    "APP-QI-EBONICS-101-V6"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02621",
+   "keep": "Willis - APP - INT - \"In grief we graffiti murals...\" wood BG.jpg",
+   "hide": [
+    "APP-QI-HOW-THE-HOOD-LOVES-YOU-BACK-V9"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02627",
+   "keep": "Willis - APP - INT - IN SUMMER WE SACRIFICE OUR BOYS TO THE SUN watercolor BG.jpg",
+   "hide": [
+    "APP-QI-IMAGINED-ETYMOLOGY-29-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02627",
+   "keep": "Willis - APP - INT - IN SUMMER WE SACRIFICE OUR BOYS TO THE SUN wood BG.jpg",
+   "hide": [
+    "APP-QI-IMAGINED-ETYMOLOGY-29-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02607",
+   "keep": "Willis - APP - INT - AN HONEST QUESTION.jpg",
+   "hide": [
+    "APP-QI-MOMMA-SAYS-WE-SHOULD-PRAY-BEFORE-WE-LEAVE-FOR-THE-PROTEST"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02632",
+   "keep": "Willis - APP - INT - \"On Mother's Day, we will come as we are...\" with BG.jpg",
+   "hide": [
+    "APP-QI-NO-BLACK-BOYS-DIE-ON-MOTHERS-DAY-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02646",
+   "keep": "Willis - APP - INT - THINGS TO DO WITH THE EVICTION NOTICE BESIDES LEAVE watercolor BG.jpg",
+   "hide": [
+    "APP-QI-THE-HUSTLE-SPEAKS-MONOLOGUE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02861",
+   "keep": "Roche - ASAB - INT - December 27th, My Birthday 2.jpg",
+   "hide": [
+    "ASAB-QI-COUPLES-THERAPY"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02862",
+   "keep": "Roche - ASAB - INT - Hundreds of thousands of people are dying in silence 2.jpg",
+   "hide": [
+    "ASAB-QI-EVERY-40-SECONDS-V7"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02862",
+   "keep": "Roche - ASAB - INT - This is not a list poem.jpg",
+   "hide": [
+    "ASAB-QI-EVERY-40-SECONDS-V8"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02871",
+   "keep": "Roche - ASAB - INT - In Which My Mother’s Prayers Teach Me about Joy.jpg",
+   "hide": [
+    "ASAB-QI-IN-WHICH-MY-MOTHERS-PRAYERS-TEACH-ME-ABOUT-JOY-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02877",
+   "keep": "Roche - ASAB - INT - My Brain Plays a Game of Telephone.jpg",
+   "hide": [
+    "ASAB-QI-MY-BRAIN-PLAYS-A-GAME-OF-TELEPHONE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02881",
+   "keep": "Roche - ASAB - INT - Ode to Vitamin D 2.jpg",
+   "hide": [
+    "ASAB-QI-ODE-TO-VITAMIN-D-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04534",
+   "keep": "OND-QI-OCD-V6",
+   "hide": [
+    "AT-QI-NOTES-APP-EXCERPT-HORMEL-PEPPERONI-GUY-ONE-MAN-BAND-DEPRESSION"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03998",
+   "keep": "TFLE - INT - hi-35-2.jpg",
+   "hide": [
+    "AT-QI-UGH-FORGIVENESS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01347",
+   "keep": "BOWMAN - SHAP - Quote Images - RED 24.png",
+   "hide": [
+    "SHAP-QI-RED-24"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03147",
+   "keep": "Miller - BUTC - INT - Chopped.jpg",
+   "hide": [
+    "BUTC-QI-BUTCHER"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03156",
+   "keep": "Miller - BUTC - INT - I See You.jpg",
+   "hide": [
+    "BUTC-QI-I-SEE-YOU-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03156",
+   "keep": "Miller - BUTC - INT - I see you as more.jpg",
+   "hide": [
+    "BUTC-QI-I-SEE-YOU-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03159",
+   "keep": "Miller - BUTC - INT - You are not a job or a service.jpg",
+   "hide": [
+    "BUTC-QI-NOBODYS-BODY-IS-A-CRIME-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03170",
+   "keep": "Miller - BUTC - INT - Two Fires.jpg",
+   "hide": [
+    "BUTC-QI-TO-EXISTING-BEING-ENOUGH-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00981",
+   "keep": "GUEVARA - CIPO - Quote Images - BURN 12.PNG",
+   "hide": [
+    "CIPO-QI-BURN-12"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00981",
+   "keep": "GUEVARA - CIPO - Quote Images - BURN 13.PNG",
+   "hide": [
+    "CIPO-QI-BURN-13"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00990",
+   "keep": "GUEVARA - CIPO - Quote Images - DRY 19.PNG",
+   "hide": [
+    "CIPO-QI-DRY-19"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01033",
+   "keep": "GUEVARA - CIPO - Quote Images - SOFT 2.PNG",
+   "hide": [
+    "CIPO-QI-SOFT-2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01033",
+   "keep": "GUEVARA - CIPO - Quote Images - SOFT 20.PNG",
+   "hide": [
+    "CIPO-QI-SOFT-20"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02318",
+   "keep": "COMP-QI-EPITHALAMIUM-FROM-DAD-TO-MOM",
+   "hide": [
+    "COMP-QI-EPITHALAMIUM-FROM-DAD-TO-MOM-AFTER-MY-PARENTS-WEDDING-PHOTO"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03074",
+   "keep": "Schminkey - DDJ - INT - HIS FOOT.jpg",
+   "hide": [
+    "DDJ-QI-HE-YELLS-FOR-ME-AND-I-GO-TO-HIM-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01661",
+   "keep": "WIDT - INT - hi-27.jpg",
+   "hide": [
+    "DDJ-QI-HIS-FOOT"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03077",
+   "keep": "Schminkey - DDJ - INT - I FIND A CHUNK OF BONE THE WIDTH OF MY INDEX FINGER 3.jpg",
+   "hide": [
+    "DDJ-QI-I-FIND-A-CHUNK-OF-BONE-THE-WIDTH-OF-MY-INDEX-FINGER"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01668",
+   "keep": "WIDT - INT - hi-22.jpg",
+   "hide": [
+    "DDJ-QI-I-WATCHED-HIM-DIE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03087",
+   "keep": "Schminkey - DDJ - INT - MY DAD DIED A WEEK AGO 2.jpg",
+   "hide": [
+    "DDJ-QI-MY-DAD-DIED-A-WEEK-AGO-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03087",
+   "keep": "Schminkey - DDJ - INT - my father becomes snow 2.jpg",
+   "hide": [
+    "DDJ-QI-MY-DAD-DIED-A-WEEK-AGO-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01704",
+   "keep": "WIDT - INT - hi-34.jpg",
+   "hide": [
+    "DDJ-QI-YET-ANOTHER-POEM-ABOUT-ROADKILL"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03919",
+   "keep": "DT-INT-CAMARO-4",
+   "hide": [
+    "DT-QI-CAMARO-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03920",
+   "keep": "DT-INT-CANYON",
+   "hide": [
+    "DT-QI-CANYON"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03934",
+   "keep": "DT-INT-ON-STARTING-2",
+   "hide": [
+    "DT-QI-NUMBERS-MAN-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03936",
+   "keep": "DT-INT-PHANTOM-LIMB",
+   "hide": [
+    "DT-QI-ON-STARTING"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03938",
+   "keep": "DT-INT-REPETITION-3",
+   "hide": [
+    "DT-QI-REFLECTIONS-ON-THE-NEW-GLASS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01950",
+   "keep": "IFA-QI-I-WISH-YOU-A-CHECKERED-FLAG",
+   "hide": [
+    "EMAI-INT-HI-21 - I’m just saying you could do better.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01994",
+   "keep": "EMAI-QI-WHAT-IS-PROGRESS",
+   "hide": [
+    "EMAI-INT-HI-43 - What’s your toxic trait?.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01938",
+   "keep": "EMAI-QI-BECAUSE-THAT-S-HOW-WE-VE-ALWAYS-DONE-IT",
+   "hide": [
+    "EMAI-INT-HI-51 - Because that’s how we’ve always done it.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01935",
+   "keep": "EMAI-QI-A-PRAYER-V2",
+   "hide": [
+    "EMAI-INT-HI-60 - A series of gentle reminders.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01963",
+   "keep": "EMAI-QI-MAYBE-YOU-LEFT-THE-BOOKSTORE-RIGHT-BEFORE-I-GOT-THERE",
+   "hide": [
+    "EMAI-INT-HI-61 - Maybe you left the bookstore right before I got there.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01936",
+   "keep": "EMAI-INT-HI-64 - After Jeffrey McDaniel.jpg",
+   "hide": [
+    "HELI-QI-ADRENALINE-RUSH"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01948",
+   "keep": "EMAI-INT-I-JUST-TAKE-MY-TIME-WITH-ALL-THIS-I-STILL-BELIEVE-IN-THAT",
+   "hide": [
+    "EMAI-QI-I-JUST-TAKE-MY-TIME-WITH-ALL-THIS-I-STILL-BELIEVE-IN-ALL-THAT-DRAKE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04166",
+   "keep": "HELI-QI-ADRENALINE-RUSH-V7",
+   "hide": [
+    "EMAI-QI-ADRENALINE-RUSH-BUTTON-LIVE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04166",
+   "keep": "HELI-QI-ADRENALINE-RUSH-V3",
+   "hide": [
+    "EMAI-QI-ADRENALINE-RUSH-BUTTON-LIVE-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04166",
+   "keep": "HELI-QI-ADRENALINE-RUSH-V6",
+   "hide": [
+    "EMAI-QI-ADRENALINE-RUSH-BUTTON-LIVE-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01936",
+   "keep": "EMAI-QI-AFTER-JEFFREY-MCDANIEL",
+   "hide": [
+    "EMAI-QI-AFTER-JEFFERY-MCDANIEL"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04172",
+   "keep": "HELI-QI-CHAMELEON",
+   "hide": [
+    "EMAI-QI-CHAMELEON-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04173",
+   "keep": "HELI-QI-COMPLAINERS-V4",
+   "hide": [
+    "EMAI-QI-COMPLAINERS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01944",
+   "keep": "EMAI-QI-HOPE-I-GOT-SOME-BROTHERS-THAT-OUTLIVE-ME-2",
+   "hide": [
+    "EMAI-QI-HOPE-I-GOT-SOME-BROTHERS-THAT-OUTLIVE-ME-DRAKE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01949",
+   "keep": "EMAI-QI-I-LEARNED-WORKING-WITH-THE-NEGATIVES-CAN-MAKE-FOR-BETTER-PICTURES-2",
+   "hide": [
+    "EMAI-QI-I-LEARNED-WORKING-WITH-NEGATIVES-CAN-MAKE-FOR-BETTER-PICTURES-DRAKE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01950",
+   "keep": "EMAI-QI-I-M-JUST-SAYING-YOU-COULD-DO-BETTER-2",
+   "hide": [
+    "EMAI-QI-IM-JUST-SAYING-YOU-COULD-DO-BETTER-DRAKE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01950",
+   "keep": "EMAI-QI-I-M-JUST-SAYING-YOU-COULD-DO-BETTER-3",
+   "hide": [
+    "EMAI-QI-I-M-JUST-SAYING-YOU-COULD-DO-BETTER-DRAKE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04167",
+   "keep": "HELI-QI-AGAIN-V2",
+   "hide": [
+    "EMAI-QI-LOOKING-FOR-YOU-TITLE-IN-BOOK-IS-AGAIN"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04194",
+   "keep": "HELI-QI-MY-HONEST-POEM-V7",
+   "hide": [
+    "EMAI-QI-MY-HONEST-POEM"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04194",
+   "keep": "HELI-QI-MY-HONEST-POEM-V10",
+   "hide": [
+    "EMAI-QI-MY-HONEST-POEM-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04194",
+   "keep": "HELI-QI-MY-HONEST-POEM-V8",
+   "hide": [
+    "EMAI-QI-MY-HONEST-POEM-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04194",
+   "keep": "HELI-QI-MY-HONEST-POEM-V5",
+   "hide": [
+    "EMAI-QI-MY-HONEST-POEM-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-08065",
+   "keep": "Francisco - IFA - INT - Nolexi.jpg",
+   "hide": [
+    "EMAI-QI-MY-PATIENCE-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04198",
+   "keep": "HELI-QI-RIFLE-II",
+   "hide": [
+    "EMAI-QI-THE-HEART-AND-THE-FIST-TITLE-IN-BOOK-RIFLE-II"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04198",
+   "keep": "HELI-QI-RIFLE-II-V8",
+   "hide": [
+    "EMAI-QI-THE-HEART-AND-THE-FIST-TITLE-IN-BOOK-RIFLE-II-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02246",
+   "keep": "EPHE-QI-OUT",
+   "hide": [
+    "EPHE- COV - HI-53.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02253",
+   "keep": "EPHE-QI-THE-DAY-OF-YOUR-PROPOSAL-2",
+   "hide": [
+    "EPHE-QI-THE-DAY-I-TOLD-YOU-I-VE-MOVED-ON"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03666",
+   "keep": "ETSA-INT-CHURCH-GIRL-DEFENDS-HER-HAIR-CUT",
+   "hide": [
+    "ETSA-QI-CHURCH-GIRL-ANSWERS-WHAT-IS-SADNESS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03667",
+   "keep": "ETSA-INT-CHURCH-GIRL-LEARNS-TO-PRAY-AGAIN-2",
+   "hide": [
+    "ETSA-QI-CHURCH-GIRL-LEARNS-TO-PRAY-AGAIN"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03676",
+   "keep": "ETSA-INT-FOR-GINGER-ALE",
+   "hide": [
+    "ETSA-QI-EVEN-MY-NAILS-HURT-ME"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03679",
+   "keep": "ETSA-INT-FROM-THE-BROKEN-FINGERNAIL",
+   "hide": [
+    "ETSA-QI-FROM-THE-BROKEN-FINGERNAIL"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03296",
+   "keep": "EtShalom - FORT - INT - I did -- on - black.jpg",
+   "hide": [
+    "FORT-QI-BEFORE-THE-BIRDS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03305",
+   "keep": "EtShalom - FORT - INT - I have been wrong - brown.jpg",
+   "hide": [
+    "FORT-QI-GENERATION"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03311",
+   "keep": "EtShalom - FORT - INT - I'll cede ground - brown.jpg",
+   "hide": [
+    "FORT-QI-RECOGNITION-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03301",
+   "keep": "EtShalom - FORT - INT - I'm more mosaic.jpg",
+   "hide": [
+    "FORT-QI-CHARISMA-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03306",
+   "keep": "EtShalom - FORT - INT - We cut it.jpg",
+   "hide": [
+    "FORT-QI-HOLY-COMMITTEE-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03312",
+   "keep": "EtShalom - FORT - INT - You're a runoff - brown.jpg",
+   "hide": [
+    "FORT-QI-RECOGNITION-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03305",
+   "keep": "EtShalom - FORT - INT - god of the.jpg",
+   "hide": [
+    "FORT-QI-GENERATION-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03314",
+   "keep": "Wiley - FGFS - INT - Dear Cosmo.jpg",
+   "hide": [
+    "FGFS-QI-10-HONEST-THOUGHTS-ON-BEING-LOVED-BY-A-SKINNY-BOY-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03314",
+   "keep": "Wiley - FGFS - INT - Fucking me does.jpg",
+   "hide": [
+    "FGFS-QI-10-HONEST-THOUGHTS-ON-BEING-LOVED-BY-A-SKINNY-BOY-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03314",
+   "keep": "Wiley - FGFS - INT - I say, \"I am.jpg",
+   "hide": [
+    "FGFS-QI-10-HONEST-THOUGHTS-ON-BEING-LOVED-BY-A-SKINNY-BOY-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03314",
+   "keep": "Wiley - FGFS - INT - I wonder if he.jpg",
+   "hide": [
+    "FGFS-QI-10-HONEST-THOUGHTS-ON-BEING-LOVED-BY-A-SKINNY-BOY-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04006",
+   "keep": "NIO-QI-BELLY-KISSES-V6",
+   "hide": [
+    "FGFS-QI-BELLY-KISSES"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04009",
+   "keep": "NIO-QI-BUT-THEY-SAY-I-WILL-NOT-MAKE-IT-V3",
+   "hide": [
+    "FGFS-QI-BUT-THEY-SAY-I-WILL-NOT-MAKE-IT"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04009",
+   "keep": "NIO-QI-BUT-THEY-SAY-I-WILL-NOT-MAKE-IT-V2",
+   "hide": [
+    "FGFS-QI-BUT-THEY-SAY-I-WILL-NOT-MAKE-IT-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03321",
+   "keep": "Wiley - FGFS - INT - She warned me.jpg",
+   "hide": [
+    "FGFS-QI-CONVERSATIONS-WITH-MY-FATHER-IN-A-DUNK-TANK-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03321",
+   "keep": "Wiley - FGFS - INT - When you met.jpg",
+   "hide": [
+    "FGFS-QI-CONVERSATIONS-WITH-MY-FATHER-IN-A-DUNK-TANK-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02768",
+   "keep": "Wiley - RB - INT - DEEP CONDITIONING.jpg",
+   "hide": [
+    "FGFS-QI-DAYLIGHT-FOR-THE-16-YEAR-OLD-GIRL-WHO-EMAILED-ME-BECAUSE-SHE-NO-LONGER-WANTS-TO-LEAVE-HER-HOUSE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04011",
+   "keep": "NIO-QI-DRY-CAKE-WISHES-AND-TAP-WATER-DREAMS-V2",
+   "hide": [
+    "FGFS-QI-DRY-CAKE-WISHES-AND-TAP-WATER-DREAMS-NPS-2015"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04011",
+   "keep": "NIO-QI-DRY-CAKE-WISHES-AND-TAP-WATER-DREAMS",
+   "hide": [
+    "FGFS-QI-DRY-CAKE-WISHES-AND-TAP-WATER-DREAMS-NPS-2015-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04016",
+   "keep": "NIO-QI-FOR-FAT-GIRLS-WHO-CONSIDERED-STARVATION-WHEN-BULIMIA-WASN-T-ENOUGH",
+   "hide": [
+    "FGFS-QI-FOR-FAT-GIRLS-WHO-CONSIDERED-STARVATION-WHEN-BULIMIA-WASN-T-ENOUGH-IWPS-2015"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04023",
+   "keep": "NIO-QI-HOROSCOPE-FOR-THE-PREMATURE-SCORPIO-JULY-2014-V3",
+   "hide": [
+    "FGFS-QI-HOROSCOPE-FOR-THE-PREMATURE-SCORPIO"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03332",
+   "keep": "Wiley - FGFS - INT - Dear Body, there is a man.jpg",
+   "hide": [
+    "FGFS-QI-LOVE-LETTER-TO-MY-BODY-10-A-LOVE-NOTE-FROM-1-BODY-TO-ANOTHER"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03337",
+   "keep": "Wiley - FGFS - INT - Ode to my first.jpg",
+   "hide": [
+    "FGFS-QI-ODE-TO-TRACY-TURNBLAD-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03346",
+   "keep": "Wiley - FGFS - INT - We take photographs.jpg",
+   "hide": [
+    "FGFS-QI-SHUTTER-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04063",
+   "keep": "NIO-QI-WHEN-WE-WERE-KINGS-ONE-DAY-V3",
+   "hide": [
+    "FGFS-QI-WHEN-WE-WERE-KINGS-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00860",
+   "keep": "FREEQUENCY - OUB - Quote Images - NOTES ON SELF-LOVE (HAIKU) 16.png",
+   "hide": [
+    "OUB-QI-NOTES-ON-SELF-LOVE-HAIKU-16"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00883",
+   "keep": "FREEQUENCY - OUB - Quote Images - WHY SOME PEOPLE BE MAD AT ME SOMETIMES (AFTER LUCILLE CLIFTON) 18.png",
+   "hide": [
+    "OUB-QI-WHY-SOME-PEOPLE-BE-MAD-AT-ME-SOMETIMES"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00883",
+   "keep": "FREEQUENCY - OUB - Quote Images - WHY SOME PEOPLE BE MAD AT ME SOMETIMES (AFTER LUCILLE CLIFTON) 8.png",
+   "hide": [
+    "OUB-QI-WHY-SOME-PEOPLE-BE-MAD-AT-ME-SOMETIMES-AFTER-LUCILLE-CLIFTON"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-08094",
+   "keep": "Francisco - IFA - INT - Skelt.jpg",
+   "hide": [
+    "HELI-QI-SIP"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03213",
+   "keep": "Francisco - IFA - INT - Speak.jpg",
+   "hide": [
+    "IFA-QI-SOMETIMES-IM-THE-MESS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-08092",
+   "keep": "Francisco - IFA - INT - Vamri.jpg",
+   "hide": [
+    "IFA-QI-UWANI"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03226",
+   "keep": "Francisco - IFA - INT - When you walk into the room.jpg",
+   "hide": [
+    "HELI-QI-WHEN-PEOPLE-ASK-HOW-IM-DOING"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03227",
+   "keep": "Francisco - IFA - INT - Whoever said a choir.jpg",
+   "hide": [
+    "IFA-QI-WHEN-YOU-WALK-INTO-THE-ROOM-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02848",
+   "keep": "YBBL-INT-THE-YEAR-OF-NO-GRUDGES-OR-INSTEAD-OF-WRITING-A-FURIOUS-TEXT-I-TRY-A-POEM-3",
+   "hide": [
+    "Gibson - YBBL - INT - \"like a stop sign and keep going.\" 1"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-04169",
+   "keep": "HELI-INT-AND-THEN-AFTER",
+   "hide": [
+    "IFA-QI-AND-THE-MORNING-SHOWS-UP"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-04195",
+   "keep": "HELI-INT-OUCH-2",
+   "hide": [
+    "HELI-QI-OUCH"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02009",
+   "keep": "HFTG - INT - hi-11.jpg",
+   "hide": [
+    "HFTG-QI-IT-GETS-BETTER-BY-HALVES"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01999",
+   "keep": "HFTG - INT - hi-29.jpg",
+   "hide": [
+    "HFTG-QI-UNTITLED"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02017",
+   "keep": "HFTG - INT - hi-34.jpg",
+   "hide": [
+    "HFTG-QI-METHOD-ACT"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02004",
+   "keep": "HFTG - INT - hi-42.jpg",
+   "hide": [
+    "HFTG-QI-FAIR"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01998",
+   "keep": "HFTG - INT - hi-46.jpg",
+   "hide": [
+    "HFTG-QI-UNTITLED-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02046",
+   "keep": "HFTG-QI-WHO-WE-ARE",
+   "hide": [
+    "HFTG-QI-WHITE-PHOSPHORUS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02354",
+   "keep": "HTME - INT - HI-14.jpg",
+   "hide": [
+    "HTME-QI-AFTER-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02366",
+   "keep": "HTME - INT - HI-28.jpg",
+   "hide": [
+    "HTME-QI-IN-PRAISE-OF-LYING-TO-CHILDREN-SPECIFICALLY-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02375",
+   "keep": "HTME - INT - HI-31.jpg",
+   "hide": [
+    "HTME-QI-POEM-ENDING-IN-A-PUBLIC-SERVICE-ANNOUNCEMENT-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02366",
+   "keep": "HTME - INT - HI-33.jpg",
+   "hide": [
+    "HTME-QI-IN-PRAISE-OF-LYING-TO-CHILDREN-SPECIFICALLY-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02358",
+   "keep": "HTME - INT - HI-5.jpg",
+   "hide": [
+    "HTME-QI-AS-ALWAYS-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03384",
+   "keep": "Holmon - WWAS - INT - Meanwhile in Middle-Earth - Red.jpg",
+   "hide": [
+    "WWAS-QI-NEW-WAYS-TO-SMILE-EPILOGUE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03380",
+   "keep": "Holmon - WWAS - INT - Scene: In my sister's - Red.jpg",
+   "hide": [
+    "WWAS-QI-MY-FATHER-MIGHT-BE-TOP-5-RAPPERS-DEAD-OR-ALIVE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03386",
+   "keep": "Holmon - WWAS - INT - The eyes on a - Blue.jpg",
+   "hide": [
+    "WWAS-QI-NOMINEE-FOR-BEST-PICTURE-OF-THE-YEAR-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03373",
+   "keep": "Holmon - WWAS - INT - We say Black - BW.jpg",
+   "hide": [
+    "WWAS-QI-EVER-WONDER-WHAT-HAPPENS-WHEN-SOMEONE-SAYS-ALL-LIVES-MATTER-FIVE-TIMES-INTO-A-MIRROR-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03368",
+   "keep": "Holmon - WWAS - INT - Where 17 is - Blue.jpg",
+   "hide": [
+    "WWAS-QI-COPPER-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03382",
+   "keep": "Holmon - WWAS - INT - You are scientific - BW.jpg",
+   "hide": [
+    "WWAS-QI-NEW-WAYS-TO-SMILE-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03382",
+   "keep": "Holmon - WWAS - INT - You are scientific - blue.jpg",
+   "hide": [
+    "WWAS-QI-NEW-WAYS-TO-SMILE-V6"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03579",
+   "keep": "ISST-INT-DYKE-PREPARES-TO-SEE-HER-FAMILY",
+   "hide": [
+    "ISST-QI-DYKE-PREPARES-TO-SEE-HER-FAMILY"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03583",
+   "keep": "ISST-INT-GHAZAL-FOR-THE-CHICAGO-TWO-STEP",
+   "hide": [
+    "ISST-QI-GHAZAL-FOR-THE-CHICAGO-TWO-STEP"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03593",
+   "keep": "ISST-INT-MEMORY-LOSS",
+   "hide": [
+    "ISST-QI-MEMORY-LOSS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03593",
+   "keep": "ISST-INT-MEMORY-LOSS-2",
+   "hide": [
+    "ISST-QI-MEMORY-LOSS-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-04362",
+   "keep": "NABF-INT-BACKPEDAL",
+   "hide": [
+    "NABF-QI-BACKPEDAL-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04370",
+   "keep": "NABF-QI-MANIC-PIXIE-DREAM-GIRL-SAYS-V8",
+   "hide": [
+    "NABF-QI-LIKE-US"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02540",
+   "keep": "NCM-INT-OBJECTIVE-FACTS",
+   "hide": [
+    "NCM - INT - HI wm-01.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02538",
+   "keep": "NCM-INT-NONPROFIT-EQUITY-STATEMENT-WALKS-INTO-A-SUMMER-2020-WRITING-WORKSHOP-3",
+   "hide": [
+    "NCM - INT - HI wm-02.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02538",
+   "keep": "NCM-INT-NONPROFIT-EQUITY-STATEMENT-WALKS-INTO-A-SUMMER-2020-WRITING-WORKSHOP-2",
+   "hide": [
+    "NCM - INT - HI wm-03.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02538",
+   "keep": "NCM-INT-NONPROFIT-EQUITY-STATEMENT-WALKS-INTO-A-SUMMER-2020-WRITING-WORKSHOP",
+   "hide": [
+    "NCM - INT - HI wm-04.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02552",
+   "keep": "NCM-INT-THE-MOST-IMPORTANT-BALLOT-OF-OUR-LIFETIME-AGAIN-2",
+   "hide": [
+    "NCM - INT - HI wm-05.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02552",
+   "keep": "NCM-INT-THE-MOST-IMPORTANT-BALLOT-OF-OUR-LIFETIME-AGAIN-3",
+   "hide": [
+    "NCM - INT - HI wm-06.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02552",
+   "keep": "NCM-INT-THE-MOST-IMPORTANT-BALLOT-OF-OUR-LIFETIME-AGAIN",
+   "hide": [
+    "NCM - INT - HI wm-07.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02564",
+   "keep": "NCM-INT-WHAT-WE-DOIN-HERE",
+   "hide": [
+    "NCM - INT - HI wm-10.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02507",
+   "keep": "NCM-INT-10-33-OUTSIDE-YOUR-LOCAL-PRECINCT",
+   "hide": [
+    "NCM - INT - HI wm-11.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02507",
+   "keep": "NCM-INT-10-33-OUTSIDE-YOUR-LOCAL-PRECINCT-2",
+   "hide": [
+    "NCM - INT - HI wm-12.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02526",
+   "keep": "NCM-INT-I-THINK-HEAVEN-IS-ACTUALLY-RIGHT-HERE-STEVIE",
+   "hide": [
+    "NCM - INT - HI wm-18.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02526",
+   "keep": "NCM-INT-I-THINK-HEAVEN-IS-ACTUALLY-RIGHT-HERE-STEVIE-2",
+   "hide": [
+    "NCM - INT - HI wm-19.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02536",
+   "keep": "NCM-INT-MA-AM-I-M-SORRY-TO-TELL-YOU-YOUR-SON-IS-D",
+   "hide": [
+    "NCM - INT - HI wm-20.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02536",
+   "keep": "NCM-INT-MA-AM-I-M-SORRY-TO-TELL-YOU-YOUR-SON-IS-D-3",
+   "hide": [
+    "NCM - INT - HI wm-21.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02536",
+   "keep": "NCM-INT-MA-AM-I-M-SORRY-TO-TELL-YOU-YOUR-SON-IS-D-2",
+   "hide": [
+    "NCM - INT - HI wm-22.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02551",
+   "keep": "NCM-INT-STOP-THE-VIOLENCE-2",
+   "hide": [
+    "NCM - INT - HI wm-24.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02551",
+   "keep": "NCM-INT-STOP-THE-VIOLENCE",
+   "hide": [
+    "NCM - INT - HI wm-25.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02511",
+   "keep": "NCM-INT-A-POEM-IN-WHICH-WE-SHOOT-BACK-2",
+   "hide": [
+    "NCM - INT - HI wm-26.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02511",
+   "keep": "NCM-INT-A-POEM-IN-WHICH-WE-SHOOT-BACK",
+   "hide": [
+    "NCM - INT - HI wm-27.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02553",
+   "keep": "NCM-INT-THE-ROLE-OF-THE-ARTIST-2",
+   "hide": [
+    "NCM - INT - HI wm-28.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02553",
+   "keep": "NCM-INT-THE-ROLE-OF-THE-ARTIST",
+   "hide": [
+    "NCM - INT - HI wm-29.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02520",
+   "keep": "NCM-INT-ETYMOLOGY-OF-FUCK-12",
+   "hide": [
+    "NCM - INT - HI wm-30.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02548",
+   "keep": "NCM-INT-SAID-THE-MIRROR-TO-ITS-REFLECTION",
+   "hide": [
+    "NCM - INT - HI wm-31.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02548",
+   "keep": "NCM-INT-SAID-THE-MIRROR-TO-ITS-REFLECTION-2",
+   "hide": [
+    "NCM - INT - HI wm-32.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02535",
+   "keep": "NCM-INT-LOADED",
+   "hide": [
+    "NCM - INT - HI wm-33.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02535",
+   "keep": "NCM-INT-LOADED-2",
+   "hide": [
+    "NCM - INT - HI wm-34.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02523",
+   "keep": "NCM-INT-HOW-WE-SURVIVE-THE-END-2",
+   "hide": [
+    "NCM - INT - HI wm-36.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02523",
+   "keep": "NCM-INT-HOW-WE-SURVIVE-THE-END",
+   "hide": [
+    "NCM - INT - HI wm-37.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02565",
+   "keep": "NCM-INT-WORD-BANK-OR-MY-MOTHER-S-FIRST-WORDS-UPON-REALIZING-I-AM-NOT-ASLEEP-IN-MY-BED-3",
+   "hide": [
+    "NCM - INT - HI wm-40.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02565",
+   "keep": "NCM-INT-WORD-BANK-OR-MY-MOTHER-S-FIRST-WORDS-UPON-REALIZING-I-AM-NOT-ASLEEP-IN-MY-BED-2",
+   "hide": [
+    "NCM - INT - HI wm-41.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02565",
+   "keep": "NCM-INT-WORD-BANK-OR-MY-MOTHER-S-FIRST-WORDS-UPON-REALIZING-I-AM-NOT-ASLEEP-IN-MY-BED",
+   "hide": [
+    "NCM - INT - HI wm-42.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02522",
+   "keep": "NCM-INT-GLOSSARY-OF-TERMS",
+   "hide": [
+    "NCM - INT - HI wm-46.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02522",
+   "keep": "NCM-INT-GLOSSARY-OF-TERMS-2",
+   "hide": [
+    "NCM - INT - HI wm-47.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03331",
+   "keep": "Wiley - FGFS - INT - Dear body, I feel.jpg",
+   "hide": [
+    "NIO-QI-LETTER-TO-MY-CAT-EXPLORING-MY-IMPENDING-SPINSTERHOOD-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03350",
+   "keep": "Wiley - FGFS - INT - Join OkCupid.jpg",
+   "hide": [
+    "NIO-QI-THE-OPPOSITE-OF-UP-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03357",
+   "keep": "Wiley - FGFS - INT - Remember that you.jpg",
+   "hide": [
+    "NIO-QI-WHEN-WE-WERE-KINGS-ONE-DAY"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04530",
+   "keep": "OND-QI-MEMORIAL-DAY",
+   "hide": [
+    "Neil - OND - Quote Image - I am sitting in this park.png"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04529",
+   "keep": "OND-QI-LITTLE-POEMS",
+   "hide": [
+    "Neil - OND - Quote Image - Things that I Hope Are True.png"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01243",
+   "keep": "OADW-QI-GENERATIONAL-CURSE-RETOLD",
+   "hide": [
+    "WILLIAMS - OADW - Quote Images  - Good Mo(u)rning - 14.png"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01257",
+   "keep": "OADW-QI-TO-THE-EIGHT-YEAR-OLD-GIRL-WHO-NO-LONGER-WANTED-TO-BE-EXCEPTIONAL-2",
+   "hide": [
+    "WILLIAMS - OADW - Quote Images  - vanishing act - 4.png"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-01260",
+   "keep": "WILLIAMS - OADW - Quote Images  - Wine Drunk - 18.png",
+   "hide": [
+    "OADW-QI-VANISHING-ACT"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03984",
+   "keep": "TFLE - INT - hi-17.jpg",
+   "hide": [
+    "OND-QI-OCD-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03984",
+   "keep": "TFLE - INT - hi-18.jpg",
+   "hide": [
+    "OND-QI-OCD-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-00606",
+   "keep": "PE-QI-CENTRAL-PARK-MOTHER-S-DAY",
+   "hide": [
+    "PE-QI-CENTRAL-PARK-MOTHER-S-DAY-2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04279",
+   "keep": "PELU-QI-WHAT-IF-MY-LAST-NAME-GOT-A-BIKINI-WAX-TOO-V4",
+   "hide": [
+    "PELU-QI-WHAT-IF-MY-LAST-NAME-GOT-A-BIKINI-WAX"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04279",
+   "keep": "PELU-QI-WHAT-IF-MY-LAST-NAME-GOT-A-BIKINI-WAX-TOO",
+   "hide": [
+    "PELU-QI-WHAT-IF-MY-LAST-NAME-GOT-A-BIKINI-WAX-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04279",
+   "keep": "PELU-QI-WHAT-IF-MY-LAST-NAME-GOT-A-BIKINI-WAX-TOO-V2",
+   "hide": [
+    "PELU-QI-WHAT-IF-MY-LAST-NAME-GOT-A-BIKINI-WAX-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02765",
+   "keep": "Wiley - RB - INT - ALL THE PILLS I TRIED BEFORE Blue BG.jpg",
+   "hide": [
+    "RB-QI-ALL-AT-ONCE-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02813",
+   "keep": "Wiley - RB - INT - WHAT WE WERE zoomed in.jpg",
+   "hide": [
+    "RB-QI-HANDSOME-OR-IN-WHICH-NEITHER-OF-US-IS-THE-MAN-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03341",
+   "keep": "Wiley - FGFS - INT - Pray, let us be.jpg",
+   "hide": [
+    "RB-QI-PRAISE-TO-THE-LONGEST-NIGHT-OF-THE-YEAR-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03352",
+   "keep": "Wiley - FGFS - INT - I have eaten.jpg",
+   "hide": [
+    "RB-QI-THIRTY-SIX-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03353",
+   "keep": "Wiley - FGFS - INT - I was born.jpg",
+   "hide": [
+    "RB-QI-THIRTY-SIX-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02274",
+   "keep": "SRH-QI-FRAGILE-V2",
+   "hide": [
+    "SRH- INT - HI-03.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02264",
+   "keep": "SRH-QI-CALCULUS-V4",
+   "hide": [
+    "SRH- INT - HI-07.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02292",
+   "keep": "SRH-QI-REFLECTING-POOL",
+   "hide": [
+    "SRH- INT - HI-23.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02304",
+   "keep": "SRH-QI-WATERFALL-V5",
+   "hide": [
+    "SRH- INT - HI-35.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-02276",
+   "keep": "SRH-QI-HEIRLOOM-V2",
+   "hide": [
+    "SRH- INT - HI-43.jpg"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04739",
+   "keep": "STEWART - WASH - Quote Images - BLUE 17.png",
+   "hide": [
+    "WASH-QI-BLUE-17"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04739",
+   "keep": "STEWART - WASH - Quote Images - BLUE 18.png",
+   "hide": [
+    "WASH-QI-BLUE-18"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04739",
+   "keep": "STEWART - WASH - Quote Images - BLUE 32.png",
+   "hide": [
+    "WASH-QI-BLUE-32"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04744",
+   "keep": "STEWART - WASH - Quote Images - FOR THE WOMEN WHO WILL NOT BE LOVED 28.png",
+   "hide": [
+    "WASH-QI-FOR-THE-WOMEN-WHO-WILL-NOT-BE-LOVED"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04746",
+   "keep": "STEWART - WASH - Quote Images - HELLO 40.png",
+   "hide": [
+    "WASH-QI-HAVING-A-BALL"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04746",
+   "keep": "WASH-QI-HELLO",
+   "hide": [
+    "STEWART - WASH - Quote Images - LABYRINTH: A MAZE DIFFICULT TO SOLVE 3.png"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04758",
+   "keep": "WASH-QI-STALEMATE",
+   "hide": [
+    "STEWART - WASH - Quote Images - STRETCH MARKS 36.png"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04761",
+   "keep": "WASH-QI-SUPER-NOVA",
+   "hide": [
+    "STEWART - WASH - Quote Images - THE BODY MOUTH MARRIAGE 6.png"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04763",
+   "keep": "STEWART - WASH - Quote Images - TOMBOY 1.png",
+   "hide": [
+    "WASH-QI-THE-BODY-MOUTH-MARRIAGE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04765",
+   "keep": "STEWART - WASH - Quote Images - WASH 16.png",
+   "hide": [
+    "WASH-QI-WASH-15"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03102",
+   "keep": "Schminkey - DDJ - INT - WE ARE ON A ROAD TRIP 2.jpg",
+   "hide": [
+    "WIDT-QI-URN-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01867",
+   "keep": "TART - INT - hi-22.jpg",
+   "hide": [
+    "TART-QI-SCRAWLED-ACROSS-THE-WALL-OF-A-COLLEGE-BAR-BATHROOM-DONT-DATE-RAPPERS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01863",
+   "keep": "TART - INT - hi-23.jpg",
+   "hide": [
+    "TART-QI-PANTHEON"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01863",
+   "keep": "TART - INT - hi-32.jpg",
+   "hide": [
+    "TART-QI-PANTHEON-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04419",
+   "keep": "TCAW-QI-THE-CROWN-AIN-T-WORTH-MUCH-V8",
+   "hide": [
+    "TCAW-QI-THE-CROWN-AINT-WORTH-MUCH-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03978",
+   "keep": "TFLE - INT - hi-41.jpg",
+   "hide": [
+    "TF-QI-KARINA"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03981",
+   "keep": "TFLE - INT - hi-08.jpg",
+   "hide": [
+    "TF-QI-ME-BUT-HAPPY-V8"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-03996",
+   "keep": "TFLE - INT - hi-5.jpg",
+   "hide": [
+    "TF-QI-THE-FUTURE-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-03484",
+   "keep": "TW-QI-HOLDEN-S-POEM",
+   "hide": [
+    "TW-QI-HOLDENS-POEM-AFTER-FRANK-OCEAN-V3"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-03486",
+   "keep": "TW-QI-IF-YOU-DON-T-KNOW",
+   "hide": [
+    "TW-QI-IF-YOU-DONT-KNOW-AFTER-THE-NOTORIOUS-B-I-G"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-03486",
+   "keep": "TW-QI-IF-YOU-DON-T-KNOW-V2",
+   "hide": [
+    "TW-QI-IF-YOU-DONT-KNOW-AFTER-THE-NOTORIOUS-B-I-G-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-03501",
+   "keep": "TW-QI-LOOK-AT-ME-NOW",
+   "hide": [
+    "TW-QI-LOOK-AT-MY-NOW"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-03501",
+   "keep": "TW-QI-LOOK-AT-ME-NOW-V2",
+   "hide": [
+    "TW-QI-LOOK-AT-MY-NOW-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02428",
+   "keep": "URBA - INT - hi-09.jpg",
+   "hide": [
+    "URBA-QI-THE-SUCH-THING-AS-THE-STUPID-QUESTION-V4"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02401",
+   "keep": "URBA - INT - hi-12.jpg",
+   "hide": [
+    "URBA-QI-HOW-CLEOPATRA-MIGHTVE-FELT-IN-CLEVELAND-OHIO-V5"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02395",
+   "keep": "URBA - INT - hi-2.jpg",
+   "hide": [
+    "URBA-QI-HAINT-BLUE"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02386",
+   "keep": "URBA - INT - hi-23.jpg",
+   "hide": [
+    "URBA-QI-ATLANTIS-DISCOVERED-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02441",
+   "keep": "URBA - INT - hi-31.jpg",
+   "hide": [
+    "URBA-QI-URBAN-GIRL-FINDS"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02456",
+   "keep": "URBA - INT - hi-52.jpg",
+   "hide": [
+    "URBA-QI-WE-SAID-I-LOVE-YOU-BUT-I-THINK-WE-WERE-BOTH-TRYING-TO-GET-THE-LAST-WORD"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02460",
+   "keep": "URBA - INT - hi-59.jpg",
+   "hide": [
+    "URBA-QI-X-THINGS-THEY-NEVER-TELL-YOU-ABOUT-THE-DRUG-DEALERS-DAUGHTER-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-02459",
+   "keep": "URBA - INT - hi-61.jpg",
+   "hide": [
+    "URBA-QI-WORLD-IN-WHICH-THE-WORD-FATHER-IS-REPLACED-BY-HOOD-V2"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "same-file",
+   "type": "QI",
+   "collection": "graphics",
+   "poemKey": "BPP-04765",
+   "keep": "WASH-QI-WASH-V2",
+   "hide": [
+    "WASH-QI-WASH-16"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01647",
+   "keep": "WIDT - INT - hi-16.jpg",
+   "hide": [
+    "WIDT-QI-A-WEEKA-GO"
+   ]
+  },
+  {
+   "match": "drive-key",
+   "group": "int-and-qi",
+   "type": "INT",
+   "collection": "graphics",
+   "poemKey": "BPP-01663",
+   "keep": "WIDT - INT - hi-18.jpg",
+   "hide": [
+    "WIDT-QI-I-LOOK-SO-MUCH-LIKE-MY-FATHER"
+   ]
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "EXC",
+   "collection": "excerpts",
+   "poemKey": "BPP-02633",
+   "keep": "APP-EXC-ODE-TO-THE-BOYS-WHO-DIE-TO-MAKE-HIP-HOP-HAPPEN-21",
+   "hide": [
+    "BPLCC-EXC-ODE-TO-THE-BOYS-WHO-DIE-TO-MAKE-HIP-HOP-HAPPEN-2"
+   ],
+   "keepBook": "A Peculiar People"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "EXC",
+   "collection": "excerpts",
+   "poemKey": "BPP-02633",
+   "keep": "APP-EXC-ODE-TO-THE-BOYS-WHO-DIE-TO-MAKE-HIP-HOP-HAPPEN-4",
+   "hide": [
+    "BPLCC-EXC-ODE-TO-THE-BOYS-WHO-DIE-TO-MAKE-HIP-HOP-HAPPEN"
+   ],
+   "keepBook": "A Peculiar People"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "EXC",
+   "collection": "excerpts",
+   "poemKey": "BPP-00546",
+   "keep": "GLIT-EXC-ME--MY-DOG-1",
+   "hide": [
+    "BPLCC-EXC-ME-MY-DOG-2"
+   ],
+   "keepBook": "good luck in the real world"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00382",
+   "keep": "AGTU-FP-BESTIARY",
+   "hide": [
+    "DBAT-FP-SAM-SAX"
+   ],
+   "keepBook": "A Guide to Undressing Your Monsters"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00350",
+   "keep": "ANNB-FP-BLACK-201",
+   "hide": [
+    "DBAT-FP-JAVON-JOHNSON"
+   ],
+   "keepBook": "ain't never not been black"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00386",
+   "keep": "APP-FP-WISHES-FOR-THE-RICH",
+   "hide": [
+    "DBAT-FP-STEVEN-WILLIS"
+   ],
+   "keepBook": "A Peculiar People"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00368",
+   "keep": "AT-FP-PRAYER-TO-THE-MINOR-DEITY-OF-LEFT-TURNS",
+   "hide": [
+    "DBAT-FP-NEIL-HILBORN"
+   ],
+   "keepBook": "About Time"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00340",
+   "keep": "AUTO-FP-TEETHING-A-CRUMBLING-PANTOUM",
+   "hide": [
+    "DBAT-FP-DONTE-COLLINS"
+   ],
+   "keepBook": "Autopsy"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00374",
+   "keep": "BAOB-FP-DUPLEX-FOR-ESCAPING-MY-BODY-WHEN-MY-BODY-CAN-T-ESCAPE",
+   "hide": [
+    "DBAT-FP-PHIL-SAINTDENISSANCHEZ"
+   ],
+   "keepBook": "BEFORE & AFTER OUR BODIES"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00348",
+   "keep": "BGS-FP-UNSENT-LETTER-TO-MY-LITTLE-COUSIN",
+   "hide": [
+    "DBAT-FP-JALEN-EUTSEY"
+   ],
+   "keepBook": "Bubble Gum Stadium"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00344",
+   "keep": "BIRT-FP-ORIGIN-STORY-AGE-17-TO-BE-WRITTEN-ON-THE-WALLS-OF-MY-CHILDHOOD-HOUSE-IN-BLOOD",
+   "hide": [
+    "DBAT-FP-GEORGE-ABRAHAM"
+   ],
+   "keepBook": "BIRTHRIGHT"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00334",
+   "keep": "BM-FP-DEAR-WHITE-AMERICA",
+   "hide": [
+    "DBAT-FP-DANEZ-SMITH"
+   ],
+   "keepBook": "Black Movie"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00366",
+   "keep": "BP-FP-PRAISE-SONG",
+   "hide": [
+    "DBAT-FP-NATE-MARSHALL"
+   ],
+   "keepBook": "Blood Percussion"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00352",
+   "keep": "COMP-FP-ETYMOLOGY-OF-BOY",
+   "hide": [
+    "DBAT-FP-JUNIOUS-WARD"
+   ],
+   "keepBook": "Composition"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00363",
+   "keep": "COTT-FP-MEDUSA-SPEAKS-OF-A-STONE",
+   "hide": [
+    "DBAT-FP-MIYA-COLEMAN"
+   ],
+   "keepBook": "Cottonmouth"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00325",
+   "keep": "ST-FP-ELEGY-FOR-APOGEE",
+   "hide": [
+    "DBAT-FP-AARON-COLEMAN"
+   ],
+   "keepBook": "St. Trigger"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00326",
+   "keep": "TW-FP-ADOPTION",
+   "hide": [
+    "DBAT-FP-ADAM-FALKNER"
+   ],
+   "keepBook": "The Willies"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00328",
+   "keep": "YBBL-FP-INSTEAD-OF-DEPRESSION",
+   "hide": [
+    "DBAT-FP-ANDREA-GIBSON"
+   ],
+   "keepBook": "You Better Be Lightning"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00330",
+   "keep": "IMBC-FP-EAT",
+   "hide": [
+    "DBAT-FP-BLYTHE-BAIRD"
+   ],
+   "keepBook": "If My Body Could Speak"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00332",
+   "keep": "SWAL-FP-LITTLE-RED-RIDING-HOOD-ADDRESSES-THE-NEXT-WOLF",
+   "hide": [
+    "DBAT-FP-BRENNA-TWOHY"
+   ],
+   "keepBook": "Swallowtail"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00335",
+   "keep": "SD-FP-PETRICHOR",
+   "hide": [
+    "DBAT-FP-DANIEL-ELIAS-GALICIA"
+   ],
+   "keepBook": "Still Desert"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00336",
+   "keep": "NCM-FP-THE-MOST-IMPORTANT-BALLOT-OF-OUR-LIFETIME-AGAIN",
+   "hide": [
+    "DBAT-FP-DARIUS-SIMPSON"
+   ],
+   "keepBook": "Never Catch Me"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00337",
+   "keep": "PATR-FP-WHEN-I-SAY-I-M-AFRAID-OF-GOING-BALD-WHAT-I-MEAN-IS",
+   "hide": [
+    "DBAT-FP-DAVE-HARRIS"
+   ],
+   "keepBook": "Patricide"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00339",
+   "keep": "SINK-FP-IT-TOOK-MY-MOTHER-3-DAYS-TO-GIVE-BIRTH-TO-ME",
+   "hide": [
+    "DBAT-FP-DESIRE-DALLAGIACOMO"
+   ],
+   "keepBook": "SINK"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00343",
+   "keep": "TREF-FP-THE-FORECLOSURE-CRISIS-EXPLAINED-THROUGH-THE-FIRST-80-MINUTES-OF-DISNEY-S-THE-LI",
+   "hide": [
+    "DBAT-FP-ERIC-SIROTA"
+   ],
+   "keepBook": "The Rent EATS First"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00345",
+   "keep": "TCAW-FP-ODE-TO-PETE-WENTZ-ENDING-IN-TYLER-S-FUNERAL",
+   "hide": [
+    "DBAT-FP-HANIF-ABDURRAQIB"
+   ],
+   "keepBook": "The Crown Ain't Worth Much"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00347",
+   "keep": "WTGC-FP-QUESTIONS-FOR-THE-WOMAN-I-WAS-LAST-NIGHT-1",
+   "hide": [
+    "DBAT-FP-JACQUI-GERMAIN"
+   ],
+   "keepBook": "When the Ghosts Come Ashore"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00349",
+   "keep": "FN-FP-MAP-OF-LONGING-1",
+   "hide": [
+    "DBAT-FP-JARED-SINGER"
+   ],
+   "keepBook": "Forgotten Necessities"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00351",
+   "keep": "SP-FP-CHURCH-BOARD-INTERROGATION-HE-USED-TO-SNEAK-INSIDE-MY-BEDROOM",
+   "hide": [
+    "DBAT-FP-JOSH-TVRDY"
+   ],
+   "keepBook": "Smut Psalm"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00353",
+   "keep": "KTTY-FP-PORTRAIT-OF-THE-FAMILY-AS-A-DEFINITION",
+   "hide": [
+    "DBAT-FP-KERRIN-MCCADDEN"
+   ],
+   "keepBook": "Keep This To Yourself"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00357",
+   "keep": "ET-FP-THE-WOMEN-WHO-FORGET-THEY-KNOW-HOW-TO-SWIM",
+   "hide": [
+    "DBAT-FP-LARA-COLEY"
+   ],
+   "keepBook": "ex traction"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00360",
+   "keep": "W-H-FP-THE-FIRST-TIME-I-KISSED-A-WOMAN-IT-WAS-NOT-A-POLITICAL-STATEMENT",
+   "hide": [
+    "DBAT-FP-MEG-FORD"
+   ],
+   "keepBook": "Wild/Hurt"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00361",
+   "keep": "PELU-FP-THE-WOMEN-IN-MY-FAMILY-ARE-BITCHES",
+   "hide": [
+    "DBAT-FP-MELISSA-LOZADA-OLIVA"
+   ],
+   "keepBook": "peluda"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00364",
+   "keep": "OADW-FP-GENERATIONAL-CURSE-RETOLD",
+   "hide": [
+    "DBAT-FP-NAJYA-WILLIAMS"
+   ],
+   "keepBook": "on a date with disappointment"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00367",
+   "keep": "FORT-FP-GOD-OF-SUICIDES",
+   "hide": [
+    "DBAT-FP-NAVA-ETSHALOM"
+   ],
+   "keepBook": "Fortunately"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00369",
+   "keep": "NABF-FP-ODE-TO-MY-BITCH-FACE",
+   "hide": [
+    "DBAT-FP-OLIVIA-GATWOOD"
+   ],
+   "keepBook": "New American Best Friend"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00371",
+   "keep": "WWAS-FP-HOW-AM-I-SUPPOSED-TO-EXPLAIN-REGULAR-HUMAN-INTERACTIONS-BETWEEN-CONSENSUAL-ADULT",
+   "hide": [
+    "DBAT-FP-OMAR-HOLMON"
+   ],
+   "keepBook": "We Were All Someone Else Yesterday"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00373",
+   "keep": "DT-FP-SONG-FOR-THE-DIRT",
+   "hide": [
+    "DBAT-FP-PHIL-KAYE"
+   ],
+   "keepBook": "Date & Time"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00375",
+   "keep": "ISST-FP-THE-JOKE",
+   "hide": [
+    "DBAT-FP-PORSHA-OLAYIWOLA"
+   ],
+   "keepBook": "i shimmer sometimes, too"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00377",
+   "keep": "ETSA-FP-FROM-THE-BROKEN-FINGERNAIL",
+   "hide": [
+    "DBAT-FP-RAYCH-JACKSON"
+   ],
+   "keepBook": "Even the Saints Audition"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00381",
+   "keep": "DOMT-FP-FIRST-DATE",
+   "hide": [
+    "DBAT-FP-SABRINA-BENAIM"
+   ],
+   "keepBook": "Depression and Other Magic Tricks"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00383",
+   "keep": "HFTG-FP-WHY-DO-WE-EVEN-REALLY-NEED-GAYBORHOODS-AGAIN",
+   "hide": [
+    "DBAT-FP-SEAN-PATRICK-MULROY"
+   ],
+   "keepBook": "Hated for the Gods"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00385",
+   "keep": "EPHE-FP-IF-MISCARRAIGE-WAS-ONLY-A-WORD",
+   "hide": [
+    "DBAT-FP-SIERRA-DEMULDER"
+   ],
+   "keepBook": "Ephemera"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00387",
+   "keep": "SW-FP-SONNET-WITHOUT-CHILDREN",
+   "hide": [
+    "DBAT-FP-STEVIE-EDWARDS"
+   ],
+   "keepBook": "Sadness Workshop"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00389",
+   "keep": "TART-FP-PHILOPHOBIA-AN-HEIRLOOM",
+   "hide": [
+    "DBAT-FP-TY-CHAPMAN"
+   ],
+   "keepBook": "Tartarus"
+  },
+  {
+   "match": "text-key",
+   "group": "anthology",
+   "type": "FP",
+   "collection": "fullPoems",
+   "poemKey": "BPP-00390",
+   "keep": "SRH-FP-NYC-SESTINA",
+   "hide": [
+    "DBAT-FP-USMAN-HAMEEDI"
+   ],
+   "keepBook": "Staying Right Here"
+  }
+ ]
+}

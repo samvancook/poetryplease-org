@@ -13,11 +13,22 @@
 // Prints counts only, never reader emails: this repository's logs are public.
 import { readFileSync } from "node:fs";
 
-const TAG = "maintenance:swap_assigned_duplicates_2026_12_04";
-const PLANS = ["duplicate-hide-plan-2026-12-04.json", "duplicate-merge-plan-2026-12-04.json",
-  "duplicate-merge-same-image-plan-2026-12-04.json"];
-const HIDE_TAGS = new Set(["maintenance:hide_duplicates_2026_12_04", "maintenance:merge_duplicates_2026_12_04",
-  "maintenance:merge_duplicates_same_image_2026_12_04"]);
+// --round dec14 is the second round (2026-12-14): the catalog cleanup (excerpts; kept copy read from the hidden
+// record's maintenanceDuplicateOf) and the keyed leftovers plan. It keeps its swaps in their own fields, so each
+// round undoes separately, and it also changes lists the first round already changed.
+const ROUND = process.argv.includes("--round") ? process.argv[process.argv.indexOf("--round") + 1] : "dec4";
+const ROUNDS = {
+  dec4: { tag: "maintenance:swap_assigned_duplicates_2026_12_04", swaps: "duplicateSwaps", by: "duplicateSwapsBy",
+    plans: ["duplicate-hide-plan-2026-12-04.json", "duplicate-merge-plan-2026-12-04.json", "duplicate-merge-same-image-plan-2026-12-04.json"],
+    hideTags: ["maintenance:hide_duplicates_2026_12_04", "maintenance:merge_duplicates_2026_12_04",
+      "maintenance:merge_duplicates_same_image_2026_12_04"], lookupExcerpts: false },
+  dec14: { tag: "maintenance:swap_assigned_duplicates_2026_12_14", swaps: "duplicateSwaps20261214", by: "duplicateSwapsBy20261214",
+    plans: ["duplicate-merge-keyed-plan-2026-12-14.json"],
+    hideTags: ["maintenance:merge_duplicates_keyed_2026_12_14", "maintenance:retire_catalog_cleanup_2026_12_14"], lookupExcerpts: true },
+};
+if (!ROUNDS[ROUND]) throw new Error(`unknown --round ${ROUND}`);
+const { tag: TAG, swaps: SWAPS, by: BY, plans: PLANS, lookupExcerpts: LOOKUP_EXCERPTS } = ROUNDS[ROUND];
+const HIDE_TAGS = new Set(ROUNDS[ROUND].hideTags);
 
 export function keptCopyByHiddenId(plans) {
   const out = new Map();
@@ -52,13 +63,13 @@ async function main() {
   const shares = (await db.collection("readAssignments").get()).docs;
 
   if (undo) {
-    const changed = shares.filter((doc) => doc.get("duplicateSwapsBy") === TAG);
+    const changed = shares.filter((doc) => doc.get(BY) === TAG);
     let restored = 0;
     const writes = changed.map((doc) => {
-      const back = new Map((doc.get("duplicateSwaps") || []).map((s) => [s.to, s.from]));
+      const back = new Map((doc.get(SWAPS) || []).map((s) => [s.to, s.from]));
       restored += back.size;
       return [doc.ref, { itemIds: (doc.get("itemIds") || []).map((id) => back.get(id) || id),
-        duplicateSwaps: FieldValue.delete(), duplicateSwapsBy: FieldValue.delete() }];
+        [SWAPS]: FieldValue.delete(), [BY]: FieldValue.delete() }];
     });
     console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", operation: "undo", lists: changed.length, restored }));
     if (!apply) return;
@@ -71,7 +82,16 @@ async function main() {
 
   const keptById = keptCopyByHiddenId(PLANS.map((file) =>
     JSON.parse(readFileSync(new URL(`../docs/handoffs/${file}`, import.meta.url), "utf8"))));
-  const assigned = [...new Set(shares.flatMap((doc) => doc.get("itemIds") || []))].filter((id) => keptById.has(id));
+  const allAssigned = [...new Set(shares.flatMap((doc) => doc.get("itemIds") || []))];
+  if (LOOKUP_EXCERPTS) {
+    // Catalog cleanup has no set list: the hidden excerpt names its kept copy. Only assigned ids are read.
+    await Promise.all(allAssigned.filter((id) => !keptById.has(id)).map(async (id) => {
+      const snap = await db.collection("excerpts").doc(id).get();
+      const keep = snap.exists ? String(snap.get("maintenanceDuplicateOf") || "") : "";
+      if (keep && HIDE_TAGS.has(snap.get("maintenanceHiddenBy"))) keptById.set(id, { keep, collection: "excerpts" });
+    }));
+  }
+  const assigned = allAssigned.filter((id) => keptById.has(id));
   // Only swap ids that really are hidden now as a duplicate of that kept copy (an undo may have put one back).
   const confirmedHidden = new Set();
   await Promise.all(assigned.map(async (id) => {
@@ -84,12 +104,12 @@ async function main() {
   let swapped = 0;
   let skipped = 0;
   for (const doc of shares) {
-    if (doc.get("duplicateSwapsBy")) continue;
+    if (doc.get(BY)) continue;
     const result = swapList(doc.get("itemIds") || [], keptById, confirmedHidden);
     skipped += result.skipped;
     if (!result.swaps.length) continue;
     swapped += result.swaps.length;
-    writes.push([doc.ref, { itemIds: result.itemIds, duplicateSwaps: result.swaps, duplicateSwapsBy: TAG,
+    writes.push([doc.ref, { itemIds: result.itemIds, [SWAPS]: result.swaps, [BY]: TAG,
       updatedAt: FieldValue.serverTimestamp() }]);
   }
   console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", lists: shares.length, listsChanged: writes.length,

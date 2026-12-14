@@ -24,6 +24,9 @@ import { createHash } from "node:crypto";
 const PLANS = {
   remaining: { tag: "maintenance:merge_duplicates_2026_12_04", file: "duplicate-merge-plan-2026-12-04.json" },
   "same-image": { tag: "maintenance:merge_duplicates_same_image_2026_12_04", file: "duplicate-merge-same-image-plan-2026-12-04.json" },
+  // 2026-12-14 leftovers, matched by the catalog poem key: same Drive file (also INT+QI pairs) or same text in two
+  // books, every keyed copy carrying the same key. A kept copy without the key gets it (undo takes it off again).
+  keyed: { tag: "maintenance:merge_duplicates_keyed_2026_12_14", file: "duplicate-merge-keyed-plan-2026-12-14.json" },
 };
 const PLAN_NAME = process.argv.includes("--plan") ? process.argv[process.argv.indexOf("--plan") + 1] : "remaining";
 const { tag: TAG, file: PLAN_NAME_FILE } = PLANS[PLAN_NAME] || {};
@@ -45,6 +48,18 @@ export function checkSet(set, docs) {
   const data = all.map((doc) => doc.data);
   if (data.some((d) => d.reviewOnly === true || d.catalogRetired === true)) return "already_hidden";
   const same = (fn) => new Set(data.map(fn)).size === 1;
+  if (set.match === "drive-key" || set.match === "text-key") {
+    if (set.match === "drive-key") {
+      if (!same((d) => driveFileId(d.driveLink)) || !driveFileId(data[0].driveLink)) return "content_differs";
+      if (data.some((d) => !["QI", "INT"].includes(String(d.imageType || "").toUpperCase()))) return "type_differs";
+    } else {
+      if (!same((d) => String(d.imageType || "").toUpperCase())) return "type_differs";
+      if (!same((d) => norm(d.excerpt)) || norm(data[0].excerpt).length <= 20) return "content_differs";
+    }
+    const keys = new Set(data.map((d) => String(d.poemKey || "").trim()).filter(Boolean));
+    if (keys.size !== 1 || !keys.has(set.poemKey)) return "copies_have_different_keys";
+    return "";
+  }
   if (!same((d) => String(d.imageType || "").toUpperCase())) return "type_differs";
   if (set.match === "drive") {
     if (!same((d) => driveFileId(d.driveLink)) || !driveFileId(data[0].driveLink)) return "content_differs";
@@ -127,13 +142,17 @@ async function main() {
     const content = contentSnaps.flatMap((snap) => snap.docs);
     const moved = (await db.collection("votes").where("maintenanceMovedBy", "==", TAG).get()).docs;
     const superseded = (await db.collection("votes").where("maintenanceSupersededBy", "==", TAG).get()).docs;
-    console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", operation: "undo",
+    const keyed = (await Promise.all(COLLECTIONS.map((name) => db.collection(name).where("maintenanceKeyCopiedBy", "==", TAG).get())))
+      .flatMap((snap) => snap.docs);
+    console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", operation: "undo", keysCopied: keyed.length,
       hidden: content.length, votesMoved: moved.length, votesSuperseded: superseded.length }));
     if (!apply) return;
     await commitAll(db, [
       ...content.map((doc) => [doc.ref, { reviewOnly: doc.get("maintenancePreviousReviewOnly") === true,
         maintenancePreviousReviewOnly: FieldValue.delete(), maintenanceHiddenBy: FieldValue.delete(),
         maintenanceHiddenNote: FieldValue.delete(), maintenanceDuplicateOf: FieldValue.delete() }]),
+      ...keyed.map((doc) => [doc.ref, { poemKey: doc.get("maintenancePreviousPoemKey") || FieldValue.delete(),
+        maintenancePreviousPoemKey: FieldValue.delete(), maintenanceKeyCopiedBy: FieldValue.delete() }]),
       ...moved.map((doc) => [doc.ref, { imageId: doc.get("maintenanceMovedFrom"),
         maintenanceMovedFrom: FieldValue.delete(), maintenanceMovedBy: FieldValue.delete() }]),
       ...superseded.map((doc) => [doc.ref, { supersededAt: FieldValue.delete(), supersededReason: FieldValue.delete(),
@@ -156,7 +175,7 @@ async function main() {
     const votes = await votesFor(db, [set.keep, ...set.hide]);
     const { move, supersede } = planVotes(set.keep, votes);
     const byId = new Map(votes.map((vote) => [vote.id, vote]));
-    return { set, reason, hide, votes: votes.length, move: move.map((id) => byId.get(id)), supersede: supersede.map((id) => byId.get(id)) };
+    return { set, reason, keep, hide, votes: votes.length, move: move.map((id) => byId.get(id)), supersede: supersede.map((id) => byId.get(id)) };
   });
   const ok = checked.filter((row) => !row.reason);
   const held = checked.filter((row) => row.reason);
@@ -165,7 +184,7 @@ async function main() {
   const sum = (fn) => ok.reduce((n, row) => n + fn(row), 0);
   console.log(JSON.stringify({ mode: apply ? "apply" : "dry-run", operation: "merge", plan: PLAN_NAME,
     planSets: plan.sets.length, readySets: ok.length, copiesToHide: sum((row) => row.set.hide.length),
-    readyByType: count(ok, (row) => row.set.type), heldByReason: count(held, (row) => row.reason),
+    readyByType: count(ok, (row) => row.set.type), readyByGroup: count(ok, (row) => row.set.group || ""), heldByReason: count(held, (row) => row.reason),
     votesInReadySets: sum((row) => row.votes), votesToMove: sum((row) => row.move.length),
     votesToSetAside: sum((row) => row.supersede.length), planHash: hash, approvedHash: plan.approvedHash || null }, null, 2));
   for (const row of held) console.log(JSON.stringify({ held: row.reason, collection: row.set.collection, keep: row.set.keep, hide: row.set.hide }));
@@ -177,9 +196,14 @@ async function main() {
     return;
   }
   const writes = ok.flatMap((row) => [
+    ...(row.set.poemKey && String(row.keep.data.poemKey || "").trim() !== row.set.poemKey
+      ? [[row.keep.ref, { poemKey: row.set.poemKey, maintenancePreviousPoemKey: String(row.keep.data.poemKey || ""),
+        maintenanceKeyCopiedBy: TAG }]] : []),
     ...row.hide.map((doc) => [doc.ref, { reviewOnly: true, maintenancePreviousReviewOnly: doc.data.reviewOnly === true,
       maintenanceHiddenBy: TAG, maintenanceDuplicateOf: row.set.keep,
-      maintenanceHiddenNote: "Duplicate of the kept copy; votes moved to it per Sam 2026-12-04." }]),
+      maintenanceHiddenNote: row.set.poemKey
+        ? "Same poem key and same image or text as the kept copy; votes moved to it per Sam 2026-12-14."
+        : "Duplicate of the kept copy; votes moved to it per Sam 2026-12-04." }]),
     ...row.move.map((vote) => [vote.ref, { imageId: row.set.keep, maintenanceMovedFrom: vote.imageId, maintenanceMovedBy: TAG }]),
     ...row.supersede.map((vote) => [vote.ref, { supersededAt: FieldValue.serverTimestamp(),
       supersededReason: "duplicate_merged", maintenanceSupersededBy: TAG }]),
