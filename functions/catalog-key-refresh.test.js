@@ -9,7 +9,13 @@ const index = indexCatalogRows([
   { excerpt_hash: H("c"), poem_key: "BPP-00003", current_poem_key: "BPP-00003" },
   { excerpt_hash: H("c"), poem_key: "BPP-00004", current_poem_key: "BPP-00004" },
   { excerpt_hash: H("d"), poem_key: null, current_poem_key: null },
+  { excerpt_hash: H("g"), poem_key: "BPP-00008", current_poem_key: { poem_key: "BPP-00006", status: "active" } },
 ]);
+
+test("reads current_poem_key as the catalog sends it (an object) or as a string", () => {
+  assert.equal(planKeyRefresh({ excerptHash: H("g") }, index).poemKey, "BPP-00006");
+  assert.equal(planKeyRefresh({ excerptHash: H("g"), poemKey: "BPP-00008" }, index).action, "follow_merge");
+});
 
 test("fills a blank key when the catalog has exactly one key for the text", () => {
   const out = planKeyRefresh({ excerptHash: H("a") }, index);
