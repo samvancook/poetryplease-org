@@ -3,8 +3,8 @@
  "decision": "Sam, 2026-12-14: 'All duplicates out the door' after the catalog cleanup; leftover groups chosen on the thread's decision card.",
  "rule": "Live copies that share one Drive image (QI/INT) or identical text in two books (anthology DON'T BE AFRAID TO BE BAD / BPL Charm City 2026 vs the poet's own book), where every keyed copy carries the same catalog poem key. Keep: for INT+QI pairs the copy filed as the type its file name says (INT); for anthology pairs the poet's own book; otherwise the copy with the key, then most votes, then no -V/-N suffix, then shortest id. A kept copy without the key gets it. Each voter keeps their latest vote on the kept copy; older ones set aside. Nothing deleted; undo restores. If a kept copy has no key and its title doesn't match the catalog's title for the key, the keyed copy is kept instead.",
  "notIncluded": "Sets whose copies have no key or different keys (about 123), left for review.",
- "approvedHash": null,
- "approvedBy": null,
+ "approvedHash": "fb6663a606b168b6bb754adc8f7132fa",
+ "approvedBy": "Sam, decision card in thread Clean up catalog-identified duplicates, 2026-12-14 (All three groups, 279 copies), after live dry run 49221938179",
  "sets": [
   {
    "match": "drive-key",
