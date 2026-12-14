@@ -26,7 +26,9 @@ export function indexCatalogRows(rows = [], index = new Map()) {
     const hash = clean(row?.excerpt_hash).toLowerCase();
     if (!hash) continue;
     const entry = index.get(hash) || { current: new Set(), from: new Set(), unkeyed: 0 };
-    const current = clean(row.current_poem_key);
+    // The catalog returns current_poem_key as an object ({ poem_key, status, title, ... }); accept a plain string too.
+    const cur = row.current_poem_key;
+    const current = clean(cur && typeof cur === "object" ? cur.poem_key : cur);
     const key = clean(row.poem_key);
     if (KEY.test(current)) entry.current.add(current); else entry.unkeyed += 1;
     if (KEY.test(key) && key !== current) entry.from.add(key);
