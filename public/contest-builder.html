@@ -234,6 +234,11 @@
         status($("accepting").checked
           ? (opens.getTime()>now ? "Contest saved and scheduled. Share the link below; entries open at the time you set." : closes.getTime()<=now ? "Contest saved, but its closing time has passed. Change the dates to accept entries." : "Contest saved and accepting entries now. Share the link below.")
           : "Contest saved with entries off. You can preview the link below.");
+        const series=result.inviteSeries||{};
+        const seriesNote=[series.created?series.created+" past-submitter invite emails scheduled":"",
+          series.moved?series.moved+" invite emails moved to the new dates":"",
+          series.canceled?series.canceled+" invite emails canceled":""].filter(Boolean).join("; ");
+        if (seriesNote) $("save-status").textContent="Saved. "+seriesNote+". See Contest Review › Scheduled contest notifications.";
       } catch(error) {
         $("save-status").textContent="Could not save: "+error.message;
       } finally { saving=false; $("save").disabled=false; }

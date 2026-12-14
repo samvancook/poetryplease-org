@@ -47,6 +47,7 @@ import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graph
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
+import { INVITE_SERIES_STEPS, MIN_GAP_BETWEEN_NOTICES_MS, contestNoticeVariables, renderContestNotice, seriesSendBlocked, seriesStepLabel, syncInviteSeries, unknownNoticeVariables } from "./contest-invite-series.js";
 import { staffPublicPassIds, staffVoteShapes } from "./staff-public-pass.js";
 import { paginateProvenFeed, provenRequest, socialProvenPoemKeys, PROVEN_DEFINITION } from "./proven-feed.js";
 import { pickStarterCards, starterPoolFromJson, wantsStarter, STARTER_CLASSIC_AT } from "./starter-feed.js";
@@ -14712,7 +14713,13 @@ app.post(getBoth("/admin/submissionPrograms/:programId"), async (req, res) => {
   }, { merge: true });
 
   const saved = await ref.get();
-  res.json({ ok: true, program: { id: saved.id, ...(saved.data() || {}) } });
+  let inviteSeries = null;
+  try {
+    inviteSeries = await syncContestInviteSeries(programId, ctx.decoded.uid);
+  } catch (error) {
+    console.error("contest invite series sync failed", programId, error);
+  }
+  res.json({ ok: true, program: { id: saved.id, ...(saved.data() || {}) }, inviteSeries });
 });
 
 function initialContestDecisions(decisions, count = 3) {
@@ -15205,7 +15212,64 @@ function renderContestNotificationHtml(body) {
 function validContestNotificationDraft(subject, body) {
   return typeof subject === "string" && typeof body === "string" &&
     subject.trim().length > 0 && subject.trim().length <= 200 && !/[\r\n]/.test(subject) &&
-    body.trim().length > 0 && body.length <= 12000;
+    body.trim().length > 0 && body.length <= 12000 && unknownNoticeVariables(subject + "\n" + body).length === 0;
+}
+
+// Fills in {{firstName}}, the contest name, dates, closing time and submit link from
+// the live contest, so a deadline change also changes unsent emails.
+function renderScheduledContestNotice(schedule, program, recipient = {}) {
+  const variables = { ...contestNoticeVariables(program || { name: schedule.programName }, schedule.programId,
+    schedule.seriesStep || "notice"), firstName: recipient.firstName || "there", titles: "" };
+  return { subject: renderContestNotice(schedule.subject, variables), body: renderContestNotice(schedule.body, variables) };
+}
+
+// Pending scheduled emails for this contest that would land within 12 hours of sendAt.
+async function nearbyContestNotice(programId, when, exceptId = "") {
+  const existing = await db.collection("contestScheduledEmails").where("programId", "==", programId).get();
+  return existing.docs.find((doc) => doc.id !== exceptId && ["scheduled", "sending"].includes(doc.data()?.status) &&
+    Math.abs(Date.parse(doc.data()?.sendAt || "") - when) < MIN_GAP_BETWEEN_NOTICES_MS) || null;
+}
+
+// Automatic invite series (contest-invite-series.js): make the stored emails match the
+// contest's dates. Only contests whose opening invite is still ahead get a series.
+async function syncContestInviteSeries(programId, actorUid = "system") {
+  const programSnap = await db.collection(COLLECTIONS.submissionPrograms).doc(programId).get();
+  if (!programSnap.exists) return null;
+  const program = programSnap.data() || {};
+  const stateRef = db.collection("contestInviteSeries").doc(programId);
+  const [stateSnap, scheduleSnap] = await Promise.all([
+    stateRef.get(),
+    db.collection("contestScheduledEmails").where("programId", "==", programId).get(),
+  ]);
+  const state = stateSnap.exists ? (stateSnap.data() || {}) : null;
+  const existing = scheduleSnap.docs.filter((doc) => doc.data()?.autoSeries === true)
+    .map((doc) => ({ id: doc.id, ...(doc.data() || {}) }));
+  const plan = syncInviteSeries({ program: { ...program, opensAt: normalizeTimestamp(program.opensAt),
+    closesAt: normalizeTimestamp(program.closesAt) }, existing, state });
+  if (plan.creates.length) {
+    const audience = await contestNotificationAudience(programId);
+    for (const row of plan.creates) {
+      await db.collection("contestScheduledEmails").doc().set({
+        programId, programName: normalizeText(program.name || programId),
+        subject: row.subject, body: row.body, sendAt: row.sendAt, status: row.status,
+        autoSeries: true, seriesStep: row.seriesStep,
+        recipientCount: audience.recipients.length, priorSubmitterCount: audience.priorSubmitterCount,
+        optedOutCount: audience.optedOutCount, createdBy: actorUid,
+        createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+        sentCount: 0, uncertainCount: 0,
+      });
+    }
+    if (!state) await stateRef.set({ programId, canceled: false, startedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+  for (const row of plan.updates) {
+    await db.collection("contestScheduledEmails").doc(row.id).set({ sendAt: row.sendAt,
+      updatedBy: actorUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+  for (const row of plan.cancels) {
+    await db.collection("contestScheduledEmails").doc(row.id).set({ status: "canceled", cancelReason: row.reason,
+      updatedBy: actorUid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+  return { created: plan.creates.length, moved: plan.updates.length, canceled: plan.cancels.length };
 }
 
 app.get(getBoth("/admin/contestNotificationAudience"), async (req, res) => {
@@ -15227,8 +15291,21 @@ app.get(getBoth("/admin/contestScheduledEmails"), async (req, res) => {
   const programId = normalizeText(req.query.programId || "");
   if (!programId) return res.status(400).json({ error: "missing_program_id" });
   const snap = await db.collection("contestScheduledEmails").where("programId", "==", programId).get();
+  const [programSnap, seriesSnap] = await Promise.all([
+    db.collection(COLLECTIONS.submissionPrograms).doc(programId).get(),
+    db.collection("contestInviteSeries").doc(programId).get(),
+  ]);
+  const programData = programSnap.data() || null;
   const schedules = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
     .sort((a, b) => String(b.sendAt || "").localeCompare(String(a.sendAt || "")));
+  for (const row of schedules) {
+    if (row.seriesStep) row.seriesLabel = seriesStepLabel(row.seriesStep);
+    if (row.status === "scheduled") {
+      const preview = renderScheduledContestNotice(row, programData, { firstName: "Sam" });
+      row.previewSubject = preview.subject;
+      row.previewBody = preview.body;
+    }
+  }
   const sent = schedules.filter((row) => row.status === "sent" || row.status === "needs_review");
   if (sent.length) {
     const entrantSnap = await db.collection(COLLECTIONS.submissionEntrants)
@@ -15252,7 +15329,26 @@ app.get(getBoth("/admin/contestScheduledEmails"), async (req, res) => {
       }).length;
     }));
   }
-  res.json({ ok: true, schedules });
+  const seriesState = seriesSnap.exists ? (seriesSnap.data() || {}) : null;
+  res.json({ ok: true, schedules, inviteSeries: seriesState ? { canceled: seriesState.canceled === true } : null,
+    inviteSeriesTemplates: INVITE_SERIES_STEPS });
+});
+
+// Cancel or restart a contest's automatic invite series (every unsent email at once).
+app.post(getBoth("/admin/contestInviteSeries/:programId"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin", "contest_admin"]);
+  if (!ctx) return;
+  const programId = normalizeText(req.params.programId || "");
+  const program = await db.collection(COLLECTIONS.submissionPrograms).doc(programId).get();
+  if (!program.exists) return res.status(404).json({ error: "submission_program_not_found" });
+  const action = req.body?.action;
+  if (!["cancel", "restart"].includes(action)) return res.status(400).json({ error: "invalid_series_action" });
+  await db.collection("contestInviteSeries").doc(programId).set({
+    programId, canceled: action === "cancel", updatedBy: ctx.decoded.uid,
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  const result = await syncContestInviteSeries(programId, ctx.decoded.uid);
+  res.json({ ok: true, programId, canceled: action === "cancel", ...result, emailSent: false });
 });
 
 app.post(getBoth("/admin/contestScheduledEmails"), async (req, res) => {
@@ -15273,9 +15369,8 @@ app.post(getBoth("/admin/contestScheduledEmails"), async (req, res) => {
   if (!audience.recipients.length || Number(req.body?.expectedRecipientCount) !== audience.recipients.length) {
     return res.status(409).json({ error: "recipient_preview_changed", recipientCount: audience.recipients.length });
   }
-  const existing = await db.collection("contestScheduledEmails").where("programId", "==", programId).get();
-  if (existing.docs.some((doc) => ["scheduled", "sending"].includes(doc.data()?.status))) {
-    return res.status(409).json({ error: "contest_notification_already_scheduled" });
+  if (await nearbyContestNotice(programId, when)) {
+    return res.status(409).json({ error: "another_contest_email_within_12_hours" });
   }
   const ref = db.collection("contestScheduledEmails").doc();
   const schedule = {
@@ -15303,6 +15398,21 @@ app.post(getBoth("/admin/contestScheduledEmails/:id"), async (req, res) => {
       updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     return res.json({ ok: true, id: ref.id, status: "canceled" });
   }
+  if (req.body?.action === "test") {
+    // Sends this email, filled in as it will go out, only to the signed-in staff member.
+    const to = normalizeText(ctx.decoded.email || "").toLowerCase();
+    if (!to || ctx.decoded.email_verified === false) return res.status(403).json({ error: "verified_email_required" });
+    const programSnap = await db.collection(COLLECTIONS.submissionPrograms).doc(current.programId).get();
+    const rendered = renderScheduledContestNotice(current, programSnap.data() || null, { firstName: "there" });
+    const body = rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html";
+    await sendAuthorInviteWithMandrill({
+      apiKey: MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value(), email: to,
+      message: { subject: "[Test] " + rendered.subject, text: body, html: renderContestNotificationHtml(body) },
+      tag: "poetry-please-contest-notification-test", trackClicks: false,
+      ...contestMailIdentity(programSnap.data() || {}),
+    });
+    return res.json({ ok: true, id: ref.id, testSentTo: to });
+  }
   if (req.body?.action !== "update") return res.status(400).json({ error: "invalid_schedule_action" });
   const subject = req.body?.subject;
   const body = req.body?.body;
@@ -15311,7 +15421,13 @@ app.post(getBoth("/admin/contestScheduledEmails/:id"), async (req, res) => {
     when < Date.now() + 60 * 1000 || when > Date.now() + 31 * 86400000) {
     return res.status(400).json({ error: "invalid_contest_notification_schedule" });
   }
-  await ref.set({ subject: subject.trim(), body: body.trim(), sendAt: new Date(when).toISOString(),
+  const sendAt = new Date(when).toISOString();
+  if (sendAt !== current.sendAt && await nearbyContestNotice(current.programId, when, ref.id)) {
+    return res.status(409).json({ error: "another_contest_email_within_12_hours" });
+  }
+  // A time a person chose is kept when the contest dates change later.
+  await ref.set({ subject: subject.trim(), body: body.trim(), sendAt,
+    ...(sendAt !== current.sendAt ? { sendAtLocked: true } : {}),
     updatedBy: ctx.decoded.uid, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
   res.json({ ok: true, id: ref.id, status: "scheduled", emailSent: false });
 });
@@ -17423,12 +17539,21 @@ export const contestscheduledemailsdispatch = onSchedule({
     try {
       const programSnap = await db.collection(COLLECTIONS.submissionPrograms).doc(schedule.programId).get();
       if (!programSnap.exists) throw new Error("submission_program_not_found");
+      const programData = programSnap.data() || {};
+      const blocked = schedule.autoSeries === true && schedule.status === "scheduled"
+        ? seriesSendBlocked({ ...programData, opensAt: normalizeTimestamp(programData.opensAt),
+          closesAt: normalizeTimestamp(programData.closesAt) }) : "";
+      if (blocked) {
+        await scheduleDoc.ref.set({ status: "skipped", cancelReason: blocked,
+          updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        continue;
+      }
       const audience = await contestNotificationAudience(schedule.programId);
       const noticesRef = db.collection("contestNotificationNotices");
       const existingSnap = await noticesRef.where("scheduleId", "==", scheduleDoc.id).get();
       const already = new Set(existingSnap.docs.map((doc) => doc.data()?.email));
       const remaining = audience.recipients.filter((row) => !already.has(row.email)).slice(0, 75);
-      const identity = contestMailIdentity(programSnap.data());
+      const identity = contestMailIdentity(programData);
       for (let start = 0; start < remaining.length; start += 5) {
         await Promise.all(remaining.slice(start, start + 5).map(async (recipient) => {
           const id = createHash("sha256").update(scheduleDoc.id + "|" + recipient.email).digest("hex").slice(0, 40);
@@ -17442,12 +17567,9 @@ export const contestscheduledemailsdispatch = onSchedule({
             if (error.code === 6 || error.code === "already-exists") return;
             throw error;
           }
-          const subject = renderContestOutcomeTemplate(schedule.subject, {
-            firstName: recipient.firstName, programName: schedule.programName, titles: "",
-          });
-          const body = renderContestOutcomeTemplate(schedule.body, {
-            firstName: recipient.firstName, programName: schedule.programName, titles: "",
-          }) + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html";
+          const rendered = renderScheduledContestNotice(schedule, programData, recipient);
+          const subject = rendered.subject;
+          const body = rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html";
           try {
             const delivery = await sendAuthorInviteWithMandrill({
               apiKey, email: recipient.email, message: { subject, text: body, html: renderContestNotificationHtml(body) },
