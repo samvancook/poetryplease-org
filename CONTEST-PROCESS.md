@@ -56,6 +56,14 @@ Sam chose fully automatic invites. When a contest is saved in Contest Builder wi
 - **Date changes:** an extended or shortened deadline moves the unsent emails. Emails that no longer fit are canceled. Turning entries off cancels them. An automatic email whose contest is closed or not accepting entries is skipped at send time.
 - **Not automatic:** contests that were already open when saved (December 2026 and earlier) get no series. One-off emails can still be scheduled by hand, at least 12 hours from any other pending email for that contest.
 
+## Links to our other submissions (since 14 December 2026)
+
+Contest Builder > "Links to our other submissions (all contests)" holds the lines every contest's entrants see about Button Poetry's other opportunities (Firestore `systemState/contestPromos`, code `functions/contest-promos.js`, page script `public/contest-promos.js`). Each line has a sentence, optional link words, an https link, an optional "stop showing after" day (Central time) and where it shows: contest emails (invites, reminders, results), the submit page, the thank-you screen, and My Submissions.
+
+- Starting lines (from buttonpoetry.com/submissions and the November results emails): "Check out our other submission opportunities." linking to https://buttonpoetry.com/submissions/, and "Our 2026 Chapbook Contest is open until January 4. Check out our Submittable page for more information" linking to the 2026 Chapbook Contest on Submittable, ending after January 4, 2027.
+- Emails pick the lines up at send time and place them before the sign-off. A line whose link or sentence is already in the email is skipped. A send already under way finishes without them.
+- Contest builders, Contest Admins and admins can edit the lines. Saving an empty list turns them all off.
+
 Production details must follow the existing canonical Weaver/P.I.G. integration documentation; this document does not replace its contracts or authorize a new route.
 
 ## Roles and visibility

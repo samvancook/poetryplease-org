@@ -33,6 +33,10 @@
     .submission-text { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--ink); }
     .meta { display:flex; flex-wrap:wrap; gap:8px 14px; color:var(--muted); }
     .chip { display:inline-flex; align-items:center; min-height:28px; padding:4px 9px; border-radius:999px; background:var(--soft); color:var(--accent); font-weight:700; font-size:14px; }
+    .contest-promos { margin:0 0 20px; padding:14px 16px; border-left:3px solid var(--accent); background:white; border-radius:0 8px 8px 0; }
+    .contest-promos p { margin:0; color:var(--ink); }
+    .contest-promos p + p { margin-top:8px; }
+    .contest-promos a { font-weight:700; }
     [hidden] { display:none !important; }
     @media (max-width:620px) { main { margin-top:24px; } header { display:block; } .auth-grid { grid-template-columns:1fr; } }
   </style>
@@ -46,6 +50,7 @@
       </div>
       <a href="/app">Back to Poetry, Please</a>
     </header>
+    <aside class="contest-promos" data-contest-promos="mySubmissions" aria-label="Other Button Poetry submissions" hidden></aside>
 
 
     <section id="auth-loading" class="panel" role="status" aria-live="polite">
@@ -90,6 +95,7 @@
   <script src="/__/firebase/8.10.1/firebase-auth.js"></script>
   <script src="/__/firebase/init.js"></script>
   <script src="/pp-analytics.js?v=20261009-ga" defer></script>
+  <script src="/contest-promos.js?v=20261214" defer></script>
   <script>
     const auth = firebase.auth();
     const authLoading = document.getElementById("auth-loading");

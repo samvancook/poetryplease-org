@@ -35,7 +35,13 @@
     .status { min-height:24px; margin:14px 0; font-weight:700; }
     .error { color:var(--error); }
     .muted { color:var(--muted); font-size:14px; }
-    #editor,#share,#banner-settings { display:none; }
+    #editor,#share,#banner-settings,#promos { display:none; }
+    .promo-line { border:1px solid var(--line); border-radius:8px; padding:6px 16px 16px; margin:14px 0; }
+    .promo-line.off { opacity:.6; }
+    .promo-places { display:flex; flex-wrap:wrap; gap:4px 18px; }
+    .promo-places .check { margin:6px 0; }
+    .promo-preview { margin:10px 0 0; padding:10px 12px; background:#f6f2ea; border-radius:6px; color:var(--ink); }
+    .promo-preview a { font-weight:700; }
     #banner-preview { width:100%; aspect-ratio:8/3; object-fit:cover; border-radius:8px; margin:12px 0; }
     .banner-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
     #share input { flex:1; min-width:240px; }
@@ -91,6 +97,16 @@
         <input id="banner-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose banner graphic">
         <div class="banner-actions"><button id="banner-upload" type="button">Upload banner</button><span id="banner-status" class="muted"></span></div>
       </section>
+    </section>
+    <section id="promos" class="card" aria-labelledby="promos-heading">
+      <h2 id="promos-heading">Links to our other submissions (all contests)</h2>
+      <p class="muted">These lines show to every contest's entrants in the places you tick. Contest emails pick up a change at send time, including emails already scheduled. A line with an end date turns itself off at the end of that day (Central time). Emails skip a line whose link or sentence is already in the email.</p>
+      <div id="promo-lines"></div>
+      <div class="actions">
+        <button id="promo-add" type="button">Add a line</button>
+        <button id="promo-save" class="primary" type="button">Save links</button>
+        <span id="promo-status" class="muted" role="status"></span>
+      </div>
     </section>
     <section id="share" class="card">
       <h2>Contest link</h2>
@@ -191,6 +207,7 @@
         canJudgeContest=(me.roles||[]).some((role)=>["admin","contest_admin","team"].includes(role));
         renderPrograms(new URLSearchParams(location.search).get("program")||$("program").value);
         $("editor").style.display="block";
+        loadPromos();
         status("Ready.");
       } catch(error) {
         $("editor").style.display="none";
@@ -280,6 +297,81 @@
     $("copy").addEventListener("click",async()=>{
       try { await navigator.clipboard.writeText($("link").value); $("copy").textContent="Copied"; }
       catch(error) { $("link").select(); $("copy").textContent="Select and copy link"; }
+    });
+    let promoPlaces=[], promoLabels={}, promoLines=[];
+    function escapeText(value) { const div=document.createElement("div"); div.textContent=value==null?"":String(value); return div.innerHTML; }
+    function centralDay(iso) {
+      if (!iso) return "";
+      const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Chicago",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(iso));
+      const get=(type)=>parts.find((p)=>p.type===type).value;
+      return get("year")+"-"+get("month")+"-"+get("day");
+    }
+    function endOfCentralDay(day) {
+      if (!day) return null;
+      // 11:59 PM Central on that day: try both UTC offsets and keep the one that lands on that Central day.
+      for (const offset of ["-06:00","-05:00"]) {
+        const when=new Date(day+"T23:59:00"+offset);
+        if (centralDay(when.toISOString())===day) return when.toISOString();
+      }
+      return null;
+    }
+    function readPromoLines() {
+      return Array.from(document.querySelectorAll(".promo-line")).map((box)=>({
+        id:box.dataset.id||"",
+        text:box.querySelector("[data-field=text]").value.trim(),
+        linkText:box.querySelector("[data-field=linkText]").value.trim(),
+        url:box.querySelector("[data-field=url]").value.trim(),
+        endsAt:endOfCentralDay(box.querySelector("[data-field=endsAt]").value),
+        enabled:box.querySelector("[data-field=enabled]").checked,
+        places:promoPlaces.filter((place)=>box.querySelector('[data-place="'+place+'"]').checked)
+      }));
+    }
+    function renderPromoLines() {
+      $("promo-lines").innerHTML=promoLines.map((row,index)=>{
+        const ended=row.endsAt&&Date.parse(row.endsAt)<=Date.now();
+        return '<div class="promo-line'+(row.enabled===false||ended?' off':'')+'" data-id="'+escapeText(row.id)+'">'+
+          '<label>Sentence</label><input data-field="text" maxlength="240" value="'+escapeText(row.text)+'" placeholder="e.g. Our 2026 Chapbook Contest is open until January 4.">'+
+          '<label>Link words (optional; leave empty to make the whole sentence the link)</label><input data-field="linkText" maxlength="120" value="'+escapeText(row.linkText)+'" placeholder="e.g. Check out our Submittable page for more information">'+
+          '<label>Link (https://…)</label><input data-field="url" type="url" value="'+escapeText(row.url)+'">'+
+          '<label>Stop showing after (optional, Central time)</label><input data-field="endsAt" type="date" value="'+escapeText(centralDay(row.endsAt))+'">'+
+          (ended?'<p class="muted">This date has passed, so the line is no longer showing.</p>':'')+
+          '<label>Show in</label><div class="promo-places">'+promoPlaces.map((place)=>'<label class="check"><input type="checkbox" data-place="'+place+'"'+(row.places.includes(place)?' checked':'')+'> '+escapeText(promoLabels[place]||place)+'</label>').join("")+'</div>'+
+          '<div class="actions"><label class="check"><input type="checkbox" data-field="enabled"'+(row.enabled!==false?' checked':'')+'> On</label>'+
+          '<button type="button" data-remove="'+index+'">Remove line</button></div>'+
+          '<div class="promo-preview">'+(row.linkText?escapeText(row.text)+' <a href="'+escapeText(row.url)+'" target="_blank" rel="noopener">'+escapeText(row.linkText)+'</a>':'<a href="'+escapeText(row.url)+'" target="_blank" rel="noopener">'+escapeText(row.text)+'</a>')+'</div>'+
+        '</div>';
+      }).join("")||'<p class="muted">No lines. Entrants see nothing extra.</p>';
+    }
+    async function loadPromos() {
+      try {
+        const data=await api("admin/contestPromos");
+        promoPlaces=data.places||[]; promoLabels=data.placeLabels||{}; promoLines=data.lines||[];
+        renderPromoLines();
+        $("promos").style.display="block";
+        $("promo-status").textContent=data.saved?"":"Showing the starting lines (not yet saved by staff).";
+      } catch(error) { $("promos").style.display="none"; }
+    }
+    $("promo-lines").addEventListener("click",(event)=>{
+      const index=event.target.dataset&&event.target.dataset.remove;
+      if (index===undefined) return;
+      promoLines=readPromoLines(); promoLines.splice(Number(index),1); renderPromoLines();
+      $("promo-status").textContent="Not saved yet.";
+    });
+    $("promo-lines").addEventListener("input",()=>{ $("promo-status").textContent="Not saved yet."; });
+    $("promo-add").addEventListener("click",()=>{
+      promoLines=readPromoLines();
+      promoLines.push({id:"",text:"",linkText:"",url:"https://",endsAt:null,enabled:true,places:promoPlaces.slice()});
+      renderPromoLines();
+    });
+    $("promo-save").addEventListener("click",async()=>{
+      $("promo-save").disabled=true; $("promo-status").textContent="Saving…";
+      try {
+        const result=await api("admin/contestPromos",{method:"POST",body:{lines:readPromoLines()}});
+        promoLines=result.lines||[]; renderPromoLines();
+        $("promo-status").textContent="Saved. Pages and unsent emails use these lines within a minute.";
+      } catch(error) {
+        $("promo-status").textContent=error.message==="invalid_contest_promo_lines"?"Each line needs a sentence and a link starting with https://.":"Could not save: "+error.message;
+      } finally { $("promo-save").disabled=false; }
     });
     $("login").addEventListener("click",async()=>{
       try { await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
