@@ -280,7 +280,8 @@
         </details>
         <details id="contest-notification-schedule-panel" style="margin:12px 0 18px;">
           <summary style="cursor:pointer;font-weight:700;">Scheduled contest notifications</summary>
-          <p>Review the saved past-submitter announcement, choose a send time, and schedule it for prior contest entrants whose account setting is on. You can edit or cancel it before sending starts.</p>
+          <p>Past submitters whose “Notify me when the next contest opens” setting is on get emails about each new contest. When a contest is saved in Contest Builder before it opens, three emails are scheduled automatically: an opening invite (9 AM Central on opening day), a midpoint reminder (10 AM Central, contests of 3+ days) and a last-day reminder (10 AM Central). <strong>They send on their own unless canceled here.</strong> Each send skips anyone who already entered this contest or turned the setting off. If the contest dates change, unsent emails move with them. You can also schedule a one-off email below.</p>
+          <p style="font-size:13px;color:#555;">Placeholders filled in when each email goes out: {{firstName}}, {{shortName}} (e.g. December Short Form Contest), {{dateRange}}, {{opensOn}}, {{closesOn}}, {{closeTime}}, {{maxCharacters}}, {{submitLink}}, {{programName}}.</p>
           <button id="contest-notification-preview" type="button">Review audience and email</button>
            <button id="contest-notification-last-day" type="button">Load last-day draft</button>
           <div id="contest-notification-preview-status" class="status" aria-live="polite">No audience review loaded.</div>
@@ -1571,6 +1572,10 @@
       document.getElementById("contest-notification-schedule").disabled = true;
     }
 
+    let inviteSeriesTemplates = [];
+    const SCHEDULE_STATUS_LABELS = { scheduled: "Scheduled", sending: "Sending", sent: "Sent", needs_review: "Sent, needs review",
+      canceled: "Canceled", skipped: "Skipped (contest not open)" };
+
     async function loadScheduledContestEmails() {
       const programId = document.getElementById("program").value;
       const list = document.getElementById("contest-notification-list");
@@ -1579,12 +1584,27 @@
       try {
         const result = await api("admin/contestScheduledEmails?programId=" + encodeURIComponent(programId));
         if (document.getElementById("program").value !== programId) return;
-        if (!result.schedules.length) return void (list.textContent = "No scheduled or past notifications for this contest.");
-        list.innerHTML = result.schedules.map((row) => {
+        inviteSeriesTemplates = result.inviteSeriesTemplates || [];
+        const seriesRows = result.schedules.filter((row) => row.autoSeries);
+        const seriesPending = seriesRows.filter((row) => row.status === "scheduled").length;
+        let seriesHtml = "";
+        if (result.inviteSeries?.canceled) {
+          seriesHtml = '<p><strong>Automatic invite series canceled.</strong> No automatic emails will send for this contest. ' +
+            '<button type="button" data-series-action="restart">Restart automatic invites</button></p>';
+        } else if (seriesRows.length) {
+          seriesHtml = '<p><strong>Automatic invite series:</strong> ' + seriesPending +
+            ' email' + (seriesPending === 1 ? "" : "s") + ' will send on their own unless canceled. ' +
+            (seriesPending ? '<button type="button" data-series-action="cancel">Cancel all automatic invites</button>' : "") + '</p>';
+        } else {
+          seriesHtml = '<p>No automatic invite series for this contest. Series are set up when a contest is saved before it opens.</p>';
+        }
+        if (!result.schedules.length) return void (list.innerHTML = seriesHtml + "<p>No scheduled or past notifications for this contest.</p>");
+        list.innerHTML = seriesHtml + result.schedules.map((row) => {
           const editable = row.status === "scheduled";
           return '<article class="schedule-item" data-schedule-id="' + escapeHtml(row.id) +
             '" style="border-top:1px solid #d9d0c2;padding:12px 0;">' +
-            '<p><strong>' + escapeHtml(row.status) + '</strong> · ' +
+            '<p><strong>' + escapeHtml((row.seriesLabel ? row.seriesLabel + " · " : "") +
+              (SCHEDULE_STATUS_LABELS[row.status] || row.status)) + '</strong> · ' +
             escapeHtml(new Date(row.sendAt).toLocaleString()) + ' · ' +
             Number(row.recipientCount || 0) + ' expected recipients · ' +
             Number(row.sentCount || 0) + ' sent · ' + Number(row.uncertainCount || 0) + ' unconfirmed' +
@@ -1596,8 +1616,12 @@
             escapeHtml(row.subject || "") + '"' + (editable ? "" : " disabled") + '></label>' +
             '<label>Message<textarea class="schedule-body" rows="6" maxlength="12000"' +
             (editable ? "" : " disabled") + '>' + escapeHtml(row.body || "") + '</textarea></label>' +
+            (row.previewBody ? '<details><summary>Preview as it will be sent</summary><p><strong>' +
+              escapeHtml(row.previewSubject || "") + '</strong></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;">' +
+              escapeHtml(row.previewBody) + '</pre></details>' : "") +
             (editable ? '<button type="button" data-schedule-action="update">Save changes</button> ' +
-              '<button type="button" data-schedule-action="cancel">Cancel scheduled send</button>' : "") +
+              '<button type="button" data-schedule-action="test">Send a test to me</button> ' +
+              '<button type="button" data-schedule-action="cancel">Cancel this email</button>' : "") +
             '</article>';
         }).join("");
       } catch (error) {
@@ -1605,15 +1629,22 @@
       }
     }
 
-    function loadLastDayContestDraft() {
+    async function loadLastDayContestDraft() {
       const programId = document.getElementById("program").value;
       const status = document.getElementById("contest-notification-preview-status");
-      if (!programId) return void (status.textContent = "Choose the November contest first.");
-      document.getElementById("contest-notification-subject").value = "Last day to send us your short poem";
-      document.getElementById("contest-notification-body").value =
-        "Hi {{firstName}},\n\nThank you for sharing your work with us last time. Our November Short Form Contest closes tonight at 11:59 p.m. Central.\n\nHave a poem of 250 characters or fewer? We’d love to read it. Entry is free.\n\nSubmit your poem:\nhttps://poetryplease.org/contest-submit.html?program=" +
-        encodeURIComponent(programId) +
-        "&utm_source=poetryplease&utm_medium=email&utm_campaign=november_2026_last_day\n\nThank you,\nButton Poetry";
+      if (!programId) return void (status.textContent = "Choose a contest first.");
+      if (!inviteSeriesTemplates.length) {
+        try {
+          inviteSeriesTemplates = (await api("admin/contestScheduledEmails?programId=" + encodeURIComponent(programId))).inviteSeriesTemplates || [];
+        } catch (error) {
+          return void (status.textContent = "Could not load the last-day draft: " + error.message);
+        }
+      }
+      const lastDay = inviteSeriesTemplates.find((row) => row.step === "lastDay");
+      if (!lastDay) return void (status.textContent = "Could not load the last-day draft.");
+      // The contest name, closing time and link are filled in from this contest when it sends.
+      document.getElementById("contest-notification-subject").value = lastDay.subject;
+      document.getElementById("contest-notification-body").value = lastDay.body;
       document.getElementById("contest-notification-form").hidden = false;
       notificationDraftProgramId = programId;
       invalidateNotificationReview();
@@ -1716,6 +1747,22 @@
       if (document.getElementById("contest-notification-schedule-panel").open) loadScheduledContestEmails();
     });
     document.getElementById("contest-notification-list").addEventListener("click", async (event) => {
+      const button = event.target.closest("button[data-series-action]");
+      if (!button) return;
+      const action = button.dataset.seriesAction;
+      const programId = document.getElementById("program").value;
+      if (action === "cancel" && !window.confirm("Cancel every unsent automatic invite for this contest?")) return;
+      button.disabled = true;
+      try {
+        await api("admin/contestInviteSeries/" + encodeURIComponent(programId), { method: "POST", body: { action } });
+        await loadScheduledContestEmails();
+      } catch (error) {
+        document.getElementById("contest-notification-list").insertAdjacentHTML("afterbegin",
+          '<p role="alert">Could not change the series: ' + escapeHtml(error.message) + "</p>");
+        button.disabled = false;
+      }
+    });
+    document.getElementById("contest-notification-list").addEventListener("click", async (event) => {
       const button = event.target.closest("button[data-schedule-action]");
       if (!button) return;
       const item = button.closest(".schedule-item");
@@ -1725,6 +1772,16 @@
       if (action === "cancel" && !window.confirm("Cancel this scheduled email?")) return;
       const list = document.getElementById("contest-notification-list");
       button.disabled = true;
+      if (action === "test") {
+        try {
+          const result = await api("admin/contestScheduledEmails/" + encodeURIComponent(id), { method: "POST", body: { action } });
+          button.textContent = "Test sent to " + result.testSentTo;
+        } catch (error) {
+          list.insertAdjacentHTML("afterbegin", '<p role="alert">Could not send test: ' + escapeHtml(error.message) + "</p>");
+          button.disabled = false;
+        }
+        return;
+      }
       try {
         const body = action === "cancel" ? { action } : {
           action, sendAt: new Date(item.querySelector(".schedule-time").value).toISOString(),

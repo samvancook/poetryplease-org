@@ -42,6 +42,20 @@ This document starts an end-to-end account of intake, judging, decisions, notifi
 | Publish | Verify each returned graphic, the contest collection/lane, individual links, mobile/swipe, and embeds before sharing. | Every celebrated piece can actually be opened; a production receipt alone is insufficient. |
 | Follow up | Share winner/collection links with authors and the audience; connect to future contests and account notification settings. | The contest leads to an ongoing Poetry Please experience rather than a dead-end email. |
 
+## Inviting past submitters (automatic since 14 December 2026)
+
+Sam chose fully automatic invites. When a contest is saved in Contest Builder with entries on and its opening still ahead, Poetry Please schedules three emails to past submitters (`functions/contest-invite-series.js`):
+
+1. Opening invite: 9 AM Central on opening day, or at the opening time if later. Wording from November's opening email.
+2. Midpoint reminder: 10 AM Central on the middle day, only for contests of three or more days.
+3. Last-day reminder: 10 AM Central on the last day. Wording from November's last-day email. A contest that closes at midnight ends the day before.
+
+- **Who:** everyone who entered an earlier Poetry Please contest and has "Notify me when the next contest opens" on (`contestNotificationPreferences`). Each send works the list out again, so people who already entered this contest are skipped.
+- **Wording:** placeholders such as `{{shortName}}`, `{{dateRange}}`, `{{closesOn}}`, `{{closeTime}}` and `{{submitLink}}` are filled in from the live contest when each email goes out. No month is written into the text.
+- **Staff control:** Contest Review > Scheduled contest notifications lists the three emails with a preview. Staff can edit, test (sends only to themselves), cancel one, or cancel and restart the whole series. A time a person sets is kept if the dates change later.
+- **Date changes:** an extended or shortened deadline moves the unsent emails. Emails that no longer fit are canceled. Turning entries off cancels them. An automatic email whose contest is closed or not accepting entries is skipped at send time.
+- **Not automatic:** contests that were already open when saved (December 2026 and earlier) get no series. One-off emails can still be scheduled by hand, at least 12 hours from any other pending email for that contest.
+
 Production details must follow the existing canonical Weaver/P.I.G. integration documentation; this document does not replace its contracts or authorize a new route.
 
 ## Roles and visibility
