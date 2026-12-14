@@ -2,8 +2,8 @@
 "created": "2026-12-14",
 "source": "Catalog excerpt_library/excerpt-cleanup.csv (catalog PR #170, live 2026-12-13): 17,257 labelled rows. Hashes from excerpt_library/exports/excerpt-poem-keys-2026-11-24-a.csv (2026-12-02-a keeps those rows). Only texts whose hash belongs to no clean catalog row are listed; exact repeats share a clean row's hash and are already one PP excerpt.",
 "rule": "Duplicates hide only when PP shows the clean copy too; votes move to it (each voter keeps their latest vote; older ones set aside). Photo notes and start...end markers hide; their votes stay. Markers PP already filled from the book are left alone. Nothing deleted; undo restores.",
-"approvedHash": null,
-"approvedBy": null,
+"approvedHash": "00d5ed26ff94530afb86e87d19cac762",
+"approvedBy": "Sam, decision card in thread Clean up catalog-identified duplicates, 2026-12-14 (Hide 553, hold 12), after live dry run 49216155707",
 "holdIds": {
 "PBC-EXC-THIS-WILL-GO-EASIER-IF-YOU-HAVE-SOMETHING-TO-BELIEVE-IN": "same poem in two books (Poetry By Chance vs Portrait of my Body as a Crime I'm Still Committing)",
 "EMAI-EXC-MY-HONEST-POEM-3": "same poem in two books (Excuse Me As I Kiss The Sky vs Helium)",
