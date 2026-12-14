@@ -171,7 +171,7 @@ export function buildContestAssignmentMessage({ programName, view, reviewUrl, as
   };
 }
 
-export async function sendAuthorInviteWithMandrill({ apiKey, email, message, tag = "poetry-please-author-invite", fromEmail = AUTHOR_MAIL_IDENTITY.fromEmail, fromName = AUTHOR_MAIL_IDENTITY.fromName, replyTo = AUTHOR_MAIL_IDENTITY.replyTo, bccAddress = "", trackClicks = false, fetchImpl = fetch }) {
+export async function sendAuthorInviteWithMandrill({ apiKey, email, message, tag = "poetry-please-author-invite", fromEmail = AUTHOR_MAIL_IDENTITY.fromEmail, fromName = AUTHOR_MAIL_IDENTITY.fromName, replyTo = AUTHOR_MAIL_IDENTITY.replyTo, bccAddress = "", trackClicks = false, extraHeaders = {}, fetchImpl = fetch }) {
   if (!apiKey) throw new Error("mandrill_key_missing");
   const response = await fetchImpl(MANDRILL_SEND_URL, {
     method: "POST",
@@ -181,7 +181,7 @@ export async function sendAuthorInviteWithMandrill({ apiKey, email, message, tag
       message: {
         from_email: fromEmail,
         from_name: fromName,
-        headers: { "Reply-To": replyTo },
+        headers: { "Reply-To": replyTo, ...extraHeaders },
         to: [{ email, type: "to" }],
         ...(bccAddress && bccAddress !== email ? { bcc_address: bccAddress } : {}),
         subject: message.subject,

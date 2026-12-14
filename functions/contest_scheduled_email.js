@@ -13,8 +13,8 @@
 // The every-minute dispatcher (contestscheduledemailsdispatch) does the sending at sendAt.
 // No email address is printed.
 import { readFileSync } from "node:fs";
-import { buildContestNotificationAudience, PAST_SUBMITTERS_COLLECTION } from "./contest-past-submitters.js";
-import { contestNoticeVariables, renderContestNotice, unknownNoticeVariables, MIN_GAP_BETWEEN_NOTICES_MS } from "./contest-invite-series.js";
+import { buildContestNotificationAudience, PAST_SUBMITTERS_COLLECTION, selectScheduleBatch } from "./contest-past-submitters.js";
+import { contestNoticeVariables, renderContestNotice, unknownNoticeVariables, MIN_GAP_BETWEEN_NOTICES_MS, renderContestNotificationHtml } from "./contest-invite-series.js";
 
 export const TEST_RECIPIENT = "sam@buttonpoetry.com";
 const DEFAULT_IDENTITY = { fromEmail: "no-reply@buttonpoetry.com", fromName: "Button Poetry Contests", replyTo: "support@buttonpoetry.com" };
@@ -31,7 +31,11 @@ export function validateEmailPlan(plan, now = Date.now()) {
   const when = Date.parse(plan.sendAt || "");
   if (!Number.isFinite(when)) throw new Error("plan_send_at_invalid");
   if (when > now + 31 * 86400000) throw new Error("plan_send_at_too_far");
-  return { ...plan, subject, body, sendAt: new Date(when).toISOString() };
+  const batch = {};
+  if (plan.waveKey != null) { if (!/^[a-z0-9-]+$/.test(plan.waveKey)) throw new Error("plan_wave_key_invalid"); batch.waveKey = plan.waveKey; }
+  if (plan.minEntryYear != null) { if (!(plan.minEntryYear >= 2000 && plan.minEntryYear <= 2100)) throw new Error("plan_min_year_invalid"); batch.minEntryYear = plan.minEntryYear; }
+  if (plan.maxRecipients != null) { if (!(Number.isInteger(plan.maxRecipients) && plan.maxRecipients > 0)) throw new Error("plan_max_invalid"); batch.maxRecipients = plan.maxRecipients; }
+  return { ...plan, ...batch, subject, body, sendAt: new Date(when).toISOString() };
 }
 
 // Same rules as contestNotificationAudience in index.js (shared builder).
@@ -42,31 +46,6 @@ export function buildAudience(programId, entrants, optOutEmails, pastSubmitters 
 export function renderNotice(plan, program, firstName) {
   const vars = { ...contestNoticeVariables(program, plan.programId, "notice"), firstName: firstName || "there", titles: "" };
   return { subject: renderContestNotice(plan.subject, vars), body: renderContestNotice(plan.body, vars) + FOOTER };
-}
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-}
-
-// Copy of renderContestNotificationHtml in index.js, so the test looks like the real send
-// (contest-scheduled-email.test.js checks the two stay the same).
-export function renderContestNotificationHtml(body) {
-  const lines = body.split(/\n+/).map((line) => line.trim()).filter(Boolean);
-  const content = lines.map((line) => {
-    if (/^https:\/\/poetryplease\.org\/contest-submit\.html\?/.test(line)) {
-      const url = escapeHtml(line);
-      return '<p style="margin:24px 0"><a href="' + url +
-        '" style="display:inline-block;background:#28666b;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:700">Submit your poem</a></p>';
-    }
-    return '<p style="margin:0 0 16px;line-height:1.65">' + escapeHtml(line) + '</p>';
-  }).join("");
-  return '<!doctype html><html><body style="margin:0;background:#f8f5ee;color:#211e1a;font-family:Arial,sans-serif">' +
-    '<div style="max-width:580px;margin:0 auto;padding:36px 24px">' +
-    '<div style="font-family:Georgia,serif;font-size:28px;margin-bottom:24px">Poetry, Please</div>' +
-    '<div style="background:#fff;border:1px solid #e6ded1;border-radius:12px;padding:28px">' + content +
-    '</div><p style="color:#666;font-size:13px;line-height:1.5;margin-top:22px">Manage contest notifications: ' +
-    '<a href="https://poetryplease.org/my-submissions.html" style="color:#28666b">Your account</a></p></div></body></html>';
 }
 
 async function run() {
@@ -110,6 +89,12 @@ async function run() {
   Object.assign(out, { recipientCount: audience.recipients.length, priorSubmitterCount: audience.priorSubmitterCount,
     optedOutCount: audience.optedOutCount, alreadyEnteredCount: audience.alreadyEnteredCount,
     pastSubmitterCount: audience.pastSubmitterCount, closesAt: program.closesAt?.toDate?.().toISOString() || null, acceptingSubmissions: program.acceptingSubmissions ?? null });
+  const waveSnap = plan.waveKey ? await fs.collection("contestNotificationNotices").where("waveKey", "==", plan.waveKey).get() : { docs: [] };
+  const inEarlierBatch = new Set(waveSnap.docs.filter((d) => d.data()?.scheduleId !== plan.tag).map((d) => d.data()?.email));
+  const batch = selectScheduleBatch(audience.recipients, plan, inEarlierBatch);
+  out.batch = { waveKey: plan.waveKey || null, minEntryYear: plan.minEntryYear || null, maxRecipients: plan.maxRecipients || null,
+    earlierBatches: inEarlierBatch.size, recipients: batch.length,
+    byEntryYear: batch.reduce((acc, r) => ({ ...acc, [r.entryYear || "unknown"]: (acc[r.entryYear || "unknown"] || 0) + 1 }), {}) };
   const when = Date.parse(plan.sendAt);
   out.nearbyEmails = scheduleSnap.docs.filter((d) => d.id !== plan.tag && ["scheduled", "sending"].includes(d.data()?.status) &&
     Math.abs(Date.parse(d.data()?.sendAt || "") - when) < MIN_GAP_BETWEEN_NOTICES_MS)
@@ -123,7 +108,8 @@ async function run() {
     const identity = program.mailIdentity || DEFAULT_IDENTITY;
     const msg = renderNotice(plan, program, "Sam");
     const delivery = await sendAuthorInviteWithMandrill({ apiKey, email: TEST_RECIPIENT,
-      message: { subject: "[TEST] " + msg.subject, text: msg.body, html: renderContestNotificationHtml(msg.body) },
+      message: { subject: "[TEST] " + msg.subject, text: msg.body + "\nUnsubscribe from contest emails: (link for each person)",
+        html: renderContestNotificationHtml(msg.body, "https://poetryplease.org/my-submissions.html") },
       tag: "poetry-please-contest-notification-test", trackClicks: false, ...identity });
     out.result = "test_sent_to_sam";
     out.delivery = delivery.status;
@@ -134,7 +120,7 @@ async function run() {
     out.result = "another_email_within_12_hours";
   } else if (when < Date.now() + 60 * 1000) {
     out.result = "send_time_passed";
-  } else if (!audience.recipients.length) {
+  } else if (!batch.length) {
     out.result = "no_recipients";
   } else {
     out.result = "schedule";
@@ -142,7 +128,9 @@ async function run() {
       await scheduleRef.create({
         programId: plan.programId, programName: String(program.name || plan.programId),
         subject: plan.subject, body: plan.body, sendAt: plan.sendAt, status: "scheduled",
-        recipientCount: audience.recipients.length, priorSubmitterCount: audience.priorSubmitterCount,
+        recipientCount: batch.length, priorSubmitterCount: audience.priorSubmitterCount,
+        ...(plan.waveKey ? { waveKey: plan.waveKey } : {}), ...(plan.minEntryYear ? { minEntryYear: plan.minEntryYear } : {}),
+        ...(plan.maxRecipients ? { maxRecipients: plan.maxRecipients } : {}),
         optedOutCount: audience.optedOutCount, createdBy: `maintenance:${plan.tag}`,
         createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), sentCount: 0, uncertainCount: 0,
       });

@@ -47,8 +47,8 @@ import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graph
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
-import { PAST_SUBMITTERS_COLLECTION, buildContestNotificationAudience } from "./contest-past-submitters.js";
-import { INVITE_SERIES_STEPS, MIN_GAP_BETWEEN_NOTICES_MS, contestNoticeVariables, renderContestNotice, seriesSendBlocked, seriesStepLabel, syncInviteSeries, unknownNoticeVariables } from "./contest-invite-series.js";
+import { PAST_SUBMITTERS_COLLECTION, buildContestNotificationAudience, selectScheduleBatch } from "./contest-past-submitters.js";
+import { INVITE_SERIES_STEPS, MIN_GAP_BETWEEN_NOTICES_MS, contestNoticeVariables, renderContestNotice, seriesSendBlocked, seriesStepLabel, syncInviteSeries, unknownNoticeVariables, renderContestNotificationHtml, contestUnsubscribeUrl } from "./contest-invite-series.js";
 import { staffPublicPassIds, staffVoteShapes } from "./staff-public-pass.js";
 import { paginateProvenFeed, provenRequest, socialProvenPoemKeys, PROVEN_DEFINITION } from "./proven-feed.js";
 import { pickStarterCards, starterPoolFromJson, wantsStarter, STARTER_CLASSIC_AT } from "./starter-feed.js";
@@ -8700,6 +8700,41 @@ app.post(getBoth("/my/contestNotifications"), async (req, res) => {
   res.json({ ok: true, notifyNextContest: req.body.notifyNextContest });
 });
 
+// One-click unsubscribe from contest notification emails (link + List-Unsubscribe header).
+// GET shows a confirm button (mail scanners follow links); POST turns contest notices off.
+async function contestUnsubscribeNotice(req) {
+  const id = normalizeText(req.query?.n || req.body?.n || "");
+  const token = normalizeText(req.query?.t || req.body?.t || "");
+  if (!/^[0-9a-f]{40}$/.test(id) || !/^[0-9a-f]{32}$/.test(token)) return null;
+  const snap = await db.collection("contestNotificationNotices").doc(id).get();
+  const notice = snap.data() || {};
+  return snap.exists && notice.unsubToken && notice.unsubToken === token && notice.email ? { id, token, email: notice.email } : null;
+}
+
+function contestUnsubscribePage(message, form = "") {
+  return '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Contest emails</title></head>' +
+    '<body style="margin:0;background:#f8f5ee;color:#211e1a;font-family:Arial,sans-serif"><div style="max-width:520px;margin:48px auto;padding:0 24px">' +
+    '<div style="font-family:Georgia,serif;font-size:28px;margin-bottom:24px">Poetry, Please</div><p style="line-height:1.6">' + message + '</p>' + form + '</div></body></html>';
+}
+
+app.get(getBoth("/contestUnsubscribe"), async (req, res) => {
+  const notice = await contestUnsubscribeNotice(req);
+  if (!notice) return res.status(404).send(contestUnsubscribePage("This unsubscribe link is not valid."));
+  res.send(contestUnsubscribePage("Stop getting Button Poetry contest emails at this address?",
+    '<form method="post"><input type="hidden" name="n" value="' + escapeHtml(notice.id) + '"><input type="hidden" name="t" value="' +
+    escapeHtml(notice.token) + '"><button style="background:#28666b;color:#fff;border:0;padding:12px 20px;border-radius:8px;font-weight:700">Unsubscribe</button></form>'));
+});
+
+app.post(getBoth("/contestUnsubscribe"), express.urlencoded({ extended: false }), async (req, res) => {
+  const notice = await contestUnsubscribeNotice(req);
+  if (!notice) return res.status(404).send(contestUnsubscribePage("This unsubscribe link is not valid."));
+  await contestNotificationPreferenceRef(notice.email).set({
+    email: normalizeText(notice.email).toLowerCase(), notifyNextContest: false, unsubscribedVia: "email_link",
+    updatedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  res.send(contestUnsubscribePage("Done. You won't get Button Poetry contest emails here anymore."));
+});
+
 app.post(getBoth("/my/submissions/markPositiveResponsesSeen"), async (req, res) => {
   const ctx = await requireDecodedUser(req, res);
   if (!ctx) return;
@@ -15179,23 +15214,6 @@ async function contestNotificationAudience(programId) {
     pastSubmitters.docs.map((doc) => doc.data() || {}));
 }
 
-function renderContestNotificationHtml(body) {
-  const lines = body.split(/\n+/).map((line) => line.trim()).filter(Boolean);
-  const content = lines.map((line) => {
-    if (/^https:\/\/poetryplease\.org\/contest-submit\.html\?/.test(line)) {
-      const url = escapeHtml(line);
-      return '<p style="margin:24px 0"><a href="' + url +
-        '" style="display:inline-block;background:#28666b;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:700">Submit your poem</a></p>';
-    }
-    return '<p style="margin:0 0 16px;line-height:1.65">' + escapeHtml(line) + '</p>';
-  }).join("");
-  return '<!doctype html><html><body style="margin:0;background:#f8f5ee;color:#211e1a;font-family:Arial,sans-serif">' +
-    '<div style="max-width:580px;margin:0 auto;padding:36px 24px">' +
-    '<div style="font-family:Georgia,serif;font-size:28px;margin-bottom:24px">Poetry, Please</div>' +
-    '<div style="background:#fff;border:1px solid #e6ded1;border-radius:12px;padding:28px">' + content +
-    '</div><p style="color:#666;font-size:13px;line-height:1.5;margin-top:22px">Manage contest notifications: ' +
-    '<a href="https://poetryplease.org/my-submissions.html" style="color:#28666b">Your account</a></p></div></body></html>';
-}
 
 function validContestNotificationDraft(subject, body) {
   return typeof subject === "string" && typeof body === "string" &&
@@ -17540,15 +17558,23 @@ export const contestscheduledemailsdispatch = onSchedule({
       const noticesRef = db.collection("contestNotificationNotices");
       const existingSnap = await noticesRef.where("scheduleId", "==", scheduleDoc.id).get();
       const already = new Set(existingSnap.docs.map((doc) => doc.data()?.email));
-      const remaining = audience.recipients.filter((row) => !already.has(row.email)).slice(0, 75);
+      // Batched sends (waveKey / minEntryYear / maxRecipients): skip anyone an earlier batch reached.
+      const waveSnap = schedule.waveKey ? await noticesRef.where("waveKey", "==", schedule.waveKey).get() : { docs: [] };
+      const inEarlierBatch = new Set(waveSnap.docs.filter((doc) => doc.data()?.scheduleId !== scheduleDoc.id)
+        .map((doc) => doc.data()?.email));
+      const targets = selectScheduleBatch(audience.recipients, schedule, inEarlierBatch);
+      const remaining = targets.filter((row) => !already.has(row.email)).slice(0, 150);
       const identity = contestMailIdentity(programData);
       for (let start = 0; start < remaining.length; start += 5) {
         await Promise.all(remaining.slice(start, start + 5).map(async (recipient) => {
           const id = createHash("sha256").update(scheduleDoc.id + "|" + recipient.email).digest("hex").slice(0, 40);
           const noticeRef = noticesRef.doc(id);
+          const unsubToken = randomBytes(16).toString("hex");
+          const unsubscribeUrl = contestUnsubscribeUrl(id, unsubToken);
           try {
             await noticeRef.create({
               scheduleId: scheduleDoc.id, programId: schedule.programId, email: recipient.email,
+              ...(schedule.waveKey ? { waveKey: schedule.waveKey } : {}), unsubToken,
               deliveryStatus: "sending", createdAt: FieldValue.serverTimestamp(),
             });
           } catch (error) {
@@ -17557,11 +17583,14 @@ export const contestscheduledemailsdispatch = onSchedule({
           }
           const rendered = renderScheduledContestNotice(schedule, programData, recipient);
           const subject = rendered.subject;
-          const body = rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html";
+          const body = rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html" +
+            "\nUnsubscribe from contest emails: " + unsubscribeUrl;
           try {
             const delivery = await sendAuthorInviteWithMandrill({
-              apiKey, email: recipient.email, message: { subject, text: body, html: renderContestNotificationHtml(body) },
+              apiKey, email: recipient.email,
+              message: { subject, text: body, html: renderContestNotificationHtml(rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html", unsubscribeUrl) },
               tag: "poetry-please-contest-notification", trackClicks: true, ...identity,
+              extraHeaders: { "List-Unsubscribe": "<" + unsubscribeUrl + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
             });
             await noticeRef.set({ deliveryStatus: "sent", deliveryMessageId: delivery.messageId,
               deliveryUpdatedAt: FieldValue.serverTimestamp() }, { merge: true });
@@ -17577,12 +17606,12 @@ export const contestscheduledemailsdispatch = onSchedule({
       const uncertainCount = rows.filter((row) => row.deliveryStatus === "uncertain").length;
       const pendingCount = rows.filter((row) => row.deliveryStatus === "sending").length;
       const notifiedEmails = new Set(rows.map((row) => row.email));
-      const remainingCount = audience.recipients.filter((row) => !notifiedEmails.has(row.email)).length;
+      const remainingCount = targets.filter((row) => !notifiedEmails.has(row.email)).length;
       const status = remainingCount === 0 && pendingCount === 0
         ? (uncertainCount ? "needs_review" : "sent") : "sending";
       await scheduleDoc.ref.set({
         status, sentCount, uncertainCount,
-        recipientCount: Math.max(schedule.recipientCount || 0, rows.length, audience.recipients.length),
+        recipientCount: Math.max(schedule.recipientCount || 0, rows.length, targets.length),
         updatedAt: FieldValue.serverTimestamp(),
         ...(status === "sent" || status === "needs_review" ? { completedAt: FieldValue.serverTimestamp() } : {}),
       }, { merge: true });

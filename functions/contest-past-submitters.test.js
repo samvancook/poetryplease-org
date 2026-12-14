@@ -31,7 +31,7 @@ test("audience adds past submitters once and keeps opt-outs and entrants out", (
   ];
   const past = [{ email: "A@x.com" }, { email: "p@x.com" }, { email: "q@x.com" }, { email: "e@x.com" }];
   const a = buildContestNotificationAudience("dec", entrants, ["q@x.com"], past);
-  assert.deepEqual(a.recipients, [{ email: "a@x.com", firstName: "Ann" }, { email: "p@x.com", firstName: "there" }]);
+  assert.deepEqual(a.recipients, [{ email: "a@x.com", firstName: "Ann", entryYear: 0 }, { email: "p@x.com", firstName: "there", entryYear: 0 }]);
   assert.equal(a.priorSubmitterCount, 4);
   assert.equal(a.pastSubmitterCount, 3);
   assert.equal(a.optedOutCount, 1);
@@ -46,4 +46,22 @@ test("public-key chunks round-trip with the stored private key", async () => {
   assert.equal(chunk.split(".").length, 4);
   assert.deepEqual(m.decryptPayloadWithPrivateKey(chunk, pair.privateKey), rows);
   assert.throws(() => m.decryptPayloadWithPrivateKey(chunk, m.makeImportKeyPair().privateKey));
+});
+
+test("entry years and batch selection", async () => {
+  const m = await import("./contest-past-submitters.js");
+  assert.equal(m.entryYearOf("2025-02 Valentine"), 2025);
+  assert.equal(m.entryYearOf("2018-11 Short Form #2"), 2018);
+  assert.equal(m.entryYearOf("2026-11-06T18:18:28.847Z"), 2026);
+  assert.equal(m.entryYearOf({ _seconds: Date.parse("2026-10-01T00:00:00Z") / 1000 }), 2026);
+  const a = m.buildContestNotificationAudience("dec",
+    [{ email: "pp@x.com", submissionProgramId: "nov", createdAt: "2026-11-01T00:00:00Z" }], [],
+    [{ email: "old@x.com", latestContest: "2019 Short Form" }, { email: "mid@x.com", latestContest: "2021 Short Form" },
+     { email: "new@x.com", latestContest: "2025-04 NPM" }]);
+  const all = a.recipients;
+  assert.equal(m.selectScheduleBatch(all, {}), all);
+  assert.deepEqual(m.selectScheduleBatch(all, { minEntryYear: 2020 }).map((r) => r.email), ["pp@x.com", "new@x.com", "mid@x.com"]);
+  assert.deepEqual(m.selectScheduleBatch(all, { maxRecipients: 2 }).map((r) => r.email), ["pp@x.com", "new@x.com"]);
+  assert.deepEqual(m.selectScheduleBatch(all, { waveKey: "w" }, new Set(["pp@x.com", "new@x.com"])).map((r) => r.email),
+    ["mid@x.com", "old@x.com"]);
 });

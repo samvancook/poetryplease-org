@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { validateEmailPlan, buildAudience, renderNotice, renderContestNotificationHtml } from "./contest_scheduled_email.js";
+import { validateEmailPlan, buildAudience, renderNotice } from "./contest_scheduled_email.js";
+import { renderContestNotificationHtml, contestUnsubscribeUrl } from "./contest-invite-series.js";
 
 const plan = JSON.parse(readFileSync(new URL("../docs/handoffs/contest-email-december-2026-extended.json", import.meta.url), "utf8"));
 const NOW = Date.parse("2026-12-14T07:00:00Z");
@@ -41,12 +42,18 @@ test("audience matches the contest tool's rules", () => {
   assert.equal(a.alreadyEnteredCount, 1);
 });
 
-test("test-email HTML stays identical to the live renderer in index.js", () => {
-  const src = readFileSync(new URL("./index.js", import.meta.url), "utf8");
-  const start = src.indexOf("function renderContestNotificationHtml(body)");
-  const live = src.slice(start, src.indexOf("\n}\n", start) + 2);
-  const mine = readFileSync(new URL("./contest_scheduled_email.js", import.meta.url), "utf8");
-  const s2 = mine.indexOf("function renderContestNotificationHtml(body)");
-  assert.equal(mine.slice(s2, mine.indexOf("\n}\n", s2) + 2), live);
-  assert.match(renderContestNotificationHtml("Hi\nhttps://poetryplease.org/contest-submit.html?program=x"), /Submit your poem/);
+test("email HTML: submit button, account link and per-person unsubscribe link", () => {
+  const url = contestUnsubscribeUrl("a".repeat(40), "b".repeat(32));
+  const html = renderContestNotificationHtml("Hi\nhttps://poetryplease.org/contest-submit.html?program=x\n\nManage contest notifications: https://poetryplease.org/my-submissions.html", url);
+  assert.match(html, /Submit your poem/);
+  assert.match(html, /Unsubscribe from contest emails/);
+  assert.match(html, /api\/contestUnsubscribe\?n=a{40}&amp;t=b{32}/);
+  assert.equal((html.match(/Manage contest notifications/g) || []).length, 1);
+  assert.doesNotMatch(renderContestNotificationHtml("Hi"), /Unsubscribe/);
+});
+
+test("batch fields validate", () => {
+  assert.equal(validateEmailPlan({ ...plan, waveKey: "dec-2026", minEntryYear: 2020, maxRecipients: 12000 }, NOW).minEntryYear, 2020);
+  assert.throws(() => validateEmailPlan({ ...plan, waveKey: "Bad Key" }, NOW), /plan_wave_key_invalid/);
+  assert.throws(() => validateEmailPlan({ ...plan, maxRecipients: 0 }, NOW), /plan_max_invalid/);
 });
