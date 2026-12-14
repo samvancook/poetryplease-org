@@ -70,6 +70,23 @@ function showLinkLaneLabel() {
 }
 let linkedConsumed = false; // a lane or its x replaces the linked-poem start
 let welcomeCalibrated = (() => { try { return localStorage.getItem('pp_welcome_calibrated') === '1'; } catch { return false; } })();
+// Starter cards (functions/starter-feed.js): a new visitor's first 10 Swipe cards come
+// from a small proven pool. Once card 10 has been on screen, later visits say so and
+// get the regular feed. swipe_depth counts how far visitors swipe (analytics only).
+const starterSeen = (() => { try { return localStorage.getItem('pp_starter_seen') === '1'; } catch { return false; } })();
+const DEPTH_MARKS = new Set([3, 5, 10, 15, 20, 30, 50, 100]);
+const cardsSeen = new Set();
+const depthObserver = swipeVariant && 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    const id = entry.target.dataset?.itemId || entry.target.dataset?.id;
+    if (!entry.isIntersecting || !id || cardsSeen.has(id)) continue;
+    cardsSeen.add(id);
+    depthObserver.unobserve(entry.target);
+    const cards = cardsSeen.size;
+    if (DEPTH_MARKS.has(cards)) window.ppTrack?.('swipe_depth', { cards, first_visit: starterSeen ? 0 : 1 });
+    if (cards === 10 && !starterSeen) { try { localStorage.setItem('pp_starter_seen', '1'); } catch { /* Next visit gets the starter cards again. */ } }
+  }
+}, { threshold: 0.6 }) : null;
 // The scroll view has one mixed feed. URL lane/book filters are intentionally ignored.
 let filters = { type: 'PROMO', author: '' };
 if (contestReading) {
@@ -185,7 +202,7 @@ const pager = new ScrollFeedPager({
     }
     if (feedContext.cursor === AFTER_LINKED_ITEM) feedContext.cursor = null;
     return api('fetchFiltered', { ...feedContext, anonId: anonymousId, scroll: !contestReading, limit: swipeVariant && !contestReading ? 3 : 12,
-    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}), ...(provenTest ? { proven: provenTest === '0' ? false : provenTest === 'broad' ? 'broad' : true } : {}), ...(discover && discoveryFeed() ? { lovedPoets: discover.lovedPoets(), wovenAt } : {}) } : {}),
+    ...(swipeVariant && !contestReading ? { feedPolicy: 'mobile', servedIds: [...pager.seen], sessionVotes, ...(starterSeen ? { starterSeen: true } : {}), welcome: !auth.currentUser?.email && !welcomeCalibrated, look: feedLook(), ...(classicsTest ? { classics: true } : {}), ...(provenTest ? { proven: provenTest === '0' ? false : provenTest === 'broad' ? 'broad' : true } : {}), ...(discover && discoveryFeed() ? { lovedPoets: discover.lovedPoets(), wovenAt } : {}) } : {}),
     }, signal);
   },
   // On Swipe the footer fills the screen. A reader who reaches it before the next
@@ -196,6 +213,7 @@ const pager = new ScrollFeedPager({
     const onFooter = swipeVariant && automaticPages && !$('feed-footer').hidden
       && $('feed-footer').getBoundingClientRect().top < innerHeight / 2;
     items.forEach(renderCard);
+    if (depthObserver) for (const card of [...$('feed').children].slice(before)) depthObserver.observe(card);
     if (linkLane && linkLaneLabel === linkLane.book) {
       const named = items.find(item => item.book && item.book.toLowerCase() === linkLane.book.toLowerCase());
       if (named) { linkLaneLabel = named.book; showLinkLaneLabel(); }

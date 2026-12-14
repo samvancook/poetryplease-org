@@ -1,5 +1,6 @@
 import { matchesBookReviewGroup } from './book-review-groups.js';
-import { provenRequest, paginateProvenFeed } from './proven-feed.js';
+import { provenRequest, paginateProvenFeed, PROVEN_DEFINITION } from './proven-feed.js';
+import { pickStarterCards, wantsStarter, STARTER_CLASSIC_AT } from './starter-feed.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -127,7 +128,7 @@ test('metadata and text remain plain strings and media URLs require HTTPS', () =
 });
 
 const source = readFileSync(new URL('./index.js', import.meta.url), 'utf8');
-function routeHarness(customContent, ratings = {}, votedIds = ['item-0'], bootstrap = false) {
+function routeHarness(customContent, ratings = {}, votedIds = ['item-0'], bootstrap = false, starterPool = null) {
   let handler;
   const all = customContent || [...content(30), { imageId: 'flagged', imageType: 'EXC', book: 'Roads' }, { imageId: 'broken', broken: true, imageType: 'EXC', book: 'Roads' }, { imageId: 'private', imageType: 'FP', book: 'Roads' }];
   const context = vm.createContext({ app: { post: (_p, fn) => { handler = fn; } }, getBoth: (p) => p, matchesBookReviewGroup, isStaffAuthorPreviewRequest,
@@ -142,6 +143,9 @@ function routeHarness(customContent, ratings = {}, votedIds = ['item-0'], bootst
     mixClassics, CLASSICS: classicsFromJson({ poems: [{ id: 'pd-a', title: 'A', author: 'Poet A', text: 'x', source: 'died 1900 · public domain' }] }),
     CLASSICS_FOR_EVERYONE: false, getClassicsRestState: async () => ({ poems: {}, shown: {} }), classicsShownCounts: (state) => state.shown, saveClassicsRestUpdates() {},
     provenRequest, paginateProvenFeed, getSocialProvenKeys: async () => new Set(['BPP-00005']),
+    PROVEN_DEFINITION, pickStarterCards, STARTER_CLASSIC_AT, STARTER_POOL: starterPool || {},
+    // Starter cards are off in the harness unless a test passes a pool.
+    wantsStarter: (ctx) => wantsStarter({ ...ctx, on: !!starterPool }),
   });
   vm.runInContext(source.slice(source.indexOf('function prioritizeVisualContent('), source.indexOf('function matchesFilterValue(')) + '\n' +
     source.slice(source.indexOf('function matchesFilterValue('), source.indexOf('function firstNonEmpty(')) + '\n' +
@@ -233,7 +237,7 @@ test('only Swipe requests mobile ranking and sends all already-shown IDs on the 
   const block = client.slice(client.indexOf('const pager = new ScrollFeedPager('), client.indexOf('function restartFeed()'));
   for (const swipeVariant of [false, true]) {
     const requests = [];
-    const context = vm.createContext({ ScrollFeedPager, swipeVariant, contestReading: false, linkedItemId: '', anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, feedLook: () => undefined, classicsTest: false, provenTest: null, discover: null, wovenAt: 0, linkedConsumed: false,
+    const context = vm.createContext({ ScrollFeedPager, swipeVariant, contestReading: false, linkedItemId: '', anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, starterSeen: false, feedLook: () => undefined, classicsTest: false, provenTest: null, discover: null, wovenAt: 0, linkedConsumed: false,
       renderCard() {}, loader: { update() {} }, discardReading() {}, closePostDetails() {}, resetSwipeReview() {}, postVariant: true, $: () => ({ replaceChildren() {} }),
       api: async (path, body) => { requests.push({ path, body }); return { newGraphics: requests.length === 1 ? [row('A'), row('B')] : [row('C')], hasMore: requests.length === 1, nextCursor: requests.length === 1 ? 'next' : null }; },
     });
@@ -254,7 +258,7 @@ test('a linked poem opens first and the normal Swipe feed follows it', async () 
   const client = readFileSync(new URL('../public/scroll.js', import.meta.url), 'utf8');
   const block = client.slice(client.indexOf('const pager = new ScrollFeedPager('), client.indexOf('function restartFeed()'));
   const requests = [];
-  const context = vm.createContext({ ScrollFeedPager, swipeVariant: true, contestReading: false, anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, feedLook: () => undefined, classicsTest: false, provenTest: null, discover: null, wovenAt: 0, linkedConsumed: false,
+  const context = vm.createContext({ ScrollFeedPager, swipeVariant: true, contestReading: false, anonymousId: 'reader', auth: { currentUser: null }, sessionVotes: 0, welcomeCalibrated: false, starterSeen: false, feedLook: () => undefined, classicsTest: false, provenTest: null, discover: null, wovenAt: 0, linkedConsumed: false,
     renderCard() {}, loader: { update() {} }, discardReading() {}, closePostDetails() {}, resetSwipeReview() {}, postVariant: false, $: () => ({ replaceChildren() {} }),
     URLSearchParams,
     linkedItemPage: async (id, fetchItem) => { const result = await fetchItem(id); return { newGraphics: [result.item], hasMore: false, nextCursor: null }; },
@@ -464,4 +468,26 @@ test('proven-first Swipe (test link) leads with proven pieces and leaves lanes a
   assert.notDeepEqual(off.slice().sort(), ['item-3', 'item-4', 'item-5']);
   const lane = await ids({ ...base, type: '', book: 'Roads', proven: true, limit: 12 });
   assert.equal(lane.length, 12, 'book links are not limited to proven pieces');
+});
+
+test('starter cards: a new signed-out visitor gets the pool first, one per poet, then the regular feed', async () => {
+  const all = [...content(20).map((item, i) => ({ ...item, imageType: 'QI', author: 'Poet ' + (i % 10) }))];
+  const pool = { loved: ['item-3', 'item-13'], contest: ['item-5'], social: ['item-7', 'item-17'] };
+  const call = routeHarness(all, {}, [], false, pool);
+  const request = { scroll: true, feedPolicy: 'mobile', anonId: 'reader', type: 'PROMO', limit: 3, servedIds: [] };
+  const first = (await call(request)).data;
+  assert.equal(first.feedMode, 'starter');
+  const ids = first.newGraphics.map((r) => r[3]);
+  // Loved, contest, social: one from each group, three different poets.
+  assert.ok(pool.loved.includes(ids[0]) && pool.contest.includes(ids[1]) && pool.social.includes(ids[2]), ids.join());
+  // The other loved and social cards share a poet with the ones shown, so the run
+  // ends and the regular feed fills in without repeating anything.
+  const second = (await call({ ...request, servedIds: ids })).data;
+  const next = second.newGraphics.map((r) => r[3]);
+  assert.equal(next.length, 3);
+  assert.ok(next.every((id) => !ids.includes(id) && !Object.values(pool).flat().includes(id)), next.join());
+  // Signed in, a lane, or a visitor who has seen the starter cards: no starter.
+  assert.notEqual((await call(request, { email: 'a@example.com' })).data.feedMode, 'starter');
+  assert.notEqual((await call({ ...request, starterSeen: true })).data.feedMode, 'starter');
+  assert.notEqual((await call({ ...request, author: 'Poet 3', lane: 'poet' })).data.feedMode, 'starter');
 });
