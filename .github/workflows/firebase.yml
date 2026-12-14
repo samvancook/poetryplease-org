@@ -123,7 +123,8 @@ on:
         #   contest-graphics-reimport  hands those graphics to Poetry Please again, so a
         #                    remake P.I.G. saved over the same Drive file replaces the old copy
         #   past-winners-import-dry-run  read-only: lists the past Short Form Contest winner
-        #                    graphics in <excerpt_batch> (imports/past-contest-winners-*.json)
+        #                    graphics in <excerpt_batch> (imports/past-contest-winners-*.json on main,
+        #                    or claude/<branch>:imports/past-contest-winners-*.json for expiring links)
         #   past-winners-import  sends those graphics to Poetry Please 5 at a time through
         #                    weaverImport (duplicate guard on), then refreshes the feed
         #   signed-in-probe  not a backfill: runs only the signed_in_probe job, which measures
@@ -843,11 +844,23 @@ jobs:
               echo "Checking again after the import:"
               (cd functions && node excerpt-batch-import.mjs plan "../$EXCERPT_BATCH" "$RUNNER_TEMP/excerpt-payload-after.json") ;;
             past-winners-import-dry-run|past-winners-import)
-              case "$EXCERPT_BATCH" in imports/past-contest-winners-*.json) ;; *) echo "excerpt_batch must be imports/past-contest-winners-*.json"; exit 2;; esac
-              case "$EXCERPT_BATCH" in *..*) echo "excerpt_batch must not contain .."; exit 2;; esac
-              test -f "$EXCERPT_BATCH" || { echo "$EXCERPT_BATCH not found"; exit 2; }
+              # excerpt_batch is a file on main, or <claude/ branch>:<file> for a batch whose links expire
+              # within hours (Canva exports), so fresh links can be pushed to the branch without a merge.
+              batch_file="$EXCERPT_BATCH"; batch_ref=""
+              case "$batch_file" in *:*) batch_ref="${batch_file%%:*}"; batch_file="${batch_file#*:}";; esac
+              case "$batch_file" in imports/past-contest-winners-*.json) ;; *) echo "file must be imports/past-contest-winners-*.json"; exit 2;; esac
+              case "$batch_file$batch_ref" in *..*) echo "excerpt_batch must not contain .."; exit 2;; esac
+              case "$batch_ref" in '') ;; claude/*) case "$batch_ref" in *[!A-Za-z0-9/_-]*) echo "bad branch name"; exit 2;; esac;; *) echo "branch must start with claude/"; exit 2;; esac
+              if [ -n "$batch_ref" ]; then
+                git fetch --quiet --depth=1 origin "$batch_ref"
+                git show "FETCH_HEAD:$batch_file" > "$RUNNER_TEMP/past-winners.json"
+              else
+                test -f "$batch_file" || { echo "$batch_file not found"; exit 2; }
+                cp "$batch_file" "$RUNNER_TEMP/past-winners.json"
+              fi
+              EXCERPT_BATCH="$RUNNER_TEMP/past-winners.json"
               total="$(jq '.records | length' "$EXCERPT_BATCH")"
-              echo "Past winner graphics in $EXCERPT_BATCH: $total"
+              echo "Past winner graphics in $batch_ref:$batch_file: $total"
               jq -r '.records[] | [.docId, .author, .sourceEvent, (.driveLink // .assetLinkUrl // "" | .[0:60])] | @tsv' "$EXCERPT_BATCH"
               if [ "$ACTION" = past-winners-import-dry-run ] || [ "$total" -eq 0 ]; then echo "Nothing sent."; exit 0; fi
               created=0; updated=0; failed=0
