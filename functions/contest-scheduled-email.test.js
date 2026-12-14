@@ -57,3 +57,12 @@ test("batch fields validate", () => {
   assert.throws(() => validateEmailPlan({ ...plan, waveKey: "Bad Key" }, NOW), /plan_wave_key_invalid/);
   assert.throws(() => validateEmailPlan({ ...plan, maxRecipients: 0 }, NOW), /plan_max_invalid/);
 });
+
+test("manual batch email adds the staff-managed submission links before the sign-off", () => {
+  const p = validateEmailPlan(plan, NOW);
+  const promo = [{ text: "Our Chapbook Contest is open too.", url: "https://buttonpoetry.com/chapbook/", places: ["emails"] }];
+  const out = renderNotice(p, { name: "Button Poetry's December 2026 Short Form Contest", opensAt: "2026-12-10T06:00:00Z",
+    closesAt: "2026-12-17T05:59:00Z", shortFormRules: true }, "Sam", promo);
+  assert.match(out.body, /We'd love to read what you make\.\n\nOur Chapbook Contest is open too: https:\/\/buttonpoetry\.com\/chapbook\/\n\nThank you,\nButton Poetry\n\nManage contest notifications/);
+  assert.doesNotMatch(renderNotice(p, { name: "X", closesAt: "2026-12-17T05:59:00Z" }, "Sam").body, /Chapbook/);
+});

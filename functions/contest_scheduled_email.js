@@ -14,6 +14,7 @@
 // No email address is printed.
 import { readFileSync } from "node:fs";
 import { buildContestNotificationAudience, PAST_SUBMITTERS_COLLECTION, selectScheduleBatch } from "./contest-past-submitters.js";
+import { CONTEST_PROMO_DOC, activeContestPromoLines, appendContestPromos, contestPromoLines } from "./contest-promos.js";
 import { contestNoticeVariables, renderContestNotice, unknownNoticeVariables, MIN_GAP_BETWEEN_NOTICES_MS, renderContestNotificationHtml } from "./contest-invite-series.js";
 
 export const TEST_RECIPIENT = "sam@buttonpoetry.com";
@@ -43,9 +44,12 @@ export function buildAudience(programId, entrants, optOutEmails, pastSubmitters 
   return buildContestNotificationAudience(programId, entrants, optOutEmails, pastSubmitters);
 }
 
-export function renderNotice(plan, program, firstName) {
+// promoLines: the staff-managed "Links to our other submissions" (Contest Builder, systemState/contestPromos),
+// which the dispatcher adds before the sign-off; the preview and test add them the same way.
+export function renderNotice(plan, program, firstName, promoLines = []) {
   const vars = { ...contestNoticeVariables(program, plan.programId, "notice"), firstName: firstName || "there", titles: "" };
-  return { subject: renderContestNotice(plan.subject, vars), body: renderContestNotice(plan.body, vars) + FOOTER };
+  return { subject: renderContestNotice(plan.subject, vars),
+    body: appendContestPromos(renderContestNotice(plan.body, vars), promoLines) + FOOTER };
 }
 
 async function run() {
@@ -99,17 +103,20 @@ async function run() {
   out.nearbyEmails = scheduleSnap.docs.filter((d) => d.id !== plan.tag && ["scheduled", "sending"].includes(d.data()?.status) &&
     Math.abs(Date.parse(d.data()?.sendAt || "") - when) < MIN_GAP_BETWEEN_NOTICES_MS)
     .map((d) => ({ id: d.id, sendAt: d.data().sendAt, status: d.data().status }));
-  out.preview = renderNotice(plan, program, "Sam");
+  const promoSnap = await fs.collection("systemState").doc(CONTEST_PROMO_DOC).get();
+  const promoLines = activeContestPromoLines(contestPromoLines(promoSnap.exists ? promoSnap.data() : null), "emails");
+  out.promoLines = promoLines.map((row) => row.text);
+  out.preview = renderNotice(plan, program, "Sam", promoLines);
 
   if (test) {
     const apiKey = process.env.MANDRILL_KEY;
     if (!apiKey) throw new Error("mandrill_key_missing");
     const { sendAuthorInviteWithMandrill } = await import("./author-invite-mail.js");
     const identity = program.mailIdentity || DEFAULT_IDENTITY;
-    const msg = renderNotice(plan, program, "Sam");
+    const msg = renderNotice(plan, program, "Sam", promoLines);
     const delivery = await sendAuthorInviteWithMandrill({ apiKey, email: TEST_RECIPIENT,
       message: { subject: "[TEST] " + msg.subject, text: msg.body + "\nUnsubscribe from contest emails: (link for each person)",
-        html: renderContestNotificationHtml(msg.body, "https://poetryplease.org/my-submissions.html") },
+        html: renderContestNotificationHtml(msg.body, "https://poetryplease.org/my-submissions.html", promoLines) },
       tag: "poetry-please-contest-notification-test", trackClicks: false, ...identity });
     out.result = "test_sent_to_sam";
     out.delivery = delivery.status;
