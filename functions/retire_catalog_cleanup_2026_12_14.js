@@ -3,7 +3,7 @@
 // The catalog labels 17,257 rows of its Excerpt Database as duplicates, start...end markers or photo notes. Most of
 // them (13,604 exact repeats) share a text hash with a clean row, and Poetry Please keeps one excerpt per hash, so
 // they never reached PP as extra copies. The plan, docs/handoffs/catalog-cleanup-plan-2026-12-14.json, lists the
-// 2,843 labelled texts whose hash belongs to NO clean catalog row:
+// 2,842 labelled texts whose hash belongs to NO clean catalog row:
 //   duplicate_wording / duplicate_near  same words with a production tag or punctuation, or a near copy; the plan
 //                                       names the clean text it duplicates (keepHashes)
 //   production_note                     a photo or layout instruction, not a quote (cover shots, "Red background")
