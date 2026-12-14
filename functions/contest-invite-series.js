@@ -242,3 +242,35 @@ export function seriesSendBlocked(program, now = Date.now()) {
 }
 
 export function seriesStepLabel(step) { return stepOf(step)?.label || ""; }
+
+function escapeHtmlText(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// One-click unsubscribe link for a contest notice (notice id + its random token).
+export function contestUnsubscribeUrl(noticeId, token) {
+  return "https://poetryplease.org/api/contestUnsubscribe?n=" + encodeURIComponent(noticeId) + "&t=" + encodeURIComponent(token);
+}
+
+// HTML for a contest notification email. With unsubscribeUrl, the footer also links to it.
+export function renderContestNotificationHtml(body, unsubscribeUrl = "") {
+  const lines = String(body).split(/\n+/).map((line) => line.trim()).filter(Boolean)
+    .filter((line) => !/^Manage contest notifications:/.test(line));
+  const content = lines.map((line) => {
+    if (/^https:\/\/poetryplease\.org\/contest-submit\.html\?/.test(line)) {
+      const url = escapeHtmlText(line);
+      return '<p style="margin:24px 0"><a href="' + url +
+        '" style="display:inline-block;background:#28666b;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:700">Submit your poem</a></p>';
+    }
+    return '<p style="margin:0 0 16px;line-height:1.65">' + escapeHtmlText(line) + '</p>';
+  }).join("");
+  return '<!doctype html><html><body style="margin:0;background:#f8f5ee;color:#211e1a;font-family:Arial,sans-serif">' +
+    '<div style="max-width:580px;margin:0 auto;padding:36px 24px">' +
+    '<div style="font-family:Georgia,serif;font-size:28px;margin-bottom:24px">Poetry, Please</div>' +
+    '<div style="background:#fff;border:1px solid #e6ded1;border-radius:12px;padding:28px">' + content +
+    '</div><p style="color:#666;font-size:13px;line-height:1.5;margin-top:22px">Manage contest notifications: ' +
+    '<a href="https://poetryplease.org/my-submissions.html" style="color:#28666b">Your account</a>' +
+    (unsubscribeUrl ? ' · <a href="' + escapeHtmlText(unsubscribeUrl) + '" style="color:#28666b">Unsubscribe from contest emails</a>' : "") +
+    '</p></div></body></html>';
+}

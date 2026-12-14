@@ -21,6 +21,28 @@ export function pastSubmitterDocId(email) {
 
 // The contest tool's audience: earlier contests' Poetry Please entrants plus imported
 // past submitters, minus contest-notification opt-outs, minus anyone already entered here.
+// Year someone last entered: a Firestore timestamp / ISO date for PP entrants, or a label
+// like "2020 Short Form" / "2025-02 Valentine" for past submitters. Unknown = 0.
+export function entryYearOf(value) {
+  if (value && typeof value.toDate === "function") return value.toDate().getUTCFullYear();
+  if (value && Number.isFinite(value._seconds)) return new Date(value._seconds * 1000).getUTCFullYear();
+  const match = String(value || "").match(/\b(20\d\d)\b/);
+  return match ? Number(match[1]) : 0;
+}
+
+// One batch of a scheduled email (Sam, 2026-12-14: "send out say the first set of 10k" with
+// the priorities first). Newest entrants first; minEntryYear drops older ones; maxRecipients caps
+// the batch; anyone already sent an email with the same waveKey (an earlier batch) is skipped.
+// A schedule without these fields keeps the old behaviour: the whole audience.
+export function selectScheduleBatch(recipients, schedule = {}, alreadyInWave = new Set()) {
+  const minYear = Number(schedule.minEntryYear) || 0;
+  const max = Number(schedule.maxRecipients) || 0;
+  if (!minYear && !max && !schedule.waveKey) return recipients;
+  const eligible = recipients.filter((row) => (row.entryYear || 0) >= minYear && !alreadyInWave.has(row.email))
+    .sort((a, b) => (b.entryYear || 0) - (a.entryYear || 0) || a.email.localeCompare(b.email));
+  return max > 0 ? eligible.slice(0, max) : eligible;
+}
+
 export function buildContestNotificationAudience(programId, entrants = [], optOutEmails = [], pastSubmitters = []) {
   const optedOut = new Set(optOutEmails.map(norm));
   const alreadyEntered = new Set(entrants.filter((row) => row.submissionProgramId === programId).map((row) => norm(row.email)));
@@ -29,15 +51,19 @@ export function buildContestNotificationAudience(programId, entrants = [], optOu
     if (row.submissionProgramId === programId) continue;
     const email = norm(row.email);
     if (!validEmail(email)) continue;
-    if (!byEmail.has(email)) byEmail.set(email, {
-      email, firstName: String(row.firstName || "").trim().replace(/\s+/g, " ").slice(0, 80) || "there",
+    const year = entryYearOf(row.createdAt);
+    const known = byEmail.get(email);
+    if (!known) byEmail.set(email, {
+      email, firstName: String(row.firstName || "").trim().replace(/\s+/g, " ").slice(0, 80) || "there", entryYear: year,
     });
+    else if (year > known.entryYear) known.entryYear = year;
   }
   const entrantCount = byEmail.size;
   for (const row of pastSubmitters) {
     const email = norm(row.email);
     if (!validEmail(email) || byEmail.has(email)) continue;
-    byEmail.set(email, { email, firstName: String(row.firstName || "").trim().slice(0, 80) || "there" });
+    byEmail.set(email, { email, firstName: String(row.firstName || "").trim().slice(0, 80) || "there",
+      entryYear: entryYearOf(row.latestContest) });
   }
   const recipients = [...byEmail.values()].filter((row) => !optedOut.has(row.email) && !alreadyEntered.has(row.email))
     .sort((a, b) => a.email.localeCompare(b.email));
