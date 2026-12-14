@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
 import * as series from "./contest-invite-series.js";
+import * as pastSubmitters from "./contest-past-submitters.js";
 
 // Runs the scheduled contest email routes against an in-memory database; nothing is sent.
 const source = readFileSync(new URL("./index.js", import.meta.url), "utf8");
@@ -56,6 +57,7 @@ function harness(now) {
     contestMailIdentity: () => ({ fromEmail: "no-reply@buttonpoetry.com" }),
     sendAuthorInviteWithMandrill: async (args) => { sent.push(plain(args)); return { messageId: "m" }; },
     ...series,
+    ...pastSubmitters,
   });
   vm.runInContext(routesSource + "\nthis.syncContestInviteSeries = syncContestInviteSeries;", context);
   return { rows, sent, context, put,

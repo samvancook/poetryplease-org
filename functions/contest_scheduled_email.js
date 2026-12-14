@@ -13,6 +13,7 @@
 // The every-minute dispatcher (contestscheduledemailsdispatch) does the sending at sendAt.
 // No email address is printed.
 import { readFileSync } from "node:fs";
+import { buildContestNotificationAudience, PAST_SUBMITTERS_COLLECTION } from "./contest-past-submitters.js";
 import { contestNoticeVariables, renderContestNotice, unknownNoticeVariables, MIN_GAP_BETWEEN_NOTICES_MS } from "./contest-invite-series.js";
 
 export const TEST_RECIPIENT = "sam@buttonpoetry.com";
@@ -33,22 +34,9 @@ export function validateEmailPlan(plan, now = Date.now()) {
   return { ...plan, subject, body, sendAt: new Date(when).toISOString() };
 }
 
-// Same rules as contestNotificationAudience in index.js.
-export function buildAudience(programId, entrants, optOutEmails) {
-  const norm = (v) => String(v || "").trim().replace(/\s+/g, " ").toLowerCase();
-  const optedOut = new Set(optOutEmails.map(norm));
-  const alreadyEntered = new Set(entrants.filter((r) => r.submissionProgramId === programId).map((r) => norm(r.email)));
-  const byEmail = new Map();
-  for (const row of entrants) {
-    if (row.submissionProgramId === programId) continue;
-    const email = norm(row.email);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) continue;
-    if (!byEmail.has(email)) byEmail.set(email, { email, firstName: String(row.firstName || "").trim().slice(0, 80) || "there" });
-  }
-  const recipients = [...byEmail.values()].filter((r) => !optedOut.has(r.email) && !alreadyEntered.has(r.email));
-  return { recipients, priorSubmitterCount: byEmail.size,
-    optedOutCount: [...byEmail.keys()].filter((e) => optedOut.has(e)).length,
-    alreadyEnteredCount: [...byEmail.keys()].filter((e) => alreadyEntered.has(e)).length };
+// Same rules as contestNotificationAudience in index.js (shared builder).
+export function buildAudience(programId, entrants, optOutEmails, pastSubmitters = []) {
+  return buildContestNotificationAudience(programId, entrants, optOutEmails, pastSubmitters);
 }
 
 export function renderNotice(plan, program, firstName) {
@@ -110,17 +98,18 @@ async function run() {
     return;
   }
 
-  const [entrantSnap, optSnap, scheduleSnap, existing] = await Promise.all([
+  const [entrantSnap, optSnap, scheduleSnap, existing, pastSnap] = await Promise.all([
     fs.collection("submissionEntrants").get(),
     fs.collection("contestNotificationPreferences").where("notifyNextContest", "==", false).get(),
     fs.collection("contestScheduledEmails").where("programId", "==", plan.programId).get(),
     scheduleRef.get(),
+    fs.collection(PAST_SUBMITTERS_COLLECTION).get(),
   ]);
   const audience = buildAudience(plan.programId, entrantSnap.docs.map((d) => d.data() || {}),
-    optSnap.docs.map((d) => d.data()?.email || ""));
+    optSnap.docs.map((d) => d.data()?.email || ""), pastSnap.docs.map((d) => d.data() || {}));
   Object.assign(out, { recipientCount: audience.recipients.length, priorSubmitterCount: audience.priorSubmitterCount,
     optedOutCount: audience.optedOutCount, alreadyEnteredCount: audience.alreadyEnteredCount,
-    closesAt: program.closesAt?.toDate?.().toISOString() || null, acceptingSubmissions: program.acceptingSubmissions ?? null });
+    pastSubmitterCount: audience.pastSubmitterCount, closesAt: program.closesAt?.toDate?.().toISOString() || null, acceptingSubmissions: program.acceptingSubmissions ?? null });
   const when = Date.parse(plan.sendAt);
   out.nearbyEmails = scheduleSnap.docs.filter((d) => d.id !== plan.tag && ["scheduled", "sending"].includes(d.data()?.status) &&
     Math.abs(Date.parse(d.data()?.sendAt || "") - when) < MIN_GAP_BETWEEN_NOTICES_MS)

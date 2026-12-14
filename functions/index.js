@@ -47,6 +47,7 @@ import { fixGraphicTitle, validTitleFixItem, TITLE_FIX_MAX_ITEMS } from "./graph
 import { canClaimWeaverVideoCopy, weaverVideoCopyAttemptId } from "./weaver-video-copy.js";
 import { lookupExcerptPoemKey, normalizePoemLabel } from "./excerpt-poem-keys.js";
 import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
+import { PAST_SUBMITTERS_COLLECTION, buildContestNotificationAudience } from "./contest-past-submitters.js";
 import { INVITE_SERIES_STEPS, MIN_GAP_BETWEEN_NOTICES_MS, contestNoticeVariables, renderContestNotice, seriesSendBlocked, seriesStepLabel, syncInviteSeries, unknownNoticeVariables } from "./contest-invite-series.js";
 import { staffPublicPassIds, staffVoteShapes } from "./staff-public-pass.js";
 import { paginateProvenFeed, provenRequest, socialProvenPoemKeys, PROVEN_DEFINITION } from "./proven-feed.js";
@@ -15167,28 +15168,15 @@ app.post(getBoth("/admin/contestOutcomeEmailTemplates"), async (req, res) => {
 
 
 async function contestNotificationAudience(programId) {
-  const [entrants, optOuts] = await Promise.all([
+  const [entrants, optOuts, pastSubmitters] = await Promise.all([
     db.collection(COLLECTIONS.submissionEntrants).get(),
     db.collection("contestNotificationPreferences").where("notifyNextContest", "==", false).get(),
+    db.collection(PAST_SUBMITTERS_COLLECTION).get(),
   ]);
-  const optedOut = new Set(optOuts.docs.map((doc) => normalizeText(doc.data()?.email || "").toLowerCase()));
-  const alreadyEntered = new Set(entrants.docs.filter((doc) => doc.data()?.submissionProgramId === programId)
-    .map((doc) => normalizeText(doc.data()?.email || "").toLowerCase()));
-  const byEmail = new Map();
-  for (const doc of entrants.docs) {
-    const row = doc.data() || {};
-    if (row.submissionProgramId === programId) continue;
-    const email = normalizeText(row.email || "").toLowerCase();
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) continue;
-    if (!byEmail.has(email)) byEmail.set(email, {
-      email, firstName: normalizeText(row.firstName || "").slice(0, 80) || "there",
-    });
-  }
-  const recipients = [...byEmail.values()].filter((row) => !optedOut.has(row.email) && !alreadyEntered.has(row.email))
-    .sort((a, b) => a.email.localeCompare(b.email));
-  return { recipients, priorSubmitterCount: byEmail.size,
-    optedOutCount: [...byEmail.keys()].filter((email) => optedOut.has(email)).length,
-    alreadyEnteredCount: [...byEmail.keys()].filter((email) => alreadyEntered.has(email)).length };
+  return buildContestNotificationAudience(programId,
+    entrants.docs.map((doc) => doc.data() || {}),
+    optOuts.docs.map((doc) => doc.data()?.email || ""),
+    pastSubmitters.docs.map((doc) => doc.data() || {}));
 }
 
 function renderContestNotificationHtml(body) {
@@ -15281,7 +15269,7 @@ app.get(getBoth("/admin/contestNotificationAudience"), async (req, res) => {
   const audience = await contestNotificationAudience(programId);
   res.json({ ok: true, programId, priorSubmitterCount: audience.priorSubmitterCount,
     optedOutCount: audience.optedOutCount, alreadyEnteredCount: audience.alreadyEnteredCount,
-    recipientCount: audience.recipients.length,
+    pastSubmitterCount: audience.pastSubmitterCount, recipientCount: audience.recipients.length,
     sample: audience.recipients.slice(0, 5) });
 });
 
