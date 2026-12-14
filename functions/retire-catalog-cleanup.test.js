@@ -36,3 +36,11 @@ test("planHash ignores order", () => {
   const a = [{ id: "1", kind: "production_note", keep: "" }, { id: "2", kind: "duplicate_near", keep: "k" }];
   assert.equal(planHash(a), planHash([...a].reverse()));
 });
+
+test("ids on the hold list stay visible", () => {
+  const byHash = indexExcerpts([doc("dup", "d1"), doc("keep", "k1"), doc("n", "n1")]);
+  const plan = [{ hash: "d1", kind: "duplicate_near", keepHashes: ["k1"] }, { hash: "n1", kind: "production_note" }];
+  const { hide, held } = planRetire(plan, byHash, live, new Set(["dup"]));
+  assert.deepEqual(hide.map((h) => h.id), ["n"]);
+  assert.deepEqual(held.map((h) => h.reason), ["held_for_review"]);
+});

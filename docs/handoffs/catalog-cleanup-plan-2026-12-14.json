@@ -4,6 +4,20 @@
 "rule": "Duplicates hide only when PP shows the clean copy too; votes move to it (each voter keeps their latest vote; older ones set aside). Photo notes and start...end markers hide; their votes stay. Markers PP already filled from the book are left alone. Nothing deleted; undo restores.",
 "approvedHash": null,
 "approvedBy": null,
+"holdIds": {
+"PBC-EXC-THIS-WILL-GO-EASIER-IF-YOU-HAVE-SOMETHING-TO-BELIEVE-IN": "same poem in two books (Poetry By Chance vs Portrait of my Body as a Crime I'm Still Committing)",
+"EMAI-EXC-MY-HONEST-POEM-3": "same poem in two books (Excuse Me As I Kiss The Sky vs Helium)",
+"IFA-EXC-OBIT-FOR-MY-HOOP-DREAMS": "same poem in two books (I'll Fly Away vs Excuse Me As I Kiss The Sky)",
+"DDJ-EXC-ROBERT-FROST-WOULD-HAVE-BEEN-A-CAMPING-GAY": "same poem in two books (Dead Dad Jokes vs Where I Dry the Flowers)",
+"TCAW-EXC-AT-MY-FIRST-PUNK-SHOW-EVER-1998-3": "same poem in two books (The Crown Ain't Worth Much vs Bloodfresh)",
+"IFA-EXC-THIS-SONG-MAKES-ME-CRY-WANNA-HEAR-IT": "same poem in two books (I'll Fly Away vs Excuse Me As I Kiss The Sky)",
+"IFA-EXC-ODE-TO-THE-BLOCK-BUTTON-3": "same poem in two books (I'll Fly Away vs Excuse Me As I Kiss The Sky)",
+"FYTT-EXC-LOVE-1A-5": "would hide the copy that has the book; kept copy is From Video",
+"YBBL-EXC-WHAT-DO-YOU-THINK-ABOUT-THE-WEATHER-4": "same poem in two books (You Better Be Lightning vs Lord of the Butterflies)",
+"DDJ-EXC-IT-WAS-THE-YEAR-I-STOPPED-TRYING-TO-STOP-CHEWING-MY-NAILS": "same poem in two books (Dead Dad Jokes vs Where I Dry the Flowers)",
+"ASAB-EXC-CUZ-HE-S-BLACK-ANIMATION-2": "different poet on the two copies (Patrick Roche vs Javon Johnson)",
+"IFA-EXC-THERE-AREN-T-ENOUGH-SONGS": "same poem in two books (I'll Fly Away vs Excuse Me As I Kiss The Sky)"
+},
 "items": [
 {
 "hash": "0018c1ff0b4b312600a8fb789bc6eff54b1c13ddecf0c5124c4c857acfbf25c3",
