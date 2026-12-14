@@ -44,3 +44,20 @@ test("same-image sets match on the Drive file id and title", () => {
   assert.equal(checkSet(drive, { keep: doc({ poemKey: "BPP-1", driveLink: link(a) }), hide: [doc({ driveLink: link("1xxxxxxxxxxxxxxxxxxxxxxxxxxxx") })] }), "content_differs");
   assert.equal(checkSet(drive, { keep: doc({ poemKey: "BPP-1", driveLink: link(a) }), hide: [doc({ driveLink: link(a), title: "Other" })] }), "titles_differ");
 });
+
+test("keyed plan: same Drive file across INT and QI merges when keys agree", () => {
+  const link = "https://drive.google.com/file/d/abcdefghijklmnopqrstuvwxyz/view";
+  const doc = (data) => ({ exists: true, data: { driveLink: link, ...data } });
+  const set = { match: "drive-key", poemKey: "BPP-00001" };
+  assert.equal(checkSet(set, { keep: doc({ imageType: "INT", title: "A" }), hide: [doc({ imageType: "QI", title: "B", poemKey: "BPP-00001" })] }), "");
+  assert.equal(checkSet(set, { keep: doc({ imageType: "INT", poemKey: "BPP-00002" }), hide: [doc({ imageType: "QI", poemKey: "BPP-00001" })] }), "copies_have_different_keys");
+  assert.equal(checkSet(set, { keep: doc({ imageType: "INT" }), hide: [doc({ imageType: "QI" })] }), "copies_have_different_keys");
+  assert.equal(checkSet(set, { keep: doc({ imageType: "INT", poemKey: "BPP-00001" }), hide: [doc({ imageType: "QI", reviewOnly: true })] }), "already_hidden");
+});
+
+test("keyed plan: same text in two books needs the same key and type", () => {
+  const doc = (data) => ({ exists: true, data: { imageType: "FP", excerpt: "the same poem text in both books", poemKey: "BPP-00001", ...data } });
+  const set = { match: "text-key", poemKey: "BPP-00001" };
+  assert.equal(checkSet(set, { keep: doc({ book: "Own" }), hide: [doc({ book: "Anthology" })] }), "");
+  assert.equal(checkSet(set, { keep: doc({}), hide: [doc({ excerpt: "a different poem text entirely here" })] }), "content_differs");
+});
