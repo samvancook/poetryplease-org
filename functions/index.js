@@ -17610,9 +17610,14 @@ export const contestscheduledemailsdispatch = onSchedule({
       const targets = selectScheduleBatch(audience.recipients, schedule, inEarlierBatch);
       const remaining = targets.filter((row) => !already.has(row.email)).slice(0, 150);
       const identity = contestMailIdentity(programData);
-      // A send already under way keeps going without the submission links, so one email
-      // doesn't change halfway through its list.
-      const promoLines = schedule.status === "sending" ? [] : await contestEmailPromoLines();
+      // The submission links are fixed when a send starts (saved on the schedule), so every
+      // recipient gets the same email even if staff edit the links mid-send. Sends that started
+      // before links existed have no saved copy and finish without them.
+      let promoLines = Array.isArray(schedule.promoLines) ? schedule.promoLines : [];
+      if (schedule.status === "scheduled") {
+        promoLines = await contestEmailPromoLines();
+        await scheduleDoc.ref.set({ promoLines }, { merge: true });
+      }
       for (let start = 0; start < remaining.length; start += 5) {
         await Promise.all(remaining.slice(start, start + 5).map(async (recipient) => {
           const id = createHash("sha256").update(scheduleDoc.id + "|" + recipient.email).digest("hex").slice(0, 40);
