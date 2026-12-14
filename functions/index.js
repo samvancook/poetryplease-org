@@ -50,6 +50,7 @@ import { buildExplorerYoutubeVideos } from "./explorer-youtube.js";
 import { PAST_SUBMITTERS_COLLECTION, buildContestNotificationAudience, selectScheduleBatch } from "./contest-past-submitters.js";
 import { INVITE_SERIES_STEPS, MIN_GAP_BETWEEN_NOTICES_MS, contestNoticeVariables, renderContestNotice, seriesSendBlocked, seriesStepLabel, syncInviteSeries, unknownNoticeVariables, renderContestNotificationHtml, contestUnsubscribeUrl } from "./contest-invite-series.js";
 import { staffPublicPassIds, staffVoteShapes } from "./staff-public-pass.js";
+import { CONTEST_PROMO_DOC, CONTEST_PROMO_PLACES, CONTEST_PROMO_PLACE_LABELS, activeContestPromoLines, appendContestPromos, contestPromoLines, publicContestPromoLines, validateContestPromoLines } from "./contest-promos.js";
 import { paginateProvenFeed, provenRequest, socialProvenPoemKeys, PROVEN_DEFINITION } from "./proven-feed.js";
 import { pickStarterCards, starterPoolFromJson, wantsStarter, STARTER_CLASSIC_AT } from "./starter-feed.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
@@ -15080,6 +15081,7 @@ async function buildContestOutcomeEmailPreview(programId) {
     db.collection("contestOutcomeEmailTemplates").doc(programId).get(),
   ]);
   const templates = contestOutcomeTemplates(templateSnap.data()?.templates);
+  const promoLines = await contestEmailPromoLines();
   const mailIdentity = contestMailIdentity(programSnap.data());
   const programName = normalizeText(programSnap.data()?.name || programId);
   const entrants = new Map(entrantSnap.docs.map((doc) => [doc.id, doc.data() || {}]));
@@ -15120,7 +15122,7 @@ async function buildContestOutcomeEmailPreview(programId) {
     const titleList = selected.map((row) => '"' + row.title + '"').join(", ");
     const variables = { firstName: group.firstName, programName, titles: titleList };
     const subject = renderContestOutcomeTemplate(templates[outcome].subject, variables);
-    const body = renderContestOutcomeTemplate(templates[outcome].body, variables);
+    const body = appendContestPromos(renderContestOutcomeTemplate(templates[outcome].body, variables), promoLines);
     return {
       email: group.email, outcome, submissionCount: group.submissions.length,
       submissions: group.submissions, mixedOutcomes: decisions.size > 1,
@@ -15223,11 +15225,52 @@ function validContestNotificationDraft(subject, body) {
 
 // Fills in {{firstName}}, the contest name, dates, closing time and submit link from
 // the live contest, so a deadline change also changes unsent emails.
-function renderScheduledContestNotice(schedule, program, recipient = {}) {
+function renderScheduledContestNotice(schedule, program, recipient = {}, promoLines = []) {
   const variables = { ...contestNoticeVariables(program || { name: schedule.programName }, schedule.programId,
     schedule.seriesStep || "notice"), firstName: recipient.firstName || "there", titles: "" };
-  return { subject: renderContestNotice(schedule.subject, variables), body: renderContestNotice(schedule.body, variables) };
+  return { subject: renderContestNotice(schedule.subject, variables),
+    body: appendContestPromos(renderContestNotice(schedule.body, variables), promoLines) };
 }
+
+// Staff-managed links to Button Poetry's other submissions (contest-promos.js), cached a
+// minute so pages and the every-minute email sender cost about one read a minute.
+let contestPromoCache = null;
+async function loadContestPromoLines({ fresh = false } = {}) {
+  if (!fresh && contestPromoCache && Date.now() - contestPromoCache.at < 60 * 1000) return contestPromoCache.lines;
+  const snap = await db.collection(COLLECTIONS.systemState).doc(CONTEST_PROMO_DOC).get();
+  const lines = contestPromoLines(snap.exists ? snap.data() : null);
+  contestPromoCache = { at: Date.now(), lines, saved: snap.exists, updatedAt: snap.data()?.updatedAt || null };
+  return lines;
+}
+async function contestEmailPromoLines() {
+  return activeContestPromoLines(await loadContestPromoLines(), "emails");
+}
+
+app.get(getBoth("/contestPromos"), async (req, res) => {
+  const lines = await loadContestPromoLines();
+  res.set("Cache-Control", "public, max-age=60");
+  res.json({ ok: true, places: publicContestPromoLines(lines) });
+});
+
+app.get(getBoth("/admin/contestPromos"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin", "contest_builder", "contest_admin"]);
+  if (!ctx) return;
+  const lines = await loadContestPromoLines({ fresh: true });
+  res.json({ ok: true, lines, saved: contestPromoCache.saved, places: CONTEST_PROMO_PLACES,
+    placeLabels: CONTEST_PROMO_PLACE_LABELS });
+});
+
+app.post(getBoth("/admin/contestPromos"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin", "contest_builder", "contest_admin"]);
+  if (!ctx) return;
+  const lines = validateContestPromoLines(req.body?.lines);
+  if (!lines) return res.status(400).json({ error: "invalid_contest_promo_lines" });
+  await db.collection(COLLECTIONS.systemState).doc(CONTEST_PROMO_DOC).set({ lines,
+    updatedBy: ctx.decoded.uid, updatedByEmail: normalizeText(ctx.decoded.email || ""),
+    updatedAt: FieldValue.serverTimestamp() });
+  contestPromoCache = null;
+  res.json({ ok: true, lines, saved: true });
+});
 
 // Pending scheduled emails for this contest that would land within 12 hours of sendAt.
 async function nearbyContestNotice(programId, when, exceptId = "") {
@@ -15302,12 +15345,13 @@ app.get(getBoth("/admin/contestScheduledEmails"), async (req, res) => {
     db.collection("contestInviteSeries").doc(programId).get(),
   ]);
   const programData = programSnap.data() || null;
+  const promoLines = await contestEmailPromoLines();
   const schedules = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }))
     .sort((a, b) => String(b.sendAt || "").localeCompare(String(a.sendAt || "")));
   for (const row of schedules) {
     if (row.seriesStep) row.seriesLabel = seriesStepLabel(row.seriesStep);
     if (row.status === "scheduled") {
-      const preview = renderScheduledContestNotice(row, programData, { firstName: "Sam" });
+      const preview = renderScheduledContestNotice(row, programData, { firstName: "Sam" }, promoLines);
       row.previewSubject = preview.subject;
       row.previewBody = preview.body;
     }
@@ -15409,11 +15453,12 @@ app.post(getBoth("/admin/contestScheduledEmails/:id"), async (req, res) => {
     const to = normalizeText(ctx.decoded.email || "").toLowerCase();
     if (!to || ctx.decoded.email_verified === false) return res.status(403).json({ error: "verified_email_required" });
     const programSnap = await db.collection(COLLECTIONS.submissionPrograms).doc(current.programId).get();
-    const rendered = renderScheduledContestNotice(current, programSnap.data() || null, { firstName: "there" });
+    const promoLines = await contestEmailPromoLines();
+    const rendered = renderScheduledContestNotice(current, programSnap.data() || null, { firstName: "there" }, promoLines);
     const body = rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html";
     await sendAuthorInviteWithMandrill({
       apiKey: MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value(), email: to,
-      message: { subject: "[Test] " + rendered.subject, text: body, html: renderContestNotificationHtml(body) },
+      message: { subject: "[Test] " + rendered.subject, text: body, html: renderContestNotificationHtml(body, "", promoLines) },
       tag: "poetry-please-contest-notification-test", trackClicks: false,
       ...contestMailIdentity(programSnap.data() || {}),
     });
@@ -17565,6 +17610,9 @@ export const contestscheduledemailsdispatch = onSchedule({
       const targets = selectScheduleBatch(audience.recipients, schedule, inEarlierBatch);
       const remaining = targets.filter((row) => !already.has(row.email)).slice(0, 150);
       const identity = contestMailIdentity(programData);
+      // A send already under way keeps going without the submission links, so one email
+      // doesn't change halfway through its list.
+      const promoLines = schedule.status === "sending" ? [] : await contestEmailPromoLines();
       for (let start = 0; start < remaining.length; start += 5) {
         await Promise.all(remaining.slice(start, start + 5).map(async (recipient) => {
           const id = createHash("sha256").update(scheduleDoc.id + "|" + recipient.email).digest("hex").slice(0, 40);
@@ -17581,14 +17629,14 @@ export const contestscheduledemailsdispatch = onSchedule({
             if (error.code === 6 || error.code === "already-exists") return;
             throw error;
           }
-          const rendered = renderScheduledContestNotice(schedule, programData, recipient);
+          const rendered = renderScheduledContestNotice(schedule, programData, recipient, promoLines);
           const subject = rendered.subject;
           const body = rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html" +
             "\nUnsubscribe from contest emails: " + unsubscribeUrl;
           try {
             const delivery = await sendAuthorInviteWithMandrill({
               apiKey, email: recipient.email,
-              message: { subject, text: body, html: renderContestNotificationHtml(rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html", unsubscribeUrl) },
+              message: { subject, text: body, html: renderContestNotificationHtml(rendered.body + "\n\nManage contest notifications: https://poetryplease.org/my-submissions.html", unsubscribeUrl, promoLines) },
               tag: "poetry-please-contest-notification", trackClicks: true, ...identity,
               extraHeaders: { "List-Unsubscribe": "<" + unsubscribeUrl + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
             });

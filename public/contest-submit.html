@@ -39,6 +39,10 @@
     .account-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:end; }
     .account-actions label { flex:1 1 260px; }
     .secondary { background:white; color:var(--accent); border:1px solid var(--accent); }
+    .contest-promos { margin:18px 0; padding:14px 16px; border-left:3px solid var(--accent); background:#fff; border-radius:0 6px 6px 0; }
+    .contest-promos p { margin:0; color:var(--ink); }
+    .contest-promos p + p { margin-top:8px; }
+    .contest-promos a { color:var(--accent); font-weight:700; }
     .honeypot { position:absolute; left:-10000px; width:1px; height:1px; overflow:hidden; }
     [hidden] { display:none !important; }
     @media (max-width:600px) { main { margin-top:24px; } .grid { grid-template-columns:1fr; } }
@@ -60,6 +64,7 @@
       <p id="program-dates" hidden></p>
       <p id="program-rules" hidden><a id="program-rules-link" target="_blank" rel="noopener">Read the contest FAQ and rules</a></p>
       <p id="newsletter-invite" hidden>Want Button Poetry emails too? <a href="https://buttonpoetry.com/email-subscribe/" target="_blank" rel="noopener noreferrer">Join the Button Poetry newsletter</a> (optional).</p>
+      <aside class="contest-promos" data-contest-promos="submitPage" aria-label="Other Button Poetry submissions" hidden></aside>
     </section>
     <section id="loading"><p>Loading submission form...</p></section>
     <section id="unavailable" hidden>
@@ -100,6 +105,7 @@
       <h2 id="complete-heading">Submission received</h2>
       <p id="complete-message">Thank you. Your poem is now in the review queue.</p>
       <p id="submission-reference"></p>
+      <aside class="contest-promos" data-contest-promos="thankYou" aria-label="Other Button Poetry submissions" hidden></aside>
       <div class="account-invite">
         <h2>Keep track of your submission</h2>
         <p>Create an optional Poetry Please account to see this submission and return for future contests.</p>
@@ -118,6 +124,7 @@
   <script src="/__/firebase/8.10.1/firebase-auth.js"></script>
   <script src="/__/firebase/init.js"></script>
   <script src="/pp-analytics.js?v=20261009-ga" defer></script>
+  <script src="/contest-promos.js?v=20261214" defer></script>
   <script>
     const params = new URLSearchParams(location.search);
     const programId = params.get("program") || "";
@@ -332,6 +339,8 @@
         document.getElementById("submission-reference").textContent = payload.submissionId ? "Confirmation reference: " + payload.submissionId : "";
         accountEmail.value = data.email || currentUser?.email || "";
         document.getElementById("complete").hidden = false;
+        // The thank-you screen has its own copy of the submission links; don't show them twice.
+        document.querySelector('[data-contest-promos="submitPage"]')?.remove();
       } catch (error) {
         status.className = "status error";
         status.textContent = error.message;

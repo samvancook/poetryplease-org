@@ -5,6 +5,7 @@ import vm from "node:vm";
 import test from "node:test";
 import * as series from "./contest-invite-series.js";
 import * as pastSubmitters from "./contest-past-submitters.js";
+import * as promos from "./contest-promos.js";
 
 // Runs the scheduled contest email routes against an in-memory database; nothing is sent.
 const source = readFileSync(new URL("./index.js", import.meta.url), "utf8");
@@ -51,13 +52,14 @@ function harness(now) {
     normalizeText: (v) => String(v ?? "").trim(),
     normalizeTimestamp: (v) => (v ? new RealDate(v) : null),
     escapeHtml: (v) => String(v),
-    COLLECTIONS: { submissionPrograms: "submissionPrograms", submissionEntrants: "submissionEntrants" },
+    COLLECTIONS: { submissionPrograms: "submissionPrograms", submissionEntrants: "submissionEntrants", systemState: "systemState" },
     FieldValue: { serverTimestamp: () => "timestamp" },
     MANDRILL_AUTHOR_INVITE_API_KEY_SECRET: { value: () => "fake" },
     contestMailIdentity: () => ({ fromEmail: "no-reply@buttonpoetry.com" }),
     sendAuthorInviteWithMandrill: async (args) => { sent.push(plain(args)); return { messageId: "m" }; },
     ...series,
     ...pastSubmitters,
+    ...promos,
   });
   vm.runInContext(routesSource + "\nthis.syncContestInviteSeries = syncContestInviteSeries;", context);
   return { rows, sent, context, put,
@@ -124,4 +126,22 @@ test("a manual email can sit beside the series but not within 12 hours of one", 
   await h.call("POST", "contestScheduledEmails/:id", { action: "update", subject: mid.subject, body: mid.body,
     sendAt: "2027-01-10T22:00:00Z" }, "admin", { id: mid.id });
   assert.equal(h.schedules().find((r) => r.id === mid.id).sendAtLocked, true);
+});
+
+test("emails carry the staff-managed submission links; saving the list changes unsent emails", async () => {
+  const h = harness(Date.parse("2027-01-01T00:00:00Z"));
+  await h.context.syncContestInviteSeries(programId);
+  const open = () => h.call("GET", "contestScheduledEmails", { programId })
+    .then((r) => r.data.schedules.find((row) => row.seriesStep === "open"));
+  assert.match((await open()).previewBody, /Check out our other submission opportunities: https:\/\/buttonpoetry\.com\/submissions\//);
+  assert.match((await open()).previewBody, /2026 Chapbook Contest is open until January 4/);
+  const saved = await h.call("POST", "contestPromos", { lines: [{ text: "Only this.", url: "https://buttonpoetry.com/submissions/", places: ["emails"] }] }, "contest_builder");
+  assert.equal(saved.code, 200);
+  const body = (await open()).previewBody;
+  assert.match(body, /Only this: https:\/\/buttonpoetry\.com\/submissions\//);
+  assert.doesNotMatch(body, /Chapbook/);
+  assert.equal((await h.call("POST", "contestPromos", { lines: [] }, "team")).code, 403);
+  const test = await h.call("POST", "contestScheduledEmails/:id", { action: "test" }, "admin", { id: h.schedules().find((r) => r.seriesStep === "open").id });
+  assert.equal(test.code, 200);
+  assert.match(h.sent[0].message.html, /<a href="https:\/\/buttonpoetry\.com\/submissions\/"[^>]*>Only this\.<\/a>/);
 });

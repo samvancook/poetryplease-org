@@ -254,7 +254,8 @@ export function contestUnsubscribeUrl(noticeId, token) {
 }
 
 // HTML for a contest notification email. With unsubscribeUrl, the footer also links to it.
-export function renderContestNotificationHtml(body, unsubscribeUrl = "") {
+// promoLines (contest-promos.js) turn "Text Link text: url" lines into real links.
+export function renderContestNotificationHtml(body, unsubscribeUrl = "", promoLines = []) {
   const lines = String(body).split(/\n+/).map((line) => line.trim()).filter(Boolean)
     .filter((line) => !/^Manage contest notifications:/.test(line));
   const content = lines.map((line) => {
@@ -262,6 +263,14 @@ export function renderContestNotificationHtml(body, unsubscribeUrl = "") {
       const url = escapeHtmlText(line);
       return '<p style="margin:24px 0"><a href="' + url +
         '" style="display:inline-block;background:#28666b;color:#fff;text-decoration:none;padding:14px 22px;border-radius:8px;font-weight:700">Submit your poem</a></p>';
+    }
+    const promo = (promoLines || []).find((row) => row.url && line.endsWith(row.url));
+    if (promo) {
+      const open = '<a href="' + escapeHtmlText(promo.url) + '" style="color:#28666b;font-weight:700">';
+      // No link words: the whole sentence is the link.
+      return '<p style="margin:0 0 16px;line-height:1.65">' + (promo.linkText
+        ? escapeHtmlText(promo.text) + ' ' + open + escapeHtmlText(promo.linkText) + '</a>'
+        : open + escapeHtmlText(promo.text) + '</a>') + '</p>';
     }
     return '<p style="margin:0 0 16px;line-height:1.65">' + escapeHtmlText(line) + '</p>';
   }).join("");
