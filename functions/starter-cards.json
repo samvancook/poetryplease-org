@@ -1,0 +1,32 @@
+{
+  "_note": "Starter cards for a new visitor's first 10 Swipe cards (Sam, 14 Dec 2026). Built from public Loves/Moved Me (loved), contest winners with the best Love rate (contest), and quote images whose poem did well on social (social, mean lift from explorer/social-top-posts.json). One card per poet; functions/starter-feed.js picks from these in a shuffled order per visitor. Edit this list to change the pool.",
+  "loved": [
+    "DBAT-QI-EDITOR-S-NOTE",
+    "pig-1781716026424",
+    "GUEVARA - CIPO - Quote Images - ¡YA VIENE LA LLUUUVIA!' 4.PNG",
+    "FREEQUENCY - OUB - Quote Images - POEM FOR MY DAUGHTERS, MOTHERS, SISTAS, AUNTEAS & GRANDMAS 27.png",
+    "SINGER - FN - Quote Images - Monologuing - 13.PNG",
+    "pig-1793817201507"
+  ],
+  "contest": [
+    "PP-CONTEST-QI-b1PC4VkGNFuH9MR5d1SZ",
+    "PP-CONTEST-QI-2J7Vv6qfWmoaFa4zX3uG",
+    "PP-CONTEST-QI-DlzPogUvqVX9mVIg1guu",
+    "PP-CONTEST-QI-tmJZHqKWnIhpzHUf1CTf",
+    "PP-CONTEST-QI-r74XDmqMND3QA9ycsjc5",
+    "SFC-QI-I-HEARD",
+    "SFC-QI-PYTHON"
+  ],
+  "social": [
+    "RB-QI-EXILIUM-ANXIETATEM-A-COUNTER-CURSE-FOR-WITCHES-WITH-UNSETTLED-SPIRITS-RIDING-THEIR-SHOULDERS",
+    "SWAL-QI-TO-THE-GUY-IN-THE-BACK-OF-THE-ROOM-COMPLAINING-ABOUT-READING-ANOTHER-RAPE-POEM-V3",
+    "FORD - WH - Quote Images - THE NAMES OF WOMEN 19.png",
+    "PCOB-QI-PEOPLE-YOU-MAY-KNOW",
+    "SYW-QI-SAD-GIRLS-CLUB-V5",
+    "DOMT-QI-EXPLAINING-MY-DEPRESSION-TO-MY-MOTHER-A-CONVERSATION",
+    "YBBL-QI-LOVE-ME-TO-LIFE",
+    "NABF-QI-BACKPEDAL-V8",
+    "AT-QI-WE-ARE-SITTING-IN-THE-CAR-AFTER-LEAVING-THE-DOG-PARK-AND-ZOEY-MY-DOG-TELLS-ME-SHE-LOVES-ME",
+    "DT-QI-REPETITION"
+  ]
+}

@@ -2,6 +2,15 @@
 
 Completed work is recorded in `ROADMAP_ARCHIVE.md`.
 
+## Starter cards for new Swipe visitors (14 December 2026, live)
+
+Sam picked "Build it and turn it on" after seeing the plan. Before this, every signed-out visitor got the same first cards, chosen only by our vote scores, with some poets twice and the classic at card 10. Only about 1 in 10 visitors reached card 10.
+
+- **What visitors see.** A new signed-out visitor on plain Swipe gets 10 starter cards: loved, contest winner, did well on social, classic (card 4), contest, social, loved, contest, social, loved. Each group is shuffled per visitor, never the same poet twice. From card 11 the rest of that visit is proven-first (`functions/proven-feed.js`). Book, poet and shared-poem links, signed-in readers and typewriter mode are unchanged.
+- **The pool.** `functions/starter-cards.json` (about 23 quote images: most-loved here, contest winners with the best Love rate, and quote images whose poem did well on social). Edit the list to change it.
+- **Code and switch.** `functions/starter-feed.js`; off switch `STARTER_SWIPE = false`. Classics use `at: 4` for starter visitors (`functions/classics-feed.js`).
+- **Measuring.** Swipe sends the analytics event `swipe_depth` (cards 3, 5, 10, 15, 20, 30, 50, 100; `first_visit` 1 or 0). After card 10 the browser stores `pp_starter_seen`, and later visits get the regular feed. Compare Loves per new visitor and how many reach card 10 for the week before and the week after.
+
 ## Swipe loading screen, intros and typewriter — decisions (9 December 2026)
 
 Sam (9 Dec): "we lost the loading screen. Which is fine. But it should be formal and we should clean up. We should revisit the intros and the typewriter mode." Then OK'd the proposal: "Yep do your suggestions roadmap B & C".

@@ -80,12 +80,13 @@ function ratingFor(ratingsSummary, id) {
 }
 
 // Inserts classics into a mobile Swipe page. A card lands at every
-// CLASSICS_EVERY-th position of the session (servedIds counts what was shown),
+// CLASSICS_EVERY-th position of the session (or at card `at`, then every
+// CLASSICS_EVERY after it; new visitors' starter run uses at = 4) (servedIds counts what was shown),
 // so classics never sit next to each other. Skips classics the reader voted on
 // or already saw, and resting or retired ones. `shownCounts` maps id -> times
 // shown. Returns { page, updates, shown } where shown lists the classics placed.
 export function mixClassics(page, { classics = [], ratingsSummary = {}, restState = {}, shownCounts = {}, votedIds = new Set(),
-  servedIds = [], limit = 3, seed = '', every = CLASSICS_EVERY, nowMs = Date.now() } = {}) {
+  servedIds = [], limit = 3, seed = '', every = CLASSICS_EVERY, at = every, nowMs = Date.now() } = {}) {
   const updates = {};
   const items = page?.items || [];
   if (!classics.length || !items.length) return { page, updates, shown: [] };
@@ -104,7 +105,7 @@ export function mixClassics(page, { classics = [], ratingsSummary = {}, restStat
   const regular = items.slice();
   const out = [];
   for (let i = 0; i < size && (regular.length || waiting.length); i += 1) {
-    const slot = (served.length + i) % every === every - 1;
+    const slot = (served.length + i) % every === (Math.max(1, Math.min(every, Number(at) || every)) - 1);
     if (slot && waiting.length) out.push(waiting.shift());
     else if (regular.length) out.push(regular.shift());
     else break;
