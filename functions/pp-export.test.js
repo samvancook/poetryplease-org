@@ -26,3 +26,16 @@ test("counts, config and NDJSON", () => {
   assert.equal(loadJobConfig().configuration.load.writeDisposition, "WRITE_TRUNCATE");
   assert.equal(toNdjson(rows).trim().split("\n").length, 2);
 });
+
+test("inventory counts keyed, hashed and live items by type", async () => {
+  const { inventoryRows } = await import("./pp-export.js");
+  const rows = [
+    exportRow("excerpts", "a", { imageType: "EXC", poemKey: "BPP-00001", excerptHash: "h" }),
+    exportRow("excerpts", "b", { imageType: "EXC", reviewOnly: true, poemKey: "BPP-00002" }),
+    exportRow("videos", "c", { imageType: "YT" }),
+  ];
+  assert.deepEqual(inventoryRows(rows), {
+    EXC: { items: 2, keyed: 2, hashed: 1, live: 1, liveKeyed: 1 },
+    YT: { items: 1, keyed: 0, hashed: 0, live: 1, liveKeyed: 0 },
+  });
+});

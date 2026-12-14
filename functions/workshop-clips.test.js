@@ -89,3 +89,15 @@ test('poemContent returns workshop info and performances for workshop clips', ()
   assert.match(source, /isWorkshopClip\(item\)\s*\?\s*publicWorkshopInfo\(item/);
   assert.match(source, /performances: instructorPerformances\(item, all\)\.map\(mapToArr\)/);
 });
+
+test('teaching notes carry the catalog performer key and drop anything else', () => {
+  assert.equal(normalizeWorkshopMeta({ instructor: 'Adrienne Novy', performerKey: 'bpf-00048' }).performerKey, 'BPF-00048');
+  assert.equal(normalizeWorkshopMeta({ instructor: 'Adrienne Novy', performerKey: 'BPP-00048' }).performerKey, '');
+  assert.equal(normalizeWorkshopMeta({ instructor: 'Adrienne Novy' }).performerKey, '');
+});
+
+test('every clip in the import file has a performer key from the catalog crosswalk', () => {
+  const all = [...clips.backfill, ...clips.import.items];
+  assert.equal(all.length, 120);
+  for (const clip of all) assert.match(clip.workshop.performerKey, /^BPF-\d{5}$/, clip.docId);
+});
