@@ -1,10 +1,10 @@
 {
   "tag": "december-2026-extended-batch-1",
   "programId": "button-poetry-s-december-2026-short-form-contest-501e841f",
-  "sendAt": "2026-12-15T16:00:00Z",
-  "note": "Sam, 2026-12-14 12:08 PM CT: 'send out say the first set of 10k and include the folks you think are the priorities'. Batch 1 = newest entrants first (entered 2020 or later); later batches reuse waveKey so nobody gets it twice. sendAt is a placeholder until Sam says go.",
+  "sendAt": "2026-12-14T21:45:00Z",
+  "note": "Sam, 2026-12-14 12:08 PM CT: 'send out say the first set of 10k and include the folks you think are the priorities'. Batch 1 = newest entrants first (entered 2020 or later); later batches reuse waveKey so nobody gets it twice. Sam chose send today 2 PM CT, then added the November winners link (3:03 PM CT); sends 3:45 PM CT.",
   "subject": "Send us your short poem by Wednesday",
-  "body": "Hi {{firstName}},\n\nThank you for sharing your work with us in a past Button Poetry Short Form Contest. Our {{shortName}} is open, and we've extended the deadline to {{closesOn}}, at {{closeTime}}.\n\nSend us one original poem or excerpt of {{maxCharacters}} characters or fewer, including spaces, punctuation, and any title. Entry is free.\n\nSubmit your poem:\n{{submitLink}}\n\nThank you,\nButton Poetry",
+  "body": "Hi {{firstName}},\n\nThank you for sharing your work with us in a past Button Poetry Short Form Contest. Our {{shortName}} is open, and we've extended the deadline to {{closesOn}}, at {{closeTime}}.\n\nSend us one original poem or excerpt of {{maxCharacters}} characters or fewer, including spaces, punctuation, and any title. Entry is free.\n\nSubmit your poem:\n{{submitLink}}\n\nWant to see what came out of the last contest? Explore the November winners in Poetry Please:\nhttps://poetryplease.org/posts-swipe?catalog=Contest&event=Button%20Poetry%27s%20November%202026%20Short%20Form%20Contest&type=QI&locked=1&reading=1\n\nWe'd love to read what you make.\n\nThank you,\nButton Poetry",
   "waveKey": "december-2026-extended",
   "minEntryYear": 2020
 }

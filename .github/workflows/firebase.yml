@@ -639,7 +639,7 @@ jobs:
               (cd functions && GOOGLE_CLOUD_PROJECT=poetry-please node contest_deadline.js "${args[@]}") ;;
             contest-email-dry-run|contest-email-test|contest-email-schedule|undo-contest-email)
               # Schedule one contest notification email (same record Contest Review makes; the every-minute
-              # dispatcher sends it). Sam, 2026-12-14: December deadline-extended email, Mon 10 AM CT.
+              # dispatcher sends it). Sam, 2026-12-14: December deadline-extended email, batch 1 Mon 2 PM CT.
               # Plan: docs/handoffs/contest-email-december-2026-extended.json. -test sends one copy to Sam only.
               args=(../docs/handoffs/contest-email-december-2026-extended.json)
               [ "$ACTION" = contest-email-test ] && args+=(--test)
