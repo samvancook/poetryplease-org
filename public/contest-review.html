@@ -73,6 +73,7 @@
       <a id="overview-nav" href="#contest-overview" hidden>Overview</a>
       <a id="contest-submissions-link" href="#contest-entrants-panel" hidden>Entrants</a>
       <a href="#review-card">Judge</a>
+      <a href="/assignments.html">My assignments</a>
       <a id="assignments-nav" href="#admin-progress" hidden>Assignments</a>
       <a id="decisions-nav" href="#final-selection" hidden>Decisions</a>
       <a id="final-selection-nav" href="#final-selection" hidden>Finals</a>
@@ -124,6 +125,12 @@
     <details id="admin-progress" class="card" hidden>
       <summary class="admin-progress-summary">Judging workspace</summary>
       <button id="phase-refresh" type="button">Refresh judging progress</button>
+      <details id="reader-notes-panel" class="admin-tool-group">
+        <summary style="cursor:pointer;font-size:1.2em;font-weight:700;">Reader notes</summary>
+        <p>Before assigning, see who already has work open (in this contest and in Poetry Please reads) and how each reader votes. The same notes are on <a href="/assignments.html">My assignments</a>.</p>
+        <div id="reader-notes-status" class="status" aria-live="polite">Open this section to load reader notes.</div>
+        <div id="reader-notes" class="table-wrap"></div>
+      </details>
       <details id="prelims-panel" class="admin-tool-group">
         <summary style="cursor:pointer;font-size:1.2em;font-weight:700;">Prelims</summary>
         <p>Give each poem three Yes / Maybe / No reads. Assign a batch or remove pending initial reads here, for one reviewer or several at once.</p>
@@ -2849,6 +2856,46 @@
         setStatus("Sign in with an authorized contest account.");
       }
     });
+  </script>
+  <script>
+    // Reader notes (assignment hub, Dec 2026): open work and voting habits per reader, from /api/assignments/overview.
+    (() => {
+      const panel = document.getElementById("reader-notes-panel");
+      const status = document.getElementById("reader-notes-status");
+      const out = document.getElementById("reader-notes");
+      const text = (tag, value, cls) => { const e = document.createElement(tag); e.textContent = value; if (cls) e.className = cls; return e; };
+      const note = (n, scale) => !n ? "–" : !n.leaning ? (n.reads ? n.reads + " reads" : "–") : (scale === "yes" ? Math.round(n.usualVote * 100) + "% Yes" : n.usualVote.toFixed(2)) + " (" + n.leaning + ")";
+      const fast = (n) => n && n.leaning ? n.tooFastShare + "%" : "–";
+      async function load() {
+        status.textContent = "Loading reader notes...";
+        try {
+          const user = firebase.auth().currentUser;
+          const response = await fetch("/api/assignments/overview", { cache: "no-store", headers: { authorization: "Bearer " + await user.getIdToken() } });
+          if (!response.ok) throw new Error(response.status === 403 ? "Contest Admin or admin access is required." : "Could not load reader notes.");
+          const data = await response.json();
+          const programId = document.getElementById("program").value;
+          const program = data.programs.find((p) => p.id === programId) || data.programs[0];
+          const table = document.createElement("table");
+          table.className = "progress-table";
+          const head = document.createElement("tr");
+          ["Reader", "Open in this contest", "Open PP reads", "This contest: Yes rate", "This contest: too fast", "PP usual vote (7 days)", "PP too fast"].forEach((h) => head.append(text("th", h)));
+          table.append(head);
+          for (const p of data.people) {
+            const c = program ? p.contests.find((x) => x.programId === program.id) : null;
+            const tr = document.createElement("tr");
+            [p.email, c ? String(c.open) : "–", p.pp ? String(p.pp.open) : "–", note(program && p.notes.contests[program.id], "yes"),
+              fast(program && p.notes.contests[program.id]), note(p.notes.pp), fast(p.notes.pp)].forEach((v) => tr.append(text("td", v)));
+            table.append(tr);
+          }
+          out.replaceChildren(table, text("p", "Shown from 20 reads. Yes rate counts Maybe as half; 10 points from the team" + (program && program.teamYesRate ? " (" + Math.round(program.teamYesRate * 100) + "% Yes)" : "") + " counts as generous or tough. PP usual vote: Moved Me 2, Like 1, Meh 0, Dislike −1; 0.2 from the team (" + Number(data.teamUsualVote).toFixed(2) + ") counts as generous or tough. Too fast: read sooner after the previous read than the piece takes to read (900 words a minute for 40+ words, else 2 seconds)."));
+          status.textContent = program ? "Contest: " + program.name + "." : "No current contest.";
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      }
+      panel.addEventListener("toggle", () => { if (panel.open) load(); });
+      document.getElementById("program").addEventListener("change", () => { if (panel.open) load(); });
+    })();
   </script>
 </body>
 </html>

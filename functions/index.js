@@ -57,7 +57,8 @@ import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, 
 import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds } from "./read-assignments.js";
 import { summarizeLaneCoverage } from "./staff-review-coverage.js";
-import { readerHabits, teamAverage, leaning, MIN_HABIT_VOTES } from "./reader-habits.js";
+import { readerHabits, teamAverage, leaning, habitNote, MIN_HABIT_VOTES } from "./reader-habits.js";
+import { registerAssignmentHubRoutes } from "./assignment-hub.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 import { AUTHOR_UPDATE_SENDS_ENABLED, authorUpdateDeliveryId, authorUpdateSendBlocker, authorUpdateTestMessage,
   buildAuthorUpdateQueue, canApproveAuthorUpdates, repairAlreadyAnnounced } from "./author-updates.js";
@@ -7133,9 +7134,9 @@ app.post(getBoth("/readAssignments/resend"), async (req, res) => {
   res.json({ ok: true, resent: results });
 });
 
-app.get(getBoth("/readAssignments/progress"), async (req, res) => {
-  const ctx = await requireRole(req, res, ["admin"]);
-  if (!ctx) return;
+// Each staff reader's open reads plus their reader notes (usual vote, too-fast share) over the last week.
+// Shared by the Assign reads progress table and the assignment hub (assignments.html).
+async function readAssignmentProgress() {
   const [assignments, accounts, ratingsRaw, items, ledger, allItems] = await Promise.all([
     loadReadAssignments(), staffAccountsByEmail(), getRatingsSummaryCached(), readAssignmentLiveItems(),
     readStoredVotesLedger().catch(err => { console.warn("reader_habits_ledger_read_failed", err?.message || err); return null; }),
@@ -7172,8 +7173,16 @@ app.get(getBoth("/readAssignments/progress"), async (req, res) => {
     readers.push({ email, staff: !!account, labels: [...entry.labels], ...counts, ...habitFor(email) });
   }
   readers.sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
+  const notes = new Map([...habits].map(([email, h]) => [email, habitNote(h, team)]));
+  return { readers, notes, teamUsualVote: Math.round(team * 100) / 100, habitsFrom: ledger ? "last 7 days" : "" };
+}
+
+app.get(getBoth("/readAssignments/progress"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const { readers, teamUsualVote, habitsFrom } = await readAssignmentProgress();
   res.set("Cache-Control", "private, no-store");
-  res.json({ target: READ_ASSIGNMENT_TARGET, readers, teamUsualVote: Math.round(team * 100) / 100, habitsFrom: ledger ? "last 7 days" : "" });
+  res.json({ target: READ_ASSIGNMENT_TARGET, readers, teamUsualVote, habitsFrom });
 });
 
 // Hand a reader's open reads to someone else (skipping ones they voted on or hold).
@@ -7250,6 +7259,22 @@ app.get(getBoth("/readAssignments/mine"), async (req, res) => {
         votes: Number(ratings[id]?.total || 0) };
     }) });
 });
+// One front door for assignments (assignments.html): PP reads + contest reads per person, and who has what open.
+async function ppReadsFor(email, uid) {
+  const [docs, ratingsRaw, items] = await Promise.all([
+    db.collection(READ_ASSIGNMENTS).where("email", "==", email).get(),
+    getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  if (docs.empty) return null;
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const votedIds = await votedIdsForReader({ email, uid });
+  const ids = uniq(docs.docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds, ratings: lowerRatings(ratingsRaw), liveIds,
+    targets: shareTargets(readTargets(items), docs.docs) });
+  return { ...counts, labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)) };
+}
+registerAssignmentHubRoutes(app, { db, getBoth, requireRole, ppReadsFor, ppProgress: readAssignmentProgress });
+
 app.get(getBoth("/scoreboard"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
   if (!ctx) return;
