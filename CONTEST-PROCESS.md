@@ -78,6 +78,8 @@ Judging is intended to hide entrant identity, contact information, and social me
 
 Each active poem needs three preliminary responses. Assignments are advisory queues rather than reserved vote slots: an eligible staff reader can fill a slot before an assigned person reaches it. Coverage must distinguish unfinished reads from assignments made unavailable by other completed reads. Late responses may be retained as supplemental reads rather than changing the first-three results. A truly simultaneous vote collision remains a separate roadmap item.
 
+The Prelims assign form takes one or more reviewer emails, comma-separated, in the same format as the Finals reader box: `name@buttonpoetry.com 10` gives that reviewer exactly 10 new reads, and reviewers without a number get the amount in the per-reviewer box. Reviewers are assigned one after another, so each batch skips poems already holding three readers, and each reviewer gets their own queue email. Unassign accepts the same list.
+
 An assignment preview shows the proposed count and reviewer split. Finalist assignments support one to three independent finalist readers per poem, filling the requested total coverage rather than giving every listed person the whole field. Previously participating readers are skipped; the preview identifies insufficient independent-reader coverage. Assignment emails are sent through the existing Mandrill flow with queue links and instructions, and now distinguish newly added reads from remaining work.
 
 ### Current qualification rules

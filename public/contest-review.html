@@ -126,11 +126,11 @@
       <button id="phase-refresh" type="button">Refresh judging progress</button>
       <details id="prelims-panel" class="admin-tool-group">
         <summary style="cursor:pointer;font-size:1.2em;font-weight:700;">Prelims</summary>
-        <p>Give each poem three Yes / Maybe / No reads. Assign a batch or remove a reviewer’s pending initial reads here.</p>
+        <p>Give each poem three Yes / Maybe / No reads. Assign a batch or remove pending initial reads here, for one reviewer or several at once.</p>
         <div id="prelims-coverage" class="status"></div>
         <form id="assignment-form" class="assignment-form">
-        <label>Reviewer’s Button Poetry email<input id="assignment-email" type="email" required placeholder="name@buttonpoetry.com"></label>
-        <label>New assignments to add (1–100)<input id="assignment-size" type="number" min="1" max="100" value="50" required></label>
+        <label style="flex-basis:100%;"><span>Reviewer emails (comma-separated Button Poetry addresses). To give a reviewer an exact number, put it after their email, like <code>name@buttonpoetry.com 10</code>. Reviewers without a number get the amount in the next box.</span><input id="assignment-email" type="text" required placeholder="name@buttonpoetry.com 10, other@buttonpoetry.com" style="width:100%;"></label>
+        <label>New assignments to add per reviewer (1–100)<input id="assignment-size" type="number" min="1" max="100" value="50" required></label>
         <label>Action<select id="prelims-action"><option value="assign">Assign initial reads</option><option value="unassign">Unassign pending initial reads</option></select></label><button type="submit" class="primary">Apply</button>
       </form>
         <div id="prelims-status" class="status" aria-live="polite"></div>
@@ -2438,34 +2438,64 @@
     document.getElementById("prelims-action").addEventListener("change", (event) => {
       document.getElementById("assignment-size").disabled = event.target.value === "unassign";
     });
+    function prelimsReviewers() {
+      // Same format as the Finals reader box: "name@buttonpoetry.com 10, other@buttonpoetry.com".
+      const defaultSize = Number(document.getElementById("assignment-size").value);
+      const reviewers = [];
+      const seen = new Set();
+      for (const entry of document.getElementById("assignment-email").value.split(/[,\n]/).map((part) => part.trim()).filter(Boolean)) {
+        const match = entry.match(/^(\S+?)[\s:=]+(\d+)$/);
+        const email = (match ? match[1] : entry).toLowerCase();
+        if (!/^[^@\s]+@buttonpoetry\.com$/.test(email)) throw new Error("“" + entry + "” is not a Button Poetry email.");
+        const size = match ? Number(match[2]) : defaultSize;
+        if (!Number.isInteger(size) || size < 1 || size > 100) throw new Error("The number for " + email + " must be 1 to 100.");
+        if (seen.has(email)) throw new Error(email + " is listed twice.");
+        seen.add(email);
+        reviewers.push({ email, size });
+      }
+      if (!reviewers.length) throw new Error("Enter at least one reviewer email.");
+      return reviewers;
+    }
     document.getElementById("assignment-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const programId = document.getElementById("program").value;
-      const reviewerEmail = document.getElementById("assignment-email").value.trim().toLowerCase();
       const action = document.getElementById("prelims-action").value;
       const status = document.getElementById("prelims-status");
-      if (!programId || !window.confirm(action === "assign" ? "Assign initial reads and email " + reviewerEmail + "?" : "Unassign pending initial reads for " + reviewerEmail + "?")) return;
+      let reviewers;
+      try { reviewers = prelimsReviewers(); } catch (error) { status.textContent = error.message; return; }
+      const names = reviewers.map((row) => row.email).join(", ");
+      const plan = reviewers.map((row) => row.email + " (" + row.size + ")").join(", ");
+      if (!programId || !window.confirm(action === "assign" ? "Assign initial reads and email each reviewer: " + plan + "?" : "Unassign pending initial reads for " + names + "?")) return;
       const button = event.target.querySelector("button");
       button.disabled = true;
-      let count = 0;
+      const lines = [];
       try {
-        if (action === "assign") {
-          const result = await api("admin/contestReviewAssignments", {
-            method: "POST", body: { programId, reviewerEmail, batchSize: Number(document.getElementById("assignment-size").value) },
-          });
-          count = result.assigned;
-          status.textContent = "Assigned " + count + " initial reads. " + (count ? await sendAssignmentNotices(programId, [reviewerEmail], "assigned", { [reviewerEmail]: count }) : "");
-        } else {
-          let more;
-          do {
-            const result = await api("admin/contestAssignments/unassign", { method: "POST", body: { programId, reviewerEmail, type: "initial" } });
-            count += result.removedCount;
-            more = result.more;
-          } while (more);
-          status.textContent = "Unassigned " + count + " pending initial reads.";
+        // One reviewer at a time: the server skips poems that already have three readers
+        // (counting reads just assigned to the reviewer before), so nobody doubles up.
+        for (const { email: reviewerEmail, size } of reviewers) {
+          try {
+            if (action === "assign") {
+              const result = await api("admin/contestReviewAssignments", {
+                method: "POST", body: { programId, reviewerEmail, batchSize: size },
+              });
+              const count = result.assigned;
+              lines.push(reviewerEmail + ": assigned " + count + " initial reads" + (count < size ? " (that’s all the poems left for them)" : "") + ". " +
+                (count ? await sendAssignmentNotices(programId, [reviewerEmail], "assigned", { [reviewerEmail]: count }) : ""));
+            } else {
+              let count = 0;
+              let more;
+              do {
+                const result = await api("admin/contestAssignments/unassign", { method: "POST", body: { programId, reviewerEmail, type: "initial" } });
+                count += result.removedCount;
+                more = result.more;
+              } while (more);
+              lines.push(reviewerEmail + ": unassigned " + count + " pending initial reads.");
+            }
+          } catch (error) { lines.push(reviewerEmail + ": could not finish (" + error.message + ")."); }
+          status.innerHTML = lines.map(escapeHtml).join("<br>");
         }
         await loadQueue();
-      } catch (error) { status.textContent = "Could not finish: " + error.message; }
+      } catch (error) { lines.push("Could not finish: " + error.message); status.innerHTML = lines.map(escapeHtml).join("<br>"); }
       finally { button.disabled = false; }
     });
     document.getElementById("spot-check-results").addEventListener("click", (event) => {
