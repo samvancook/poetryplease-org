@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY,authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
+import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY,authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, contestTimeLine, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
 
 test("controlled invite explains review actions and cannot be mistaken for a claimable invitation", () => {
   const message = buildAuthorInviteMessage({
@@ -54,6 +54,18 @@ test("contest assignment notice links to its specific queue", () => {
   });
   assert.match(message.subject, /spot check/);
   assert.match(message.text, /view=spotcheck/);
+});
+
+test("contest assignment emails give a time range per poem and for the list", () => {
+  const prelims = buildContestAssignmentMessage({ programName: "Contest", view: "assigned", reviewUrl: "https://x", preliminaryCount: 100, additionalCount: 12 });
+  assert.match(prelims.text, /Plan on 15 to 30 seconds a poem, so about 25 to 50 minutes for these 100\. Aim to average somewhere in between\./);
+  assert.match(prelims.text, /Plan on 20 to 40 seconds a poem, so about 4 to 8 minutes for these 12\./);
+  const spot = buildContestAssignmentMessage({ programName: "Contest", view: "spotcheck", reviewUrl: "https://x", additionalCount: 18, remainingCount: 18 });
+  assert.match(spot.text, /Plan on 15 to 30 seconds a poem, so about 5 to 9 minutes for these 18\./);
+  const finals = buildContestAssignmentMessage({ programName: "Contest", view: "finalist", reviewUrl: "https://x", remainingCount: 30 });
+  assert.match(finals.text, /Plan on 30 to 60 seconds a poem, so about 15 to 30 minutes for these 30, plus 1½ to 3 minutes for any poem you write a note on\./);
+  assert.equal(contestTimeLine(30, 1), "Plan on 30 to 60 seconds a poem, so about 1 minute for this one. Aim to average somewhere in between.");
+  assert.equal(contestTimeLine(15), "Plan on 15 to 30 seconds a poem. Aim to average somewhere in between.");
 });
 
 test("Mandrill send uses one recipient and disables invite-link click tracking", async () => {
