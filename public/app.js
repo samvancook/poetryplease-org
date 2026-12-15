@@ -860,6 +860,9 @@ function updateUserStatusUI() {
       const contestReviewBadge = canReviewContests
         ? ' <a id="contest-review-badge" href="/contest-review.html?view=all" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e4eff0;color:#315f64;font-size:12px;font-weight:600;text-decoration:none;">Review entries</a>'
         : '';
+      const myAssignmentsBadge = canAccessScoreboard || canReviewContests
+        ? ' <a id="my-assignments-badge" href="/assignments.html" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e6efe1;color:#3f5f36;font-size:12px;font-weight:600;text-decoration:none;">My assignments</a>'
+        : '';
       const feedSignalsBadge = isAdmin
         ? ' <button id="feed-signals-badge" type="button" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid #dad0c1;background:#f5efe4;color:#6a5134;font-size:12px;font-weight:600;cursor:pointer;">Feed signals</button>'
         : '';
@@ -881,7 +884,7 @@ function updateUserStatusUI() {
               <span>Mobile preview</span>
             </label>`
         : '';
-      const staffTools = `${roleBadge}${teamBadge}${ownContentBadge}${graphicsStartBadges}${browseBadge}${profileBadge}${staffReviewLink}${scoreboardBadge}${contestBuilderBadge}${contestReviewBadge}${feedSignalsBadge}${countsBadge}${scrubMehBadge}${buildBadge}${viewToggle}`;
+      const staffTools = `${roleBadge}${teamBadge}${ownContentBadge}${graphicsStartBadges}${browseBadge}${profileBadge}${staffReviewLink}${scoreboardBadge}${contestBuilderBadge}${contestReviewBadge}${myAssignmentsBadge}${feedSignalsBadge}${countsBadge}${scrubMehBadge}${buildBadge}${viewToggle}`;
       if (canAccessScoreboard && !document.getElementById('staff-menu-styles')) {
         const style = document.createElement('style');
         style.id = 'staff-menu-styles';
