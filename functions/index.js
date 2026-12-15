@@ -4845,7 +4845,7 @@ function resolveRoles(existingRoles = [], email = "", options = {}) {
 }
 
 function sanitizeManagedRoles(inputRoles = [], email = "", options = {}) {
-  const allowed = new Set(["user", "author", "team", "admin", "contest_builder", "contest_admin"]);
+  const allowed = new Set(["user", "author", "team", "admin", "contest_builder", "contest_admin", "reader_notes"]);
   const roles = (Array.isArray(inputRoles) ? inputRoles : [])
     .map(normalizeText)
     .filter((role) => allowed.has(role));

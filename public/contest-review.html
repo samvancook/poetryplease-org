@@ -2871,7 +2871,7 @@
         try {
           const user = firebase.auth().currentUser;
           const response = await fetch("/api/assignments/overview", { cache: "no-store", headers: { authorization: "Bearer " + await user.getIdToken() } });
-          if (!response.ok) throw new Error(response.status === 403 ? "Contest Admin or admin access is required." : "Could not load reader notes.");
+          if (!response.ok) throw new Error(response.status === 403 ? "Reader notes access is required. An admin can add it on the Admin page." : "Could not load reader notes.");
           const data = await response.json();
           const programId = document.getElementById("program").value;
           const program = data.programs.find((p) => p.id === programId) || data.programs[0];
