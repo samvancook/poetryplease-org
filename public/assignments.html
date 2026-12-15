@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>My assignments | Poetry Please</title>
+  <style>
+    body { margin:0 auto; max-width:880px; padding:16px; background:#faf7f0; color:#201c18; font:16px/1.5 system-ui,sans-serif }
+    a { color:#245c61 } button { font:inherit; padding:.5em .8em; cursor:pointer; border-radius:6px; border:1px solid #bdb3a3; background:white }
+    .row { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+    .card { margin:12px 0; background:white; border:1px solid #ddd5c7; border-radius:8px; padding:14px 16px }
+    .task { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+    .task h3 { margin:0; font-size:1.05em } .task p { margin:2px 0 0; color:#504b44 }
+    .count { font-size:1.6em; font-weight:700; min-width:3ch; text-align:right }
+    .done .count { color:#8a8378 }
+    .go { background:#245c61; border-color:#245c61; color:white; text-decoration:none; padding:.5em .9em; border-radius:6px }
+    table { width:100%; border-collapse:collapse; background:white } th, td { border-bottom:1px solid #ddd5c7; padding:7px 6px; text-align:left; vertical-align:top }
+    th { font-size:13px; color:#504b44 } .wrap { overflow-x:auto } .hint { color:#504b44; font-size:14px }
+    .tag { display:inline-block; padding:1px 7px; border-radius:999px; font-size:13px; background:#e4eff0 }
+    .tag.fast { background:#f6dfd8 }
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+  <div class="row"><span><a href="/staff-review.html">Staff review</a> · <a href="/contest-review.html">Contest review</a></span><span id="who"></span></div>
+  <h1>My assignments</h1>
+  <button id="signin" hidden>Sign in with Google</button>
+  <p id="status" role="status">Checking access…</p>
+  <div id="mine"></div>
+  <div id="coming" hidden><h2>Coming up</h2><div id="coming-out"></div></div>
+
+  <section id="team" hidden>
+    <h2>Who has what open</h2>
+    <p class="hint">Every reader with assigned work in Poetry Please or a current contest, or Poetry Please votes this week. Assign more from each tool's own form: <a href="/staff-review.html">Assign reads</a> on Staff review, Prelims and Finals on <a href="/contest-review.html">Contest review</a>.</p>
+    <div class="row"><span id="team-built" class="hint"></span><button id="team-refresh">Refresh</button></div>
+    <div id="team-out" class="wrap"></div>
+    <div id="team-hint"></div>
+  </section>
+
+  <script>
+    firebase.initializeApp({apiKey:'AIzaSyDhDlg_3VjDTfamRvjcsguqMaiFS3DogT8',authDomain:'poetryplease.org',
+      projectId:'poetry-please',appId:'1:609992589187:web:ea8aed51a08c3716b880b6'});
+    const auth = firebase.auth();
+    const $ = id => document.getElementById(id);
+    const node = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+    async function api(path) {
+      const response = await fetch('/api/' + path, { cache: 'no-store', headers: { Authorization: 'Bearer ' + await auth.currentUser.getIdToken() } });
+      return { ok: response.ok, status: response.status, data: await response.json().catch(() => ({})) };
+    }
+
+    function taskCard(row) {
+      const card = node('div', null, 'card task' + (row.open ? '' : ' done'));
+      const text = node('div');
+      text.append(node('h3', row.title.replace(/^Button Poetry's /, '')));
+      const bits = [row.open ? row.open + ' still open' : 'Nothing open', row.done + ' done'];
+      if (row.covered) bits.push(row.covered + ' covered by others');
+      text.append(node('p', bits.join(' · ') + (row.detail ? ' · ' + row.detail : '')));
+      const right = node('div', null, 'row');
+      right.append(node('span', String(row.open), 'count'));
+      const link = node('a', row.open ? 'Start' : 'Open', row.open ? 'go' : '');
+      link.setAttribute('aria-label', (row.open ? 'Start ' : 'Open ') + row.title);
+      link.href = row.link;
+      right.append(link);
+      card.append(text, right);
+      return card;
+    }
+
+    const short = name => String(name || '').replace(/^Button Poetry's /, '').replace(/ Short Form Contest$/, '').replace(/ 2026$/, '');
+    const person = email => email.replace(/@buttonpoetry\.com$/, '');
+    function leanTag(note, asYes) {
+      if (!note || !note.leaning) return node('span', note && note.reads ? note.reads + (note.reads === 1 ? ' read' : ' reads') + ' so far' : '–');
+      const span = node('span');
+      span.append(node('span', (asYes ? Math.round(note.usualVote * 100) + '% Yes' : Number(note.usualVote).toFixed(2)) + ' '), node('span', note.leaning, 'tag'));
+      return span;
+    }
+    function lines(list) { const div = node('div'); (list.length ? list : ['–']).forEach(l => div.append(typeof l === 'string' ? node('div', l) : l)); return div; }
+    function cell(content) { const td = node('td'); td.append(typeof content === 'string' || typeof content === 'number' ? node('span', String(content)) : content); return td; }
+
+    async function loadTeam() {
+      const { ok, data } = await api('assignments/overview' + (loadTeam.forced ? '?refresh=1' : ''));
+      loadTeam.forced = false;
+      if (!ok) { $('team').hidden = true; return; }
+      $('team').hidden = false;
+      $('team-built').textContent = 'Counts as of ' + new Date(data.builtAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' (refreshes every 5 minutes).';
+      const table = node('table');
+      const head = node('tr');
+      ['Reader', 'Open now', 'Where', 'Coming up', 'PP usual vote (7 days)', 'Contest Yes rate', 'Too fast'].forEach(h => head.append(node('th', h)));
+      table.append(head);
+      for (const p of data.people) {
+        const where = [];
+        if (p.pp && p.pp.open) where.push('PP reads ' + p.pp.open);
+        for (const c of p.contests) {
+          for (const [n, stage] of [[c.prelimsOpen, 'Prelims'], [c.spotOpen, 'spot check'], [c.finalsOpen, 'Finals']]) if (n) where.push(short(c.programName) + ' ' + stage + ' ' + n);
+        }
+        const yes = [], fast = [];
+        if (p.notes.pp && p.notes.pp.leaning) fast.push('PP ' + p.notes.pp.tooFastShare + '%');
+        for (const program of data.programs) {
+          const note = p.notes.contests[program.id];
+          if (!note) continue;
+          const line = node('div'); line.append(node('span', short(program.name) + ': '), leanTag(note, true)); yes.push(line);
+          if (note.leaning) fast.push(short(program.name) + ' ' + note.tooFastShare + '%');
+        }
+        const tr = node('tr');
+        tr.append(cell(person(p.email)), cell(node('strong', String(p.open))), cell(lines(where)), cell(p.comingUp ? String(p.comingUp) : '–'),
+          cell(leanTag(p.notes.pp)), cell(lines(yes)), cell(lines(fast)));
+        table.append(tr);
+      }
+      $('team-out').replaceChildren(data.people.length ? table : node('p', 'Nobody has assigned work right now.'));
+      const yesTeam = data.programs.filter(p => p.teamYesRate).map(p => short(p.name) + ' ' + Math.round(p.teamYesRate * 100) + '%').join(', ');
+      $('team-hint').replaceChildren(node('p', 'Reader notes are shown from 20 reads. PP usual vote is the average of the last 7 days of Poetry Please votes (Moved Me 2, Like 1, Meh 0, Dislike −1); the team average is ' + Number(data.teamUsualVote).toFixed(2) + ', and 0.2 above or below it counts as generous or tough. Contest Yes rate is the share of a reader\'s Prelims reads in that contest that were Yes, with Maybe counting half (team: ' + (yesTeam || 'none yet') + '); 10 points above or below the team counts as generous or tough. Too fast is the share of reads made sooner after the reader\'s previous read than the piece takes to read: 900 words a minute for text of 40+ words, 2 seconds for anything else. The first read of a sitting is not timed.', 'hint'));
+    }
+    $('team-refresh').onclick = () => { loadTeam.forced = true; loadTeam(); };
+
+    async function load(user) {
+      $('signin').hidden = !!user;
+      $('mine').replaceChildren();
+      $('team').hidden = true;
+      if (!user) { $('status').textContent = 'Sign in with your Button Poetry staff account.'; return; }
+      $('who').textContent = user.email;
+      $('status').textContent = 'Loading your assignments…';
+      const { ok, status, data } = await api('assignments/mine');
+      if (!ok) { $('status').textContent = status === 403 ? 'A staff account is required.' : 'Could not load your assignments. Please refresh to try again.'; return; }
+      const open = data.rows.reduce((sum, r) => sum + r.open, 0);
+      $('status').textContent = data.rows.length ? (open ? open + ' reads waiting for you.' : 'You are all caught up. Thank you!') : 'You have no assigned reads right now.';
+      const openRows = data.rows.filter(r => r.open), doneRows = data.rows.filter(r => !r.open);
+      $('mine').replaceChildren(...openRows.map(taskCard));
+      if (doneRows.length) {
+        const fold = node('details');
+        fold.append(node('summary', 'Finished (' + doneRows.length + ')'), ...doneRows.map(taskCard));
+        $('mine').append(fold);
+      }
+      const coming = data.comingUp || [];
+      $('coming').hidden = !coming.length;
+      $('coming-out').replaceChildren(...coming.map(c => node('p', c.count + ' ' + c.label + ' reads, ' + (c.start === 'at'
+        ? 'starting ' + new Date(c.startAtMs).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+        : 'starting when your open Poetry Please reads are done'), 'card')));
+      if ((data.roles || []).some(r => r === 'admin' || r === 'contest_admin')) loadTeam();
+    }
+    $('signin').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(() => {
+      $('status').textContent = 'Sign-in did not complete. Please try again.';
+    });
+    auth.onAuthStateChanged(load);
+  </script>
+</body>
+</html>

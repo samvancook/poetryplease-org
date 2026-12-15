@@ -31,14 +31,25 @@ export function minimumReadSeconds(item) {
 // itemsById: Map lowercase id -> content item. Returns Map reader -> { votes, average, timed, tooFast }.
 export function readerHabits(votes, { readerOf, itemsById, nowMs = Date.now(), windowMs = HABIT_WINDOW_MS }) {
   const since = nowMs - windowMs;
-  const byReader = new Map();
+  const reads = [];
   for (const vote of votes) {
     const time = Number(vote.timestamp) || 0;
     const value = VOTE_VALUES[key(vote.voteType)];
     const reader = readerOf(vote.userId);
     if (!reader || value === undefined || time < since) continue;
-    if (!byReader.has(reader)) byReader.set(reader, []);
-    byReader.get(reader).push({ time, value, id: key(vote.imageId) });
+    reads.push({ reader, time, value, id: key(vote.imageId) });
+  }
+  return habitsFromReads(reads, { minimumSeconds: (id) => minimumReadSeconds(itemsById.get(id)) });
+}
+
+// The shared core, so contest reads and any other tool's reads are judged by the same speed rule.
+// reads: [{ reader, id, value, time (ms) }]; minimumSeconds(id) -> fewest seconds a careful read of that piece takes.
+export function habitsFromReads(reads, { minimumSeconds }) {
+  const byReader = new Map();
+  for (const read of reads) {
+    if (!read.reader || !Number.isFinite(read.value)) continue;
+    if (!byReader.has(read.reader)) byReader.set(read.reader, []);
+    byReader.get(read.reader).push({ time: Number(read.time) || 0, value: read.value, id: read.id });
   }
   const out = new Map();
   for (const [reader, list] of byReader) {
@@ -46,14 +57,33 @@ export function readerHabits(votes, { readerOf, itemsById, nowMs = Date.now(), w
     let timed = 0;
     let tooFast = 0;
     for (let i = 1; i < list.length; i++) {
+      if (!list[i].time || !list[i - 1].time) continue;
       const gap = list[i].time - list[i - 1].time;
       if (gap > SITTING_GAP_MS) continue;
       timed++;
-      if (gap / 1000 < minimumReadSeconds(itemsById.get(list[i].id))) tooFast++;
+      if (gap / 1000 < minimumSeconds(list[i].id)) tooFast++;
     }
     out.set(reader, { votes: list.length, average: list.reduce((s, v) => s + v.value, 0) / list.length, timed, tooFast });
   }
   return out;
+}
+
+// Contest reads (Prelims Yes / Maybe / No): a reader's "usual vote" is their Yes rate, Maybe counting half.
+export const CONTEST_DECISION_VALUES = Object.freeze({ yes: 1, maybe: 0.5, no: 0 });
+// On that 0-1 scale, a reader 0.1 (ten points of Yes rate) from the team is generous or tough.
+export const CONTEST_LEAN = 0.1;
+
+// The fewest seconds a careful read of a contest poem takes (same rule as a text piece in Poetry Please).
+export function minimumTextSeconds(text) {
+  const words = wordCount(text);
+  return words >= MIN_TEXT_WORDS ? words / WORDS_PER_SECOND : MIN_SECONDS;
+}
+
+// One reader's notes as shown wherever assignments are made: how many reads, usual vote, generous/tough, too-fast share.
+export function habitNote(habit, team, lean = LEAN) {
+  if (!habit || habit.votes < MIN_HABIT_VOTES) return { reads: habit?.votes || 0 };
+  return { reads: habit.votes, usualVote: Math.round(habit.average * 100) / 100, leaning: leaning(habit, team, lean),
+    tooFastShare: habit.timed ? Math.round(habit.tooFast / habit.timed * 100) : 0, timedReads: habit.timed };
 }
 
 // The team's average vote over the same votes, weighting every vote equally.
@@ -64,9 +94,9 @@ export function teamAverage(habits) {
   return count ? sum / count : 0;
 }
 
-export function leaning(habit, team) {
+export function leaning(habit, team, lean = LEAN) {
   if (!habit || habit.votes < MIN_HABIT_VOTES) return "";
-  if (habit.average >= team + LEAN) return "generous";
-  if (habit.average <= team - LEAN) return "tough";
+  if (habit.average >= team + lean) return "generous";
+  if (habit.average <= team - lean) return "tough";
   return "middle";
 }
