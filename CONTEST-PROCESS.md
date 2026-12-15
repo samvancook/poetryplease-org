@@ -74,6 +74,18 @@ Judging is intended to hide entrant identity, contact information, and social me
 
 ## Current judging behavior — November 2026
 
+### Time per poem
+
+Every contest assignment email gives the reader a suggested time range per poem and a total for their list. The low end comes from the measured gaps between votes across the Fall, November and December 2026 contests, set between the typical and the slower readers. The high end is twice the low end. Readers should average somewhere in between (Sam, December 15, 2026). The numbers live in `CONTEST_SECONDS_PER_POEM` in `functions/author-invite-mail.js`.
+
+| Pass | Suggested range per poem | Measured typical / slower quarter |
+|---|---|---|
+| Prelims (first three reads) | 15 to 30 seconds | 10 s / 17 s |
+| Semis additional read (after two Yes votes) | 20 to 40 seconds | 15 s / 21 s |
+| Semis spot check (three-No sample) | 15 to 30 seconds | 12 s / 18 s |
+| Finals (Champion / Possible / Pass) | 30 to 60 seconds | 16 s / 30 s |
+| Finals poem with a written note | 1½ to 3 minutes | 76 s / 103 s |
+
 ### Prelims and assignments
 
 Each active poem needs three preliminary responses. Assignments are advisory queues rather than reserved vote slots: an eligible staff reader can fill a slot before an assigned person reaches it. Coverage must distinguish unfinished reads from assignments made unavailable by other completed reads. Late responses may be retained as supplemental reads rather than changing the first-three results. A truly simultaneous vote collision remains a separate roadmap item.

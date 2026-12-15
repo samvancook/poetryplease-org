@@ -126,6 +126,42 @@ export function buildAuthorUpdateMessage({ name, items }) {
   };
 }
 
+// Suggested time per poem for each contest pass (Sam, Dec 15 2026). The low end comes from
+// measured vote gaps across the Fall, November and December contests; the high end is twice
+// that, and readers should average somewhere in between.
+export const CONTEST_SECONDS_PER_POEM = {
+  preliminary: 15,
+  additional: 20,
+  spotcheck: 15,
+  finalist: 30,
+  finalistNote: 90,
+};
+
+function roundUpMinutes(seconds) {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  return minutes <= 10 ? minutes : Math.ceil(minutes / 5) * 5;
+}
+
+function secondsPhrase(seconds) {
+  const minutes = seconds / 60;
+  return Number.isInteger(minutes) ? `${minutes}` : minutes.toFixed(1).replace(/\.5$/, "½").replace(/^0½$/, "½");
+}
+
+export function contestTimeLine(lowSeconds, count, { noteSeconds = 0 } = {}) {
+  const highSeconds = lowSeconds * 2;
+  const unit = highSeconds <= 60 ? "seconds" : "minutes";
+  const phrase = (seconds) => (unit === "seconds" ? `${seconds}` : secondsPhrase(seconds));
+  const parts = [`Plan on ${phrase(lowSeconds)} to ${phrase(highSeconds)} ${unit} a poem`];
+  if (Number.isInteger(count) && count > 0) {
+    const low = roundUpMinutes(lowSeconds * count);
+    const high = roundUpMinutes(highSeconds * count);
+    const total = low === high ? `${low} minute${low === 1 ? "" : "s"}` : `${low} to ${high} minutes`;
+    parts[0] += `, so about ${total} for ${count === 1 ? "this one" : `these ${count}`}`;
+  }
+  if (noteSeconds) parts[0] += `, plus ${secondsPhrase(noteSeconds)} to ${secondsPhrase(noteSeconds * 2)} minutes for any poem you write a note on`;
+  return `${parts[0]}. Aim to average somewhere in between.`;
+}
+
 export function buildContestAssignmentMessage({ programName, view, reviewUrl, assignmentCount, addedCount, remainingCount, preliminaryCount, additionalCount }) {
   const label = {
     assigned: "review assignment",
@@ -136,18 +172,18 @@ export function buildContestAssignmentMessage({ programName, view, reviewUrl, as
   const instructions = [];
   if (view === "assigned") {
     if (preliminaryCount > 0) {
-      instructions.push(`Initial reads — ${preliminaryCount} poems. Read each poem and vote Yes, Maybe, or No to help decide which pieces move forward.`);
+      instructions.push(`Initial reads — ${preliminaryCount} poems. Read each poem and vote Yes, Maybe, or No to help decide which pieces move forward. ${contestTimeLine(CONTEST_SECONDS_PER_POEM.preliminary, preliminaryCount)}`);
     }
     if (additionalCount > 0) {
-      instructions.push(`Additional reads — ${additionalCount} poems. These need another opinion after their first three reviews. Vote Yes, Maybe, or No. A poem becomes available once its first three reviews are finished.`);
+      instructions.push(`Additional reads — ${additionalCount} poems. These need another opinion after their first three reviews. Vote Yes, Maybe, or No. A poem becomes available once its first three reviews are finished. ${contestTimeLine(CONTEST_SECONDS_PER_POEM.additional, additionalCount)}`);
     }
-    if (!instructions.length) instructions.push("Read each poem and vote Yes, Maybe, or No. Your queue shows the poems available for your review.");
+    if (!instructions.length) instructions.push(`Read each poem and vote Yes, Maybe, or No. Your queue shows the poems available for your review. ${contestTimeLine(CONTEST_SECONDS_PER_POEM.preliminary)}`);
   }
   if (view === "spotcheck") {
-    instructions.push("This is a random sample of poems that received three No votes. Give each a fresh read and vote Yes, Maybe, or No. Your responses help us check whether that group needs more attention before archiving.");
+    instructions.push(`This is a random sample of poems that received three No votes. Give each a fresh read and vote Yes, Maybe, or No. Your responses help us check whether that group needs more attention before archiving. ${contestTimeLine(CONTEST_SECONDS_PER_POEM.spotcheck, Number.isInteger(additionalCount) && additionalCount > 0 ? additionalCount : remainingCount)}`);
   }
   if (view === "finalist") {
-    instructions.push("Help us find the winners’ circle. Read each poem and choose Champion for a favorite you want to champion, Possible for one worth keeping in consideration, or Pass. You can add a short note with your choice.");
+    instructions.push(`Help us find the winners’ circle. Read each poem and choose Champion for a favorite you want to champion, Possible for one worth keeping in consideration, or Pass. You can add a short note with your choice. ${contestTimeLine(CONTEST_SECONDS_PER_POEM.finalist, remainingCount, { noteSeconds: CONTEST_SECONDS_PER_POEM.finalistNote })}`);
   }
   return {
     subject: `Poetry Please: your ${label} for ${programName}`,
