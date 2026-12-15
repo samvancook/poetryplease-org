@@ -499,6 +499,7 @@
             <option value="team">Team</option>
             <option value="contest_builder">Contest builders</option>
             <option value="contest_admin">Contest admins</option>
+            <option value="reader_notes">Reader notes</option>
             <option value="author">Authors</option>
             <option value="user">Users</option>
           </select>
@@ -1591,7 +1592,7 @@
       return `
         <label>
           <input type="checkbox" data-uid="${uid}" data-role="${role}" ${checked ? "checked" : ""} />
-          ${role === "contest_admin" ? "Contest Admin" : role}
+          ${role === "contest_admin" ? "Contest Admin" : role === "reader_notes" ? "Reader notes (team view)" : role}
         </label>
       `;
     }
@@ -1632,6 +1633,7 @@
                   ${(user.roles || []).includes("team") ? '<span class="pill">Team</span>' : ""}
                   ${(user.roles || []).includes("contest_builder") ? '<span class="pill">Contest builder</span>' : ""}
                   ${(user.roles || []).includes("contest_admin") ? '<span class="pill">Contest Admin</span>' : ""}
+                  ${(user.roles || []).includes("reader_notes") ? '<span class="pill">Reader notes</span>' : ""}
                   ${(user.roles || []).includes("author") ? '<span class="pill">Author</span>' : ""}
                   ${String(user.email || '').toLowerCase().endsWith('@buttonpoetry.com') ? `<div class="meta">Automatic team access: ${user.automaticTeamAccess === false ? 'Off' : 'On'}</div>` : ''}
                   <div class="meta">Last login: ${formatLastActive(user.lastLoginAt)}</div>
@@ -1644,6 +1646,7 @@
                     ${roleCheckbox(user.uid, "team", (user.roles || []).includes("team"))}
                     ${roleCheckbox(user.uid, "contest_builder", (user.roles || []).includes("contest_builder"))}
                     ${roleCheckbox(user.uid, "contest_admin", (user.roles || []).includes("contest_admin"))}
+                    ${roleCheckbox(user.uid, "reader_notes", (user.roles || []).includes("reader_notes"))}
                     ${roleCheckbox(user.uid, "admin", (user.roles || []).includes("admin"))}
                     `}
                   </div>

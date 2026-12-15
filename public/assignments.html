@@ -136,7 +136,7 @@
       $('coming-out').replaceChildren(...coming.map(c => node('p', c.count + ' ' + c.label + ' reads, ' + (c.start === 'at'
         ? 'starting ' + new Date(c.startAtMs).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
         : 'starting when your open Poetry Please reads are done'), 'card')));
-      if ((data.roles || []).some(r => r === 'admin' || r === 'contest_admin')) loadTeam();
+      if ((data.roles || []).some(r => r === 'admin' || r === 'contest_admin' || r === 'reader_notes')) loadTeam();
     }
     $('signin').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(() => {
       $('status').textContent = 'Sign-in did not complete. Please try again.';

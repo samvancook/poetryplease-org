@@ -13,6 +13,9 @@ export const CURRENT_CONTEST_DAYS = 45;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const OVERVIEW_CACHE_MS = 5 * 60 * 1000;
 // Shares saved to start later or after a reader's open reads are done (scheduled-assignments work, PR #640).
+// Who may see the team table and reader notes: admins, Contest Admins, and anyone given the
+// assignable "reader_notes" role on the Admin page (Sam, Dec 15 2026).
+export const TEAM_VIEW_ROLES = ["admin", "contest_admin", "reader_notes"];
 export const WAITING_PLANS = "readAssignmentPlans";
 
 const key = (value) => String(value ?? "").trim().toLowerCase();
@@ -271,7 +274,7 @@ export function registerAssignmentHubRoutes(app, deps) {
   });
 
   app.get(getBoth("/assignments/overview"), async (req, res) => {
-    const ctx = await requireRole(req, res, ["admin", "contest_admin"]);
+    const ctx = await requireRole(req, res, TEAM_VIEW_ROLES);
     if (!ctx) return;
     try {
       const value = await overview(String(req.query?.refresh || "") === "1");

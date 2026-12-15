@@ -84,3 +84,9 @@ test("coming up: dated shares first, then ones that wait for open reads", () => 
   const people = overviewPeople({ plans: [{ email: "Z@x.com", count: 20 }] });
   assert.deepEqual(people.map((p) => [p.email, p.comingUp]), [["z@x.com", 20]]);
 });
+
+test("team view and reader notes: admins, Contest Admins and the assignable reader_notes role", async () => {
+  const { TEAM_VIEW_ROLES } = await import("./assignment-hub.js");
+  assert.deepEqual([...TEAM_VIEW_ROLES].sort(), ["admin", "contest_admin", "reader_notes"]);
+  assert.ok(!TEAM_VIEW_ROLES.includes("team"));
+});
