@@ -13,6 +13,8 @@
     #assign label { display:block; margin:10px 0 4px; font-weight:600 }
     #assign textarea, #assign input[type=text], #assign input[type=number] { font:inherit; width:100%; box-sizing:border-box; padding:.4em }
     #assign .catalogs label { display:inline-block; font-weight:400; margin:4px 12px 4px 0 }
+    #assign .radio label { font-weight:400; margin:4px 0 }
+    #assign input[type=date], #assign input[type=time] { font:inherit; padding:.2em }
     #assign table, #coverage table, #queues table { border-collapse:collapse; width:100%; margin-top:8px }
     #assign td, #assign th, #coverage td, #coverage th, #queues td, #queues th { text-align:left; padding:4px 6px; border-bottom:1px solid #eee }
     #coverage td:not(:first-child), #coverage th:not(:first-child), #queues td:not(:first-child), #queues th:not(:first-child) { text-align:right }
@@ -50,8 +52,17 @@
     <p class="hint" id="staff-hint"></p>
     <label for="cap">Most new reads per person (optional)</label>
     <input id="cap" type="number" min="0" placeholder="No limit">
+    <label>When to start</label>
+    <div class="radio">
+      <label><input type="radio" name="start" value="now" checked> Now</label>
+      <label><input type="radio" name="start" value="at"> At a set time: <input id="start-date" type="date"> <input id="start-time" type="time" value="09:00"> Central</label>
+      <label><input type="radio" name="start" value="afterOpen"> When each reader finishes their open reads</label>
+    </div>
+    <p class="hint" id="start-hint"></p>
     <p><button id="preview">Preview</button> <button id="commit" hidden></button></p>
     <div id="preview-out" role="status"></div>
+    <h3>Waiting to start</h3>
+    <div id="plans-out"></div>
     <h3>Progress</h3>
     <p><button id="progress-refresh">Refresh progress</button></p>
     <div id="progress-out"></div>
@@ -76,6 +87,7 @@
     }
     let generation = 0;
     let lastPreview = null;
+    let openByReader = new Map();
     async function api(path, options = {}) {
       const user = auth.currentUser;
       const response = await fetch('/api/' + path, { cache: 'no-store', ...options, headers: { 'content-type': 'application/json',
@@ -95,7 +107,37 @@
     }
     function assignBody() {
       return { catalogs: chosenCatalogs(), bookGroup: $('bucket').value, target: $('target-pick').value === 'era' ? 'era' : Number($('target-pick').value) || 'era',
-        emails: $('emails').value, cap: Number($('cap').value) || 0 };
+        emails: $('emails').value, cap: Number($('cap').value) || 0, start: startChoice(),
+        startDate: $('start-date').value, startTime: $('start-time').value };
+    }
+    function startChoice() {
+      return (document.querySelector('#assign input[name=start]:checked') || {}).value || 'now';
+    }
+    const startHints = {
+      now: '',
+      at: 'Nothing is saved to anyone\'s list or emailed before then. At that time the split is worked out again from the votes then, so pieces that reached their target are skipped, and each reader gets the usual assignment email. It starts within 5 minutes of the time you pick.',
+      afterOpen: 'Each reader\'s share starts on its own once every read now open on their list is done (voted, or covered by other votes). Their list is checked every 15 minutes. The split is worked out again at that time, so pieces that reached their target are skipped, and the reader gets the usual assignment email. Nothing is saved to anyone\'s list or emailed before that.',
+    };
+    function showStartHint() {
+      $('start-hint').textContent = startHints[startChoice()];
+      $('start-hint').hidden = !startHints[startChoice()];
+      if (lastPreview) commitLabel(lastPreview);
+    }
+    function commitLabel(p) {
+      const commit = $('commit');
+      const start = startChoice();
+      const people = p.plan.readers.filter(r => r.itemIds.length).length;
+      if (start === 'at') {
+        const all = p.plan.readers.length;
+        commit.hidden = !all;
+        commit.textContent = 'Schedule reads for ' + all + (all === 1 ? ' person' : ' people') + ($('start-date').value ? ' on ' + $('start-date').value + ' at ' + $('start-time').value + ' Central' : '');
+      } else if (start === 'afterOpen') {
+        commit.hidden = !p.plan.assigned;
+        commit.textContent = 'Save ' + p.plan.assigned + ' next reads for ' + people + (people === 1 ? ' person' : ' people');
+      } else {
+        commit.hidden = !p.plan.assigned;
+        commit.textContent = 'Assign ' + p.plan.assigned + ' reads and email ' + people + (people === 1 ? ' person' : ' people');
+      }
     }
     function table(head, rows) {
       const t = document.createElement('table');
@@ -134,16 +176,53 @@
       if (p.plan.readers.length) out.append(table(['Reader', 'New reads'], p.plan.readers.map(r => [r.email, r.itemIds.length])));
       if (p.plan.unplaced) out.append(node('p', p.plan.unplaced + ' reads could not be placed (not enough readers who haven\'t seen those items' + (p.cap ? ', or the per-person limit' : '') + '). Add readers to cover them.'));
       if (p.notStaff.length) out.append(node('p', 'Skipped, not a staff account: ' + p.notStaff.join(', ')));
-      const commit = $('commit');
-      const people = p.plan.readers.filter(r => r.itemIds.length).length;
-      commit.hidden = !p.plan.assigned;
-      commit.disabled = false;
-      commit.textContent = 'Assign ' + p.plan.assigned + ' reads and email ' + people + (people === 1 ? ' person' : ' people');
+      if (startChoice() !== 'now') out.append(Object.assign(node('p', 'This split is as of now. It is worked out again when each share starts, from the votes at that time.'), { className: 'hint' }));
+      $('commit').disabled = false;
+      commitLabel(p);
+    }
+    const planWord = { started: 'Started', empty: 'Started, nothing left to assign', cancelled: 'Cancelled', failed: 'Did not start', starting: 'Starting…' };
+    async function loadPlans() {
+      const { ok, data } = await api('readAssignments/plans');
+      const out = $('plans-out');
+      if (!ok) { out.textContent = 'Could not load waiting assignments.'; return; }
+      const waiting = data.plans.filter(p => p.status === 'waiting');
+      const done = data.plans.filter(p => p.status !== 'waiting').slice(0, 10);
+      const when = p => p.start === 'at' ? new Date(p.startAtMs).toLocaleString([], { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT'
+        : 'When their open reads are done' + (openByReader.has(p.email) ? ' (' + openByReader.get(p.email) + ' open)' : '');
+      out.replaceChildren();
+      if (!waiting.length) out.append(node('p', 'Nothing waiting to start.'));
+      else {
+        const t = table(['What to read', 'Reader', 'Reads', 'Starts', ''], []);
+        for (const p of waiting) {
+          const r = document.createElement('tr');
+          [p.label, p.email, p.count ? (p.start === 'at' ? 'up to ' + p.count : p.count) : 'split then', when(p)].forEach(v => r.append(node('td', String(v))));
+          const cell = document.createElement('td');
+          const cancel = node('button', 'Cancel');
+          cancel.onclick = async () => {
+            cancel.disabled = true;
+            const result = await api('readAssignments/plans/cancel', { method: 'POST', body: JSON.stringify({ id: p.id }) });
+            if (!result.ok) cancel.textContent = 'Already started';
+            loadPlans();
+          };
+          cell.append(cancel);
+          r.append(cell);
+          t.append(r);
+        }
+        out.append(t);
+      }
+      if (done.length) {
+        const details = document.createElement('details');
+        details.append(node('summary', 'Recently started or cancelled'),
+          table(['What to read', 'Reader', 'Result', 'Reads', 'Email'], done.map(p => [p.label, p.email, planWord[p.status] || p.status,
+            p.assigned ?? '–', p.emailStatus || '–'])));
+        out.append(details);
+      }
     }
     async function loadProgress() {
       const { ok, data } = await api('readAssignments/progress');
       const out = $('progress-out');
       if (!ok) { out.textContent = 'Could not load progress.'; return; }
+      openByReader = new Map(data.readers.map(r => [r.email, r.open]));
       out.replaceChildren(data.readers.length
         ? table(['Reader', 'Reads assigned', 'Done', 'Still open', 'Covered by others', 'Removed (flagged, retired or broken)', 'Usual vote', 'Too fast'],
           data.readers.map(r => [r.email, r.assigned, r.done, r.open, r.covered, r.gone,
@@ -199,7 +278,10 @@
       const list = document.getElementById('staff') || document.body.appendChild(Object.assign(document.createElement('datalist'), { id: 'staff' }));
       list.replaceChildren(...data.staff.map(email => Object.assign(document.createElement('option'), { value: email })));
       $('move-from').setAttribute('list', 'staff'); $('move-to').setAttribute('list', 'staff');
-      loadProgress();
+      document.querySelectorAll('#assign input[name=start]').forEach(box => { box.onchange = showStartHint; });
+      $('start-date').onchange = showStartHint; $('start-time').onchange = showStartHint;
+      showStartHint();
+      loadProgress().then(loadPlans);
       loadEmails();
     }
     async function loadMine() {
@@ -220,10 +302,18 @@
     $('commit').onclick = async () => {
       if (!lastPreview) return;
       $('commit').disabled = true;
-      $('preview-out').textContent = 'Assigning and emailing…';
+      const start = startChoice();
+      $('preview-out').textContent = start === 'now' ? 'Assigning and emailing…' : 'Saving…';
       const { ok, status, data } = await api('readAssignments/commit', { method: 'POST',
         body: JSON.stringify({ ...assignBody(), digest: lastPreview.digest }) });
       if (status === 409 && data.preview) { showPreview(data.preview); $('preview-out').prepend(node('p', 'Votes or assignments changed since the preview. Here is the updated split; check it and assign again.')); return; }
+      if (start !== 'now') {
+        if (!ok) { $('preview-out').textContent = data.error === 'pick_a_future_time' ? 'Pick a date and time in the future.' : data.error === 'too_far_ahead' ? 'Pick a time within 90 days.' : 'Saving failed. Nothing was saved or emailed.'; $('commit').disabled = false; return; }
+        $('commit').hidden = true;
+        $('preview-out').textContent = 'Saved ' + data.waiting + (data.waiting === 1 ? ' share' : ' shares') + '. Nothing is on anyone\'s list or emailed yet; see Waiting to start below.';
+        loadPlans();
+        return;
+      }
       if (!ok) { $('preview-out').textContent = data.error === 'already_assigned' ? 'These reads were already assigned.' : 'Assigning failed. Nothing was emailed.'; $('commit').hidden = true; return; }
       $('commit').hidden = true;
       $('preview-out').replaceChildren(node('p', 'Assigned. Emails:'), table(['Reader', 'Reads', 'Email'], data.notices.map(n => [n.email, n.assigned, n.status === 'not_sent' ? 'not sent' : 'sent'])));
