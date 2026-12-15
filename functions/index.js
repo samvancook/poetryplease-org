@@ -55,7 +55,7 @@ import { paginateProvenFeed, provenRequest, socialProvenPoemKeys, PROVEN_DEFINIT
 import { pickStarterCards, starterPoolFromJson, wantsStarter, STARTER_CLASSIC_AT } from "./starter-feed.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
-import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds } from "./read-assignments.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds, READ_PLANS, READ_PLAN_TOOL, READ_PLAN_MAX_DAYS_AHEAD, readPlanStart, centralStartMs, dueReadPlans, followOnReaders, votedIdsByEmail } from "./read-assignments.js";
 import { summarizeLaneCoverage } from "./staff-review-coverage.js";
 import { readerHabits, teamAverage, leaning, habitNote, MIN_HABIT_VOTES } from "./reader-habits.js";
 import { registerAssignmentHubRoutes } from "./assignment-hub.js";
@@ -7043,30 +7043,25 @@ async function openReadsFor(email, accounts) {
   return summarizeReader(ids, { votedIds: voted, ratings, liveIds, targets: shareTargets(readTargets(items), docs.docs) }).open;
 }
 
-app.post(getBoth("/readAssignments/commit"), async (req, res) => {
-  const ctx = await requireRole(req, res, ["admin"]);
-  if (!ctx) return;
-  const preview = await buildReadAssignmentPreview(req.body);
-  if (preview.error) return res.status(400).json(preview);
-  if (normalizeText(req.body?.digest) !== preview.digest) {
-    return res.status(409).json({ error: "plan_changed", preview });
-  }
+// Save the shares of a preview to readers' lists and email each reader. `batchId` keeps a
+// share from being saved twice (the preview digest, or the plan id for shares that started later).
+async function commitReadAssignmentPreview(preview, { createdBy, batchId, extra = {} }) {
   const shares = preview.plan.readers.filter(reader => reader.itemIds.length);
-  if (!shares.length) return res.status(400).json({ error: "nothing_to_assign", preview });
+  if (!shares.length) return { error: "nothing_to_assign" };
   const label = preview.label;
-  const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(preview.digest);
+  const batchRef = db.collection(READ_ASSIGNMENT_BATCHES).doc(batchId);
   const created = await db.runTransaction(async tx => {
     if ((await tx.get(batchRef)).exists) return false;
-    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, target: preview.target, createdBy: ctx.decoded.email,
-      createdAt: FieldValue.serverTimestamp(), readers: shares.map(r => ({ email: r.email, count: r.itemIds.length })) });
+    tx.create(batchRef, { catalogs: preview.catalogs, label, cap: preview.cap, target: preview.target, createdBy,
+      createdAt: FieldValue.serverTimestamp(), readers: shares.map(r => ({ email: r.email, count: r.itemIds.length })), ...extra });
     for (const reader of shares) {
-      tx.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId: preview.digest, email: reader.email,
-        itemIds: reader.itemIds, catalogs: preview.catalogs, label, target: preview.target, createdBy: ctx.decoded.email,
-        createdAt: FieldValue.serverTimestamp() });
+      tx.create(db.collection(READ_ASSIGNMENTS).doc(), { batchId, email: reader.email,
+        itemIds: reader.itemIds, catalogs: preview.catalogs, label, target: preview.target, createdBy,
+        createdAt: FieldValue.serverTimestamp(), ...extra });
     }
     return true;
   });
-  if (!created) return res.status(409).json({ error: "already_assigned" });
+  if (!created) return { error: "already_assigned" };
   const [accounts, liveItems] = await Promise.all([staffAccountsByEmail(), readAssignmentLiveItems()]);
   const targets = readTargets(liveItems);
   const notices = [];
@@ -7077,8 +7072,155 @@ app.post(getBoth("/readAssignments/commit"), async (req, res) => {
         targets: noticeTargets(reader.itemIds, preview.target, targets) })) });
   }
   await batchRef.update({ notices, noticesAt: FieldValue.serverTimestamp() }).catch(() => {});
-  res.json({ ok: true, label, notices, unplaced: preview.plan.unplaced });
+  return { ok: true, label, notices, unplaced: preview.plan.unplaced };
+}
+
+// The bucket choices a plan keeps, to build its preview again when it starts.
+function readPlanRequest(body) {
+  return { bookGroup: normalizeText(body?.bookGroup), catalogs: Array.isArray(body?.catalogs) ? body.catalogs.map(normalizeText).filter(Boolean) : [],
+    target: normalizeText(body?.target) || ERA_TARGET, cap: Math.max(0, Math.min(Number(body?.cap) || 0, 5000)) };
+}
+
+app.post(getBoth("/readAssignments/commit"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const preview = await buildReadAssignmentPreview(req.body);
+  if (preview.error) return res.status(400).json(preview);
+  if (normalizeText(req.body?.digest) !== preview.digest) {
+    return res.status(409).json({ error: "plan_changed", preview });
+  }
+  const start = readPlanStart(req.body?.start);
+  if (start !== "now") {
+    // Save one waiting share per reader; nothing goes on a list or is emailed until it starts.
+    const shares = preview.plan.readers.filter(reader => start === "at" || reader.itemIds.length);
+    if (!shares.length) return res.status(400).json({ error: "nothing_to_assign", preview });
+    let startAtMs = 0;
+    if (start === "at") {
+      startAtMs = centralStartMs(req.body?.startDate, req.body?.startTime);
+      if (!startAtMs || startAtMs <= Date.now()) return res.status(400).json({ error: "pick_a_future_time" });
+      if (startAtMs > Date.now() + READ_PLAN_MAX_DAYS_AHEAD * 86400000) return res.status(400).json({ error: "too_far_ahead" });
+    }
+    const groupId = "plan-" + preview.digest + "-" + Date.now().toString(36);
+    const request = readPlanRequest(req.body);
+    const batch = db.batch();
+    const createdAtMs = Date.now();
+    for (const reader of shares) {
+      batch.create(db.collection(READ_PLANS).doc(), { tool: READ_PLAN_TOOL, email: reader.email, label: preview.label,
+        start, ...(start === "at" ? { startAtMs } : {}), groupId, request,
+        // An "at" share is split again at start (with the cap picked); a follow-on keeps its preview size.
+        count: start === "afterOpen" ? reader.itemIds.length : request.cap || null,
+        status: "waiting", createdBy: ctx.decoded.email, createdAtMs, createdAt: FieldValue.serverTimestamp() });
+    }
+    await batch.commit();
+    return res.json({ ok: true, waiting: shares.length, start, startAtMs, label: preview.label });
+  }
+  const result = await commitReadAssignmentPreview(preview, { createdBy: ctx.decoded.email, batchId: preview.digest });
+  if (result.error === "nothing_to_assign") return res.status(400).json({ error: result.error, preview });
+  if (result.error) return res.status(409).json(result);
+  res.json(result);
 });
+
+// Shares waiting to start, and the ones that started, were cancelled or found nothing lately.
+app.get(getBoth("/readAssignments/plans"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const [waiting, recent] = await Promise.all([
+    db.collection(READ_PLANS).where("status", "==", "waiting").get(),
+    db.collection(READ_PLANS).orderBy("createdAt", "desc").limit(30).get(),
+  ]);
+  const seen = new Set();
+  const plans = [];
+  for (const doc of [...waiting.docs, ...recent.docs]) {
+    if (seen.has(doc.id)) continue;
+    seen.add(doc.id);
+    const data = doc.data();
+    plans.push({ id: doc.id, email: data.email, label: data.label || "", start: data.start, startAtMs: data.startAtMs || null,
+      count: data.count || null, status: data.status, createdBy: data.createdBy || "", createdAtMs: data.createdAtMs || null,
+      startedAtMs: data.startedAtMs || null, assigned: data.assigned ?? null, emailStatus: data.emailStatus || "", note: data.note || "" });
+  }
+  plans.sort((a, b) => (a.status === "waiting") - (b.status === "waiting") || (a.createdAtMs || 0) - (b.createdAtMs || 0)).reverse();
+  res.set("Cache-Control", "private, no-store");
+  res.json({ plans });
+});
+
+app.post(getBoth("/readAssignments/plans/cancel"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const ref = db.collection(READ_PLANS).doc(normalizeText(req.body?.id) || "-");
+  const cancelled = await db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    if (!snap.exists || snap.data().status !== "waiting") return false;
+    tx.update(ref, { status: "cancelled", cancelledBy: ctx.decoded.email, cancelledAt: FieldValue.serverTimestamp() });
+    return true;
+  });
+  if (!cancelled) return res.status(409).json({ error: "not_waiting" });
+  res.json({ ok: true });
+});
+
+// Start waiting shares that are due. Run by readassignmentplansdispatch.
+// `checkReaders`: also check readers waiting on their open reads (votes from the votes ledger,
+// so this reads only votes changed since its last sync).
+async function startDueReadPlans({ checkReaders = false } = {}) {
+  const waitingSnap = await db.collection(READ_PLANS).where("status", "==", "waiting").get();
+  if (waitingSnap.empty) return { started: 0 };
+  const plans = waitingSnap.docs.map(doc => ({ id: doc.id, ref: doc.ref, ...doc.data() }));
+  const now = Date.now();
+  let openByEmail = null;
+  const readers = checkReaders ? followOnReaders(plans) : [];
+  if (readers.length) {
+    const [accounts, docsByEmail, ratingsRaw, items, votes] = await Promise.all([
+      staffAccountsByEmail(),
+      Promise.all(readers.map(email => db.collection(READ_ASSIGNMENTS).where("email", "==", email).get())),
+      getRatingsSummaryCached(), readAssignmentLiveItems(), getAllVotesForScoreboard("read_assignment_plans"),
+    ]);
+    const ratings = lowerRatings(ratingsRaw);
+    const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+    const targets = readTargets(items);
+    const voted = votedIdsByEmail(votes, new Map(readers.map(email => [email, [email, accounts.get(email)?.uid]])));
+    openByEmail = new Map();
+    readers.forEach((email, i) => {
+      if (!accounts.has(email)) return; // no longer staff: leave it waiting, shown in the list
+      const docs = docsByEmail[i].docs;
+      const ids = uniq(docs.flatMap(doc => (doc.get("itemIds") || []).map(normalizeKey)));
+      openByEmail.set(email, summarizeReader(ids, { votedIds: voted.get(email), ratings, liveIds, targets: shareTargets(targets, docs) }).open);
+    });
+  }
+  let started = 0;
+  for (const group of dueReadPlans(plans, { now, openByEmail })) {
+    const claimed = [];
+    for (const plan of group.plans) {
+      const ok = await db.runTransaction(async tx => {
+        const snap = await tx.get(plan.ref);
+        if (!snap.exists || snap.data().status !== "waiting") return false;
+        tx.update(plan.ref, { status: "starting", startedAtMs: Date.now() });
+        return true;
+      });
+      if (ok) claimed.push(plan);
+    }
+    if (!claimed.length) continue;
+    const first = claimed[0];
+    const request = first.request || {};
+    try {
+      const preview = await buildReadAssignmentPreview({ ...request, emails: claimed.map(plan => plan.email),
+        cap: group.start === "afterOpen" ? Number(first.count) || 0 : request.cap });
+      if (preview.error) throw new Error(preview.error);
+      const result = await commitReadAssignmentPreview(preview, { createdBy: first.createdBy || "schedule",
+        batchId: group.start === "at" ? first.groupId : first.id, extra: { planGroupId: first.groupId || "", startedBy: group.start } });
+      const counts = new Map((result.notices || []).map(n => [n.email, n]));
+      for (const plan of claimed) {
+        const notice = counts.get(plan.email);
+        await plan.ref.update({ status: notice ? "started" : "empty", assigned: notice?.assigned || 0,
+          emailStatus: notice ? (notice.status === "not_sent" ? "not sent" : "sent") : "",
+          note: notice ? "" : "Nothing left to assign when it started", startedAt: FieldValue.serverTimestamp() });
+        if (notice) started++;
+      }
+    } catch (error) {
+      console.error("read_assignment_plan_start_failed", first.id, error);
+      for (const plan of claimed) await plan.ref.update({ status: "failed", note: String(error.message || error).slice(0, 200) }).catch(() => {});
+    }
+  }
+  return { started };
+}
 
 // Recent assign actions with each reader's email result.
 app.get(getBoth("/readAssignments/batches"), async (req, res) => {
@@ -17582,6 +17724,18 @@ export const staffreviewdailydigest = onSchedule({
     await notice.update({ status: "unconfirmed", updatedAt: FieldValue.serverTimestamp() });
     throw error;
   }
+});
+
+// Starts assigned reads saved to start later (staff-review.html "When to start"). Every 5 minutes it
+// reads only the waiting shares (one read when there are none); every 15 minutes it also checks
+// readers whose next reads wait on their open ones.
+export const readassignmentplansdispatch = onSchedule({
+  schedule: "*/5 * * * *", timeZone: "America/Chicago", region: "us-central1",
+  memory: "1GiB", timeoutSeconds: 300, secrets: [MANDRILL_AUTHOR_INVITE_API_KEY_SECRET],
+}, async () => {
+  const minute = new Date().getUTCMinutes();
+  const result = await startDueReadPlans({ checkReaders: minute % 15 < 5 });
+  if (result.started) console.info("read_assignment_plans_started", result);
 });
 
 export const contestscheduledemailsdispatch = onSchedule({

@@ -7,6 +7,7 @@
 
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { centralWallTime } from "./contest-invite-series.js";
 
 export const READ_ASSIGNMENT_TARGET = 5;
 // Sam's rule (Dec 2 2026): 3 reads for backlist, 5 for things in 2026 and beyond.
@@ -228,4 +229,79 @@ export function buildReadAssignmentMessage({ label, addedCount, openCount, targe
       "Button Poetry",
     ].join("\n"),
   };
+}
+
+// Assignments that start later (Sam, Dec 15 2026). An admin saves the same choices as an
+// assign action, plus when it starts. Nothing is put on anyone's list or emailed before then;
+// at start the split is worked out again from the votes at that time.
+// Each waiting share is its own readAssignmentPlans doc (one reader), so the assignment hub
+// can list what is coming up for each person:
+//   { tool: "pp-reads", email, label, start, startAtMs, groupId, request, count, status, createdAtMs, createdBy }
+// - start "at": shares saved together (same groupId) start together at a set Central time and
+//   are split across those readers then.
+// - start "afterOpen": the reader's share starts once every read open on their list is done
+//   (voted, covered by other votes, or removed), up to `count` reads. Several wait in line, oldest first.
+export const READ_PLANS = "readAssignmentPlans";
+export const READ_PLAN_TOOL = "pp-reads";
+export const READ_PLAN_STARTS = Object.freeze(["now", "at", "afterOpen"]);
+export const READ_PLAN_MAX_DAYS_AHEAD = 90;
+
+export function readPlanStart(value) {
+  return READ_PLAN_STARTS.includes(String(value || "")) ? String(value) : "now";
+}
+
+// "2026-12-17" + "09:00" in Central time -> ms, or 0 when the text is not a real date and time.
+export function centralStartMs(date, time) {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || "").trim());
+  const t = /^(\d{1,2}):(\d{2})$/.exec(String(time || "").trim());
+  if (!d || !t) return 0;
+  const [year, month, day, hour, minute] = [d[1], d[2], d[3], t[1], t[2]].map(Number);
+  if (month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59) return 0;
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return 0;
+  return centralWallTime(year, month, day, hour, minute).getTime();
+}
+
+const planOrder = (a, b) => Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0) || String(a.id).localeCompare(String(b.id));
+
+// The waiting shares that start now, as start groups: [{ start, plans: [...] }].
+// "at" shares group by groupId. `openByEmail` (email -> open reads now) is given only on runs
+// that check readers; an "afterOpen" reader missing from it is not checked this run.
+export function dueReadPlans(plans, { now = Date.now(), openByEmail = null } = {}) {
+  const groups = new Map();
+  const firstWaiting = new Map();
+  for (const plan of [...plans].sort(planOrder)) {
+    if (plan.status !== "waiting") continue;
+    if (plan.start === "at") {
+      if (!(Number(plan.startAtMs || 0) <= now)) continue;
+      const id = plan.groupId || plan.id;
+      if (!groups.has(id)) groups.set(id, { start: "at", plans: [] });
+      groups.get(id).plans.push(plan);
+    } else if (plan.start === "afterOpen" && !firstWaiting.has(plan.email)) {
+      firstWaiting.set(plan.email, plan);
+    }
+  }
+  const due = [...groups.values()];
+  if (openByEmail) {
+    for (const [email, plan] of firstWaiting) if (openByEmail.get(email) === 0) due.push({ start: "afterOpen", plans: [plan] });
+  }
+  return due;
+}
+
+// Readers with a waiting "afterOpen" share (the ones a run needs to check).
+export function followOnReaders(plans) {
+  return [...new Set(plans.filter((plan) => plan.status === "waiting" && plan.start === "afterOpen").map((plan) => plan.email))];
+}
+
+// Each listed email's active votes from vote rows ({ userId, imageId }), as lowercase item ids.
+// `idsByEmail` maps email -> the vote user ids that belong to it (email and account uid).
+export function votedIdsByEmail(rows, idsByEmail) {
+  const owner = new Map();
+  for (const [email, ids] of idsByEmail) for (const id of ids) if (id) owner.set(key(id), email);
+  const out = new Map([...idsByEmail.keys()].map((email) => [email, new Set()]));
+  for (const row of rows) {
+    const email = owner.get(key(row.userId));
+    if (email && row.imageId) out.get(email).add(key(row.imageId));
+  }
+  return out;
 }

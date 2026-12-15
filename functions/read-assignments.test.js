@@ -147,3 +147,39 @@ test("short excerpt tiers pick live excerpts by word count", async () => {
   assert.deepEqual(shortExcerptIds(items, BOOK_GROUPS["short-excerpts-1-6"].excerptWords), ["A"]);
   assert.deepEqual(shortExcerptIds(items, BOOK_GROUPS["short-excerpts-7-10"].excerptWords), ["B"]);
 });
+
+test("start times are Central wall-clock times", async () => {
+  const { centralStartMs, readPlanStart } = await import("./read-assignments.js");
+  assert.equal(new Date(centralStartMs("2026-12-17", "09:00")).toISOString(), "2026-12-17T15:00:00.000Z");
+  assert.equal(new Date(centralStartMs("2027-07-01", "9:30")).toISOString(), "2027-07-01T14:30:00.000Z");
+  assert.equal(centralStartMs("2026-02-30", "09:00"), 0);
+  assert.equal(centralStartMs("", "09:00"), 0);
+  assert.equal(readPlanStart("afterOpen"), "afterOpen");
+  assert.equal(readPlanStart("whenever"), "now");
+});
+
+test("due plans: set times by group, follow-ons one per reader once their list is clear", async () => {
+  const { dueReadPlans, followOnReaders } = await import("./read-assignments.js");
+  const plans = [
+    { id: "a1", status: "waiting", start: "at", startAtMs: 100, groupId: "g1", email: "a@b.com", createdAtMs: 1 },
+    { id: "a2", status: "waiting", start: "at", startAtMs: 100, groupId: "g1", email: "c@b.com", createdAtMs: 1 },
+    { id: "a3", status: "waiting", start: "at", startAtMs: 500, groupId: "g2", email: "a@b.com", createdAtMs: 2 },
+    { id: "f2", status: "waiting", start: "afterOpen", email: "a@b.com", createdAtMs: 9 },
+    { id: "f1", status: "waiting", start: "afterOpen", email: "a@b.com", createdAtMs: 3 },
+    { id: "f3", status: "waiting", start: "afterOpen", email: "c@b.com", createdAtMs: 4 },
+    { id: "x", status: "cancelled", start: "at", startAtMs: 1, email: "a@b.com" },
+  ];
+  assert.deepEqual(followOnReaders(plans), ["a@b.com", "c@b.com"]);
+  const noCheck = dueReadPlans(plans, { now: 200 });
+  assert.deepEqual(noCheck.map(g => [g.start, g.plans.map(p => p.id)]), [["at", ["a1", "a2"]]]);
+  const checked = dueReadPlans(plans, { now: 200, openByEmail: new Map([["a@b.com", 0], ["c@b.com", 4]]) });
+  assert.deepEqual(checked.map(g => [g.start, g.plans.map(p => p.id)]), [["at", ["a1", "a2"]], ["afterOpen", ["f1"]]]);
+});
+
+test("voted ids by email match the email or the account uid", async () => {
+  const { votedIdsByEmail } = await import("./read-assignments.js");
+  const rows = [{ userId: "A@b.com", imageId: "X1" }, { userId: "uid9", imageId: "x2" }, { userId: "other", imageId: "x3" }];
+  const out = votedIdsByEmail(rows, new Map([["a@b.com", ["a@b.com", "uid9"]], ["c@b.com", ["c@b.com", undefined]]]));
+  assert.deepEqual([...out.get("a@b.com")].sort(), ["x1", "x2"]);
+  assert.equal(out.get("c@b.com").size, 0);
+});
