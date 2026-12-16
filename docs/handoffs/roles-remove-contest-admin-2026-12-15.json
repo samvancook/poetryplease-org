@@ -1,0 +1,7 @@
+{
+  "tag": "remove-contest-admin-2026-12-15",
+  "reason": "Sam, 2026-12-15: take Natalie Mazey off Contest Admin (team view and reader notes, contest admin tools). Other roles unchanged.",
+  "changes": [
+    { "uid": "xxAXscbFS0Qs0XzecQgh2oE9Tk13", "remove": ["contest_admin"] }
+  ]
+}

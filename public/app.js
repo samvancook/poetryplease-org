@@ -860,6 +860,11 @@ function updateUserStatusUI() {
       const contestReviewBadge = canReviewContests
         ? ' <a id="contest-review-badge" href="/contest-review.html?view=all" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e4eff0;color:#315f64;font-size:12px;font-weight:600;text-decoration:none;">Review entries</a>'
         : '';
+      // Team view of the assignment hub: only roles the server lets see it (TEAM_VIEW_ROLES in functions/assignment-hub.js).
+      const canSeeTeamAssignments = !authorPreviewMode && (isAdmin || ['contest_admin', 'reader_notes'].some((role) => currentAccount?.roles?.includes(role)));
+      const teamAssignmentsBadge = canSeeTeamAssignments
+        ? ' <a id="team-assignments-badge" href="/assignments.html" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#e6efe1;color:#3f5f36;font-size:12px;font-weight:600;text-decoration:none;">Team assignments</a>'
+        : '';
       const feedSignalsBadge = isAdmin
         ? ' <button id="feed-signals-badge" type="button" style="display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;border:1px solid #dad0c1;background:#f5efe4;color:#6a5134;font-size:12px;font-weight:600;cursor:pointer;">Feed signals</button>'
         : '';
@@ -881,7 +886,7 @@ function updateUserStatusUI() {
               <span>Mobile preview</span>
             </label>`
         : '';
-      const staffTools = `${roleBadge}${teamBadge}${ownContentBadge}${graphicsStartBadges}${browseBadge}${profileBadge}${staffReviewLink}${scoreboardBadge}${contestBuilderBadge}${contestReviewBadge}${feedSignalsBadge}${countsBadge}${scrubMehBadge}${buildBadge}${viewToggle}`;
+      const staffTools = `${roleBadge}${teamBadge}${ownContentBadge}${graphicsStartBadges}${browseBadge}${profileBadge}${staffReviewLink}${scoreboardBadge}${contestBuilderBadge}${contestReviewBadge}${teamAssignmentsBadge}${feedSignalsBadge}${countsBadge}${scrubMehBadge}${buildBadge}${viewToggle}`;
       if (canAccessScoreboard && !document.getElementById('staff-menu-styles')) {
         const style = document.createElement('style');
         style.id = 'staff-menu-styles';
