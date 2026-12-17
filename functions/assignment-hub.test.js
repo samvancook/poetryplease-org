@@ -90,3 +90,20 @@ test("team view and reader notes: admins, Contest Admins and the assignable read
   assert.deepEqual([...TEAM_VIEW_ROLES].sort(), ["admin", "contest_admin", "reader_notes"]);
   assert.ok(!TEAM_VIEW_ROLES.includes("team"));
 });
+
+test("all-staff list: active Team accounts signed in within 60 days, no test aliases", async () => {
+  const { allStaffList } = await import("./assignment-hub.js");
+  const now = Date.parse("2026-12-17T12:00:00Z");
+  const recent = { toMillis: () => Date.parse("2026-12-10T00:00:00Z") };
+  const users = [
+    { email: "b@buttonpoetry.com", roles: ["user", "team"], status: "active", lastLoginAt: recent },
+    { email: "A@buttonpoetry.com", roles: ["user", "team", "admin"], lastLoginAt: { _seconds: Date.parse("2026-11-01T00:00:00Z") / 1000 } },
+    { email: "old@buttonpoetry.com", roles: ["team"], status: "active", lastLoginAt: { _seconds: Date.parse("2026-07-07T00:00:00Z") / 1000 } },
+    { email: "never@buttonpoetry.com", roles: ["team"], status: "active" },
+    { email: "x+test@buttonpoetry.com", roles: ["team"], status: "active", lastLoginAt: recent },
+    { email: "off@buttonpoetry.com", roles: ["team"], status: "disabled", lastLoginAt: recent },
+    { email: "reader@gmail.com", roles: ["team"], status: "active", lastLoginAt: recent },
+    { email: "notteam@buttonpoetry.com", roles: ["user"], status: "active", lastLoginAt: recent },
+  ];
+  assert.deepEqual(allStaffList(users, now).map((p) => p.email), ["a@buttonpoetry.com", "b@buttonpoetry.com"]);
+});

@@ -137,6 +137,7 @@
         <div id="prelims-coverage" class="status"></div>
         <form id="assignment-form" class="assignment-form">
         <label style="flex-basis:100%;"><span>Reviewer emails (comma-separated Button Poetry addresses). To give a reviewer an exact number, put it after their email, like <code>name@buttonpoetry.com 10</code>. Reviewers without a number get the amount in the next box.</span><input id="assignment-email" type="text" required placeholder="name@buttonpoetry.com 10, other@buttonpoetry.com" style="width:100%;"></label>
+        <div style="flex-basis:100%;"><button id="prelims-all-staff" type="button">All staff</button> <span id="prelims-all-staff-status" class="status" aria-live="polite">Fills the box with every Team account that signed in within the last 60 days. Remove anyone you want to leave out before you apply. Up to 100 reads per person is a full set.</span></div>
         <label>New assignments to add per reviewer (1–100)<input id="assignment-size" type="number" min="1" max="100" value="50" required></label>
         <label>Action<select id="prelims-action"><option value="assign">Assign initial reads</option><option value="unassign">Unassign pending initial reads</option></select></label><button type="submit" class="primary">Apply</button>
       </form>
@@ -2444,6 +2445,18 @@
     document.getElementById("phase-refresh").addEventListener("click", loadProgress);
     document.getElementById("prelims-action").addEventListener("change", (event) => {
       document.getElementById("assignment-size").disabled = event.target.value === "unassign";
+    });
+    document.getElementById("prelims-all-staff").addEventListener("click", async () => {
+      const status = document.getElementById("prelims-all-staff-status");
+      status.textContent = "Loading the all-staff list...";
+      try {
+        const data = await api("contest/allStaff");
+        const box = document.getElementById("assignment-email");
+        box.value = data.staff.map((person) => person.email).join(", ");
+        status.textContent = data.staff.length + " people (Team, signed in within " + data.days + " days). Remove anyone you want to leave out, then apply.";
+      } catch (error) {
+        status.textContent = "Could not load the all-staff list: " + error.message;
+      }
     });
     function prelimsReviewers() {
       // Same format as the Finals reader box: "name@buttonpoetry.com 10, other@buttonpoetry.com".
