@@ -186,7 +186,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
 
       - name: Install Firebase CLI for emulator tests
         run: npm install --global firebase-tools
