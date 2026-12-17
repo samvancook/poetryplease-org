@@ -98,10 +98,11 @@ An assignment preview shows the proposed count and reviewer split. Finalist assi
 
 - Three preliminary Yes votes qualify directly for Finals. A later extra No or Maybe must not undo that qualification.
 - Exactly two preliminary Yes votes enter the full-group 2-Yes check. Eligible extra reads are divided among the listed reviewers.
+- Exactly one preliminary Yes with two preliminary Nos enters the full-group 1-Yes, 2-No check (added December 2026 at the user's request): every such poem gets one fresh read, divided among the listed reviewers, using the same Semis outcomes below.
 - Three preliminary No votes may enter a distinct random 10% sample per listed reviewer, rounded up. The current sample plans avoid overlap and previously assigned/checked poems.
 - In these Semis checks, one new Yes currently makes a poem ready to advance. A Maybe requests another eye; two Maybes call for an editor; a No closes the check.
 - Ready-to-advance Semis poems join the saved shortlist when the administrator advances them.
-- Other one-Yes and mixed no-Yes combinations do not have a complete, uniform second-chance process. This is a policy gap, not an implied rejection rule.
+- Other one-Yes (one Yes with Maybes) and mixed no-Yes combinations, including two Nos plus a Maybe, do not have a complete, uniform second-chance process. This is a policy gap, not an implied rejection rule.
 
 The user has explicitly rejected the current one-positive-read rescue policy as the durable design. Keep it documented as current behavior until a replacement is agreed and implemented; do not silently change this contest or reverse its saved decisions.
 

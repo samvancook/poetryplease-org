@@ -145,23 +145,23 @@
       </details>
       <details id="additional-review-panel" class="admin-tool-group">
         <summary style="cursor:pointer;font-size:1.2em;font-weight:700;">Semis</summary>
-        <p>Three preliminary Yes votes qualify directly for Finals; no Semis read is required. The 2-Yes Spot Check covers exactly two preliminary Yes votes. For the spot check groups, one fresh Yes advances a poem to finalist consideration. A Maybe gets another independent reader. If that reader votes Maybe, an editor decides; No closes the check. Advancing moves a poem into Finals.</p>
+        <p>Three preliminary Yes votes qualify directly for Finals; no Semis read is required. The 2-Yes Spot Check covers exactly two preliminary Yes votes. The 1-Yes, 2-No Check gives every poem with one Yes and two No votes one more read. For the spot check groups, one fresh Yes advances a poem to finalist consideration. A Maybe gets another independent reader. If that reader votes Maybe, an editor decides; No closes the check. Advancing moves a poem into Finals.</p>
         <form id="semis-form">
           <div class="controls">
-            <label>Assign from<select id="semis-source"><option value="positive">2-Yes Spot Check — shared full-group read</option><option value="negative">3-No Spot Check — 10% per reviewer</option></select></label>
+            <label>Assign from<select id="semis-source"><option value="positive">2-Yes Spot Check — shared full-group read</option><option value="oneyes">1-Yes, 2-No Check — shared full-group read</option><option value="negative">3-No Spot Check — 10% per reviewer</option></select></label>
             <label>Action<select id="semis-action"><option value="assign">Assign follow-up reads</option><option value="followup">Only poems needing another eye</option><option value="unassign">Unassign pending reads</option></select></label>
           </div>
           <label>Reviewers to share the work (comma-separated emails)<input id="semis-emails" type="text" required placeholder="name@buttonpoetry.com, name@buttonpoetry.com" style="width:100%;margin:8px 0;"></label>
-          <p>For the 2-Yes Spot Check, divide one follow-up read per eligible poem across the listed reviewers. For the 3-No Spot Check, each reviewer gets a separate random 10% of the full three-No group, rounded up. Sets do not overlap, and previously assigned or checked poems are skipped. If too few eligible poems remain, the preview shows the smaller set. Choose “Only poems needing another eye” to assign poems needing another eye without starting a new sample. Assigning emails each reviewer their queue link.</p>
+          <p>For the 2-Yes Spot Check and the 1-Yes, 2-No Check, divide one follow-up read per eligible poem across the listed reviewers. For the 3-No Spot Check, each reviewer gets a separate random 10% of the full three-No group, rounded up. Sets do not overlap, and previously assigned or checked poems are skipped. If too few eligible poems remain, the preview shows the smaller set. Choose “Only poems needing another eye” to assign poems needing another eye without starting a new sample. Assigning emails each reviewer their queue link.</p>
           <button type="submit">Preview change</button>
           <button id="semis-commit" type="button" hidden>Confirm previewed change</button>
           <p id="semis-plan-status" class="status" aria-live="polite"></p>
         </form>
         <div class="controls">
           <label>View<select id="semis-results-view"><option value="reviewers">Assignments by reviewer</option><option value="poems">Poems and outcomes</option></select></label>
-          <label>Show results<select id="additional-set"><option value="all">All advancement groups</option><option value="unanimous">3-Yes — direct to Finals</option><option value="positive">2-Yes Spot Check</option><option value="negative">3-No Spot Check</option></select></label>
+          <label>Show results<select id="additional-set"><option value="all">All advancement groups</option><option value="unanimous">3-Yes — direct to Finals</option><option value="positive">2-Yes Spot Check</option><option value="oneyes">1-Yes, 2-No Check</option><option value="negative">3-No Spot Check</option></select></label>
           <label>Reviewer<select id="semis-reviewer"><option value="">All reviewers</option></select></label>
-          <label>Next step<select id="additional-status"><option value="all">All</option><option value="unassigned">2-Yes needs follow-up assignment</option><option value="unsampled">3-No not sampled</option><option value="waiting">Waiting for reader</option><option value="advance">Ready to advance</option><option value="another">Needs another eye</option><option value="editor">Editor decision needed</option><option value="closed">Check closed</option><option value="advanced">Advanced to finalist consideration</option></select></label>
+          <label>Next step<select id="additional-status"><option value="all">All</option><option value="unassigned">Needs follow-up assignment (2-Yes or 1-Yes, 2-No)</option><option value="unsampled">3-No not sampled</option><option value="waiting">Waiting for reader</option><option value="advance">Ready to advance</option><option value="another">Needs another eye</option><option value="editor">Editor decision needed</option><option value="closed">Check closed</option><option value="advanced">Advanced to finalist consideration</option></select></label>
           <button type="button" id="additional-refresh">Refresh results</button>
         </div>
         <div id="additional-summary" class="status"></div>
@@ -662,7 +662,7 @@
       const source = document.getElementById("semis-source").value;
       return (state.adminProgress?.submissions || []).filter((row) => !row.archived &&
         row.reviewCount >= state.adminProgress.requiredReviewCount &&
-        (source === "positive" ? row.initialYesCount === 2 : row.initialNoCount === 3)).map(additionalReviewState);
+        semisGroup(row) === source).map(additionalReviewState);
     }
     document.getElementById("semis-form").addEventListener("submit", (event) => {
       event.preventDefault();
@@ -711,7 +711,7 @@
       }
       semisPlan = { programId: document.getElementById("program").value, action, plan };
       const counts = emails.map((email) => email + " — " + plan.filter((item) => item.email === email).length).join("; ");
-      const sourceName = source === "positive" ? "2-Yes Spot Check" : "3-No Spot Check";
+      const sourceName = SEMIS_GROUP_NAMES[source];
       const needsFirst = sourceRows.filter((item) => ["unassigned", "unsampled"].includes(item.next)).length;
       const needsFollowUp = sourceRows.filter((item) => ["another", "editor"].includes(item.next)).length;
       const waiting = sourceRows.filter((item) => item.next === "waiting").length;
@@ -767,6 +767,19 @@
       finally { semisPlan = null; semisSingleId = ""; event.target.hidden = true; event.target.disabled = false; }
     });
 
+    const SEMIS_GROUP_NAMES = { unanimous: "3-Yes — direct to Finals", positive: "2-Yes Spot Check", oneyes: "1-Yes, 2-No Check", negative: "3-No Spot Check" };
+    function semisGroup(row) {
+      if (row.initialYesCount === 3) return "unanimous";
+      if (row.initialYesCount === 2) return "positive";
+      if (row.initialYesCount === 1 && row.initialNoCount === 2) return "oneyes";
+      if (row.initialNoCount === 3) return "negative";
+      return "other";
+    }
+    function semisSourceFor(row) {
+      const group = row ? semisGroup(row) : "positive";
+      return ["oneyes", "negative"].includes(group) ? group : "positive";
+    }
+
     function additionalReviewState(row) {
       const reads = row.additionalReads || [];
       const completed = new Set(row.reviewers.map((vote) => vote.reviewerEmail));
@@ -785,8 +798,8 @@
     function additionalReviewRows() {
       const set = document.getElementById("additional-set").value;
       return (state.adminProgress?.submissions || []).filter((row) => !row.archived &&
-        (set === "unanimous" ? row.initialYesCount === 3 : set === "positive" ? row.reviewCount >= state.adminProgress.requiredReviewCount && row.initialYesCount === 2 : set === "negative" ? row.initialNoCount === 3 :
-          (row.reviewCount >= state.adminProgress.requiredReviewCount && (row.initialYesCount >= 2 || row.initialNoCount === 3)) || row.additionalReads?.length || row.extraReviewerEmails?.length)).map(additionalReviewState);
+        (set === "unanimous" ? row.initialYesCount === 3 : ["positive", "oneyes"].includes(set) ? row.reviewCount >= state.adminProgress.requiredReviewCount && semisGroup(row) === set : set === "negative" ? row.initialNoCount === 3 :
+          (row.reviewCount >= state.adminProgress.requiredReviewCount && semisGroup(row) !== "other") || row.additionalReads?.length || row.extraReviewerEmails?.length)).map(additionalReviewState);
     }
 
     function renderAdditionalReviews() {
@@ -799,8 +812,9 @@
       const summaryGroups = [
         { name: "3-Yes — direct to Finals", items: rows.filter((item) => item.row.initialYesCount === 3) },
         { name: "2-Yes Spot Check", items: rows.filter((item) => item.row.initialYesCount === 2) },
+        { name: "1-Yes, 2-No Check", items: rows.filter((item) => semisGroup(item.row) === "oneyes") },
         { name: "3-No Spot Check", items: rows.filter((item) => item.row.initialNoCount === 3) },
-        { name: "Other additional reads", items: rows.filter((item) => item.row.initialYesCount < 2 && item.row.initialNoCount !== 3) },
+        { name: "Other additional reads", items: rows.filter((item) => semisGroup(item.row) === "other") },
       ];
       const summary = document.getElementById("additional-summary");
       summary.style.whiteSpace = "pre-line";
@@ -822,7 +836,8 @@
       if (document.getElementById("semis-results-view").value === "reviewers") {
         const groups = new Map();
         for (const item of matching) {
-          const source = item.row.initialYesCount === 3 ? "unanimous" : item.row.initialNoCount === 3 ? "negative" : "positive";
+          const semis = semisGroup(item.row);
+          const source = semis === "other" ? "positive" : semis;
           for (const email of new Set([...item.reads.map((read) => read.reviewerEmail), ...item.pending])) {
             if (reviewer && email !== reviewer) continue;
             const key = source + "|" + email;
@@ -839,7 +854,7 @@
         const assignments = [...groups.values()].sort((a, b) => a.source.localeCompare(b.source) || a.email.localeCompare(b.email));
         document.getElementById("additional-results").innerHTML = assignments.length
           ? '<table class="progress-table"><thead><tr><th>Source</th><th>Reviewer</th><th>Assigned</th><th>Completed</th><th>Waiting</th><th>Yes / Maybe / No</th><th>Actions</th></tr></thead><tbody>' +
-            assignments.map((group) => '<tr><td>' + (group.source === "unanimous" ? "3-Yes — direct to Finals" : group.source === "negative" ? "3-No Spot Check" : "2-Yes Spot Check") +
+            assignments.map((group) => '<tr><td>' + SEMIS_GROUP_NAMES[group.source] +
               '</td><td>' + escapeHtml(group.email) + '</td><td>' + group.assigned + '</td><td>' + group.completed +
               '</td><td>' + (group.assigned - group.completed) + '</td><td>' + group.yes + ' / ' + group.maybe + ' / ' + group.no +
               '</td><td><button type="button" data-semis-reader="' + escapeHtml(group.email) + '" data-source="' + group.source + '">See poems and outcomes</button> ' +
@@ -858,7 +873,7 @@
             '</td><td><button type="button" data-additional-open="' + escapeHtml(row.id) + '">Read poem</button> ' +
             (next === "advance" ? '<button type="button" data-additional-advance="' + escapeHtml(row.id) + '">Advance to finalist consideration</button> ' : '') +
             (["another", "editor", "unassigned", "unsampled"].includes(next) ? '<button type="button" data-additional-assign="' + escapeHtml(row.id) + '">Assign another reader</button> ' : '') +
-            (pending.length ? '<button type="button" data-additional-unassign="' + escapeHtml(pending[0]) + '" data-source="' + (row.initialNoCount === 3 ? "negative" : "positive") + '">Unassign pending reads</button>' : '') +
+            (pending.length ? '<button type="button" data-additional-unassign="' + escapeHtml(pending[0]) + '" data-source="' + semisSourceFor(row) + '">Unassign pending reads</button>' : '') +
             '</td></tr>').join('') + '</tbody></table>' : '<p>No poems match this next step.</p>';
     }
 
@@ -913,7 +928,7 @@
         document.getElementById("semis-action").value = button.dataset.additionalUnassign ? "unassign" : "assign";
         if (button.dataset.additionalUnassign) document.getElementById("semis-emails").value = button.dataset.additionalUnassign;
         const sourceRow = state.adminProgress?.submissions.find((row) => row.id === id);
-        document.getElementById("semis-source").value = button.dataset.additionalUnassign ? button.dataset.source : sourceRow?.initialNoCount === 3 ? "negative" : "positive";
+        document.getElementById("semis-source").value = button.dataset.additionalUnassign ? button.dataset.source : semisSourceFor(sourceRow);
         resetSemisPlan();
         semisSingleId = button.dataset.additionalAssign ? id : "";
         document.getElementById("semis-plan-status").textContent = semisSingleId ? "Selected poem for another read. Enter a fresh reviewer and preview." : "Preview this reviewer's pending reads in the selected assignment source.";
