@@ -139,6 +139,35 @@ export function overviewPeople({ ppReaders = [], ppNotes = new Map(), contests =
     .sort((a, b) => b.open - a.open || a.email.localeCompare(b.email));
 }
 
+// Contest "All staff" list (Sam, Dec 17 2026): active Button Poetry accounts with the Team role that
+// signed in within the last 60 days. Accounts with a "+" in the address (test aliases) are left out.
+export const ALL_STAFF_DAYS = 60;
+
+function millisOf(value) {
+  if (!value) return 0;
+  if (typeof value.toMillis === "function") return value.toMillis();
+  if (typeof value._seconds === "number") return value._seconds * 1000;
+  const ms = new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+export function allStaffList(users, nowMs = Date.now(), days = ALL_STAFF_DAYS) {
+  const since = nowMs - days * 86400000;
+  const seen = new Set();
+  const out = [];
+  for (const user of users || []) {
+    const email = key(user.email);
+    if (!email.endsWith("@buttonpoetry.com") || email.includes("+") || seen.has(email)) continue;
+    if (!(Array.isArray(user.roles) && user.roles.includes("team"))) continue;
+    if ((user.status || "active") !== "active") continue;
+    const lastLoginMs = millisOf(user.lastLoginAt);
+    if (lastLoginMs < since) continue;
+    seen.add(email);
+    out.push({ email, name: String(user.displayName || "").trim(), lastLoginAt: new Date(lastLoginMs).toISOString() });
+  }
+  return out.sort((a, b) => a.email.localeCompare(b.email));
+}
+
 // Routes. deps come from index.js so this file does not reach into its internals:
 //   db, getBoth, requireRole, ppReadsFor(email, uid) -> summary, ppProgress() -> { readers, habits: Map, teamUsualVote, habitsFrom }
 export function registerAssignmentHubRoutes(app, deps) {
@@ -270,6 +299,20 @@ export function registerAssignmentHubRoutes(app, deps) {
     } catch (error) {
       console.error("assignment_hub_mine_failed", error);
       res.status(500).json({ error: "assignments_unavailable" });
+    }
+  });
+
+  app.get(getBoth("/contest/allStaff"), async (req, res) => {
+    const ctx = await requireRole(req, res, ["admin", "contest_admin"]);
+    if (!ctx) return;
+    try {
+      const snap = await db.collection("users").where("roles", "array-contains", "team").get();
+      const staff = allStaffList(snap.docs.map((doc) => doc.data() || {}));
+      res.set("Cache-Control", "private, no-store");
+      res.json({ days: ALL_STAFF_DAYS, staff });
+    } catch (error) {
+      console.error("contest_all_staff_failed", error);
+      res.status(500).json({ error: "all_staff_unavailable" });
     }
   });
 
