@@ -2,6 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { exportRow, countRows, loadJobConfig, toNdjson, PP_EXPORT_SCHEMA, toIso } from "./pp-export.js";
 
+test("excerpt titles use the stored poem label without exporting body text", () => {
+  const row = exportRow("excerpts", "A-EXC-1", { imageType: "EXC", poem: "Stored poem title", excerpt: "Private poem body" });
+  assert.equal(row.title, "Stored poem title");
+  assert.ok(!JSON.stringify(row).includes("Private poem body"));
+  assert.equal(exportRow("excerpts", "a", { title: "Current title", poem: "Legacy title" }).title, "Current title");
+  assert.equal(exportRow("excerpts", "b", { title: "  ", poem: "Stored title" }).title, "Stored title");
+});
+
 test("rows carry metadata only, never text or votes", () => {
   const row = exportRow("excerpts", "A-EXC-1", { imageType: "EXC", poemKey: "BPP-00001", excerptHash: "h", title: "T",
     author: "Au", excerpt: "poem text", likes: 3, reviewOnly: true, createdAt: { _seconds: 0 }, imageUrl: "https://x.test/a.png" }, "2026-12-09T00:00:00.000Z");
