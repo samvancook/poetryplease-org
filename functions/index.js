@@ -17746,6 +17746,10 @@ export const contestscheduledemailsdispatch = onSchedule({
   timeoutSeconds: 540,
   secrets: [MANDRILL_AUTHOR_INVITE_API_KEY_SECRET],
 }, async () => {
+  // Bulk announcements moved to Mailchimp Marketing (December 15 handoff).
+  // Preserve historical schedules, but never drain this legacy queue through Mandrill.
+  console.info("contest_bulk_notifications_disabled", { transport: "mailchimp_campaigns" });
+  return;
   const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
   if (!apiKey) throw new Error("mandrill_mail_not_configured");
   // Runs every minute: read only the schedules still waiting to send, not every

@@ -9,6 +9,25 @@ import * as promos from "./contest-promos.js";
 
 // Runs the scheduled contest email routes against an in-memory database; nothing is sent.
 const source = readFileSync(new URL("./index.js", import.meta.url), "utf8");
+
+test("legacy bulk dispatcher cannot read its audience, retrieve a key or send Mandrill mail", async () => {
+  const marker = 'export const contestscheduledemailsdispatch = onSchedule({';
+  const start = source.indexOf(marker);
+  const end = source.indexOf("\nexport const ", start + marker.length);
+  assert.ok(start >= 0 && end > start);
+  let dispatch;
+  const events = [];
+  const forbidden = () => { throw new Error("bulk delivery side effect"); };
+  vm.runInNewContext(source.slice(start, end).replace("export const ", "const "), {
+    onSchedule: (_options, callback) => { dispatch = callback; },
+    MANDRILL_AUTHOR_INVITE_API_KEY_SECRET: { value: forbidden },
+    db: { collection: forbidden, runTransaction: forbidden },
+    sendAuthorInviteWithMandrill: forbidden,
+    console: { info: (event) => events.push(event) },
+  });
+  await dispatch();
+  assert.deepEqual(events, ["contest_bulk_notifications_disabled"]);
+});
 const routesSource = source.slice(source.indexOf("async function contestNotificationAudience("),
   source.indexOf('app.get(getBoth("/admin/contestOutcomeEmailPreview")'));
 const programId = "button-poetry-s-january-2027-short-form-contest-0000abcd";
