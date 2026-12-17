@@ -1,5 +1,41 @@
 [
   {
+    "title": "All Guts",
+    "author": "Nen G. Ramirez",
+    "releaseCatalog": "Spring 2027",
+    "bookLink": "",
+    "bookShortener": "AG",
+    "pubDate": "6/1/2027",
+    "titleKeys": [
+      "all guts"
+    ],
+    "authorKey": "nen g ramirez"
+  },
+  {
+    "title": "DYING IS THE OPPOSITE OF LEAVING",
+    "author": "Andrea Gibson",
+    "releaseCatalog": "Spring 2027",
+    "bookLink": "",
+    "bookShortener": "DITO",
+    "pubDate": "4/27",
+    "titleKeys": [
+      "dying is the opposite of leaving"
+    ],
+    "authorKey": "andrea gibson"
+  },
+  {
+    "title": "The Given Circumstances",
+    "author": "Steven Willis",
+    "releaseCatalog": "Spring 2027",
+    "bookLink": "",
+    "bookShortener": "GC",
+    "pubDate": "3/2/2027",
+    "titleKeys": [
+      "the given circumstances"
+    ],
+    "authorKey": "steven willis"
+  },
+  {
     "title": "BLACK BOX FLIGHT RECORDER",
     "author": "Aishatu Ado",
     "releaseCatalog": "Spring 2027",
