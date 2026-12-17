@@ -8,7 +8,7 @@ export const PP_EXPORT_TABLE = "content";
 export const PP_EXPORT_COLLECTIONS = ["excerpts", "graphics", "fullPoems", "videos"];
 // Fields read from Firestore (select keeps the transfer small; each doc is still one read).
 export const PP_EXPORT_SELECT = ["imageId", "contentId", "imageType", "contentType", "poemKey", "poemKeySource",
-  "excerptHash", "title", "author", "book", "bookShortener", "releaseCatalog", "sourceEvent", "hidden",
+  "excerptHash", "title", "poem", "author", "book", "bookShortener", "releaseCatalog", "sourceEvent", "hidden",
   "reviewOnly", "catalogRetired", "syntheticTest", "maintenanceDuplicateOf", "createdAt", "updatedAt",
   "imageUrl", "videoUrl", "youtubeId", "url"];
 
@@ -40,7 +40,7 @@ export function exportRow(collection, id, data = {}, exportedAt = new Date().toI
     id, collection,
     type: str(data.imageType), content_type: str(data.contentType),
     poem_key: str(data.poemKey), poem_key_source: str(data.poemKeySource), excerpt_hash: str(data.excerptHash),
-    title: str(data.title), author: str(data.author), book: str(data.book), book_shortener: str(data.bookShortener),
+    title: str(data.title) || str(data.poem), author: str(data.author), book: str(data.book), book_shortener: str(data.bookShortener),
     release_catalog: str(data.releaseCatalog), source_event: str(data.sourceEvent),
     hidden: data.hidden === true, review_only: data.reviewOnly === true, catalog_retired: data.catalogRetired === true,
     synthetic_test: data.syntheticTest === true, duplicate_of: str(data.maintenanceDuplicateOf),
