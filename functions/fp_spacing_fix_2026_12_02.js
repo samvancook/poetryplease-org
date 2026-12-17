@@ -18,7 +18,8 @@
 //   node fp_spacing_fix_2026_12_02.js --undo [--apply]   put back the old text where it has not changed since
 //
 // Prints ids, books, titles, keys and counts only, never poem text: this repository's logs are public.
-// Old text is kept in systemState/fp-spacing-fix-2026-12-02/rows/{id}.
+// Old text is kept under the reviewed manifest's backupDoc (legacy: fp-spacing-fix-2026-12-02).
+// December 17's manifest names only the exact-ID/key verified subset of Catalog's return.
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 
@@ -26,6 +27,27 @@ const TAG = "maintenance:fp_spacing_fix_2026_12_02";
 const BACKUP_DOC = "fp-spacing-fix-2026-12-02";
 const CATALOG_API = "https://button-poetry-catalog-350789123099.us-central1.run.app";
 const PLAN_FILE = new URL("../docs/handoffs/fp-spacing-plan-2026-12-02.json", import.meta.url);
+
+// A reviewed manifest bounds later Catalog returns without sweeping in held books.
+export function validateScope(scope) {
+  if (!Array.isArray(scope?.items) || !scope.items.length || !/^fp-spacing-fix-\d{4}-\d{2}-\d{2}$/.test(scope.backupDoc || "")) {
+    throw new Error("invalid_spacing_scope");
+  }
+  const ids = new Set();
+  for (const item of scope.items) {
+    if (typeof item.id !== "string" || !item.id || item.id.includes("/")
+      || typeof item.book !== "string" || !item.book.trim()
+      || typeof item.poemKey !== "string" || !item.poemKey.trim() || ids.has(item.id)) throw new Error("invalid_spacing_scope_item");
+    ids.add(item.id);
+  }
+  return scope;
+}
+
+export function matchScopedPoem(row, item, poems) {
+  if (!row || row.id !== item.id || row.book !== item.book || row.catalogRetired === true
+    || (row.poemKey && row.poemKey !== item.poemKey)) return { reason: "scoped_identity_changed" };
+  return matchCatalogPoem({ ...row, poemKey: item.poemKey }, poems, []);
+}
 
 const clean = (value) => String(value || "").replace(/\r\n?/g, "\n");
 const isBlank = (line) => !line.trim();
@@ -133,9 +155,12 @@ async function invalidate(fs, FieldValue) {
     invalidationReason: `script:${TAG}` }, { merge: true });
 }
 
-async function plan(fs) {
-  const snap = await fs.collection("fullPoems").get();
-  const rows = snap.docs.map((doc) => ({ id: doc.id, ref: doc.ref, updateTime: doc.updateTime, ...doc.data() }));
+async function plan(fs, scope) {
+  const docs = scope ? await fs.getAll(...scope.items.map(item => fs.collection("fullPoems").doc(item.id)))
+    : (await fs.collection("fullPoems").get()).docs;
+  if (scope && docs.some(doc => !doc.exists)) throw new Error("scoped_record_missing");
+  const rows = docs.map((doc) => ({ id: doc.id, ref: doc.ref, updateTime: doc.updateTime, ...doc.data() }));
+  const scopedItems = new Map((scope?.items || []).map(item => [item.id, item]));
   const candidates = rows.filter((r) => r.catalogRetired !== true && blankAfterEveryLine(r.excerpt));
   const byBook = new Map();
   for (const r of rows) if (r.catalogRetired !== true) byBook.set(r.book || "", [...(byBook.get(r.book || "") || []), r]);
@@ -148,7 +173,8 @@ async function plan(fs) {
     const base = { id: r.id, book: r.book || "", title: r.title || "", poemKey: r.poemKey || "" };
     const cat = catalog.get(r.book || "");
     if (cat.error) { skipped.push({ ...base, reason: cat.error }); continue; }
-    const match = matchCatalogPoem(r, cat.poems, byBook.get(r.book || "") || []);
+    const match = scope ? matchScopedPoem(r, scopedItems.get(r.id), cat.poems)
+      : matchCatalogPoem(r, cat.poems, byBook.get(r.book || "") || []);
     if (!match.poem) { skipped.push({ ...base, reason: match.reason }); continue; }
     const result = planSpacingFix(r.excerpt, match.poem.text);
     if (result.action !== "fix") { skipped.push({ ...base, reason: result.reason }); continue; }
@@ -163,8 +189,10 @@ async function plan(fs) {
 async function run() {
   const argv = process.argv.slice(2);
   const apply = argv.includes("--apply");
+  const approvedPlan = JSON.parse(readFileSync(PLAN_FILE, "utf8"));
+  const scope = approvedPlan.items ? validateScope(approvedPlan) : null;
   const { fs, FieldValue } = await firestore();
-  const backup = fs.collection("systemState").doc(BACKUP_DOC);
+  const backup = fs.collection("systemState").doc(scope?.backupDoc || BACKUP_DOC);
 
   if (argv.includes("--undo")) {
     const saved = await backup.collection("rows").get();
@@ -191,10 +219,11 @@ async function run() {
     return;
   }
 
-  const result = await plan(fs);
+  const result = await plan(fs, scope);
   const hash = planHash(result.fixes);
   const report = {
     mode: apply ? "apply" : "dry-run",
+    scope: scope ? { items: scope.items.length, backupDoc: scope.backupDoc } : null,
     totalFullPoems: result.totalFullPoems,
     doubleSpaced: result.candidates.length,
     toFix: result.fixes.length,
@@ -209,7 +238,7 @@ async function run() {
     skipped: result.skipped,
   };
   if (apply) {
-    const approved = JSON.parse(readFileSync(PLAN_FILE, "utf8")).planHash;
+    const approved = approvedPlan.planHash;
     if (!approved || approved !== hash) {
       out({ ...report, refused: `planHash ${hash} is not the approved ${approved || "(none recorded)"}` });
       process.exitCode = 1;

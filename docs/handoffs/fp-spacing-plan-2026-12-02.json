@@ -1,5 +1,1100 @@
 {
-  "what": "Blank-line-only spacing fix for double-spaced full poems (functions/fp_spacing_fix_2026_12_02.js).",
-  "approvedBy": "Sam, decision card 2026-12-02 19:16 UTC (dry run: 1,554 full poems in 62 books, run 46949110799)",
-  "planHash": "395264c58747430a752e58aa42f177372e991877a0d14524b8485e3e004dc87c"
+  "what": "December 12 Catalog spacing return: 218 exact-ID/key verified blank-line-only updates; eleven identity exceptions and all held books excluded.",
+  "approvedBy": "Sam authorized moving the verified Catalog spacing fixes forward on December 17; apply requires exact reviewed planHash.",
+  "backupDoc": "fp-spacing-fix-2026-12-17",
+  "source": "samvancook/button-poetry-catalog/docs/handoffs/pp-double-spaced-2026-12-09/double-spaced-poems-outcome-2026-12-09.csv",
+  "planHash": "48fd241859c87a9ef26822a7a5444f5f347730a3d7ac94c274ddd173ebf7314c",
+  "items": [
+    {
+      "id": "BP-FP-CHICAGO-HIGH-SCHOOL-LOVE-LETTER",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04590"
+    },
+    {
+      "id": "BP-FP-CHICAGO-HIGH-SCHOOL-LOVE-LETTERS-5",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04595"
+    },
+    {
+      "id": "BP-FP-MAMA-SAYS",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04602"
+    },
+    {
+      "id": "BP-FP-RAGTOWN-PRAYER",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04606"
+    },
+    {
+      "id": "BP-FP-DARE",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04596"
+    },
+    {
+      "id": "BP-FP-IN-THE-EVENT-OF-MY-DEMISE",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04597"
+    },
+    {
+      "id": "BP-FP-IN-THE-LAND-WHERE-WHITEFOLK-JOG",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04598"
+    },
+    {
+      "id": "BP-FP-INDIAN-SUMMER",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04599"
+    },
+    {
+      "id": "BP-FP-LANDING",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04601"
+    },
+    {
+      "id": "BP-FP-POSTLUDE-THE-DAY-DIED",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04603"
+    },
+    {
+      "id": "BP-FP-PRELUDE",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04605"
+    },
+    {
+      "id": "BP-FP-WHEN-IT-COMES-BACK",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04607"
+    },
+    {
+      "id": "BP-FP-WHEN-THE-OFFICER-CAUGHT-ME",
+      "book": "Blood Percussion",
+      "poemKey": "BPP-04608"
+    },
+    {
+      "id": "DOMT-FP-NATURE-VERSUS-NURTURE",
+      "book": "Depression and Other Magic Tricks",
+      "poemKey": "BPP-04310"
+    },
+    {
+      "id": "FYTT-FP-A-LETTER-TO-ARIZONA-FROM-THE-AMERICAN-FLAG",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03517"
+    },
+    {
+      "id": "FYTT-FP-A-LETTER-TO-SARAH-CONTEMPLATING-SUPERPOWERS",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03518"
+    },
+    {
+      "id": "FYTT-FP-AN-AUTOBIOGRAPHY",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03520"
+    },
+    {
+      "id": "FYTT-FP-APRIL-16-2007",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03521"
+    },
+    {
+      "id": "FYTT-FP-ARTIFACTS",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03522"
+    },
+    {
+      "id": "FYTT-FP-ASL",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03523"
+    },
+    {
+      "id": "FYTT-FP-BEEKEEPER",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03524"
+    },
+    {
+      "id": "FYTT-FP-BEER",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03525"
+    },
+    {
+      "id": "FYTT-FP-BEING-JEWISH-MEANS-ALWAYS-BEING-TOO-MUCH-OR-NOT-ENOUGH-1",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03526"
+    },
+    {
+      "id": "FYTT-FP-BEING-JEWISH-MEANS-ALWAYS-BEING-TOO-MUCH-OR-NOT-ENOUGH-2",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03527"
+    },
+    {
+      "id": "FYTT-FP-BEING-JEWISH-MEANS-ALWAYS-BEING-TOO-MUCH-OR-NOT-ENOUGH-3",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03528"
+    },
+    {
+      "id": "FYTT-FP-BROKENHEARTED-BUT-STILL-FULL-OF-HOPE-THE-ENGINEER-TRIES-TO-BUILD-A-PERFECT-HEART",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03529"
+    },
+    {
+      "id": "FYTT-FP-EXCHANGE-RATES",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03530"
+    },
+    {
+      "id": "FYTT-FP-EXCHANGE-RATES-2",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03531"
+    },
+    {
+      "id": "FYTT-FP-FIRST-KISS-MAGIC",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03532"
+    },
+    {
+      "id": "FYTT-FP-FOR-CHRISTINE-MY-BEST-FRIEND-S-FIANC-E",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03533"
+    },
+    {
+      "id": "FYTT-FP-GROWING-OLD",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03534"
+    },
+    {
+      "id": "FYTT-FP-HARDEST-THING",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03535"
+    },
+    {
+      "id": "FYTT-FP-HERO",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03536"
+    },
+    {
+      "id": "FYTT-FP-HOMETOWN",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03537"
+    },
+    {
+      "id": "FYTT-FP-I-FALL-IN-LOVE-LIKE-PUNK-ROCK",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03538"
+    },
+    {
+      "id": "FYTT-FP-I-HAVE-NEVER-BEEN-SUICIDAL",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03539"
+    },
+    {
+      "id": "FYTT-FP-I-STILL-MISS-YOU",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03540"
+    },
+    {
+      "id": "FYTT-FP-JARED-SINGER",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03541"
+    },
+    {
+      "id": "FYTT-FP-JEWDAISM",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03542"
+    },
+    {
+      "id": "FYTT-FP-LIVING-TRUST-OR-THE-PROPER-USE-OF-MY-BODY",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03543"
+    },
+    {
+      "id": "FYTT-FP-LOVE-1A",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03544"
+    },
+    {
+      "id": "FYTT-FP-MY-HANDS",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03545"
+    },
+    {
+      "id": "FYTT-FP-ON-BEING-A-FAT-MAN",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03546"
+    },
+    {
+      "id": "FYTT-FP-PERSONAL-SOUNDTRACK",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03547"
+    },
+    {
+      "id": "FYTT-FP-RESONANCE",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03548"
+    },
+    {
+      "id": "FYTT-FP-ROPE",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03549"
+    },
+    {
+      "id": "FYTT-FP-SHATTER",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03550"
+    },
+    {
+      "id": "FYTT-FP-SIDESHOW",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03551"
+    },
+    {
+      "id": "FYTT-FP-SILENCE",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03552"
+    },
+    {
+      "id": "FYTT-FP-SIMPLE-TRUTH",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03553"
+    },
+    {
+      "id": "FYTT-FP-SIREN",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03554"
+    },
+    {
+      "id": "FYTT-FP-THE-ENGINEER-SEEKS-ARTISTRY",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03556"
+    },
+    {
+      "id": "FYTT-FP-THE-LAST-LOVE-LETTER-FROM-AN-ENTOMOLOGIST",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03557"
+    },
+    {
+      "id": "FYTT-FP-THE-LAST-TIME-WE-SAW-EACH-OTHER",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03558"
+    },
+    {
+      "id": "FYTT-FP-THERE-IS-A-WOLF-IN-MY-CHEST",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03559"
+    },
+    {
+      "id": "FYTT-FP-THINGS-I-CAN-T-BELIEVE-WE-DON-T-HAVE-WORDS-FOR",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03560"
+    },
+    {
+      "id": "FYTT-FP-THINGS-I-HAVE-BEEN-TOLD-AFTER-PERFORMING-A-FOUND-POEM",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03561"
+    },
+    {
+      "id": "FYTT-FP-THINGS-TO-DO-WHEN-NOT-TAKING-YOUR-SLEEPING-PILLS",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03562"
+    },
+    {
+      "id": "FYTT-FP-TINY-WORDS",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03563"
+    },
+    {
+      "id": "FYTT-FP-TO-THE-BOY-WITH-THE-BROKEN-SKIN",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03564"
+    },
+    {
+      "id": "FYTT-FP-TO-THE-YOUNG-MAN-WHO-ONLY-TALKS-ABOUT-HIMSELF-IN-IMAGE-AND-METAPHOR",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03565"
+    },
+    {
+      "id": "FYTT-FP-TOXICITY",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03566"
+    },
+    {
+      "id": "FYTT-FP-WARNING-TO-TRAVELERS",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03567"
+    },
+    {
+      "id": "FYTT-FP-WHIMSY",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03568"
+    },
+    {
+      "id": "FYTT-FP-WHY-I-WILL-NEVER-LEARN-TO-PLAY-THE-CELLO",
+      "book": "Forgive Yourself These Tiny Acts of Self Destruction",
+      "poemKey": "BPP-03569"
+    },
+    {
+      "id": "IMBC-FP-THE-AESTHETIC-OF-RAPE-CULTURE",
+      "book": "If My Body Could Speak",
+      "poemKey": "BPP-03864"
+    },
+    {
+      "id": "PATR-FP-69TH-STREET-MOVIE-THEATER",
+      "book": "Patricide",
+      "poemKey": "BPP-03738"
+    },
+    {
+      "id": "PATR-FP-AFTER-KILLMONGER",
+      "book": "Patricide",
+      "poemKey": "BPP-03739"
+    },
+    {
+      "id": "PATR-FP-AFTER-PICCOLO",
+      "book": "Patricide",
+      "poemKey": "BPP-03740"
+    },
+    {
+      "id": "PATR-FP-AFTER-ZUKO",
+      "book": "Patricide",
+      "poemKey": "BPP-03741"
+    },
+    {
+      "id": "PATR-FP-BARS-POETICA-A-DISS-TRACK",
+      "book": "Patricide",
+      "poemKey": "BPP-03743"
+    },
+    {
+      "id": "PATR-FP-BISCUITS",
+      "book": "Patricide",
+      "poemKey": "BPP-03744"
+    },
+    {
+      "id": "PATR-FP-DAVID-AND",
+      "book": "Patricide",
+      "poemKey": "BPP-03745"
+    },
+    {
+      "id": "PATR-FP-HISTORY-LESSON",
+      "book": "Patricide",
+      "poemKey": "BPP-03749"
+    },
+    {
+      "id": "PATR-FP-I-HAVEN-T-KILLED-MY-FATHER-YET",
+      "book": "Patricide",
+      "poemKey": "BPP-03750"
+    },
+    {
+      "id": "PATR-FP-I-NEVER-THANKED-THE-BEES",
+      "book": "Patricide",
+      "poemKey": "BPP-03751"
+    },
+    {
+      "id": "PATR-FP-IPHONE-NOTES-FOR-A-POWERFUL-POEM",
+      "book": "Patricide",
+      "poemKey": "BPP-03755"
+    },
+    {
+      "id": "PATR-FP-IN-CATHOLIC-SCHOOL-GOD-WAS-WHITE-AS-HIS-ROBES",
+      "book": "Patricide",
+      "poemKey": "BPP-03753"
+    },
+    {
+      "id": "PATR-FP-INTENTION-MATTERS",
+      "book": "Patricide",
+      "poemKey": "BPP-03754"
+    },
+    {
+      "id": "PATR-FP-IT-DON-T-CRACK",
+      "book": "Patricide",
+      "poemKey": "BPP-03756"
+    },
+    {
+      "id": "PATR-FP-MY-FATHER-S-HANDS",
+      "book": "Patricide",
+      "poemKey": "BPP-03757"
+    },
+    {
+      "id": "PATR-FP-MY-MOTHER-SINGS-LUTHER-VANDROSS-WHEN-THE-FRIDGE-IS-EMPTY",
+      "book": "Patricide",
+      "poemKey": "BPP-03758"
+    },
+    {
+      "id": "PATR-FP-MY-MOTHER-TELLS-ME-MY-FATHER-WAS-A-GORILLA",
+      "book": "Patricide",
+      "poemKey": "BPP-03759"
+    },
+    {
+      "id": "PATR-FP-MY-TRAIN",
+      "book": "Patricide",
+      "poemKey": "BPP-03760"
+    },
+    {
+      "id": "PATR-FP-MYTHS-FOR-GROWING-UP",
+      "book": "Patricide",
+      "poemKey": "BPP-03761"
+    },
+    {
+      "id": "PATR-FP-NEST",
+      "book": "Patricide",
+      "poemKey": "BPP-03762"
+    },
+    {
+      "id": "PATR-FP-PATRICIDE",
+      "book": "Patricide",
+      "poemKey": "BPP-03764"
+    },
+    {
+      "id": "PATR-FP-PREPARING-A-MEAL",
+      "book": "Patricide",
+      "poemKey": "BPP-03765"
+    },
+    {
+      "id": "PATR-FP-SHARK-WEEK",
+      "book": "Patricide",
+      "poemKey": "BPP-03767"
+    },
+    {
+      "id": "PATR-FP-TURBULENCE",
+      "book": "Patricide",
+      "poemKey": "BPP-03773"
+    },
+    {
+      "id": "PATR-FP-UNIVERSAL-EXPERIENCES",
+      "book": "Patricide",
+      "poemKey": "BPP-03774"
+    },
+    {
+      "id": "SMUD-FP-SLINK-FEEL-GOOD",
+      "book": "Smudge",
+      "poemKey": "BPP-04565"
+    },
+    {
+      "id": "SMUD-FP-VAST",
+      "book": "Smudge",
+      "poemKey": "BPP-04566"
+    },
+    {
+      "id": "SMUD-FP-WHEN-12-PLAY-WAS-ON-REPEAT",
+      "book": "Smudge",
+      "poemKey": "BPP-04567"
+    },
+    {
+      "id": "SMUD-FP-BLURRED-VISION",
+      "book": "Smudge",
+      "poemKey": "BPP-04560"
+    },
+    {
+      "id": "SMUD-FP-JUSTIFICATION-FOR-THE-BROKEN",
+      "book": "Smudge",
+      "poemKey": "BPP-04561"
+    },
+    {
+      "id": "SMUD-FP-PAST-BEFORE",
+      "book": "Smudge",
+      "poemKey": "BPP-04563"
+    },
+    {
+      "id": "ST-FP-AFTER",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04467"
+    },
+    {
+      "id": "ST-FP-BETWEEN",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04469"
+    },
+    {
+      "id": "ST-FP-GOD-S-ISLAND",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04471"
+    },
+    {
+      "id": "ST-FP-HER-SONG-A-CLIFF-A-CAGE",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04472"
+    },
+    {
+      "id": "ST-FP-IT-IS-NOT-A-QUESTION-OF-MEMORY",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04473"
+    },
+    {
+      "id": "ST-FP-MANMADE-SHELTER-BENEATH-RUPTURING-SKY",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04474"
+    },
+    {
+      "id": "ST-FP-ON-ACQUIESCENCE",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04475"
+    },
+    {
+      "id": "ST-FP-ON-FORGIVENESS",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04476"
+    },
+    {
+      "id": "ST-FP-ON-SURRENDER",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04477"
+    },
+    {
+      "id": "ST-FP-SEED-BENEATH-THE-DARK",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04479"
+    },
+    {
+      "id": "ST-FP-ST-INSIDE-AND-NOT",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04480"
+    },
+    {
+      "id": "ST-FP-ST-SEDUCTION",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04481"
+    },
+    {
+      "id": "ST-FP-ST-TRIGGER",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04482"
+    },
+    {
+      "id": "ST-FP-STA-SOLEDAD",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04483"
+    },
+    {
+      "id": "ST-FP-VESTIGIA",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04485"
+    },
+    {
+      "id": "ST-FP-VICIOUSNESS-IN-ENDS",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04486"
+    },
+    {
+      "id": "ST-FP-WHERE-WE-CHOOSE-TO-HIDE",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04487"
+    },
+    {
+      "id": "ST-FP-WHEREIN-I-AM",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04488"
+    },
+    {
+      "id": "ST-FP-AMERICAN-DREAM-SEE",
+      "book": "St. Trigger",
+      "poemKey": "BPP-04468"
+    },
+    {
+      "id": "SWAL-FP-I-M-SORRY",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03627"
+    },
+    {
+      "id": "SWAL-FP-ARIEL-IS-NOT-THE-FIRST-URSULA-S-MADE-AN-OFFER-TO",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03615"
+    },
+    {
+      "id": "SWAL-FP-A-COWORKER-ASKS-ME-IF-I-AM-SAD-STILL",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03613"
+    },
+    {
+      "id": "SWAL-FP-ANXIETY-A-GHOST-STORY",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03614"
+    },
+    {
+      "id": "SWAL-FP-COLFAX",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03616"
+    },
+    {
+      "id": "SWAL-FP-CONSIDER-THIS-YOUR-ONLY-WARNING",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03617"
+    },
+    {
+      "id": "SWAL-FP-CONVERSATIONS-ABOUT-TOP-CHEF",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03618"
+    },
+    {
+      "id": "SWAL-FP-DRACO-MALFOY-LOOKS-INTO-THE-MIRROR-OF-ERISED",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03619"
+    },
+    {
+      "id": "SWAL-FP-FANTASTIC-BREASTS-AND-WHERE-TO-FIND-THEM",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03620"
+    },
+    {
+      "id": "SWAL-FP-HE-HAS-ANOTHER-WOMAN-S-NAME-TATTOOED-ON-THE-INSIDE-OF-HIS-LEFT-WRIST",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03622"
+    },
+    {
+      "id": "SWAL-FP-HEY-JEFF-PROBST-I-WANNA-BE-ON-YOUR-SHOW",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03623"
+    },
+    {
+      "id": "SWAL-FP-I-DO",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03625"
+    },
+    {
+      "id": "SWAL-FP-I-GUESS-I-LL-TELL-IT-LIKE-THIS",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03626"
+    },
+    {
+      "id": "SWAL-FP-I-SWORE-I-WOULDN-T-DO-THIS-AGAIN",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03628"
+    },
+    {
+      "id": "SWAL-FP-I-AM-NOT-CLINICALLY-CRAZY-ANYMORE",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03624"
+    },
+    {
+      "id": "SWAL-FP-IN-WHICH-I-DO-NOT-FEAR-HARVEY-DENT",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03629"
+    },
+    {
+      "id": "SWAL-FP-IT-HAS-BEEN-TOO-LONG-SINCE-ANYONE-HAS-SEEN-ME-NAKED",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03630"
+    },
+    {
+      "id": "SWAL-FP-JANUARY",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03631"
+    },
+    {
+      "id": "SWAL-FP-MY-THERAPIST-ASKS-ME-TO-DESCRIBE-YOU",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03634"
+    },
+    {
+      "id": "SWAL-FP-NEVILLE-LONGBOTTOM-S-BOGGART-ATTENDS-SEVERUS-SNAPE-S-FUNERAL",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03635"
+    },
+    {
+      "id": "SWAL-FP-ON-KISSING-THE-NEXT-BOY",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03636"
+    },
+    {
+      "id": "SWAL-FP-ON-SEEING-PHOTOS-OF-HIS-NEW-GIRLFRIEND-ON-FACEBOOK",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03637"
+    },
+    {
+      "id": "SWAL-FP-SHELL-GAME",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03638"
+    },
+    {
+      "id": "SWAL-FP-SOMEONE-LIVES-IN-APARTMENT-FOUR",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03639"
+    },
+    {
+      "id": "SWAL-FP-SPOILER-ALERT",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03640"
+    },
+    {
+      "id": "SWAL-FP-SWALLOWTAIL",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03641"
+    },
+    {
+      "id": "SWAL-FP-THAT-AWFUL-MONTH-I-CAN-ONLY-WRITE-POEMS-ABOUT-LEAVING-AND-OR-ABOUT-LIMP-BIZKIT",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03642"
+    },
+    {
+      "id": "SWAL-FP-THE-FISHERMAN-TAKES-THE-FISH-HOME-TELLS-HER-HE-LOVES-HER",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03644"
+    },
+    {
+      "id": "SWAL-FP-THE-PEACHES-SHRIVEL-ON-THE-COUNTER",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03645"
+    },
+    {
+      "id": "SWAL-FP-THE-PROBLEMS-WITH-FIRST-DATES-OR-HOW-TO-REALLY-REALLY-REALLY-NOT-GET-LAID",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03646"
+    },
+    {
+      "id": "SWAL-FP-THERE-ARE-A-LOT-OF-VILLAINS-IN-THIS-STORY-AND-MOST-OF-THEM-ARE-ME",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03647"
+    },
+    {
+      "id": "SWAL-FP-THERE-S-THIS-STORY-MOM-TELLS",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03648"
+    },
+    {
+      "id": "SWAL-FP-THREE-TRUE-THINGS-ABOUT-THE-MAN-FROM-THAT-LAST-POEM",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03649"
+    },
+    {
+      "id": "SWAL-FP-TO-THE-GUY-IN-THE-BACK-OF-THE-ROOM-COMPLAINING-ABOUT-READING-ANOTHER-RAPE-POEM",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03650"
+    },
+    {
+      "id": "SWAL-FP-TODAY-I-AM-TIRED-OF-BEING-A-WOMAN",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03651"
+    },
+    {
+      "id": "SWAL-FP-TOUCHDOWN-JESUS",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03652"
+    },
+    {
+      "id": "SWAL-FP-WHAT-I-MEAN-WHEN-I-SAY-SURVIVOR",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03653"
+    },
+    {
+      "id": "SWAL-FP-WHAT-I-VE-LEARNED-ABOUT-TRAUMA",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03654"
+    },
+    {
+      "id": "SWAL-FP-WHEN-HE-TELLS-THE-STORY",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03655"
+    },
+    {
+      "id": "SWAL-FP-WHEN-I-SAY-I-DON-T-TRUST-MYSELF-AROUND-YOU",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03656"
+    },
+    {
+      "id": "SWAL-FP-WHEN-THE-CRAZY-CAME-BACK",
+      "book": "Swallowtail",
+      "poemKey": "BPP-03657"
+    },
+    {
+      "id": "TW-FP-THE-WILLIES",
+      "book": "The Willies",
+      "poemKey": "BPP-03513"
+    },
+    {
+      "id": "TRAN-FP-BRIDGE",
+      "book": "Transit",
+      "poemKey": "BPP-04489"
+    },
+    {
+      "id": "TRAN-FP-ONCE-5",
+      "book": "Transit",
+      "poemKey": "BPP-04497"
+    },
+    {
+      "id": "TRAN-FP-THE-CHILD-FORMERLY-KNOWN-AS",
+      "book": "Transit",
+      "poemKey": "BPP-04498"
+    },
+    {
+      "id": "TRAN-FP-THE-INVISIBLE-GIRL-1996",
+      "book": "Transit",
+      "poemKey": "BPP-04499"
+    },
+    {
+      "id": "TRAN-FP-THE-INVISIBLE-GIRL-2014",
+      "book": "Transit",
+      "poemKey": "BPP-04500"
+    },
+    {
+      "id": "TRAN-FP-THEORY-OF-MOTION-2-THE-SEX-QUESTION",
+      "book": "Transit",
+      "poemKey": "BPP-04502"
+    },
+    {
+      "id": "TRAN-FP-THEORY-OF-MOTION-4-ANOTHER-MIDDLE-CLASS-BLACK-KID-TRIES-TO-NAME-IT",
+      "book": "Transit",
+      "poemKey": "BPP-04504"
+    },
+    {
+      "id": "TRAN-FP-THEORY-OF-MOTION-6-NOCTURNE",
+      "book": "Transit",
+      "poemKey": "BPP-04506"
+    },
+    {
+      "id": "TRAN-FP-THIN",
+      "book": "Transit",
+      "poemKey": "BPP-04507"
+    },
+    {
+      "id": "TRAN-FP-WHAT-REMAINS",
+      "book": "Transit",
+      "poemKey": "BPP-04509"
+    },
+    {
+      "id": "TRAN-FP-WHAT-RETURNS",
+      "book": "Transit",
+      "poemKey": "BPP-04510"
+    },
+    {
+      "id": "WTGC-FP-AFTER-ST-LOUIS-GOD",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04444"
+    },
+    {
+      "id": "WTGC-FP-BIPOLAR-IS-BORED-AND-RENAMES-ITSELF",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04445"
+    },
+    {
+      "id": "WTGC-FP-BLOOD",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04446"
+    },
+    {
+      "id": "WTGC-FP-FOR-YEARS-THE-ONLY-THING-I-KNEW-TO-COMPARE-MY-SKIN-TO-WAS-DIRT",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04448"
+    },
+    {
+      "id": "WTGC-FP-HOW-AMERICA-LOVES-FERGUSON-TWEETS-MORE-THAN-THE-CITY-OF-FERGUSON-OR-ANY-OF-THE-E",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04450"
+    },
+    {
+      "id": "WTGC-FP-HOW-THE-ATLANTIC-OCEAN-PREPARES-FOR-WAR",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04451"
+    },
+    {
+      "id": "WTGC-FP-IN-WHICH-THE-GIRL-BECOMES-A-YOUTUBE-CLIP",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04452"
+    },
+    {
+      "id": "WTGC-FP-NAT-TURNER-FINDS-OUT-I-M-CONSIDERING-NOT-GOING-BACK-TO-SCHOOL-TO-FINISH-MY-UNDER",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04453"
+    },
+    {
+      "id": "WTGC-FP-NAT-TURNER-GOES-VACATIONING-IN-D-C",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04454"
+    },
+    {
+      "id": "WTGC-FP-QUENTIN-TARANTINO-OR-WHY-I-DO-NOT-TRUST-YOU-WITH-MY-HISTORY-OR-ON-WEARING-A-GAUD",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04455"
+    },
+    {
+      "id": "WTGC-FP-QUESTIONS-FOR-THE-WOMAN-I-WAS-LAST-NIGHT-3",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04457"
+    },
+    {
+      "id": "WTGC-FP-ROTTED-FRUIT",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04458"
+    },
+    {
+      "id": "WTGC-FP-SANKOFA",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04459"
+    },
+    {
+      "id": "WTGC-FP-SILK",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04460"
+    },
+    {
+      "id": "WTGC-FP-ST-LOUIS",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04461"
+    },
+    {
+      "id": "WTGC-FP-THE-ATLANTIC-AS-IT-WELCOMES-THE-GHOSTS",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04462"
+    },
+    {
+      "id": "WTGC-FP-THE-HARVEST",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04463"
+    },
+    {
+      "id": "WTGC-FP-THE-SPLIT-ROCK-PRAYS-TO-WHATEVER-BROKE-IT",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04464"
+    },
+    {
+      "id": "WTGC-FP-THINGS-I-SHOULD-SAY-TO-MYSELF-IN-THE-MIRROR-OR-THINGS-I-WOULD-SAY-TO-THE-CITY-OF",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04465"
+    },
+    {
+      "id": "WTGC-FP-UNBUTTONED-UNBOTHERED-ON-IMAGINING-THAT-FREEDOM-PROBABLY-FEELS-LIKE-GETTING-THE",
+      "book": "When the Ghosts Come Ashore",
+      "poemKey": "BPP-04466"
+    },
+    {
+      "id": "ISST-FP-A-BRIEF-ANECDOTE-ON-WHY-WHITE-PEOPLE-STOPPED-SAYING-NIGG",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03570"
+    },
+    {
+      "id": "ISST-FP-AFTER-JAMES-BROWN",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03571"
+    },
+    {
+      "id": "ISST-FP-ALADDIN-S-GENIE-ON-EMANCIPATION",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03573"
+    },
+    {
+      "id": "ISST-FP-BLACK-BODY-WALKS-TO-THE-CORNER-STORE-IN-13-839-PIECES",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03574"
+    },
+    {
+      "id": "ISST-FP-BLACK-SPELLS",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03575"
+    },
+    {
+      "id": "ISST-FP-BRUNCH-WITH-TWELVE-BLACK-PHANTOMS",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03576"
+    },
+    {
+      "id": "ISST-FP-CONTINENT",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03577"
+    },
+    {
+      "id": "ISST-FP-DYKE-PREPARES-TO-SEE-HER-FAMILY",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03579"
+    },
+    {
+      "id": "ISST-FP-ELLA-THE-SKATING-RINK",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03580"
+    },
+    {
+      "id": "ISST-FP-FINDING-A-BLACK-QUEER-WOMAN-LOVE-WITH-WHOM-YOU-ARE-COMPATIBLE-IS-LIKE-FINDING-A",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03581"
+    },
+    {
+      "id": "ISST-FP-FOOTNOTES",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03582"
+    },
+    {
+      "id": "ISST-FP-GHAZAL-FOR-THE-CHICAGO-TWO-STEP",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03583"
+    },
+    {
+      "id": "ISST-FP-GOD-IS-GOOD-ALL-THE-TIME",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03584"
+    },
+    {
+      "id": "ISST-FP-I-AM-NEITHER-THE-POEM-NOR-THE-WORDS-NOR-THE-LETTERS-NOR-THE-IMAGES-THEY-ELICIT",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03586"
+    },
+    {
+      "id": "ISST-FP-I-MILLY-ROCK-ON-ANY-BLOCK",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03588"
+    },
+    {
+      "id": "ISST-FP-INTERLUDE-AT-A-NEIGHBORHOOD-GAS-STATION-2001",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03590"
+    },
+    {
+      "id": "ISST-FP-LOOK-AT-WHAT-I-VE-DONE",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03592"
+    },
+    {
+      "id": "ISST-FP-MEMORY-LOSS",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03593"
+    },
+    {
+      "id": "ISST-FP-ODE-TO-MOUTH",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03597"
+    },
+    {
+      "id": "ISST-FP-PARABLE",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03599"
+    },
+    {
+      "id": "ISST-FP-SOUTHSIDE-APOCALYPSE",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03600"
+    },
+    {
+      "id": "ISST-FP-TANGLED-A-K-A-RAPUNZEL-A-K-A-LONG-HAIR-DON-T-CARE-AND-WHAT",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03601"
+    },
+    {
+      "id": "ISST-FP-THE-BUS-STOP-IS-CROWNED-MOTIF",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03602"
+    },
+    {
+      "id": "ISST-FP-TIME-CAPSULE",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03606"
+    },
+    {
+      "id": "ISST-FP-TO-DISTINGUISH-AN-ELEPHANT-FROM-A-HUSKY-BLACK-GIRL-ONE-MUST-LOOK-CLOSELY-AT-THE",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03607"
+    },
+    {
+      "id": "ISST-FP-TODAY-IS-A-DAY-OF-TINY-MASSACRES",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03608"
+    },
+    {
+      "id": "ISST-FP-TWERK-VILLANELLE",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03609"
+    },
+    {
+      "id": "ISST-FP-URSULA-HOTEL-POOLSIDE",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03611"
+    },
+    {
+      "id": "ISST-FP-WATER",
+      "book": "i shimmer sometimes, too",
+      "poemKey": "BPP-03612"
+    }
+  ],
+  "sourceBlob": "1d2288c9ebe587345190bc6dbf9a1eaee41eb0cb"
 }
