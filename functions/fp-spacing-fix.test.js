@@ -69,13 +69,20 @@ test("explicit source IDs never repair mismatched keys or held books", () => {
   assert.equal(matchScopedPoem(row, item, [poem, poem]).reason, "ambiguous_poem_key");
 });
 
-test("approved return manifest contains only the 218 source-approved clear matches", async () => {
+test("follow-up manifest retains the six verified occurrence keys and excludes held identities", async () => {
   const { readFile } = await import("node:fs/promises");
   const scope = validateScope(JSON.parse(await readFile(new URL("../docs/handoffs/fp-spacing-plan-2026-12-02.json", import.meta.url), "utf8")));
-  assert.equal(scope.items.length, 218);
+  assert.equal(scope.items.length, 6);
+  assert.equal(scope.backupDoc, "fp-spacing-fix-2026-12-18");
+  assert.deepEqual(Object.fromEntries(scope.items.map(item => [item.id, item.poemKey])), {
+    "BP-FP-CHICAGO-HIGH-SCHOOL-LOVE-LETTERS": "BPP-04593",
+    "BP-FP-CHICAGO-HIGH-SCHOOL-LOVE-LETTERS-2": "BPP-04592",
+    "BP-FP-CHICAGO-HIGH-SCHOOL-LOVE-LETTERS-4": "BPP-04594",
+    "TRAN-FP-ONCE": "BPP-04494",
+    "TRAN-FP-ONCE-3": "BPP-04495",
+    "TRAN-FP-ONCE-4": "BPP-04496",
+  });
   assert.equal(scope.items.some(item => item.id.startsWith("LABC-")), false);
   assert.equal(scope.items.some(item => item.id === "BP-FP-PRAISE-SONG"), false);
-  assert.equal(scope.items.some(item => item.id === "TRAN-FP-ONCE"), false);
-  assert.equal(scope.items.some(item => item.id === "BP-FP-CHICAGO-HIGH-SCHOOL-LOVE-LETTERS"), false);
   assert.match(scope.planHash, /^[a-f0-9]{64}$/);
 });
