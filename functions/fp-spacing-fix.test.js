@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { blankAfterEveryLine, looksLikeProse, planSpacingFix, matchCatalogPoem, planHash } from "./fp_spacing_fix_2026_12_02.js";
+import { blankAfterEveryLine, looksLikeProse, planSpacingFix, matchCatalogPoem, planHash, validateScope, matchScopedPoem } from "./fp_spacing_fix_2026_12_02.js";
 
 const doubled = "one line\n\ntwo line\n\nthree line\n\nfour line";
 const catalog = "one line\ntwo line\n\nthree line\nfour line";
@@ -44,4 +44,38 @@ test("plan hash covers ids and both texts, in any order", () => {
   const a = { id: "A", before: "x", after: "y" }, b = { id: "B", before: "p", after: "q" };
   assert.equal(planHash([a, b]), planHash([b, a]));
   assert.notEqual(planHash([a, b]), planHash([a, { ...b, after: "r" }]));
+});
+
+test("bounded Catalog returns reject ambiguous or unsafe manifests", () => {
+  const item = { id: "ONE", book: "Book", poemKey: "BPP-1" };
+  const scope = { backupDoc: "fp-spacing-fix-2026-12-17", items: [item] };
+  assert.equal(validateScope(scope), scope);
+  assert.throws(() => validateScope({ ...scope, items: [] }), /invalid_spacing_scope/);
+  assert.throws(() => validateScope({ ...scope, items: [item, item] }), /invalid_spacing_scope_item/);
+  assert.throws(() => validateScope({ ...scope, items: [{ ...item, id: "bad/path" }] }), /invalid_spacing_scope_item/);
+  assert.throws(() => validateScope({ ...scope, items: [{ ...item, poemKey: "" }] }), /invalid_spacing_scope_item/);
+  assert.throws(() => validateScope({ ...scope, backupDoc: "old-unrelated-backup" }), /invalid_spacing_scope/);
+});
+
+test("explicit source IDs never repair mismatched keys or held books", () => {
+  const item = { id: "ONE", book: "Book", poemKey: "BPP-1" };
+  const poem = { poem_key: "BPP-1", title: "Repeated title" };
+  const row = { id: "ONE", book: "Book", poemKey: "BPP-1" };
+  assert.equal(matchScopedPoem(row, item, [poem]).poem, poem);
+  assert.equal(matchScopedPoem({ ...row, poemKey: "BPP-OLD" }, item, [poem]).reason, "scoped_identity_changed");
+  assert.equal(matchScopedPoem({ ...row, book: "Living at Baggage Claim" }, item, [poem]).reason, "scoped_identity_changed");
+  assert.equal(matchScopedPoem({ ...row, catalogRetired: true }, item, [poem]).reason, "scoped_identity_changed");
+  assert.equal(matchScopedPoem({ ...row, id: "TWO" }, item, [poem]).reason, "scoped_identity_changed");
+  assert.equal(matchScopedPoem(row, item, [poem, poem]).reason, "ambiguous_poem_key");
+});
+
+test("approved return manifest contains only the 218 source-approved clear matches", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const scope = validateScope(JSON.parse(await readFile(new URL("../docs/handoffs/fp-spacing-plan-2026-12-02.json", import.meta.url), "utf8")));
+  assert.equal(scope.items.length, 218);
+  assert.equal(scope.items.some(item => item.id.startsWith("LABC-")), false);
+  assert.equal(scope.items.some(item => item.id === "BP-FP-PRAISE-SONG"), false);
+  assert.equal(scope.items.some(item => item.id === "TRAN-FP-ONCE"), false);
+  assert.equal(scope.items.some(item => item.id === "BP-FP-CHICAGO-HIGH-SCHOOL-LOVE-LETTERS"), false);
+  assert.match(scope.planHash, /^[a-f0-9]{64}$/);
 });
