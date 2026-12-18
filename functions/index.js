@@ -10756,7 +10756,9 @@ export function planCatalogKeyMappings(existing, poems, mappings, record) {
   return mappings.map(mapping => {
     if (!mapping || typeof mapping.id !== "string" || !mapping.id || mapping.id.includes("/")
       || typeof mapping.poemKey !== "string" || !/^BPP-\d{5}$/.test(mapping.poemKey)
-      || mapping.expectedPoemKey !== "" || typeof mapping.expectedTitle !== "string"
+      || typeof mapping.expectedPoemKey !== "string"
+      || (mapping.expectedPoemKey !== "" && !/^BPP-\d{5}$/.test(mapping.expectedPoemKey))
+      || typeof mapping.expectedTitle !== "string"
       || typeof mapping.catalogTitle !== "string"
       || !/^[a-f0-9]{64}$/.test(mapping.expectedTextHash || "")
       || !/^[a-f0-9]{64}$/.test(mapping.sourceTextHash || "")
@@ -10769,7 +10771,7 @@ export function planCatalogKeyMappings(existing, poems, mappings, record) {
       || row.book !== record.title || row.author !== record.author
       || row.title !== mapping.expectedTitle
       || sha256(String(row.excerpt || "")) !== mapping.expectedTextHash
-      || (normalizeText(row.poemKey) && row.poemKey !== mapping.poemKey)
+      || (String(row.poemKey || "") !== mapping.expectedPoemKey && row.poemKey !== mapping.poemKey)
       || poem.title !== mapping.catalogTitle
       || sha256(String(poem.served_text || poem.cleaned_text || poem.text || "")) !== mapping.sourceTextHash
       || existing.some(other => other.id !== row.id && other.catalogRetired !== true && other.poemKey === mapping.poemKey)) {
@@ -10781,21 +10783,31 @@ export function planCatalogKeyMappings(existing, poems, mappings, record) {
 
 export async function applyCatalogKeyMapping(update) {
   const ref = db.collection(COLLECTIONS.fullPoems).doc(update.id);
+  const replacing = !!update.expectedPoemKey && update.expectedPoemKey !== update.poemKey;
+  const backupRef = replacing ? db.collection(COLLECTIONS.systemState).doc("catalog-key-replacements")
+    .collection("rows").doc(sha256(JSON.stringify([update.id, update.expectedPoemKey, update.poemKey, update.expectedTextHash]))) : null;
   return db.runTransaction(async tx => {
-    const [doc, owners] = await Promise.all([
+    const [doc, owners, backup] = await Promise.all([
       tx.get(ref), tx.get(db.collection(COLLECTIONS.fullPoems).where("poemKey", "==", update.poemKey)),
+      backupRef ? tx.get(backupRef) : Promise.resolve(null),
     ]);
     const row = doc.data() || {};
     if (!doc.exists || row.catalogRetired === true || row.book !== update.book || row.author !== update.author
       || row.title !== update.expectedTitle || sha256(String(row.excerpt || "")) !== update.expectedTextHash
-      || (normalizeText(row.poemKey) && row.poemKey !== update.poemKey)
+      || (String(row.poemKey || "") !== update.expectedPoemKey && row.poemKey !== update.poemKey)
       || owners.docs.some(owner => owner.id !== update.id && owner.data()?.catalogRetired !== true)) {
       throw new Error("content_changed_refresh_first");
     }
     if (row.poemKey === update.poemKey) return { alreadyCurrent: true };
+    if (backup?.exists) throw new Error("catalog_key_backup_already_exists");
+    if (backupRef) tx.set(backupRef, {
+      imageId: update.id, before: row, expectedPoemKey: update.expectedPoemKey, poemKey: update.poemKey,
+      expectedTextHash: update.expectedTextHash, sourceTextHash: update.sourceTextHash,
+      createdAt: FieldValue.serverTimestamp(), createdBy: "catalog-sync",
+    });
     tx.update(ref, { poemKey: update.poemKey, poemKeySource: "catalog_reviewed_identity_mapping",
       poemKeyConfidence: 1, updatedAt: FieldValue.serverTimestamp(), updatedBy: "catalog-sync" });
-    return { alreadyCurrent: false };
+    return { alreadyCurrent: false, ...(backupRef ? { backupId: backupRef.id, previousPoemKey: update.expectedPoemKey } : {}) };
   });
 }
 

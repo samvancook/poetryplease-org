@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "what": "Five primary-book FP key replacements only; DBAT references stay unchanged. Apply is disabled pending Catalog confirmation and exact release approval.",
+  "catalogConfirmation": null,
+  "applyApproval": null,
+  "planHashes": {},
+  "items": [
+    {
+      "id": "BP-FP-PRAISE-SONG",
+      "book": "Blood Percussion",
+      "author": "Nate Marshall",
+      "expectedPoemKey": "BPP-00366",
+      "poemKey": "BPP-04604",
+      "expectedTitle": "praise song",
+      "catalogTitle": "praise song",
+      "expectedTextHash": "3f81eca64bcd99d02cb52d42ccc966fa0a9eaa6bf480e681b7e93dfce6b50b3c",
+      "sourceTextHash": "6fa0acea35e547298d449b51f49f11af72fcf1bb9f7a4a546eb3ae654c27ee72"
+    },
+    {
+      "id": "PATR-FP-WHEN-I-SAY-I-M-AFRAID-OF-GOING-BALD-WHAT-I-MEAN-IS",
+      "book": "Patricide",
+      "author": "David Harris",
+      "expectedPoemKey": "BPP-00337",
+      "poemKey": "BPP-03775",
+      "expectedTitle": "When I say I’m afraid of going bald what I mean is",
+      "catalogTitle": "When I say I’m afraid of going bald what I mean is",
+      "expectedTextHash": "ca9c794b97fe6215e936b69a3eae2cd3c2e20c9688a18612b4bce1cdbce251a4",
+      "sourceTextHash": "a05514d99cd672642fb1cdcdfff99fa7f6dea7978c4eb4b42368ebb3a2c96a8e"
+    },
+    {
+      "id": "ST-FP-ELEGY-FOR-APOGEE",
+      "book": "St. Trigger",
+      "author": "Aaron Coleman",
+      "expectedPoemKey": "BPP-00325",
+      "poemKey": "BPP-04470",
+      "expectedTitle": "Elegy for Apogee",
+      "catalogTitle": "Elegy for Apogee",
+      "expectedTextHash": "876237975bada129e67acff075d6eb88d76d3090077cc21f342dd4cc4dd265ea",
+      "sourceTextHash": "8e64d869eb108c8088ce3e5935354f197e3a695afdb5d803dea3b4ff69744db6"
+    },
+    {
+      "id": "SWAL-FP-LITTLE-RED-RIDING-HOOD-ADDRESSES-THE-NEXT-WOLF",
+      "book": "Swallowtail",
+      "author": "Brenna Twohy",
+      "expectedPoemKey": "BPP-00332",
+      "poemKey": "BPP-03632",
+      "expectedTitle": "Little Red Riding Hood Addresses the Next Wolf",
+      "catalogTitle": "Little Red Riding Hood Addresses the Next Wolf",
+      "expectedTextHash": "5de33b9f2ca94d784ea1e77152d98989f26f8a28d9e767c8839d04e282ba54ec",
+      "sourceTextHash": "26750ba72298d2db312047d79fa1e8d5340a56de03c516e440d945f8807032b0"
+    },
+    {
+      "id": "WTGC-FP-QUESTIONS-FOR-THE-WOMAN-I-WAS-LAST-NIGHT-1",
+      "book": "When the Ghosts Come Ashore",
+      "author": "Jacqui Germain",
+      "expectedPoemKey": "BPP-00347",
+      "poemKey": "BPP-04456",
+      "expectedTitle": "Questions for the Woman I Was Last Night, 1",
+      "catalogTitle": "Questions for the Woman I Was Last Night, 1",
+      "expectedTextHash": "d1ba57362b093fab0c29786e9861033bcad1e3fd956032b963bde0cab54dfda9",
+      "sourceTextHash": "dff7915b55f85c57f6f672be6e39824b3c124784b8d29e2f582d1948eb776154"
+    }
+  ]
+}
