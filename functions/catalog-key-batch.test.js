@@ -46,3 +46,78 @@ test("excerpt guards accept non-hex PP excerptHash values", () => {
   assert.ok(!validBatchItem({ ...fill, excerptHash: "" }));
   assert.equal(planBatchKey({ excerptHash: "weaver:row-10238" }, weaver).fields.poemKey, "BPP-00003");
 });
+
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+
+const source = readFileSync(new URL("./index.js", import.meta.url), "utf8");
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+const normalizeText = value => String(value || "").trim();
+const extract = (start, end) => source.slice(source.indexOf(start), source.indexOf(end)).replace(/^export /, "").trim();
+const plan = new Function("sha256", "normalizeText", `return (${extract("export function planCatalogKeyMappings", "export async function applyCatalogKeyMapping")});`)(sha256, normalizeText);
+const applySource = extract("export async function applyCatalogKeyMapping", "export function planExistingCatalogFullPoemUpdates");
+const row = { id: "FP-1", book: "Book", author: "Author", title: "One", poemKey: "BPP-00001", excerpt: "one\ntwo", poemKeySource: "legacy", poemKeyConfidence: 0.5 };
+const poem = { title: "One", poem_key: "BPP-00002", served_text: "one\ntwo" };
+const mapping = { id: row.id, poemKey: poem.poem_key, expectedPoemKey: row.poemKey, expectedTitle: row.title, catalogTitle: poem.title, expectedTextHash: sha256(row.excerpt), sourceTextHash: sha256(poem.served_text) };
+const record = { title: "Book", author: "Author" };
+
+function mockApply(current = row, { collision = false, saved = false } = {}) {
+  const writes = [];
+  const collection = path => ({ doc: id => doc(`${path}/${id}`, id), where: () => ({ query: true, path }) });
+  const doc = (path, id) => ({ path, id, collection: name => collection(`${path}/${name}`) });
+  const db = { collection, runTransaction: fn => fn({
+    get: async ref => {
+      assert.equal(writes.length, 0, "all reads precede writes");
+      if (ref.query) return { docs: collision ? [{ id: "OTHER", data: () => ({}) }] : [] };
+      if (ref.path.startsWith("systemState/")) return { exists: saved };
+      return { exists: true, data: () => current };
+    },
+    set: (ref, data) => writes.push({ kind: "backup", path: ref.path, data }),
+    update: (ref, data) => writes.push({ kind: "update", path: ref.path, data }),
+  }) };
+  const apply = new Function("db", "COLLECTIONS", "sha256", "normalizeText", "FieldValue", `return (${applySource});`)(db, { fullPoems: "fullPoems", systemState: "systemState" }, sha256, normalizeText, { serverTimestamp: () => "SERVER_TIME" });
+  return { apply, writes };
+}
+
+test("explicit rekey requires the exact old key and both text hashes", () => {
+  assert.equal(plan([row], [poem], [mapping], record)[0].expectedPoemKey, row.poemKey);
+  for (const altered of [
+    { ...mapping, expectedPoemKey: "" }, { ...mapping, expectedPoemKey: "BPP-99999" },
+    { ...mapping, expectedTextHash: "a".repeat(64) }, { ...mapping, sourceTextHash: "b".repeat(64) },
+  ]) assert.throws(() => plan([row], [poem], [altered], record), /conflict/);
+  assert.throws(() => plan([row], [poem], [{ ...mapping, expectedPoemKey: "bad" }], record), /invalid_key_mappings/);
+});
+
+test("rekey is record-specific and refuses an active destination owner", () => {
+  const otherOld = { ...row, id: "OTHER" };
+  assert.equal(plan([row, otherOld], [poem], [mapping], record).length, 1);
+  assert.equal(otherOld.poemKey, "BPP-00001");
+  assert.throws(() => plan([row, { ...otherOld, poemKey: poem.poem_key }], [poem], [mapping], record), /conflict/);
+  assert.throws(() => plan([row], [poem, poem], [mapping], record), /conflict/);
+  assert.equal(plan([{ ...row, poemKey: "" }], [poem], [{ ...mapping, expectedPoemKey: "" }], record).length, 1);
+});
+
+test("replacement atomically backs up the old record and never edits its text or votes", async () => {
+  const m = mockApply();
+  const receipt = await m.apply({ ...mapping, book: row.book, author: row.author });
+  assert.equal(receipt.previousPoemKey, row.poemKey);
+  assert.match(receipt.backupId, /^[a-f0-9]{64}$/);
+  assert.deepEqual(m.writes.map(w => w.kind), ["backup", "update"]);
+  assert.deepEqual(m.writes[0].data.before, row);
+  assert.ok(m.writes[0].path.startsWith("systemState/catalog-key-replacements/rows/"));
+  assert.equal(m.writes[1].path, "fullPoems/FP-1");
+  assert.equal(m.writes[1].data.poemKey, poem.poem_key);
+  assert.equal("excerpt" in m.writes[1].data, false);
+  assert.equal(m.writes.some(w => w.path.includes("votes")), false);
+});
+
+test("transaction refuses changed keys, occupied targets and an existing backup; repeat is idempotent", async () => {
+  const update = { ...mapping, book: row.book, author: row.author };
+  for (const m of [mockApply({ ...row, poemKey: "BPP-99999" }), mockApply(row, { collision: true }), mockApply(row, { saved: true })]) {
+    await assert.rejects(m.apply(update), /changed|backup_already_exists/);
+    assert.equal(m.writes.length, 0);
+  }
+  const repeated = mockApply({ ...row, poemKey: poem.poem_key }, { saved: true });
+  assert.deepEqual(await repeated.apply(update), { alreadyCurrent: true });
+  assert.equal(repeated.writes.length, 0);
+});
