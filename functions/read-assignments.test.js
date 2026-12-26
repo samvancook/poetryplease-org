@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, TOP_BOOKS_TARGETED_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, TOP_BOOKS_TARGETED_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, splitReaderAccounts, buildReadAssignmentMessage } from "./read-assignments.js";
 
 const matches = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
 const items = [
@@ -182,4 +182,24 @@ test("voted ids by email match the email or the account uid", async () => {
   const out = votedIdsByEmail(rows, new Map([["a@b.com", ["a@b.com", "uid9"]], ["c@b.com", ["c@b.com", undefined]]]));
   assert.deepEqual([...out.get("a@b.com")].sort(), ["x1", "x2"]);
   assert.equal(out.get("c@b.com").size, 0);
+});
+
+test("an inactive account keeps its finished reads done, and is not staff", () => {
+  const users = [
+    { uid: "u1", email: "Left@buttonpoetry.com", status: "disabled", roles: ["team"] },
+    { uid: "u2", email: "here@buttonpoetry.com", status: "active", roles: ["team"] },
+    { uid: "u3", email: "reader@example.com", status: "active", roles: ["user"] },
+    { uid: "old", email: "back@buttonpoetry.com", status: "disabled", roles: ["team"] },
+    { uid: "new", email: "back@buttonpoetry.com", status: "active", roles: ["team"] },
+    { uid: "u4", email: "" },
+  ];
+  const { staff, all } = splitReaderAccounts(users, (user) => user.roles.includes("team"));
+  assert.deepEqual([...staff.keys()].sort(), ["back@buttonpoetry.com", "here@buttonpoetry.com"]);
+  assert.equal(all.get("left@buttonpoetry.com").uid, "u1");
+  assert.equal(all.get("back@buttonpoetry.com").uid, "new");
+  assert.equal(all.has(""), false);
+  // Their votes come from `all`, so a read they finished is done and only the unread one is open.
+  const votes = { u1: new Set(["a"]) };
+  const counts = summarizeReader(["a", "b"], { votedIds: votes[all.get("left@buttonpoetry.com").uid], ratings: {}, target: 3 });
+  assert.deepEqual([counts.done, counts.open], [1, 1]);
 });

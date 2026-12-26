@@ -175,6 +175,22 @@ export function readStatus(itemId, { votedIds, ratings, target = READ_ASSIGNMENT
   return votes >= (targets?.get(id) ?? target) ? "covered" : "open";
 }
 
+// users: [{ uid, email, status, ... }]. `staff` is who can be assigned and emailed now; `all` also keeps inactive
+// and former accounts, so the votes they already cast still count. An active staff account wins a shared email.
+export function splitReaderAccounts(users, isStaff) {
+  const staff = new Map();
+  const all = new Map();
+  for (const user of users) {
+    const email = key(user.email);
+    if (!email) continue;
+    const account = { uid: user.uid, email };
+    if (user.status !== "disabled" && isStaff(user)) staff.set(email, account);
+    if (!all.has(email)) all.set(email, account);
+  }
+  for (const [email, account] of staff) all.set(email, account);
+  return { staff, all };
+}
+
 export function summarizeReader(itemIds, context) {
   const counts = { assigned: itemIds.length, done: 0, open: 0, covered: 0, gone: 0 };
   const open = [];
