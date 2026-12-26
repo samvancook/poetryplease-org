@@ -59,6 +59,7 @@ import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_T
 import { summarizeLaneCoverage } from "./staff-review-coverage.js";
 import { readerHabits, teamAverage, leaning, habitNote, MIN_HABIT_VOTES } from "./reader-habits.js";
 import { registerAssignmentHubRoutes } from "./assignment-hub.js";
+import { OPEN_READS_REMINDER, runOpenReadsReminder } from "./open-reads-reminder.js";
 import { buildAuthorRepairNoticePlan, repairNoticeDeliveryKey, repairNoticeCanReserve } from "./author-repair-notices.js";
 import { AUTHOR_UPDATE_SENDS_ENABLED, authorUpdateDeliveryId, authorUpdateSendBlocker, authorUpdateTestMessage,
   buildAuthorUpdateQueue, canApproveAuthorUpdates, repairAlreadyAnnounced } from "./author-updates.js";
@@ -7460,7 +7461,7 @@ async function ppReadsFor(email, uid) {
     targets: shareTargets(readTargets(items), docs.docs) });
   return { ...counts, labels: uniq(docs.docs.map(doc => doc.get("label")).filter(Boolean)) };
 }
-registerAssignmentHubRoutes(app, { db, getBoth, requireRole, ppReadsFor, ppProgress: readAssignmentProgress });
+const { assignmentOverview } = registerAssignmentHubRoutes(app, { db, getBoth, requireRole, ppReadsFor, ppProgress: readAssignmentProgress });
 
 app.get(getBoth("/scoreboard"), async (req, res) => {
   const ctx = await requireRole(req, res, ["team", "admin"]);
@@ -17781,6 +17782,32 @@ export const readassignmentplansdispatch = onSchedule({
   const minute = new Date().getUTCMinutes();
   const result = await startDueReadPlans({ checkReaders: minute % 15 < 5 });
   if (result.started) console.info("read_assignment_plans_started", result);
+});
+
+// Weekly reminder about open assigned reads: each reader's own list, plus a team summary for Sam.
+// Who, when and the on/off switch are the settings at the top of open-reads-reminder.js.
+export const openreadsreminder = onSchedule({
+  schedule: OPEN_READS_REMINDER.schedule, timeZone: OPEN_READS_REMINDER.timeZone, region: "us-central1",
+  memory: "1GiB", timeoutSeconds: 300, secrets: [MANDRILL_AUTHOR_INVITE_API_KEY_SECRET],
+}, async () => {
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: OPEN_READS_REMINDER.timeZone }).format(new Date());
+  const record = db.collection("openReadsReminders").doc(day);
+  const apiKey = MANDRILL_AUTHOR_INVITE_API_KEY_SECRET.value();
+  if (OPEN_READS_REMINDER.on && !apiKey) throw new Error("mandrill_mail_not_configured");
+  const result = await runOpenReadsReminder({
+    people: async () => (await assignmentOverview(true)).people,
+    staff: staffAccountsByEmail,
+    claim: () => db.runTransaction(async tx => {
+      if ((await tx.get(record)).exists) return false;
+      tx.create(record, { status: "sending", createdAt: FieldValue.serverTimestamp() });
+      return true;
+    }),
+    send: (email, message) => sendAuthorInviteWithMandrill({ apiKey, email, message,
+      fromEmail: CONTEST_MAIL_IDENTITY.fromEmail, fromName: "Poetry Please",
+      replyTo: READ_ASSIGNMENT_REPLY_TO, tag: "poetry-please-open-reads-reminder" }),
+    finish: ({ summary, readers }) => record.update({ status: "done", summary, readers, finishedAt: FieldValue.serverTimestamp() }),
+  });
+  console.info("open_reads_reminder", { ran: result.ran, reason: result.reason || "", readers: result.readers?.length || 0 });
 });
 
 export const contestscheduledemailsdispatch = onSchedule({

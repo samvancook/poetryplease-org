@@ -328,4 +328,7 @@ export function registerAssignmentHubRoutes(app, deps) {
       res.status(500).json({ error: "overview_unavailable" });
     }
   });
+
+  // The weekly open-reads reminder uses the same numbers as the team table.
+  return { assignmentOverview: overview };
 }
