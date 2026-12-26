@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, TOP_BOOKS_TARGETED_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage } from "./read-assignments.js";
+import { BOOK_GROUPS, SHORT_FULL_POEM_IDS, TOP_BOOKS_TARGETED_IDS, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, splitReaderAccounts, planReadRemoval, buildReadAssignmentMessage } from "./read-assignments.js";
 
 const matches = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
 const items = [
@@ -182,4 +182,35 @@ test("voted ids by email match the email or the account uid", async () => {
   const out = votedIdsByEmail(rows, new Map([["a@b.com", ["a@b.com", "uid9"]], ["c@b.com", ["c@b.com", undefined]]]));
   assert.deepEqual([...out.get("a@b.com")].sort(), ["x1", "x2"]);
   assert.equal(out.get("c@b.com").size, 0);
+});
+
+test("an inactive account keeps its finished reads done, and is not staff", () => {
+  const users = [
+    { uid: "u1", email: "Left@buttonpoetry.com", status: "disabled", roles: ["team"] },
+    { uid: "u2", email: "here@buttonpoetry.com", status: "active", roles: ["team"] },
+    { uid: "u3", email: "reader@example.com", status: "active", roles: ["user"] },
+    { uid: "old", email: "back@buttonpoetry.com", status: "disabled", roles: ["team"] },
+    { uid: "new", email: "back@buttonpoetry.com", status: "active", roles: ["team"] },
+    { uid: "u4", email: "" },
+  ];
+  const { staff, all } = splitReaderAccounts(users, (user) => user.roles.includes("team"));
+  assert.deepEqual([...staff.keys()].sort(), ["back@buttonpoetry.com", "here@buttonpoetry.com"]);
+  assert.equal(all.get("left@buttonpoetry.com").uid, "u1");
+  assert.equal(all.get("back@buttonpoetry.com").uid, "new");
+  assert.equal(all.has(""), false);
+  // Their votes come from `all`, so a read they finished is done and only the unread one is open.
+  const votes = { u1: new Set(["a"]) };
+  const counts = summarizeReader(["a", "b"], { votedIds: votes[all.get("left@buttonpoetry.com").uid], ratings: {}, target: 3 });
+  assert.deepEqual([counts.done, counts.open], [1, 1]);
+});
+
+test("removing open reads leaves finished ones and says which pieces are short of readers", () => {
+  const docs = [{ id: "one", itemIds: ["A", "B", "C"] }, { id: "two", itemIds: ["B", "D"] }, { id: "three", itemIds: ["A"] }];
+  const votes = { b: 1, c: 1 };
+  const { openIds, done } = summarizeReader(["a", "b", "c", "d"], { votedIds: new Set(["a"]), liveIds: new Set(["a", "b", "c"]),
+    ratings: { b: { total: 1 }, c: { total: 1 } }, target: 3 });
+  assert.equal(done, 1);
+  const plan = planReadRemoval(docs, openIds, { votesOf: id => votes[id] || 0, targetOf: () => 3, pendingOf: id => id === "b" ? 2 : 1 });
+  assert.deepEqual(plan.lists, [{ id: "one", itemIds: ["B", "C"] }, { id: "two", itemIds: ["B"] }]);
+  assert.deepEqual([plan.removed, plan.enoughReaders, plan.needReaders], [2, 1, 1]);
 });
