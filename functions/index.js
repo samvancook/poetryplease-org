@@ -55,7 +55,7 @@ import { paginateProvenFeed, provenRequest, socialProvenPoemKeys, PROVEN_DEFINIT
 import { pickStarterCards, starterPoolFromJson, wantsStarter, STARTER_CLASSIC_AT } from "./starter-feed.js";
 import { buildSocialTopPostsSql, rowsFromBigQuery, buildSocialTopPostsSnapshot, SOCIAL_TOP_POSTS_PATH } from "./social-top-posts.js";
 import { AUTHOR_INVITE_IDENTITY, AUTHOR_MAIL_IDENTITY, authorInviteTestCanResend, buildAuthorInviteMessage, buildContestAssignmentMessage, sendAuthorInviteWithMandrill } from "./author-invite-mail.js";
-import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds, READ_PLANS, READ_PLAN_TOOL, READ_PLAN_MAX_DAYS_AHEAD, readPlanStart, centralStartMs, dueReadPlans, followOnReaders, votedIdsByEmail, splitReaderAccounts } from "./read-assignments.js";
+import { READ_ASSIGNMENT_TARGET, READ_ASSIGNMENT_MAX_READERS, BOOK_GROUPS, ERA_TARGET, eraTarget, normalizeEmailList, nextCatalog, readBucketItems, planReadAssignments, planDigest, readStatus, summarizeReader, buildReadAssignmentMessage, shortExcerptIds, READ_PLANS, READ_PLAN_TOOL, READ_PLAN_MAX_DAYS_AHEAD, readPlanStart, centralStartMs, dueReadPlans, followOnReaders, votedIdsByEmail, splitReaderAccounts, planReadRemoval } from "./read-assignments.js";
 import { summarizeLaneCoverage } from "./staff-review-coverage.js";
 import { readerHabits, teamAverage, leaning, habitNote, MIN_HABIT_VOTES } from "./reader-habits.js";
 import { registerAssignmentHubRoutes } from "./assignment-hub.js";
@@ -7372,6 +7372,52 @@ app.post(getBoth("/readAssignments/move"), async (req, res) => {
   const notice = await sendReadAssignmentNotice(to, { label, addedCount: moved.length, openCount: Math.max(openCount, moved.length),
     targets: noticeTargets(moved.map(m => m.itemId), uniq(fromDocs.docs.map(doc => doc.get("target"))).length === 1 ? fromDocs.docs[0].get("target") : 0, targets) });
   res.json({ ok: true, moved: moved.length, kept: kept.length, notice });
+});
+
+// Take a reader's open reads off their lists (Sam, Dec 26 2026). Finished reads and votes stay, nobody else is given
+// the reads, and no email is sent. Without `confirm` this only counts. `confirm` must be the number just shown, so a
+// changed count is never removed. The removed ids stay on each list as `removedReads`, which `undo` puts back.
+app.post(getBoth("/readAssignments/remove"), async (req, res) => {
+  const ctx = await requireRole(req, res, ["admin"]);
+  if (!ctx) return;
+  const email = normalizeEmailList(req.body?.email)[0];
+  if (!email) return res.status(400).json({ error: "pick_a_reader" });
+  const stamp = { removedReadsBy: ctx.decoded.email, updatedAt: FieldValue.serverTimestamp() };
+  if (req.body?.undo === true) {
+    const snap = await db.collection(READ_ASSIGNMENTS).where("email", "==", email).get();
+    const lists = snap.docs.filter(doc => (doc.get("removedReads") || []).length);
+    const batch = db.batch();
+    for (const doc of lists) batch.update(doc.ref, { ...stamp, itemIds: FieldValue.arrayUnion(...doc.get("removedReads")), removedReads: FieldValue.delete() });
+    if (lists.length) await batch.commit();
+    return res.json({ ok: true, restored: lists.reduce((sum, doc) => sum + doc.get("removedReads").length, 0) });
+  }
+  const [assignments, { all: allAccounts }, ratingsRaw, items] = await Promise.all([
+    loadReadAssignments(), readerAccountsByEmail(), getRatingsSummaryCached(), readAssignmentLiveItems(),
+  ]);
+  const docs = assignments.filter(doc => doc.email === email);
+  if (!docs.length) return res.status(404).json({ error: "no_reads" });
+  // Without an account their votes can't be read, so finished reads would look open.
+  if (!allAccounts.has(email)) return res.status(409).json({ error: "account_not_found" });
+  const ratings = lowerRatings(ratingsRaw);
+  const liveIds = new Set(items.map(item => normalizeKey(item.imageId)));
+  const base = readTargets(items);
+  const targets = shareTargets(base, docs);
+  const others = assignments.filter(doc => doc.email !== email);
+  const holders = uniq([email, ...others.map(doc => doc.email)]).filter(holder => allAccounts.has(holder));
+  const votedByEmail = new Map(await Promise.all(holders.map(async holder => [holder, await votedIdsForReader(allAccounts.get(holder))])));
+  const { pendingByItem } = openAssignmentIndex(others, ratings, votedByEmail, liveIds, base);
+  const ids = uniq(docs.flatMap(doc => (doc.itemIds || []).map(normalizeKey)));
+  const { openIds, ...counts } = summarizeReader(ids, { votedIds: votedByEmail.get(email), ratings, liveIds, targets });
+  const { lists, ...plan } = planReadRemoval(docs, openIds, { votesOf: id => Number(ratings[id]?.total || 0),
+    targetOf: id => targets.get(id) ?? READ_ASSIGNMENT_TARGET, pendingOf: id => pendingByItem.get(id) || 0 });
+  res.set("Cache-Control", "private, no-store");
+  if (req.body?.confirm === undefined) return res.json({ preview: true, email, done: counts.done, ...plan });
+  if (Number(req.body.confirm) !== plan.removed) return res.status(409).json({ error: "count_changed", ...plan });
+  const batch = db.batch();
+  for (const list of lists) batch.update(db.collection(READ_ASSIGNMENTS).doc(list.id), { ...stamp,
+    itemIds: FieldValue.arrayRemove(...list.itemIds), removedReads: FieldValue.arrayUnion(...list.itemIds) });
+  if (lists.length) await batch.commit();
+  res.json({ ok: true, email, ...plan });
 });
 
 // The signed-in reader's open assigned reads, with what the reader needs to show them.

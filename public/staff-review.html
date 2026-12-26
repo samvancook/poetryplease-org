@@ -73,6 +73,11 @@
       <label for="move-to">To</label><input id="move-to" type="text">
       <p><button id="move">Move open reads</button></p><p id="move-out" role="status"></p>
     </details>
+    <details><summary>Remove someone's open reads</summary>
+      <p class="hint">Takes only their unread pieces off their list. Their votes stay, nobody else is given the pieces, and no email is sent.</p>
+      <label for="remove-from">Reader</label><input id="remove-from" type="text">
+      <p><button id="remove-check">Count open reads</button> <button id="remove" hidden></button> <button id="remove-undo" hidden>Put them back</button></p><p id="remove-out" role="status"></p>
+    </details>
   </section>
   <main id="queues"></main>
   <script>
@@ -327,6 +332,38 @@
       const { ok, data } = await api('readAssignments/move', { method: 'POST', body: JSON.stringify({ from: $('move-from').value, to: $('move-to').value }) });
       $('move-out').textContent = !ok ? (data.error === 'not_staff' ? 'That reader is not a staff account.' : 'Pick two different readers.')
         : data.moved + ' reads moved' + (data.kept ? ', ' + data.kept + ' stayed (the new reader already saw or holds them)' : '') + '.';
+      loadProgress();
+    };
+    let removal = null;
+    const removeReads = body => api('readAssignments/remove', { method: 'POST', body: JSON.stringify(body) });
+    const removeErrors = { no_reads: 'That reader has no assigned reads.', account_not_found: 'No account has that email, so nothing was removed.',
+      count_changed: 'The count changed, so nothing was removed. Count again.', pick_a_reader: 'Enter one email.' };
+    $('remove-from').oninput = () => { removal = null; $('remove').hidden = true; $('remove-undo').hidden = true; $('remove-out').textContent = ''; };
+    $('remove-check').onclick = async () => {
+      $('remove').hidden = true;
+      $('remove-out').textContent = 'Counting…';
+      const { ok, data } = await removeReads({ email: $('remove-from').value });
+      if (!ok) { $('remove-out').textContent = removeErrors[data.error] || 'Counting failed.'; return; }
+      removal = { email: data.email, confirm: data.removed };
+      $('remove-out').textContent = data.email + ': ' + data.removed + ' open, ' + data.done + ' done. Of the open ones, ' + data.enoughReaders
+        + ' would still have enough votes or assigned readers and ' + data.needReaders + ' would need another reader.';
+      $('remove').textContent = 'Remove ' + data.removed + ' open reads';
+      $('remove').hidden = !data.removed;
+    };
+    $('remove').onclick = async () => {
+      if (!removal) return;
+      $('remove').hidden = true;
+      $('remove-out').textContent = 'Removing…';
+      const { ok, data } = await removeReads(removal);
+      $('remove-out').textContent = ok ? data.removed + ' open reads removed from ' + data.email + '. Nobody was emailed.' : removeErrors[data.error] || 'Removing failed. Refresh progress to check.';
+      $('remove-undo').hidden = !ok;
+      loadProgress();
+    };
+    $('remove-undo').onclick = async () => {
+      if (!removal) return;
+      $('remove-undo').hidden = true;
+      const { ok, data } = await removeReads({ email: removal.email, undo: true });
+      $('remove-out').textContent = ok ? data.restored + ' reads put back.' : 'Putting them back failed.';
       loadProgress();
     };
     async function load(user) {
